@@ -365,6 +365,18 @@ Linux x86_64. `bash checks/offline.sh` passed 51 minimal and 53 full Rust cases 
 
 **Recovery** — Discard invalid source, use undo or reopen the saved revision. Resolve concurrent edits against the active server document before review. Preserve a local export before locking or reloading.
 
+<a id="run-m25"></a>
+
+## RUN-M25 · 2026-12-30 · Edit and replay typed workflow graphs with checkpoints and joins
+
+**Accepted** — Added the [workflow canvas and outline](docs/workflows.md), a socket-free graph engine, typed ports, reusable flows, fixture events, priority-independent layout, conditional saves, breakpoints, undo, forks, comparison, port coverage and [two-actor](examples/join.graph.json) and [repair](examples/repair.graph.json) examples. See the [graph decision](DECISIONS.md).
+
+Linux x86_64. `bash checks/offline.sh` passed 55 minimal and 57 full Rust cases plus previous HTTP checks. The [core tests](crates/core/tests/graph.rs) covered merged variables, deadlines, rebasing and diverged prefixes, link remapping, recursion, unbounded cycles, invalid types, overlap, dead ends and exhausted budgets. `python3 -B checks/graph.py target/release/antigem-mock` used 36 audited connections and 67 on the expanded rerun with 30 timing combinations and explicit denial. CLI and API agreed on the 37 ms join and 41 ms bounded repair, including step-by-step checkpoint recovery, manual denial paths, fixture order, timeout ties, invalid and stale updates and layout-independent comparison. `bash checks/sdk.sh MODULE_DIRECTORY` passed 169 scoped connections. `OBSERVE=1 CHROMIUM=LOCAL_EXECUTABLE bash checks/studio.sh` passed Chromium 156.0.8078.4 with 14 screens at 13 widths. [Workflow checks](studio/workflow.mjs) covered mouse and keyboard movement, focus, unchanged digests, single step, alternate endings, conflicting tabs, broken links, timeout, restore, group duplication, JSON import and authoring a fresh three-node wait flow. D04 passed with 147,276 initial and 218,438 total local bytes. The L03–L05 browser run and `bash checks/large.sh` plus `bash checks/conversations.sh` passed L01–L07 with 103 and 11,200 scoped connections, original 10,000-turn digest and no outside attempts or spend.
+
+**Limits** — This phase evaluates synthetic tool and operator events. Concurrent fixture lanes have deterministic virtual timestamps. The graph does not launch subagents or authorize real filesystem changes. A separate coordinator and actual observation belong to later phases.
+
+**Recovery** — Use the outline to repair dangling links or undo the change. The server keeps the prior active graph on failure. Reimport an exported graph and restore a verified checkpoint. A changed prefix cannot be resumed.
+
 <a id="plan-001"></a>
 
 ## PLAN-001 · 2026-12-29 · Planning baseline

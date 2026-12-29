@@ -1,0 +1,33 @@
+.workflow,.workflow .stack,.workflow .card .inset{grid-template-columns:minmax(0,1fr)}
+.workflow .tabs{padding:0}
+.workflow .entry button,.workflow .cluster button{flex:none}
+.workflow .entry label{flex:1}
+.workflow .narrow{width:auto;min-width:88px;max-width:165px}
+.workflow .rail{flex-wrap:wrap}
+.graph-split{display:grid;gap:18px;grid-template-columns:minmax(0,1fr) minmax(295px,32%);align-items:start}
+.diagram{overflow:hidden}
+.diagram .entry{max-width:225px}.diagram .entry select{min-width:120px}
+.graph-board{position:relative;overflow:auto;scrollbar-width:thin;background:radial-gradient(var(--line) 1.25px,transparent 1.4px) 0 0/18px 18px,var(--wash);height:clamp(440px,63vh,800px);border-block:1px solid var(--line)}
+.graph-base{position:relative;transform-origin:top left}
+.graph-edges{position:absolute;inset:0;overflow:visible;color:var(--muted);pointer-events:none}
+.graph-edges g{color:color-mix(in srgb,var(--muted) 60%,var(--line))}
+.graph-edges .highlight{color:var(--accent)}
+.graph-edges text{font:11px var(--mono);fill:var(--muted);paint-order:stroke;stroke:var(--wash);stroke-width:4px}
+.graph-base>.node{position:absolute;touch-action:none;cursor:grab;border-radius:10px;text-align:left;display:flex;align-items:stretch;flex-direction:column;padding:10px 13px;gap:3px;box-shadow:0 2px 4px #1013300d,0 1px 1px #10133005;user-select:none}
+.graph-base>.node:active{cursor:grabbing}
+.node b,.node small{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.node b{font-size:13px}.node small{font-size:11px}
+.graph-base .node[aria-pressed=true]{border-color:var(--accent);outline:2px solid var(--accent);outline-offset:0;z-index:2}
+.node:focus-visible{outline:3px solid var(--accent)!important;outline-offset:3px!important}
+.node-top{display:flex;align-items:center;gap:6px;text-transform:uppercase;font-size:10px;letter-spacing:.6px;font-weight:700;color:var(--accent-ink)}
+.node[data-type=tool] .node-top,.node[data-type=assert] .node-top,.node[data-type=request] .node-top{color:var(--green)}
+.node[data-type=timeout] .node-top,.breakpoint{color:var(--danger)}
+.graph-board.outline{padding:15px;background:var(--wash)}
+.outline .graph-base{display:grid;gap:9px}
+.outline .graph-base>.node{position:static;cursor:pointer;touch-action:auto}
+.workflow .line code{overflow-wrap:anywhere}
+.workflow summary{margin-top:8px}
+.graph-log{max-height:300px;overflow:auto;margin-top:10px}
+.graph-log button{width:100%;display:flex;justify-content:space-between;flex-wrap:wrap;margin-bottom:5px;overflow-wrap:anywhere}
+@media(max-width:1130px){.graph-split{grid-template-columns:minmax(0,1fr) 281px}.diagram .paneltop{padding:13px}.workflow .narrow{max-width:108px}}
+@media(max-width:855px){.graph-split{grid-template-columns:minmax(0,1fr)}.diagram .entry{max-width:193px}.diagram .entry select{min-width:96px}.workflow .cluster{gap:6px}.workflow button{padding-inline:10px}}

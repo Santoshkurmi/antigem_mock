@@ -54,6 +54,8 @@
 
 **M24 · 30 December 2026.** Use the Rust parser, compiler and cursor for [authoring](docs/authoring.md). Keep safe YAML formatting round-trip checked. Embed lazy SolidJS views to keep the initial inspector under the existing 160 KiB threshold. Apply the same bound to each deferred module, audit every emitted asset for D04 and review the total at 768 KiB. No frontend compiler or assets are required by the headless runtime. A browser test verifies that the authoring module loads only when requested.
 
+**M25 · 30 December 2026.** Keep the [workflow engine](docs/workflows.md) socket-free and fixture-only. Use stable node names, typed variables, explicit merge ownership and independently replayed checkpoint prefixes. Keep coordinates and breakpoints outside the behavior digest. Use the in-tree layout pass and accessible SolidJS outline with no additional runtime.
+
 ## Decisions still needed
 
 | When | Question | Evidence to gather |

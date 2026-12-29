@@ -7,6 +7,7 @@ pub(crate) mod drive;
 mod editor;
 mod faults;
 mod gemini;
+mod graph;
 mod inspect;
 mod large;
 mod ledger;
@@ -124,6 +125,7 @@ struct Metrics {
     written: Arc<AtomicU64>,
 }
 struct State {
+    graph: Mutex<graph::Workspace>,
     editors: Arc<tokio::sync::Semaphore>,
     manual: Arc<Mutex<manual::Desk>>,
     stage: Option<manual::Stage>,
@@ -204,6 +206,7 @@ fn initialize(
     let state = Arc::new(State {
         faults: Mutex::new(faults::Lab::open(config.faults.as_deref())?),
         observed: None,
+        graph: Mutex::default(),
         editors: Arc::new(tokio::sync::Semaphore::new(2)),
         manual: Arc::default(),
         stage: None,

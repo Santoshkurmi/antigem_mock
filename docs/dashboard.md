@@ -15,7 +15,7 @@ The service checks host, origin and bearer permission on the control listener. T
 
 Use [Providers, Models and Test keys](profiles.md) to choose a client format, define model capabilities, preview discovery and configure account limits.
 
-Use [Scenarios](authoring.md) to edit or test rules, templates and long generators. To answer a waiting application, use the [manual response studio](manual.md).
+Use [Workflows](workflows.md) for typed control graphs and checkpoint comparisons. Use [Scenarios](authoring.md) to edit or test rules, templates and long generators. To answer a waiting application, use the [manual response studio](manual.md).
 
 ## Read a request
 

@@ -79,6 +79,25 @@ fn run() -> Result<ExitCode> {
     {
         return timeline::run(&args);
     }
+    if let [command, path, mode @ ..] = args.as_slice()
+        && command == "graph"
+    {
+        let (bytes, format) = read_input(path)?;
+        let graph = mock_core::graph::Program::compile(decode(&bytes, format)?)?;
+        let mut options = mock_core::graph::Controls::default();
+        match mode {
+            [] => {}
+            [v] if v == "--step" => options.single_step = true,
+            [v] if v == "--all" => options.ignore_breakpoints = true,
+            _ => return Err(Diagnostic("usage")),
+        }
+        let run = graph.run(options)?;
+        JsonLines(io::stdout().lock())
+            .line(&serde_json::to_string(&run).map_err(|_| Diagnostic("graph_encoding"))?)?;
+        return Ok(ExitCode::from(u8::from(
+            run.disposition == "assertion_failed",
+        )));
+    }
     let metrics = args.last().is_some_and(|x| x == "--metrics");
     if metrics {
         args.pop();
@@ -86,6 +105,7 @@ fn run() -> Result<ExitCode> {
     if matches!(args.first().map(String::as_str), Some("-h" | "--help")) {
         println!("{}", generate::HELP);
         println!("{}", timeline::HELP);
+        println!("antigem-mock graph FILE [--step|--all]");
         println!("antigem-mock <validate|replay> <SCRIPT.json|SCRIPT.yaml> [--metrics]");
         println!(
             "antigem-mock validate RULES\nantigem-mock preview RULES --request REQUEST\nantigem-mock explain RULES --request REQUEST [--versus SECOND]"
@@ -151,6 +171,11 @@ fn run() -> Result<ExitCode> {
     let (bytes, format) = read_input(path)?;
     let mut sink = JsonLines(io::stdout().lock());
     let value = decode(&bytes, format)?;
+    if command == "validate" && value["schema"] == "antigem.graph/v1" {
+        mock_core::graph::Program::compile(value)?;
+        sink.line("valid")?;
+        return Ok(ExitCode::SUCCESS);
+    }
     if value["schema"] == "antigem.faults/v1" && command == "validate" {
         let policy: mock_core::faults::Policy =
             serde_json::from_value(value).map_err(|_| Diagnostic("invalid_policy"))?;

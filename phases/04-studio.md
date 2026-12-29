@@ -58,11 +58,11 @@ After [M23](../phases/04-studio.md#m23). Expose the [scenario contract](../docs/
 
 After [M24](../phases/04-studio.md#m24). Construct an agent workflow without code.
 
-- [ ] **M25.1** Implement SolidJS node views and framework-independent layout. Include request, condition, choose, reply, wait, manual, loop, tool, parallel branch, join, assert, timeout, jump, subflow and end nodes. Make equivalent editing available through a keyboard-accessible outline.
-- [ ] **M25.2** Validate input types, links, unreachable states, overlapping choices, recursion, unbounded cycles, missing joins, exhausted budgets and dead ends. Keep layout separate from behavior. Show branch coverage on a replay.
-- [ ] **M25.3** Support reusable subgraphs, typed ports, parameter binding, breakpoints, single step, undo, run from checkpoint, fork and compare. Detect concurrent editor conflicts. Keep stable IDs on copy and paste by remapping references.
-- [ ] **M25.T** Build a two-actor join and a bounded file-repair loop with fixture events, export, re-import, rearrange and replay. Use real actor scheduling in M32. Delete a referenced node, omit a timeout and try an infinite cycle. Check D04, focus and keyboard operation.
-- [ ] **M25.E** Confirm layout-only edits preserve the execution digest. Recover by switching to outline or source view with the original document intact.
+- [x] **M25.1** Implement SolidJS node views and framework-independent layout. Include request, condition, choose, reply, wait, manual, loop, tool, parallel branch, join, assert, timeout, jump, subflow and end nodes. Make equivalent editing available through a keyboard-accessible outline.
+- [x] **M25.2** Validate input types, links, unreachable states, overlapping choices, recursion, unbounded cycles, missing joins, exhausted budgets and dead ends. Keep layout separate from behavior. Show branch coverage on a replay.
+- [x] **M25.3** Support reusable subgraphs, typed ports, parameter binding, breakpoints, single step, undo, run from checkpoint, fork and compare. Detect concurrent editor conflicts. Keep stable IDs on copy and paste by remapping references.
+- [x] **M25.T** Build a two-actor join and a bounded file-repair loop with fixture events, export, re-import, rearrange and replay. Use real actor scheduling in M32. Delete a referenced node, omit a timeout and try an infinite cycle. Check D04, focus and keyboard operation.
+- [x] **M25.E** Confirm layout-only edits preserve the execution digest. Recover by switching to outline or source view with the original document intact.
 
 <a id="m26"></a>
 

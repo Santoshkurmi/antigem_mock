@@ -6,11 +6,12 @@ import {Models,Providers} from "./profiles"
 import {KeyEditor} from "./identities"
 import {Manual} from "./manual"
 
+const Workflow=lazy(()=>import("./workflow"))
 const Author=lazy(()=>import("./author"))
-export type Section="Manual queue"|"Overview"|"Requests"|"Projects"|"Sessions"|"Providers"|"Models"|"Test keys"|"Scenarios"|"Agents"|"Runs"|"Settings"
+export type Section="Workflows"|"Manual queue"|"Overview"|"Requests"|"Projects"|"Sessions"|"Providers"|"Models"|"Test keys"|"Scenarios"|"Agents"|"Runs"|"Settings"
 export const navigation:[Section,Glyph][][]=[
   [["Overview","overview"],["Requests","requests"],["Manual queue","edit"],["Sessions","sessions"],["Runs","runs"]],
-  [["Providers","providers"],["Models","models"],["Test keys","keys"],["Scenarios","scenarios"],["Agents","agents"]],
+  [["Providers","providers"],["Models","models"],["Test keys","keys"],["Scenarios","scenarios"],["Workflows","providers"],["Agents","agents"]],
   [["Projects","project"],["Settings","settings"]]
 ]
 export type Context={api:Api;workspace:Workspace;rows:Row[];total:number;go:(page:Section)=>void;refresh:()=>void}
@@ -189,6 +190,7 @@ export function Sections(p:Context&{page:Section}){
       <Match when={p.page==="Settings"}><div class="two"><Privacy {...p}/><ClockControl {...p}/><Viewers {...p}/></div></Match>
       <Match when={p.page==="Sessions"||p.page==="Agents"}><Conversations {...p} agents={p.page==="Agents"}/></Match>
       <Match when={p.page==="Runs"}><Runs {...p}/></Match>
+      <Match when={p.page==="Workflows"}><Suspense fallback={<p>Loading graph…</p>}><Workflow {...p}/></Suspense></Match>
       <Match when={p.page==="Scenarios"}><Suspense fallback={<p>Loading editor…</p>}><Author {...p}/></Suspense></Match>
       <Match when={p.page==="Projects"}><Project {...p}/></Match>
       <Match when={p.page==="Providers"}><Providers {...p}/></Match>

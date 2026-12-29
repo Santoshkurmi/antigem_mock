@@ -1,0 +1,173 @@
+{
+  "schema": "antigem.graph/v1",
+  "id": "joint-review",
+  "budget": {
+    "steps": 64,
+    "ms": 5000
+  },
+  "inputs": {
+    "task": "Check status"
+  },
+  "flows": {
+    "main": {
+      "entry": "intake",
+      "params": {
+        "task": "text"
+      },
+      "vars": {
+        "topic": "text",
+        "report": "text",
+        "verdict": "text",
+        "final": "text"
+      },
+      "output": "text",
+      "nodes": {
+        "intake": {
+          "kind": "request",
+          "into": "topic",
+          "value": {
+            "ref": "task"
+          },
+          "links": {
+            "next": "dispatch"
+          }
+        },
+        "dispatch": {
+          "kind": "parallel",
+          "join": "gather",
+          "links": {
+            "research": "read",
+            "review": "think"
+          }
+        },
+        "read": {
+          "kind": "tool",
+          "name": "lookup",
+          "args": {
+            "topic": {
+              "ref": "topic"
+            }
+          },
+          "into": "report",
+          "timeout_ms": 100,
+          "links": {
+            "next": "gather",
+            "timeout": "late"
+          }
+        },
+        "late": {
+          "kind": "timeout",
+          "links": {
+            "next": "missing"
+          }
+        },
+        "missing": {
+          "kind": "request",
+          "into": "report",
+          "value": "Missing report",
+          "links": {
+            "next": "gather"
+          }
+        },
+        "think": {
+          "kind": "wait",
+          "ms": 15,
+          "links": {
+            "next": "reviewed"
+          }
+        },
+        "reviewed": {
+          "kind": "request",
+          "into": "verdict",
+          "value": "ok",
+          "links": {
+            "next": "gather"
+          }
+        },
+        "gather": {
+          "kind": "join",
+          "timeout_ms": 150,
+          "take": {
+            "report": "research",
+            "verdict": "review"
+          },
+          "links": {
+            "next": "verify",
+            "timeout": "deadline"
+          }
+        },
+        "verify": {
+          "kind": "assert",
+          "field": "verdict",
+          "equals": "ok",
+          "links": {
+            "next": "summarize"
+          }
+        },
+        "summarize": {
+          "kind": "subflow",
+          "flow": "render",
+          "into": "final",
+          "bind": {
+            "note": {
+              "ref": "report"
+            }
+          },
+          "links": {
+            "next": "done"
+          }
+        },
+        "deadline": {
+          "kind": "timeout",
+          "links": {
+            "next": "failed"
+          }
+        },
+        "failed": {
+          "kind": "end",
+          "value": "Timed out"
+        },
+        "done": {
+          "kind": "end",
+          "value": {
+            "ref": "final"
+          }
+        }
+      }
+    },
+    "render": {
+      "entry": "answer",
+      "params": {
+        "note": "text"
+      },
+      "output": "text",
+      "nodes": {
+        "answer": {
+          "kind": "reply",
+          "value": {
+            "ref": "note"
+          },
+          "links": {
+            "next": "done"
+          }
+        },
+        "done": {
+          "kind": "end",
+          "value": {
+            "ref": "note"
+          }
+        }
+      }
+    }
+  },
+  "fixtures": {
+    "main/read": [
+      {
+        "ms": 37,
+        "value": "Status verified."
+      }
+    ]
+  },
+  "breakpoints": [],
+  "layout": {}
+}

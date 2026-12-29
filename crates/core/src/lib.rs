@@ -7,6 +7,7 @@ mod decode;
 pub mod dialects;
 pub mod faults;
 pub mod generation;
+pub mod graph;
 pub mod input;
 pub mod matching;
 pub mod rules;

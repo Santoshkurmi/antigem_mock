@@ -1,0 +1,153 @@
+{
+  "schema": "antigem.graph/v1",
+  "id": "repair",
+  "budget": {
+    "steps": 48,
+    "ms": 1500
+  },
+  "inputs": {
+    "path": "src/status.txt"
+  },
+  "flows": {
+    "main": {
+      "entry": "input",
+      "params": {
+        "path": "text"
+      },
+      "vars": {
+        "status": "text",
+        "approved": "boolean"
+      },
+      "output": "text",
+      "nodes": {
+        "input": {
+          "kind": "request",
+          "into": "status",
+          "value": "pending",
+          "links": {
+            "next": "permission"
+          }
+        },
+        "permission": {
+          "kind": "manual",
+          "into": "approved",
+          "timeout_ms": 200,
+          "links": {
+            "next": "allowed",
+            "timeout": "late"
+          }
+        },
+        "allowed": {
+          "kind": "condition",
+          "field": "approved",
+          "equals": true,
+          "links": {
+            "yes": "retry",
+            "no": "declined"
+          }
+        },
+        "retry": {
+          "kind": "loop",
+          "limit": 2,
+          "links": {
+            "body": "repair",
+            "done": "failed"
+          }
+        },
+        "repair": {
+          "kind": "tool",
+          "name": "repair_file",
+          "args": {
+            "path": {
+              "ref": "path"
+            },
+            "expected": {
+              "ref": "status"
+            }
+          },
+          "into": "status",
+          "timeout_ms": 100,
+          "links": {
+            "next": "inspect",
+            "timeout": "late"
+          }
+        },
+        "inspect": {
+          "kind": "choose",
+          "field": "status",
+          "cases": [
+            {
+              "port": "ready",
+              "equals": "ready"
+            }
+          ],
+          "links": {
+            "ready": "verified",
+            "otherwise": "again"
+          }
+        },
+        "again": {
+          "kind": "jump",
+          "links": {
+            "next": "retry"
+          }
+        },
+        "verified": {
+          "kind": "assert",
+          "field": "status",
+          "equals": "ready",
+          "links": {
+            "next": "report"
+          }
+        },
+        "report": {
+          "kind": "reply",
+          "value": "Repaired.",
+          "links": {
+            "next": "done"
+          }
+        },
+        "done": {
+          "kind": "end",
+          "value": {
+            "ref": "status"
+          }
+        },
+        "late": {
+          "kind": "timeout",
+          "links": {
+            "next": "failed"
+          }
+        },
+        "failed": {
+          "kind": "end",
+          "value": "Unconfirmed"
+        },
+        "declined": {
+          "kind": "end",
+          "value": "Declined"
+        }
+      }
+    }
+  },
+  "fixtures": {
+    "main/permission": [
+      {
+        "value": true,
+        "ms": 25
+      }
+    ],
+    "main/repair": [
+      {
+        "value": "pending",
+        "ms": 9
+      },
+      {
+        "value": "ready",
+        "ms": 7
+      }
+    ]
+  },
+  "breakpoints": [],
+  "layout": {}
+}

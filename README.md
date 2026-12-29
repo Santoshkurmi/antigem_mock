@@ -36,6 +36,10 @@ Read the printed local addresses and follow the [server guide](docs/server.md) t
 
 [Gemini](docs/gemini.md) supports GenerateContent, countTokens, multiple candidates, blocked prompts, cache fixtures and typed Interactions.
 
+### Build a workflow
+
+[Connect a two-actor join or a bounded repair loop](docs/workflows.md). Use the visual canvas or keyboard outline, supply synthetic tool results, pause at a breakpoint and compare a fork.
+
 ### Answer a client yourself
 
 Open [Manual queue](docs/manual.md) to intercept a request, choose a suggested response or compose your own. Preview exact events, step through the stream and edit unsent text. A reviewed reply can become a rule or an offline reproduction.

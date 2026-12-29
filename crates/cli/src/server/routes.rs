@@ -253,6 +253,7 @@ async fn handle(
         && path != "/control/v1/profiles/preview"
         && path != "/control/v1/manual"
         && path != "/control/v1/editor"
+        && path != "/control/v1/graph"
     {
         8192
     } else {
@@ -552,6 +553,8 @@ fn control(parts: &Parts, body: &[u8], state: &State) -> Reply {
         }
         ("GET", "/control/v1/sessions") => json_reply(200, state.sessions.lock().unwrap().list()),
         ("POST", "/control/v1/sessions") => super::sessions::command(state, body),
+        ("GET", "/control/v1/graph") => json_reply(200, state.graph.lock().unwrap().view()),
+        ("POST", "/control/v1/graph") => super::graph::control(state, body),
         ("GET", "/control/v1/scenario/source") => super::editor::source(state),
         ("GET", "/control/v1/scenario") => json_reply(200, state.scenario.lock().unwrap().status()),
         ("POST", "/control/v1/scenario") => super::scenario::replace(body, state),
