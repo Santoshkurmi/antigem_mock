@@ -46,11 +46,11 @@ After [M15](../phases/03-behavior.md#m15). Generate gigabytes on demand from a s
 
 After [M15A](../phases/03-behavior.md#m15a). Script a whole conversation and resume it safely.
 
-- [ ] **M16.1** Resolve identity through explicit run and actor IDs, scoped test keys, versioned provider references or configured request fields. Declare isolation and fallback for stateless clients. Bound histories, variables and pending calls with TTLs.
-- [ ] **M16.2** Implement named states, guards, transitions, entry actions, waits, loops with limits, expected calls, state assertions, failures and reset. Distinguish reservation, sent, observed result and verified effect. Persist a selected branch before sending.
-- [ ] **M16.3** Support checkpoints, explicit forking, optimistic version checks, concurrent turn policy, stale reply handling and run pinning. Add optional private persistence with schema migration and rollback when required. Make ambiguous recovery visible.
-- [ ] **M16.T** Race two requests, restart during a pending action, return an old result, expire a session, reset one of two keys and fork at a breakpoint. Prove no duplicate state change or cross-conversation contamination.
-- [ ] **M16.E** Walk through the [lost confirmation](../docs/scenarios.md#lost-confirmation) decisions against synthetic effects using a test observer. Add archived replay in M18. Restore from an immutable state snapshot or mark the run indeterminate.
+- [x] **M16.1** Resolve identity through explicit run and actor IDs, scoped test keys, versioned provider references or configured request fields. Declare isolation and fallback for stateless clients. Bound histories, variables and pending calls with TTLs.
+- [x] **M16.2** Implement named states, guards, transitions, entry actions, waits, loops with limits, expected calls, state assertions, failures and reset. Distinguish reservation, sent, observed result and verified effect. Persist a selected branch before sending.
+- [x] **M16.3** Support checkpoints, explicit forking, optimistic version checks, concurrent turn policy, stale reply handling and run pinning. Add optional private persistence with schema migration and rollback when required. Make ambiguous recovery visible.
+- [x] **M16.T** Race two requests, restart during a pending action, return an old result, expire a session, reset one of two keys and fork at a breakpoint. Prove no duplicate state change or cross-conversation contamination.
+- [x] **M16.E** Walk through the [lost confirmation](../docs/scenarios.md#lost-confirmation) decisions against synthetic effects using a test observer. Add archived replay in M18. Restore from an immutable state snapshot or mark the run indeterminate.
 
 <a id="m17"></a>
 

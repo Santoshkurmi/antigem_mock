@@ -45,6 +45,9 @@ impl Provider {
 
 #[derive(Clone)]
 pub struct Grant {
+    pub expected: Option<u64>,
+    pub operation: Option<String>,
+    pub lease: super::sessions::Lease,
     pub cancel: Option<Arc<tokio::sync::Notify>>,
     pub hints: mock_core::matching::Hints,
     pub id: u64,
@@ -112,6 +115,9 @@ impl Keys {
         self.active.insert(
             token.clone(),
             Grant {
+                expected: None,
+                operation: None,
+                lease: Default::default(),
                 cancel: None,
                 id,
                 provider: opts.provider,

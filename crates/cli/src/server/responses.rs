@@ -16,6 +16,7 @@ use std::{
 const NOT_FOUND: Error = Error(404, "response_not_found");
 const CAPACITY: usize = 16 << 20;
 struct Saved {
+    session: Option<super::sessions::Link>,
     id: String,
     owner: u64,
     expires: Instant,
@@ -162,6 +163,9 @@ fn assemble(req: &Request, body: &Value) -> Result<Vec<Value>> {
         let response: Value = serde_json::from_slice(&record.response).map_err(|_| INVALID)?;
         if response["model"] != body["model"] {
             return Err(NOT_FOUND);
+        }
+        if let Some(link) = &record.session {
+            req.grant.lease.inherit(link.clone());
         }
         history = serde_json::from_slice(&record.input).map_err(|_| INVALID)?;
         if let Some(items) = response["output"].as_array() {
@@ -370,6 +374,7 @@ fn create(req: &Request, open: bool) -> Result<Reply> {
         let input = serde_json::to_vec(&history).map_err(|_| INVALID)?;
         let bytes = stored.len() + input.len();
         let record = Saved {
+            session: req.grant.lease.link(),
             id: response_id,
             owner: req.grant.id,
             expires: req.grant.expires,

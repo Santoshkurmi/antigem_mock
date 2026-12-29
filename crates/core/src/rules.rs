@@ -15,6 +15,7 @@ enum OnMiss {
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct File {
+    session: Option<crate::session::Flow>,
     #[serde(default)]
     generators: BTreeMap<String, Value>,
     #[serde(default)]
@@ -39,6 +40,8 @@ struct File {
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Rule {
+    state: Option<String>,
+    transition: Option<crate::session::Transition>,
     #[serde(default)]
     wire: crate::dialects::Wire,
     id: String,
@@ -191,6 +194,7 @@ fn label(name: &str) -> bool {
 }
 
 struct Entry {
+    transition: Option<crate::session::Transition>,
     wire: crate::dialects::Wire,
     id: String,
     priority: i32,
@@ -201,6 +205,8 @@ struct Entry {
 }
 
 pub struct Scenario {
+    pub session: Option<crate::session::Flow>,
+    pub fingerprint: String,
     pub generators: BTreeMap<String, std::sync::Arc<crate::generation::Program>>,
     templates: crate::template::Library,
     pub id: String,
@@ -209,7 +215,7 @@ pub struct Scenario {
     pub lint: Vec<String>,
 }
 
-#[derive(Default, Clone)]
+#[derive(Debug, Default, Clone, Serialize, Deserialize)]
 pub struct Position(BTreeMap<usize, usize>);
 
 #[derive(Debug, Serialize)]
@@ -222,8 +228,10 @@ pub struct Reason {
     pub skipped: usize,
 }
 
-#[derive(Debug, Serialize)]
+#[derive(Debug, Default, Serialize)]
 pub struct Decision {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub transition: Option<crate::session::Transition>,
     #[serde(skip)]
     pub generator: Option<std::sync::Arc<crate::generation::Program>>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -247,6 +255,8 @@ impl Scenario {
         Self::compile(decode(input, format)?)
     }
     pub fn compile(input: Value) -> Result<Self> {
+        use sha2::{Digest, Sha256};
+        let fingerprint = format!("{:x}", Sha256::digest(input.to_string()));
         let file: File =
             serde_json::from_value(input).map_err(|_| Diagnostic("invalid_scenario"))?;
         if file.schema != "antigem.rules/v1"
@@ -277,7 +287,24 @@ impl Scenario {
         let mut seen = BTreeMap::new();
         let mut terms = 0usize;
         let mut lint = vec![];
-        for r in file.rules {
+        for mut r in file.rules {
+            for state in r.state.iter().chain(r.transition.iter().map(|t| &t.to)) {
+                if file
+                    .session
+                    .as_ref()
+                    .is_none_or(|f| !f.states.contains_key(state))
+                {
+                    return Err(Diagnostic("unknown_state"));
+                }
+            }
+            if let Some(state) = r.state {
+                let test = serde_json::json!({"field":"state","eq":state});
+                r.when = Some(if let Some(old) = r.when.take() {
+                    serde_json::json!({"all":[test,old]})
+                } else {
+                    test
+                });
+            }
             if !label(&r.id) || !ids.insert(r.id.clone()) {
                 return Err(Diagnostic("invalid_rule_id"));
             }
@@ -329,6 +356,7 @@ impl Scenario {
             }
             r.wire.validate()?;
             entries.push(Entry {
+                transition: r.transition,
                 wire: r.wire,
                 id: r.id,
                 priority: r.priority,
@@ -341,7 +369,12 @@ impl Scenario {
         if (file.on_miss == OnMiss::Demo) != fallback {
             return Err(Diagnostic("missing_fallback"));
         }
+        if let Some(session) = &file.session {
+            session.validate(&ids)?
+        }
         Ok(Self {
+            fingerprint,
+            session: file.session,
             templates: file.templates,
             generators,
             id: file.id,
@@ -373,6 +406,7 @@ impl Scenario {
         let mut context = Context::new(provider, turn, hints);
         let mut captures = BTreeMap::new();
         let mut choice = Decision {
+            transition: None,
             generator: None,
             expansion: None,
             revision: self.revision,
@@ -446,6 +480,7 @@ impl Scenario {
         };
         choice.bindings = captures.remove(&i).unwrap_or_default();
         choice.captures = choice.bindings.names();
+        choice.transition = entry.transition.clone();
         choice.winner = Some(entry.id.clone());
         choice.candidates[i].result = "selected";
         choice.slot = entry.sequence.then_some(slot);

@@ -237,6 +237,18 @@ RSS samples and VmHWM are distinct Linux counters. Their maximum was 5,580 KiB v
 
 **Recovery** — Stop the active generator or abort the client. Use verified CLI prefix regeneration or discard an incomplete response. A force-killed process may leave an artifact requiring inspection.
 
+<a id="run-m16"></a>
+
+## RUN-M16 · 2026-12-29 · Pin conversation state and recover interrupted reservations
+
+**Accepted** — Added [stateful sessions](docs/sessions.md), guarded transitions, scoped runs and actors, waits, protected checkpoint forks, optimistic updates, optional private SQLite recovery and the [lost confirmation](examples/lost-confirmation.yaml) example.
+
+Linux x86_64, system SQLite 3.53.4. `bash checks/offline.sh` passed 33 minimal and 34 full Rust tests and the prior checks. The [session observer](checks/sessions.py) used 86 scoped connections. It confirmed isolation by actor and test key, pinned revisions across reload, operation deduplication, version refusal, a concurrent reservation conflict, reference inheritance and stale-reference refusal, expired run removal, reset isolation and fork independence. Verified one approved dictionary edit after an interrupted confirmation and zero declined writes. Terminated a second process with a pending reservation, reattached only on owner request, refused indeterminate replay and continued from settled state. Verified private file handling, v1 backup, transactional migration, exclusive writer, synthetic marker absence and newer schema refusal. SDK and browser checks passed via `bash checks/sdk.sh MODULE_DIRECTORY` and `bash checks/studio.sh`. Full `bash checks/large.sh` passed untraced and traced L01–L04 including both 1 GiB patterns, 6,376 KiB largest untraced RSS sample in the ladder, 12 settled descriptors, 103 scoped connections and zero outside attempts. No live provider access or spend.
+
+**Limits** — The observation is a synthetic data test. Delivery is local producer completion. The trusted owner verifies actual effects. Recovery retains state metadata only and cannot recreate volatile grants or live connections.
+
+**Recovery** — Stop the service and use a compatible private backup copy. Inspect detached sessions and reconcile indeterminate outcomes before a fresh run.
+
 <a id="plan-001"></a>
 
 ## PLAN-001 · 2026-12-29 · Planning baseline

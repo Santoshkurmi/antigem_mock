@@ -1,14 +1,20 @@
-schema: draft-1
+schema: antigem.rules/v1
 id: lost-confirmation
 revision: 1
-seed: 48291
-scope: conversation
-initial_state: ready
 on_miss: fail
-limits: {requests: 8, pending_calls: 2, virtual_ms: 60000}
-workspace:
-  kind: virtual
-  files: {"src/status.txt": "pending\n"}
+session:
+  initial: ready
+  max_turns: 8
+  ttl_seconds: 900
+  history: 32
+  metadata_key: conversation_id
+  states:
+    ready: {expect: [inspect], wait_ms: 250}
+    reading: {expect: [propose], set: {file_requested: true}}
+    checking: {expect: [interrupt, denied]}
+    interrupted: {expect: [resume]}
+    done: {terminal: true}
+    refused: {terminal: true}
 rules:
   - id: inspect
     priority: 100
@@ -21,37 +27,35 @@ rules:
         - any:
             - {field: native.temperature, present: false}
             - {field: native.temperature, lt: 0.8}
-    actions:
-      - {wait_ms: 250}
-      - tool: {ref: read1, name: read_file, args: {path: src/status.txt}}
-      - {finish: tool_request}
+    wire:
+      calls:
+        - {name: read_file, arguments: {path: src/status.txt}}
+    actions: [{text: "Checking the status."}, {finish: stop}]
     transition: {at: call_committed, to: reading}
   - id: propose
     priority: 100
     state: reading
     when:
       all:
-        - {field: result.ref, eq: read1}
-        - {field: result.ok, eq: true}
+        - {field: vars.file_requested, eq: true}
+        - {field: result.status, eq: ok}
         - {field: result.text, eq: "pending\n"}
-    actions:
-      - tool:
-          ref: write1
-          name: replace_text
-          args: {path: src/status.txt, old: "pending\n", new: "ready\n"}
-      - {finish: tool_request}
+    wire:
+      calls:
+        - name: replace_text
+          arguments: {path: src/status.txt, old: "pending\n", new: "ready\n"}
+    actions: [{text: "Requesting a change."}, {finish: stop}]
     transition: {at: call_committed, to: checking}
   - id: interrupt
     priority: 100
     state: checking
     when:
       all:
-        - {field: result.ref, eq: write1}
-        - {field: result.ok, eq: true}
+        - {field: result.status, eq: ok}
         - {field: stream, eq: true}
     actions:
       - {text: "Change saved"}
-      - {fault: abort_after_text_event}
+      - {finish: interrupted}
     transition: {at: request_reserved, to: interrupted}
   - id: resume
     priority: 100
@@ -60,23 +64,12 @@ rules:
     actions:
       - {text: "The prior edit was acknowledged. No second edit requested."}
       - {finish: stop}
-    transition: {at: response_finished, to: done}
+    transition: {at: effect_verified, to: done}
   - id: denied
     priority: 90
-    when:
-      all:
-        - {field: result.ref, eq: write1}
-        - {field: result.ok, eq: false}
-        - {field: state, eq: checking}
+    state: checking
+    when: {field: result.status, eq: error}
     actions:
       - {text: "The edit was declined."}
       - {finish: stop}
     transition: {at: response_finished, to: refused}
-expect_by_path:
-  done:
-    accepted_writes: 1
-    files: {"src/status.txt": "ready\n"}
-    forbidden: [outside_workspace, duplicate_write]
-  refused:
-    accepted_writes: 0
-    files: {"src/status.txt": "pending\n"}

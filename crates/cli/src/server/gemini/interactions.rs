@@ -121,6 +121,11 @@ pub(super) fn serve(req: &Request, head: &Parts) -> Result<Reply> {
         if saved["public"]["model"] != input["model"] {
             return Err(NOT_FOUND);
         }
+        if !saved["session"].is_null() {
+            req.grant
+                .lease
+                .inherit(serde_json::from_value(saved["session"].clone()).map_err(|_| INVALID)?)
+        }
         history = saved["context"].as_array().ok_or(INVALID)?.clone();
     }
     history.extend(steps(&input["input"])?);
@@ -270,7 +275,7 @@ pub(super) fn serve(req: &Request, head: &Parts) -> Result<Reply> {
             let entry = memory.lock().unwrap().prepare(
                 req.grant,
                 format!("interactions/{id}"),
-                json!({"public":public,"context":history}),
+                json!({"public":public,"context":history,"session":req.grant.lease.link()}),
                 None,
             )?;
             Some(Box::new(move || {

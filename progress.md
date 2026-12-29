@@ -4,14 +4,14 @@
 
 ## Resume here
 
-**29 December 2026 · M15A accepted.** Next is [M16](phases/03-behavior.md#m16). Add explicit conversation identity, guarded state transitions, checkpoints and recovery. See [the latest evidence](evidence.md#run-m15a).
+**29 December 2026 · M16 accepted.** Next is [M17](phases/03-behavior.md#m17). Add deterministic weighted and shuffled outcomes with scoped selection logs and shared outage fixtures. See [the latest evidence](evidence.md#run-m16).
 
 | Measure | Completed | Total |
 | --- | ---: | ---: |
-| Accepted phases | 17 | 53 |
-| Numbered work items | 51 | 159 |
-| Phase test gates | 17 | 53 |
-| Exit reviews | 17 | 53 |
+| Accepted phases | 18 | 53 |
+| Numbered work items | 54 | 159 |
+| Phase test gates | 18 | 53 |
+| Exit reviews | 18 | 53 |
 | SDK-verified discovery profiles | 3 | 3 in first preview |
 
 ## Phase ledger
@@ -22,7 +22,7 @@ Each milestone links to the authoritative checkboxes. Counts refer to accepted p
 | --- | --- | --- | --- |
 | [1 · Foundation](phases/01-foundation.md) | M00, M01, M02, M03, M04, M05, M06 | 7/7 | Accepted |
 | [2 · Provider fidelity](phases/02-providers.md) | M07, M08, M09, M10, M11, M12, M13 | 7/7 | Accepted |
-| [3 · Programmable behavior](phases/03-behavior.md) | M14, M15, M15A, M16, M17, M18, M18A, M19, M20 | 3/9 | Active |
+| [3 · Programmable behavior](phases/03-behavior.md) | M14, M15, M15A, M16, M17, M18, M18A, M19, M20 | 4/9 | Active |
 | [4 · Interactive studio](phases/04-studio.md) | M21, M22, M23, M24, M25, M26, M27 | 0/7 | Planned |
 | [5 · Agents and environments](phases/05-agents.md) | M28, M29, M30, M31, M32, M33, M34, M35 | 0/8 | Planned |
 | [6 · Extended ecosystem](phases/06-ecosystem.md) | M36, M37, M38, M39, M40, M41, M42, M43 | 0/8 | Planned |
@@ -31,6 +31,14 @@ Each milestone links to the authoritative checkboxes. Counts refer to accepted p
 The three lettered phases each have the same weight as a numbered phase. Count one phase only after its numbered work, required checks, exit review, evidence update and local commit succeed. Keep commit pending visible if a local commit fails. Use Git history to recover the final hash. Keep the test and exit columns separate from work counts.
 
 ## Handoff history
+
+### 2026-12-29 · M16 · Pin conversation state and recover interrupted reservations
+
+- **Completed** — M16.1–M16.3, M16.T and M16.E. Added [stateful sessions](docs/sessions.md), guarded transitions, scoped runs and actors, waits, protected checkpoint forks, optimistic updates, optional private SQLite recovery and the [lost confirmation](examples/lost-confirmation.yaml) example. 18/53 accepted, 54/159 work items.
+- **Checks and limits** — [RUN-M16](evidence.md#run-m16). The observation is a synthetic data test. Delivery is local producer completion. The trusted owner verifies actual effects. Recovery retains state metadata only and cannot recreate volatile grants or live connections.
+- **Recovery** — Stop the service and use a compatible private backup copy. Inspect detached sessions and reconcile indeterminate outcomes before a fresh run.
+- **Commit subject** — `M16: Pin conversation state and recover interrupted reservations`. Verify the pushed commit from Git history.
+- **Next** — M17. Add deterministic weighted and shuffled outcomes with scoped selection logs and shared outage fixtures.
 
 ### 2026-12-29 · M15A · Stream large generated replies with resumable bounded loops
 

@@ -13,6 +13,7 @@ mod reasoning;
 mod responses;
 mod routes;
 mod scenario;
+mod sessions;
 #[cfg(feature = "studio")]
 mod studio;
 mod tools;
@@ -34,7 +35,7 @@ use std::{
 };
 use tokio::{net::TcpListener, sync::Notify, task::JoinSet, time::timeout};
 
-pub const HELP: &str = "antigem-mock serve [--port N] [--control-port N] [--credentials NEW_FILE] [--allow-query-key] [--catalog SNAPSHOT.json] [--scenario RULES] [--no-stream] [--response-ttl SECONDS] [--connection-timeout SECONDS] [--gemini-api v1|v1beta|both]";
+pub const HELP: &str = "antigem-mock serve [--port N] [--control-port N] [--credentials NEW_FILE] [--allow-query-key] [--catalog SNAPSHOT.json] [--scenario RULES] [--state PRIVATE_DB] [--no-stream] [--response-ttl SECONDS] [--connection-timeout SECONDS] [--gemini-api v1|v1beta|both]";
 
 #[derive(Default)]
 struct Config {
@@ -43,6 +44,7 @@ struct Config {
     credentials: Option<PathBuf>,
     catalog: Option<PathBuf>,
     scenario: Option<String>,
+    state: Option<PathBuf>,
     response_ttl: Option<u32>,
     connection_timeout: Option<u64>,
     gemini_api: Option<gemini::Api>,
@@ -64,6 +66,7 @@ impl Config {
                 "--control-port" => {
                     config.control_port = iter.next().ok_or(bad)?.parse().map_err(|_| bad)?
                 }
+                "--state" => config.state = Some(iter.next().ok_or(bad)?.into()),
                 "--scenario" => config.scenario = Some(iter.next().ok_or(bad)?.clone()),
                 "--catalog" => config.catalog = Some(iter.next().ok_or(bad)?.into()),
                 "--credentials" => config.credentials = Some(iter.next().ok_or(bad)?.into()),
@@ -115,6 +118,7 @@ struct State {
     inspector: Arc<Mutex<inspect::Inspector>>,
     generators: Mutex<large::Active>,
     scenario: Mutex<scenario::Active>,
+    sessions: Arc<Mutex<sessions::Ledger>>,
     responses: Arc<Mutex<responses::Archive>>,
     google: Arc<Mutex<gemini::Memory>>,
     google_api: gemini::Api,
@@ -205,6 +209,7 @@ async fn serve(config: Config) -> Result<()> {
         inspector: Arc::default(),
         generators: Mutex::default(),
         scenario: Mutex::new(scenario),
+        sessions: Arc::new(Mutex::new(sessions::Ledger::open(config.state.as_deref())?)),
         google: Arc::new(Mutex::new(gemini::Memory::new(
             config.response_ttl.unwrap_or(900),
         ))),
@@ -248,6 +253,7 @@ async fn serve(config: Config) -> Result<()> {
                 state.google.lock().unwrap().expire();
                 state.reasoning.lock().unwrap().expire();
                 state.tools.lock().unwrap().expire();
+                state.sessions.lock().unwrap().expire();
             },
             Some(r)=owner_jobs.join_next(),if !owner_jobs.is_empty()=>if r.is_err(){failure=Some("handler_failed");break},
             Some(r)=data_jobs.join_next(),if !data_jobs.is_empty()=>if r.is_err(){failure=Some("handler_failed");break},

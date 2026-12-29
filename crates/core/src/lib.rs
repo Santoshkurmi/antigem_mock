@@ -9,6 +9,7 @@ pub mod rules;
 mod run;
 pub mod schedule;
 pub mod schema;
+pub mod session;
 pub mod template;
 #[cfg(feature = "yaml")]
 mod yaml;

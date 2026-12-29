@@ -4,7 +4,7 @@
 
 ## Examples
 
-The hello rule and large generators are executable. The stateful workflow and turn driver are tracked separately. Each describes a different point on the roadmap.
+The hello rule and large generators are executable. The lost-confirmation workflow also runs with a [synthetic observer](sessions.md). The long-turn driver is tracked separately. Each describes a different point on the roadmap.
 
 | File | User goal | Key checks |
 | --- | --- | --- |
@@ -83,10 +83,10 @@ The [example](../examples/lost-confirmation.yaml) tests an observable action acr
 | Incoming observation | Winner | What changes | What the test independently verifies |
 | --- | --- | --- | --- |
 | User asks to fix status, offers both tools, temperature missing or below 0.8 | inspect | On complete call commitment, ready → reading | No write yet. A truncated argument never authorizes a call. |
-| Result for read1 is exactly the expected old line | propose | On complete call commitment, reading → checking | Proposed edit matches the file revision and client approval policy. |
+| Result for the read proposal is exactly the expected old line | propose | On complete call commitment, reading → checking | Proposed edit matches the file revision and client approval policy. |
 | Matching declined write | denied | After response finishes, checking → refused | No write receipt, content unchanged. |
 | Matching successful write, streaming requested | interrupt | At reservation, checking → interrupted | Observe the receipt independently. Deliver one text event and interrupt before success. |
-| New explicit verification message | resume | After response finishes, interrupted → done | Exactly one accepted write, correct final bytes and no second edit request. |
+| New explicit verification message | resume | After independent owner verification, interrupted → done | Exactly one accepted write, correct final bytes and no second edit request. |
 
 A different read result, a tool result belonging to another conversation or an unexpected retry is a strict miss. A replay of the identical request with a known receipt may return a stored disposition. Without a trusted operation ID, treat it as a new attempt and surface the ambiguity. Never deduplicate two legitimate calls solely because their text matches.
 

@@ -14,15 +14,18 @@ use serde_json::{Value, json};
 use std::collections::HashMap;
 
 pub(super) struct Active {
-    scenario: Option<Scenario>,
+    scenario: Option<std::sync::Arc<Scenario>>,
     positions: HashMap<u64, Position>,
 }
 impl Active {
     pub fn new(scenario: Option<Scenario>) -> Self {
         Self {
-            scenario,
+            scenario: scenario.map(std::sync::Arc::new),
             positions: HashMap::new(),
         }
+    }
+    pub fn source(&self) -> Option<std::sync::Arc<Scenario>> {
+        self.scenario.clone()
     }
     pub fn status(&self) -> Value {
         self.scenario
@@ -91,6 +94,11 @@ pub fn choose_for(
     if consume {
         let keys = state.keys.lock().unwrap();
         active.positions.retain(|id, _| keys.is_live(*id));
+    }
+    if let Some(source) = active.source()
+        && let Some(d) = super::sessions::select(state, source, provider, turn, grant, consume)
+    {
+        return Some(d);
     }
     active.select(provider, turn, grant, consume)
 }

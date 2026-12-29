@@ -44,9 +44,12 @@ pub(super) async fn dispatch(
     channel: Channel,
     host: String,
 ) -> std::io::Result<Reply> {
-    let (parts, body) = request.into_parts();
+    let (mut parts, body) = request.into_parts();
+    let lease = super::sessions::Lease::default();
+    parts.extensions.insert(lease.clone());
     state.metrics.accepted.fetch_add(1, Ordering::Relaxed);
     let response = handle(&parts, body, &state, channel, &host).await;
+    let response = lease.wrap(response).await;
     if matches!(response.status().as_u16(), 401 | 403) {
         state.metrics.denied.fetch_add(1, Ordering::Relaxed);
     }
@@ -217,6 +220,31 @@ async fn handle(
             .filter(|s| super::catalog::valid_name(s))
             .map(str::to_owned)
     };
+    for name in [
+        "x-mock-run",
+        "x-mock-actor",
+        "x-mock-operation",
+        "x-mock-version",
+    ] {
+        if parts.headers.get_all(name).iter().count() > 1
+            || parts.headers.contains_key(name)
+                && hint(name).is_none_or(|v| !mock_core::session::name(&v))
+        {
+            return reject(400, "invalid_identity");
+        }
+    }
+    grant.lease = parts
+        .extensions
+        .get::<super::sessions::Lease>()
+        .cloned()
+        .unwrap_or_default();
+    grant.operation = hint("x-mock-operation");
+    grant.expected = match hint("x-mock-version").map(|s| s.parse::<u64>()).transpose() {
+        Ok(v) => v,
+        Err(_) => return reject(400, "invalid_version"),
+    };
+    grant.hints.actor = hint("x-mock-actor");
+    grant.hints.run = hint("x-mock-run");
     grant.cancel = parts.extensions.get::<Arc<tokio::sync::Notify>>().cloned();
     grant.hints.language = hint("x-mock-language");
     grant.hints.client = hint("x-mock-client");
@@ -308,6 +336,8 @@ fn control(parts: &Parts, body: &[u8], state: &State) -> Reply {
             };
             state.generators.lock().unwrap().command(op.id, &op.command)
         }
+        ("GET", "/control/v1/sessions") => json_reply(200, state.sessions.lock().unwrap().list()),
+        ("POST", "/control/v1/sessions") => super::sessions::command(state, body),
         ("GET", "/control/v1/scenario") => json_reply(200, state.scenario.lock().unwrap().status()),
         ("POST", "/control/v1/scenario") => super::scenario::replace(body, state),
         ("POST", "/control/v1/inspect/synthetic") => super::inspect::synthetic(body, state),
@@ -408,6 +438,7 @@ fn control(parts: &Parts, body: &[u8], state: &State) -> Reply {
                 state.google.lock().unwrap().revoke(id);
                 state.reasoning.lock().unwrap().revoke(id);
                 state.tools.lock().unwrap().revoke(id);
+                state.sessions.lock().unwrap().revoke(id);
                 json_reply(200, json!({"revoked":id}))
             } else {
                 error(404, "unknown_key")

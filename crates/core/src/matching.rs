@@ -14,6 +14,12 @@ const LIMIT: Diagnostic = Diagnostic("evaluation_limit");
 
 #[derive(Debug, Default, Clone)]
 pub struct Hints {
+    pub run: Option<String>,
+    pub actor: Option<String>,
+    pub state: Option<String>,
+    pub vars: Value,
+    pub turn: u32,
+    pub last_rule: Option<String>,
     pub account: Option<String>,
     pub language: Option<String>,
     pub route: Option<String>,
@@ -48,17 +54,28 @@ impl Context {
             "message_count":turn.messages.len(),"stream":turn.stream,
             "tools":{"names":turn.tools,"schemas":turn.tool_schemas},
             "max_output":turn.max_output,"native":turn.native});
+        root["vars"] = hints.vars.clone();
+        root["turn"] = hints.turn.into();
         if let Some(text) = turn.last_user_text() {
             root["last_user"] = json!({"text":text})
         }
         if let Some(status) = turn.result_status() {
-            root["result"] = json!({"status":status})
+            root["result"] = json!({"status":status});
+            if let Some(m) = turn.messages.last()
+                && let [Part::Text(t)] = m.parts.as_slice()
+            {
+                root["result"]["text"] = t.clone().into();
+            }
         }
         if let Some(temp) = turn.temperature {
             root["temperature"] = temp.into()
         }
         for (k, v) in [
             ("account", &hints.account),
+            ("state", &hints.state),
+            ("last_rule", &hints.last_rule),
+            ("actor", &hints.actor),
+            ("run", &hints.run),
             ("language", &hints.language),
             ("route", &hints.route),
         ] {
@@ -169,7 +186,8 @@ fn path(s: &str) -> Result<Vec<Segment>> {
     }
     match s.split(['.', '[']).next().unwrap_or("") {
         "provider" | "model" | "messages" | "message_count" | "stream" | "tools" | "max_output"
-        | "last_user" | "result" | "temperature" | "account" | "language" | "route" => {}
+        | "state" | "turn" | "vars" | "last_rule" | "actor" | "run" | "last_user" | "result"
+        | "temperature" | "account" | "language" | "route" => {}
         "headers" if s == "headers.x-mock-client" => {}
         "native" if segments.len() >= 2 && !s.starts_with("native.headers") => {}
         _ => return Err(Diagnostic("unsupported_selector")),

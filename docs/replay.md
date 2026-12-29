@@ -4,7 +4,7 @@
 
 ## Run a turn
 
-Prepare the [reference Rust toolchain](../checks/rustc.version) including Cargo, rustfmt and Clippy. Use an existing approved package cache or run `cargo fetch --locked` during an authorized dependency preparation step. The commands below resolve offline from the workspace root. No model account or local daemon is required.
+Prepare the [reference Rust toolchain](../checks/rustc.version) including Cargo, rustfmt and Clippy. For a server build provide the SQLite development library and pkg-config. Use an existing approved package cache or run `cargo fetch --locked` during an authorized dependency preparation step. The commands below resolve offline from the workspace root. No model account or local daemon is required.
 
 ```sh
 cargo build --locked --offline --release

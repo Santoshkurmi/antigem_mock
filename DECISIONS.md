@@ -44,6 +44,8 @@
 
 **M15A · 29 December 2026.** Use bounded Rust iterators for large replies, independent payload and HTTP counters and a pinned whitespace tokenizer for exact synthetic counts. Add sha2 for streaming artifact digests. Raise the requested data send buffer from 32 KiB to 128 KiB after testing the 64 KiB chunk workload. Preserve the normal deadline and expose a separate operator timeout. [Runner instructions](docs/generators.md) and [measurements](evidence.md#run-m15a).
 
+**M16 · 29 December 2026.** Use one in-flight reservation per key, run and actor for stateful scenarios. Persist opted-in session data with system SQLite via rusqlite and an exclusive private file lock. Old grants never reattach automatically. The independent observer owns effect verification. [Recovery contract](docs/sessions.md#optional-recovery-file).
+
 ## Decisions still needed
 
 | When | Question | Evidence to gather |

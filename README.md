@@ -52,6 +52,8 @@ Send a synthetic Chat Completions body to [the local inspector](docs/inspection.
 
 [Generate structured responses](docs/output.md) or inject a schema violation, refusal or partial object. See the [tested feature matrix](research/compatibility.md) for exact SDK coverage.
 
+[Run a stateful conversation](docs/sessions.md) with scoped keys, named states, versioned reservations, forkable checkpoints and optional private recovery.
+
 ## Try the offline replay
 
 With the [toolchain and dependency cache](docs/replay.md) prepared, run the synthetic example from this directory.

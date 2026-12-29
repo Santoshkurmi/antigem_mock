@@ -33,6 +33,7 @@ impl Call {
 }
 
 struct Pending {
+    run: Option<String>,
     key: u64,
     route: &'static str,
     model: String,
@@ -82,6 +83,7 @@ impl Book {
             .iter()
             .position(|g| {
                 g.key == req.grant.id
+                    && g.run == req.grant.lease.tag()
                     && g.model == turn.model
                     && g.route == req.route
                     && g.refs.iter().any(|(id, _)| received.contains(id.as_str()))
@@ -273,6 +275,7 @@ impl Request<'_> {
             .collect::<BTreeSet<_>>();
         let group = book.groups.iter().find(|g| {
             g.key == self.grant.id
+                && g.run == self.grant.lease.tag()
                 && g.model == turn.model
                 && g.route == self.route
                 && g.refs.iter().any(|(id, _)| ids.contains(id.as_str()))
@@ -295,6 +298,7 @@ impl Request<'_> {
         let keys = self.state.keys.clone();
         let book = self.state.tools.clone();
         let pending = Pending {
+            run: self.grant.lease.tag(),
             key: self.grant.id,
             route: self.route,
             model: turn.model.clone(),
