@@ -9,13 +9,14 @@
 | ID | Scope | Consequence |
 | --- | --- | --- |
 | D01 | Independent repository in `antigem_mock` | Develop separately. A user can test an unrelated application without installing AntiGem Agent. |
-| D02 | Plan the full simulator before implementing it | Cover native provider formats, deep customization, user-controlled streams, tools, files, agents and testing. This request ends with planning. |
-| D03 | Local phase commits after completion and testing | One phase per commit with a documented handoff. Continue to the next phase during an authorized implementation run. The owner manages pushes. |
+| D02 | Plan the full simulator before implementing it | Cover native provider formats, deep customization, user-controlled streams, tools, files, agents and testing. The planning baseline is complete. The owner has now requested implementation. |
+| D03 | Commit and push after completion and testing | One phase per commit with a documented handoff. Continue to the next phase during an authorized implementation run. On 29 December the owner requested a verified push after each completed phase. This supersedes the original local-only instruction here. |
 | D04 | SolidJS and TypeScript throughout the frontend. Never use React. | Includes the first inspector, dashboard, graph and timeline editors, widgets and previews. Use Solid-native or framework-independent libraries. Exclude React runtimes, wrappers, compatibility layers and embedded components. |
+| D05 | MIT for original project material, selected 29 December 2026 | [License](LICENSE) and separate [Models.dev attribution](research/models-dev-LICENSE.txt). Review new third-party obligations independently. |
 
-## Working design for review
+## M00 design freeze
 
-These are recommendations. M00 records which to adopt, which to change and how to validate the rest. The working name is **AntiGem API Mock**. Candidate executable name `antigem-mock`.
+29 December 2026 · Adopt R01–R09 for the [Linux preview](research/first-target.md) following the [reuse comparison](research/prior-art.md#selection). The project is **AntiGem API Mock** and the executable is `antigem-mock`. This is a local naming decision, without a public registry reservation. D04 and D05 are binding. New evidence can reopen an engineering choice without changing the owner requirements.
 
 | ID | Proposed default | Reason and review trigger |
 | --- | --- | --- |
@@ -29,13 +30,12 @@ These are recommendations. M00 records which to adopt, which to change and how t
 | R08 | Independent protocol fixtures and pinned SDK consumers | Avoid sharing client parser assumptions with the simulated provider. Refresh evidence when an SDK, route, capability or codec changes. |
 | R09 | Single-user desktop first, headless CI at the same time | Start with Linux x86_64 as a candidate reference target, add Windows, macOS, ARM64 and a container according to measured support. |
 
+**Dependency policy.** Approve Rust standard library, Serde, serde_json, yaml-rust2, Tokio, Axum, HTTP utilities and platform entropy for the first path. Use test-only helpers for temporary storage and independent validation. Pin exact resolved dependencies and review notices before adding them. The headless binary requires no JavaScript runtime. SolidJS, TypeScript, pnpm and Vite are the first UI selection. Recheck bundle, graph libraries, licensing and keyboard behavior at M06 and M21. No external simulator is linked or copied. Keep model metadata attribution separate from the [original MIT grant](LICENSE).
+
 ## Decisions still needed
 
 | When | Question | Evidence to gather |
 | --- | --- | --- |
-| M00 | Original project license, intended use by third parties and release name | Owner selection, naming conflicts, dependency and data notices, separation of third-party material. No project license selected in this plan. |
-| M00 | Which versioned client/provider pairs define the first gate? | Confirm SDK base URL overrides, mock-key behavior, tool streams and the initial offline build matrix. |
-| M00 | Build independently, wrap an existing component, or depend on a library? | Compare the same [acceptance cases](research/prior-art.md#evaluation) across candidates. Record cost, maintenance, license review and offline controls. |
 | M01 | Minimum toolchain and feature split | Locked offline builds and minimal dependency report. Establish numeric resource budgets on a named host. |
 | M14–M15 | Expression and templating engine | Limit CPU, allocations, output size, deep objects and evaluation scope. Reject ambiguous semantics. |
 | M21 | Local dashboard origin and control authentication | Browser threat review, browser matrix and offline asset proof. |

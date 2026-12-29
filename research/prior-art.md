@@ -33,3 +33,21 @@ Compare an existing server as a separate test tool, a suitable library behind an
 7. Simulate an approved edit with lost acknowledgment. Collect evidence independent of the response. Compare record-only and virtual-tool approaches.
 
 **Decision rule.** First eliminate options that cannot meet required isolation, licensing, independent operation, SolidJS/TypeScript or fidelity constraints. For the rest, compare observed coverage, diagnostic quality, complexity of the missing features, maintenance responsibility and cost of version drift. Reuse components where their boundaries fit. Preserve native payloads, the scenario authoring contract and independent acceptance fixtures regardless of engine choice.
+
+## Selection
+
+**M00 · 29 December 2026.** Use an independent Rust engine. The following comparison applies the seven cases above to the [pinned sources](references.tsv). It is a design review, with no performance or runtime pass claimed. The three strongest alternatives cover different parts of the workflow. “Open” means the reviewed material did not establish the complete requirement.
+
+| Case | LLMposter as Rust library | AIMock as separate server | mock-llm as test dependency | Independent implementation gate |
+| --- | --- | --- | --- | --- |
+| 1 · Key-scoped discovery | Bearer and OpenAI catalog documented. Native key views open | Native catalogs and header policies documented. Per-identity filtering open | Native models documented. Per-key revocation open | M03 tests identity changes on every page |
+| 2 · Split tool events | Four dialects, frame delays and tools. Exact mixed fault sequence open | Multi-format replies and tool rounds. Precise byte splits open | Explicit chunks and SDK tests. Independent raw oracle still needed | M10–M13 check byte and event layers |
+| 3 · Throttle and disconnect | Faults documented. Recording would need removal from build | Rate limits and disconnect injection. Upstream paths need isolation review | Scripted retries and error assertions. Need independent egress observer | M19 checks pre/post-header outcomes |
+| 4 · Actor-dependent random replay | State and seeded faults rely on request order | Context and turn matching. Cross-actor schedule replay open | Scenario routing. Actor schedule replay open | M17–M18 save actual actor decisions |
+| 5 · Giant reply under backpressure | Frame settings documented. Memory bound open | Large generated reply and restart bound open | Exact chunks documented. Bounded lazy generator open | M15A and M45A measure full output |
+| 6 · Live manual takeover | Fixture reload. Edit pending events and secure export open | Recording. Human claim lifecycle open | Playground. Live claim ownership open | M23–M27 enforce a single claim and review export |
+| 7 · Independent effects | Multi-turn call mocks. Durable write observation open | MCP fakes and tool tapes. Filesystem reconciliation open | Tool trajectory checks. File postimage proof open | M28–M35 compare external observations |
+
+The other pinned projects are references for individual mechanisms in the table above. VidaiMock provides timing and injected failures, the two llmock variants cover HTTP peers, mockllm covers inventory and the dashboard project covers interaction. AgentTwin and Understudy inform independent world effects and simulated users. WireMock, Toxiproxy and Pact inform conditions, transport faults and consumer contracts. None supplies evidence of the full seven-case workflow in the reviewed material.
+
+The independent option costs more initial implementation and ongoing adapter maintenance. A library would still require ownership of scheduling, effect evidence and resource bounds. A separate service would add another process, identity boundary and deployment runtime. Adopt the fixture concepts, use primary API contracts for the actual wire format and keep upstream projects out of the dependency graph. Do not import code or recordings. Reopen this decision if a component passes the missing gates, fits the approved licensing and can run without outbound behavior.

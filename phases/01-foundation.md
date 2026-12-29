@@ -10,11 +10,11 @@
 
 After [planning handoff](../progress.md). Set the first release boundary. The [source index](../research/providers.md) is the starting queue.
 
-- [ ] **M00.1** Assign all provider IDs and operations a disposition, source, evidence gap and owner phase. Audit each in-scope endpoint and version against primary references, SDK behavior, schemas, example success and failure, auth, pagination, transport and continuation. Document unresolved routes explicitly.
-- [ ] **M00.2** Compare [existing simulators](../research/prior-art.md#evaluation) using the same test cases. Decide build versus reuse, approved dependencies, third-party notices, name and project license with the owner. Preserve the provenance of any adopted data.
-- [ ] **M00.3** Freeze the first client, OS, provider API version and exclusions. Resolve R01–R09 or assign a dated experiment and decision point. Draw trust boundaries for clients, fixture authors, dashboard and execution helpers. Review the first transcript and failure oracle.
-- [ ] **M00.T** Reconcile inventory counts and route owners, verify primary links and pin sources, review a valid turn, a refused key, an interrupted tool call and an unapproved effect by hand. Check the plan against all owner requirements. No runtime pass is implied.
-- [ ] **M00.E** Record a signed-off scope, licensing decision, research comparison and measurable exit criteria in the decision and evidence registers. Revert an unproven adoption to an open candidate.
+- [x] **M00.1** Assign all provider IDs and operations a disposition, source, evidence gap and owner phase. Audit each in-scope endpoint and version against primary references, SDK behavior, schemas, example success and failure, auth, pagination, transport and continuation. Document unresolved routes explicitly.
+- [x] **M00.2** Compare [existing simulators](../research/prior-art.md#evaluation) using the same test cases. Decide build versus reuse, approved dependencies, third-party notices, name and project license with the owner. Preserve the provenance of any adopted data.
+- [x] **M00.3** Freeze the first client, OS, provider API version and exclusions. Resolve R01–R09 or assign a dated experiment and decision point. Draw trust boundaries for clients, fixture authors, dashboard and execution helpers. Review the first transcript and failure oracle.
+- [x] **M00.T** Reconcile inventory counts and route owners, verify primary links and pin sources, review a valid turn, a refused key, an interrupted tool call and an unapproved effect by hand. Check the plan against all owner requirements. No runtime pass is implied.
+- [x] **M00.E** Record a signed-off scope, licensing decision, research comparison and measurable exit criteria in the decision and evidence registers. Revert an unproven adoption to an open candidate.
 
 <a id="m01"></a>
 

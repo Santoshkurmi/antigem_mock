@@ -58,4 +58,4 @@ Both are design examples. [The workload plan](docs/long-runs.md) defines how to 
 - Keep native behavior visible. A provider preset, an SDK passing a local test and a live provider accepting a request are separate claims.
 - Preserve user control. Human decisions, probability draws, fault locations and state changes belong in a reproducible run. Private traffic stays out of public examples.
 
-The name, command spelling and schemas are working proposals. The frontend stack is settled in [D04](DECISIONS.md#owner-direction). Project licensing and release terms are open in [M00](phases/01-foundation.md#m00). The imported metadata has its own [source notice](research/models-dev-LICENSE.txt).
+Original material is under the [MIT license](LICENSE). The frontend stack is settled in [D04](DECISIONS.md#owner-direction). The imported metadata has its own [source notice](research/models-dev-LICENSE.txt).

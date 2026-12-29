@@ -25,7 +25,7 @@ Start with an isolated client that can list two synthetic models, request one re
 
 - Follow the order below, including lettered phases. The “After” links define delivery order. Some later integrations are optional in a user's build. Their scoped tests still apply when completing their phase.
 - Open an ID for the authoritative checkboxes. IDs ending in `.1` through `.3` describe work, `.T` covers required checks and `.E` is the exit review and recovery decision. [Common verification](docs/verification.md) applies in addition to the phase tests.
-- A preview is an internal demonstration. It grants no permission to publish. A support claim needs evidence for the named feature, client, version and target. Continue with the next phase only after the prior local phase commit succeeds and implementation is in scope.
+- A preview is an internal demonstration. It grants no permission to publish. A support claim needs evidence for the named feature, client, version and target. Continue with the next phase only after the prior phase commit and push succeed and implementation is in scope.
 - Current status lives in [progress.md](progress.md). An open design question belongs in [DECISIONS.md](DECISIONS.md). Retain prior test records and append fresh evidence when a phase reopens.
 
 ## Milestones at a glance

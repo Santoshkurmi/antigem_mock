@@ -4,15 +4,15 @@
 
 ## Resume here
 
-**29 December 2026 · Planning baseline · Implementation has not started.** Start with [M00.1](phases/01-foundation.md#m00) when implementation work is requested. Audit the [research queue](research/providers.tsv), beginning with the native discovery and first Chat Completions contracts. Confirm the license and first target during M00. Existing documents and example data are design inputs.
+**29 December 2026 · M00 accepted.** Next is [M01](phases/01-foundation.md#m01). Create the locked Rust workspace, schemas and isolated test harness. See [the latest evidence](evidence.md#run-m00).
 
 | Measure | Completed | Total |
 | --- | ---: | ---: |
-| Accepted phases | 0 | 53 |
-| Numbered work items | 0 | 159 |
-| Phase test gates | 0 | 53 |
-| Exit reviews | 0 | 53 |
-| Implemented or SDK-verified provider profiles | 0 | Scope pending M00 |
+| Accepted phases | 1 | 53 |
+| Numbered work items | 3 | 159 |
+| Phase test gates | 1 | 53 |
+| Exit reviews | 1 | 53 |
+| Implemented or SDK-verified provider profiles | 0 | 3 in first preview |
 
 ## Phase ledger
 
@@ -20,7 +20,7 @@ Each milestone links to the authoritative checkboxes. Counts refer to accepted p
 
 | Milestone | Ordered phases | Accepted | State |
 | --- | --- | --- | --- |
-| [1 · Foundation](phases/01-foundation.md) | M00, M01, M02, M03, M04, M05, M06 | 0/7 | Planned |
+| [1 · Foundation](phases/01-foundation.md) | M00, M01, M02, M03, M04, M05, M06 | 1/7 | Active |
 | [2 · Provider fidelity](phases/02-providers.md) | M07, M08, M09, M10, M11, M12, M13 | 0/7 | Planned |
 | [3 · Programmable behavior](phases/03-behavior.md) | M14, M15, M15A, M16, M17, M18, M18A, M19, M20 | 0/9 | Planned |
 | [4 · Interactive studio](phases/04-studio.md) | M21, M22, M23, M24, M25, M26, M27 | 0/7 | Planned |
@@ -31,6 +31,14 @@ Each milestone links to the authoritative checkboxes. Counts refer to accepted p
 The three lettered phases each have the same weight as a numbered phase. Count one phase only after its numbered work, required checks, exit review, evidence update and local commit succeed. Keep commit pending visible if a local commit fails. Use Git history to recover the final hash. Keep the test and exit columns separate from work counts.
 
 ## Handoff history
+
+### 2026-12-29 · M00 · Freeze MIT scope and audit native provider contracts
+
+- **Completed** — M00.1–M00.3, M00.T and M00.E. Reviewed the first seven operations, three SDK source trees and 13 comparison projects. Selected independent Rust, scoped test identities, SolidJS/TypeScript and MIT. See [the contract](research/first-target.md) and [decisions](DECISIONS.md). 1/53 accepted, 3/159 work items.
+- **Checks and limits** — [RUN-M00](evidence.md#run-m00). Design evidence only. No SDK, vendor endpoint or competing simulator was executed. Source snapshots may change. No release or real model access.
+- **Recovery** — Pin the audited sources and reopen the affected decision if a contract diverges.
+- **Commit subject** — `M00: Freeze MIT scope and audit native provider contracts`. Verify the pushed commit from Git history.
+- **Next** — M01. Create the locked Rust workspace, schemas and isolated test harness.
 
 ### 2026-12-29 · PLAN · Design and phase baseline
 

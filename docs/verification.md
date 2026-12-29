@@ -10,7 +10,7 @@ These are requirements for future work. No test command or executable is availab
 2. Add a normal case, a denial or malformed case, cancellation or interruption and a lost-reply case where an effect or state change is possible. Include a deliberately wrong expectation to prove that the test detects failure.
 3. Run the phase's `.T` cases, common groups below and the cumulative offline regressions through that phase. Keep fast, full, heavy and optional external checks distinguishable. Repeat affected heavy workloads when a change touches their data, scheduling, capture, storage or transport paths. M00 has a design review instead of executable checks. A check for a later capability becomes mandatory when that capability is introduced.
 4. Record the final input revision or digest, fixtures, exact commands, client and host, seed, actual work, outcomes, limitations and recovery. Count blocked, unsupported and unobserved separately. No silent skip, removed test or inferred pass. A mandatory failure keeps the phase open.
-5. Complete `.E` only after reviewing scope, failure modes, repeatability, documentation, unsupported behavior, recovery and updated evidence. Update the existing checkboxes and totals. Make one local commit with the tested phase and handoff. Stop at the requested boundary.
+5. Complete `.E` only after reviewing scope, failure modes, repeatability, documentation, unsupported behavior, recovery and updated evidence. Update the existing checkboxes and totals. Commit the tested phase and handoff together. Push the phase and verify the remote tip. Stop at the requested boundary.
 
 ## Common groups
 

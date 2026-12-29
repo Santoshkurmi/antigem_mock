@@ -4,6 +4,18 @@
 
 This ledger separates planning checks from executed software tests. Retain failed or superseded records and link the replacement. Never put credentials, local user paths or private transcripts here.
 
+<a id="run-m00"></a>
+
+## RUN-M00 · 2026-12-29 · Freeze MIT scope and audit native provider contracts
+
+**Accepted** — Reviewed the first seven operations, three SDK source trees and 13 comparison projects. Selected independent Rust, scoped test identities, SolidJS/TypeScript and MIT. See [the contract](research/first-target.md) and [decisions](DECISIONS.md).
+
+All 41 documentation inputs returned HTTP 200. Verified their downloaded bytes against recorded SHA-256 and the 16 source revisions against the reviewed repositories. Ran `python3 -B checks/review.py` with and without a private source-cache directory. Checked the 338 IDs, 762 provider/route pairs, 29 labels, 57 pins, ledger and local links. A deliberately changed route count must fail. Reviewed a successful turn, rejected key, interrupted tool proposal and denied effect by hand. Reviewed D01–D05 against the phase order and controls. `git diff --cached --check` passed.
+
+**Limits** — Design evidence only. No SDK, vendor endpoint or competing simulator was executed. Source snapshots may change. No release or real model access.
+
+**Recovery** — Pin the audited sources and reopen the affected decision if a contract diverges.
+
 <a id="plan-001"></a>
 
 ## PLAN-001 · 2026-12-29 · Planning baseline

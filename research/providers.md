@@ -2,11 +2,11 @@
 
 [Roadmap](../ROADMAP.md) · [Provider queue](providers.tsv) · [Existing simulators](prior-art.md) · [Evidence rules](../docs/verification.md)
 
-**Planning snapshot · 29 December 2026.** The inventory provides a research queue. No profile, version, operation or SDK has passed a simulator test. Source links below are starting points for version pinning. The full endpoint audit is a task for [M00](../phases/01-foundation.md#m00), including explicit deferrals.
+**M00 research baseline · 29 December 2026.** [First target contracts](first-target.md) · [Source pins](references.tsv). The seven endpoints in the first developer preview are scoped separately from future adapter work. No SDK or profile has passed a simulator test at this stage.
 
 ## Provenance and interpretation
 
-The [TSV](providers.tsv) contains ID, source membership, v2 chat record count, v2 route labels, review status and evidence. It was projected from the metadata in AntiGem Agent's `providers/catalog/index.tsv` at revision `33de5f3dfe4a1acd7c17d97473b29225c8cf7d4e`. Its December 27 inventory recorded these two inputs. Preserve the [Models.dev notice](models-dev-LICENSE.txt). No provider SDK, plugin code, client secrets or live endpoint grants are included.
+The [TSV](providers.tsv) contains ID, source membership, v2 chat record count, v2 route labels, review disposition, evidence, provider owner phase and outstanding gap. It was projected from the metadata in AntiGem Agent's `providers/catalog/index.tsv` at revision `33de5f3dfe4a1acd7c17d97473b29225c8cf7d4e`. Its December 27 inventory recorded these two inputs. Preserve the [Models.dev notice](models-dev-LICENSE.txt). No provider SDK, plugin code, client secrets or live endpoint grants are included.
 
 | Source | IDs | Model records | Reported source SHA-256 |
 | --- | ---: | ---: | --- |
@@ -16,6 +16,12 @@ The [TSV](providers.tsv) contains ID, source membership, v2 chat record count, v
 There are 328 common IDs, two v1-only identifiers requiring alias review and eight v2-only IDs. A dash denotes a missing v2 record. The union is 338 identifiers, not a count of companies. The same model can appear under multiple accounts, vendors and operations. A provider's route list is a union across its models. Do not assign every listed route to every model.
 
 The source ledger reported 10,328 of 10,508 v2 chat records named at least one foundation format. Of the remaining 180, 162 listed only Converse. This prioritizes the first four and Bedrock. That model-level overlap cannot be recomputed from the provider-level TSV. Recheck the original model data before refreshing those counts. Preserve old revisions, deduplicate by declared identity, compare licensing and route changes, review the diff and support rollback. Never refresh online during a test.
+
+## Routing the queue
+
+M03 owns initial discovery for openai, anthropic and google. Two v1-only entries require alias review and two subscription identities are excluded from emulation. The remaining 331 are deferred with specific follow-up owners. Each provider/label pair inherits its provider source and disposition from the TSV plus its operation owner, primary source lead and critical case from the matrix below. M06 covers only OpenAI Chat Completions on the openai profile. Every other pair remains deferred until its adapter **and** provider review. The absence of a label is not evidence that a vendor lacks an operation.
+
+For the 29 route entries the pin is named `route-<label>` in the reference ledger. A reachable source does not settle an ambiguous mapping. In particular, native Workers AI, Vertex predict, System One, live transports and decision endpoints require route-specific review. Check SDK method, version, transport and returned fields before promotion. Keep subscription services excluded unless a separately reviewed authorized contract exists.
 
 ## Operation matrix
 
