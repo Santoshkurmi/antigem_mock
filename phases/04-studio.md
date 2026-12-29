@@ -34,11 +34,11 @@ After [M21](../phases/04-studio.md#m21). Let users create a working profile with
 
 After [M22](../phases/04-studio.md#m22). Allow a person to act as the provider on selected requests.
 
-- [ ] **M23.1** Implement automatic, manual and hybrid queues. Show safe request context, scoped ownership, claim lease, countdown, one-time resolution token and client cancellation. Offer hold, accept suggestion, decline, edit, timeout and release.
-- [ ] **M23.2** Compose text, JSON, synthetic thinking, usage, calls from offered schemas, arbitrary native fields and faults. Preview exact events, send a chunk, play, pause or end. Show which edits still affect unsent output.
-- [ ] **M23.3** Convert manual decisions into replay actions or parameterized rules after review and redaction. Make manual timeouts explicit in unattended runs. Keep all human choices attributable without recording personal identifiers.
-- [ ] **M23.T** Test two operators racing, stale claim, browser reload, client timeout, partial stream editing, bad tool argument, hybrid miss, unanswered CI request and recording followed by offline replay.
-- [ ] **M23.E** Verify one final disposition and no silent auto-resolve on operator loss. Allow return to automatic rules at the next eligible request.
+- [x] **M23.1** Implement automatic, manual and hybrid queues. Show safe request context, scoped ownership, claim lease, countdown, one-time resolution token and client cancellation. Offer hold, accept suggestion, decline, edit, timeout and release.
+- [x] **M23.2** Compose text, JSON, synthetic thinking, usage, calls from offered schemas, arbitrary native fields and faults. Preview exact events, send a chunk, play, pause or end. Show which edits still affect unsent output.
+- [x] **M23.3** Convert manual decisions into replay actions or parameterized rules after review and redaction. Make manual timeouts explicit in unattended runs. Keep all human choices attributable without recording personal identifiers.
+- [x] **M23.T** Test two operators racing, stale claim, browser reload, client timeout, partial stream editing, bad tool argument, hybrid miss, unanswered CI request and recording followed by offline replay.
+- [x] **M23.E** Verify one final disposition and no silent auto-resolve on operator loss. Allow return to automatic rules at the next eligible request.
 
 <a id="m24"></a>
 

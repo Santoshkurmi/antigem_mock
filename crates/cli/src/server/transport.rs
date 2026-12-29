@@ -265,7 +265,7 @@ impl Body for Scheduled {
                 }
                 Action::Close => {
                     if let Some(commit) = this.commit.take() {
-                        commit()
+                        this.trace.commit(commit)
                     }
                     this.trace.mark(this.outcome);
                     this.done = true;

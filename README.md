@@ -36,6 +36,10 @@ Read the printed local addresses and follow the [server guide](docs/server.md) t
 
 [Gemini](docs/gemini.md) supports GenerateContent, countTokens, multiple candidates, blocked prompts, cache fixtures and typed Interactions.
 
+### Answer a client yourself
+
+Open [Manual queue](docs/manual.md) to intercept a request, choose a suggested response or compose your own. Preview exact events, step through the stream and edit unsent text. A reviewed reply can become a rule or an offline reproduction.
+
 ### Write a custom response
 
 [Validate and explain a rule](docs/rules.md) or start the server with `--scenario examples/retry.yaml`. That sequence returns a rate limit, then structured data. The diagnostic endpoints can preview a choice or advance it once.

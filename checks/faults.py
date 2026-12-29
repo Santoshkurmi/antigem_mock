@@ -168,6 +168,10 @@ def commit_loss(s):
 
 
 def slow_tools(s):
+    # Fix the provider clock inside the argument wait. The independent
+    # client's read deadline stays on wall time even if the host is preempted.
+    clock="/control/v1/clock"
+    call(s.control,clock,s.owner,"POST",{"id":"freeze","expected":0,"op":"pause"})
     activate(s,"stall_arguments",delay_ms=1500)
     body={"model":"demo-b","messages":[{"role":"user","content":"Notes"}],"tools":[tools.tool],"stream":True}
     conn=connect(s,body,timeout=.5)
@@ -175,6 +179,10 @@ def slow_tools(s):
     try:
         r=conn.getresponse()
         assert r.status==200
+        first=r.readline()
+        assert first.startswith(b"data: ")
+        read.append(first)
+        call(s.control,clock,s.owner,"POST",{"id":"begin","expected":1,"op":"advance","ms":120})
         try:
             while part:=r.readline():read.append(part)
         except TimeoutError:pass
@@ -188,7 +196,8 @@ def slow_tools(s):
         records=call(s.control,"/control/v1/requests",s.owner)["records"]
         if records[-1]["delivery"]=="canceled":break
         time.sleep(.03)
-    assert records[-1]["delivery"]=="canceled"
+    assert records[-1]["delivery"]=="canceled",(records[-1]["delivery"],records[-1].get("frames"))
+    call(s.control,clock,s.owner,"POST",{"id":"continue","expected":2,"op":"resume"})
     activate(s)
     result={"model":"demo-b","messages":[{"role":"tool","tool_call_id":c["id"],"content":"fake"} for c in calls]}
     ask(s,400,body=result)

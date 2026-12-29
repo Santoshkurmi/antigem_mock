@@ -251,6 +251,7 @@ async fn handle(
         && path != "/control/v1/faults"
         && path != "/control/v1/ledger"
         && path != "/control/v1/profiles/preview"
+        && path != "/control/v1/manual"
     {
         8192
     } else {
@@ -285,6 +286,9 @@ async fn handle(
         }
         if viewer.is_some() {
             return error(403, "read_only");
+        }
+        if path == "/control/v1/manual" && method == "POST" {
+            return super::manual::command(state, &bytes).await;
         }
         return control(parts, &bytes, state);
     }
@@ -418,6 +422,12 @@ async fn handle(
             Err(r) => return *r,
         }
     }
+    if let Some(p) = provider
+        && super::faults::enabled(parts)
+        && let Some(reply) = super::manual::offer(state, parts, &bytes, p, &mut grant).await
+    {
+        return reply;
+    }
     let reply = provider_reply(parts, bytes.clone(), provider, &grant, state);
     if state.observed.is_none()
         && let Some(id) = reply
@@ -438,7 +448,7 @@ async fn handle(
         None => reply,
     }
 }
-fn provider_reply(
+pub(super) fn provider_reply(
     parts: &Parts,
     bytes: Bytes,
     provider: Option<Provider>,
@@ -507,6 +517,7 @@ fn provider_reply(
 fn control(parts: &Parts, body: &[u8], state: &State) -> Reply {
     let path = parts.uri.path();
     match (parts.method.as_str(), path) {
+        ("GET", "/control/v1/manual") => json_reply(200, state.manual.lock().unwrap().status()),
         ("GET", "/control/v1/oauth") => json_reply(200, state.oauth.lock().unwrap().status()),
         ("POST", "/control/v1/oauth") => state.oauth.lock().unwrap().owner(state, body),
         ("POST", "/control/v1/profiles/preview") => super::profiles::preview(state, body),
@@ -557,7 +568,7 @@ fn control(parts: &Parts, body: &[u8], state: &State) -> Reply {
         ("GET", "/control/v1/capabilities") => json_reply(
             200,
             json!({"instance":state.id,"offline":true,"studio":cfg!(feature="studio"),"streaming":!state.no_stream,
-            "features":["live_metadata","mock_oauth","virtual_billing","faults","virtual_clock","test_keys","health","metrics","shutdown","model_discovery","catalog_revisions","request_inspection","scenario_rules","chat_completions","responses","openresponses","messages","generate_content","gemini_interactions"],"query_keys":state.allow_query}),
+            "features":["manual","live_metadata","mock_oauth","virtual_billing","faults","virtual_clock","test_keys","health","metrics","shutdown","model_discovery","catalog_revisions","request_inspection","scenario_rules","chat_completions","responses","openresponses","messages","generate_content","gemini_interactions"],"query_keys":state.allow_query}),
         ),
         ("GET", "/control/v1/catalog") => {
             json_reply(200, state.registry.lock().unwrap().current.export())

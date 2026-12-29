@@ -54,7 +54,7 @@ impl Book {
         self.groups.retain(|g| g.key != id);
         self.consumed.retain(|(key, _)| *key != id);
     }
-    fn accept(&mut self, req: &Request, turn: &Turn) -> Result<()> {
+    pub(super) fn accept(&mut self, req: &Request, turn: &Turn) -> Result<()> {
         let mut received = BTreeSet::new();
         for msg in turn
             .messages
@@ -104,6 +104,9 @@ impl Book {
             }) {
                 return Err(Error(400, "tool_name_mismatch"));
             }
+        }
+        if req.state.stage.is_some() {
+            return Ok(());
         }
         let g = self.groups.remove(i).expect("selected pending group");
         for (id, _) in g.refs {

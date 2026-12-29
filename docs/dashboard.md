@@ -15,6 +15,8 @@ The service checks host, origin and bearer permission on the control listener. T
 
 Use [Providers, Models and Test keys](profiles.md) to choose a client format, define model capabilities, preview discovery and configure account limits.
 
+To answer a waiting application, use the [manual response studio](manual.md).
+
 ## Read a request
 
 **Requests** follows the newest matching entry until you select a row. **Follow latest** restores that behavior. Search by endpoint, rule, request number, result or status. Chips restrict the list to streams or errors. Stream failures can carry HTTP 200 if the error occurred after headers. The error indicator includes those cases.

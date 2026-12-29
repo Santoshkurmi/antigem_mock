@@ -4,10 +4,11 @@ import {Icon, type Glyph} from "./icons"
 import {Empty, Stats, Badge} from "./requests"
 import {Models,Providers} from "./profiles"
 import {KeyEditor} from "./identities"
+import {Manual} from "./manual"
 
-export type Section="Overview"|"Requests"|"Projects"|"Sessions"|"Providers"|"Models"|"Test keys"|"Scenarios"|"Agents"|"Runs"|"Settings"
+export type Section="Manual queue"|"Overview"|"Requests"|"Projects"|"Sessions"|"Providers"|"Models"|"Test keys"|"Scenarios"|"Agents"|"Runs"|"Settings"
 export const navigation:[Section,Glyph][][]=[
-  [["Overview","overview"],["Requests","requests"],["Sessions","sessions"],["Runs","runs"]],
+  [["Overview","overview"],["Requests","requests"],["Manual queue","edit"],["Sessions","sessions"],["Runs","runs"]],
   [["Providers","providers"],["Models","models"],["Test keys","keys"],["Scenarios","scenarios"],["Agents","agents"]],
   [["Projects","project"],["Settings","settings"]]
 ]
@@ -182,6 +183,7 @@ function Project(p:Context&{page:Section}){
 export function Sections(p:Context&{page:Section}){
   return <div class="stack section-page"><div class="titlebar"><h1>{p.page}</h1></div>
     <Switch>
+      <Match when={p.page==="Manual queue"}><Manual {...p}/></Match>
       <Match when={p.page==="Overview"}><Overview {...p}/></Match>
       <Match when={p.page==="Settings"}><div class="two"><Privacy {...p}/><ClockControl {...p}/><Viewers {...p}/></div></Match>
       <Match when={p.page==="Sessions"||p.page==="Agents"}><Conversations {...p} agents={p.page==="Agents"}/></Match>

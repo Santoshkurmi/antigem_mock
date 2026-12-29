@@ -295,6 +295,45 @@ def campaign(s):
     print("SDK retry hints, two failures before success, retry budgets, no retry on refusal and Claude overload passed")
 
 
+def manual_delivery(s):
+    from manual import Desk
+    from concurrent.futures import ThreadPoolExecutor
+    import json
+    desk=Desk(s)
+    desk.mode(wait=9000,lease=6000)
+    key=s.keys["test"]
+    def resolve(work,draft):
+        with ThreadPoolExecutor(max_workers=1) as pool:
+            waiting=pool.submit(work)
+            desk.claim()
+            plan=desk.actor("preview",draft=draft)
+            assert plan["status"]==200
+            desk.actor("play")
+            result=waiting.result(6)
+            desk.ended("completed")
+            return result
+    with openai.OpenAI(api_key=key,base_url=s.data+"/openai/v1",max_retries=0,timeout=8) as client:
+        def send():
+            with client.chat.completions.create(model="demo-a",stream=True,messages=[{"role":"user","content":"Go"}]) as stream:
+                return "".join(chunk.choices[0].delta.content or "" for chunk in stream)
+        assert resolve(send,{"parts":["moon","light"]})=="moonlight"
+        def tool():
+            return client.chat.completions.create(model="demo-b",messages=[{"role":"user","content":"Go"}],
+                tools=[{"type":"function","function":{"name":"get_test","parameters":{"type":"object"}}}])
+        reply=resolve(tool,{"calls":[{"name":"get_test","arguments":{"item":41}}]})
+        assert json.loads(reply.choices[0].message.tool_calls[0].function.arguments)=={"item":41}
+    with anthropic.Anthropic(api_key=key,base_url=s.data+"/anthropic",max_retries=0,timeout=8) as client:
+        def message():
+            with client.messages.stream(model="demo-a",max_tokens=128,messages=[{"role":"user","content":"Go"}]) as channel:
+                return channel.get_final_message()
+        answer=resolve(message,{"thinking":"Synthetic check","parts":["Done"],"usage":[7,3]})
+        assert answer.content[0].type=="thinking" and answer.content[1].text=="Done"
+    with genai.Client(api_key=key,http_options={"base_url":s.data+"/gemini","api_version":"v1beta"}) as client:
+        def generate():return client.models.generate_content(model="demo-a",contents="Go").text
+        assert resolve(generate,{"parts":["Handmade"]})=="Handmade"
+    print("SDK manual delivery, streamed text, offered call, thinking block and Gemini response passed")
+
+
 if __name__ == "__main__":
     for package, pin in (("openai","3.76.1"), ("anthropic","2.25.0"), ("google-genai","3.12.0")):
         assert version(package) == pin
@@ -321,4 +360,7 @@ if __name__ == "__main__":
         peer.shutdown()
     with Server(str(Path(sys.argv[1]).resolve()),"--scenario",str(Path("examples/probability.yaml").resolve())) as peer:
         campaign(peer)
+        peer.shutdown()
+    with Server(str(Path(sys.argv[1]).resolve()),"--scenario",str(Path("examples/preview.yaml").resolve())) as peer:
+        manual_delivery(peer)
         peer.shutdown()

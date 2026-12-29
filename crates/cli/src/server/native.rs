@@ -114,6 +114,7 @@ impl Request<'_> {
             finish,
             usage,
             observation: Trace {
+                staged: self.state.stage.as_ref().map(|s| s.effects.clone()),
                 incident: self.grant.incident.clone(),
                 clock: self.state.clock.clone(),
                 id,
@@ -159,6 +160,7 @@ pub struct Answer {
 }
 
 pub struct Trace {
+    staged: Option<super::manual::Effects>,
     pub(super) incident: Option<Arc<super::faults::Incident>>,
     pub(super) clock: super::clock::Clock,
     pub id: u64,
@@ -174,6 +176,7 @@ pub struct Trace {
 impl Trace {
     pub fn new(id: u64, state: &State, start: Instant, schedule: Schedule) -> Self {
         Self {
+            staged: state.stage.as_ref().map(|s| s.effects.clone()),
             incident: None,
             clock: state.clock.clone(),
             id,
@@ -200,15 +203,22 @@ impl Trace {
         self.inspector.lock().unwrap().status(self.id, status);
         self.mark("rejected")
     }
+    pub(super) fn commit(&self, action: Commit) {
+        if let Some(s) = &self.staged {
+            s.lock().unwrap().push(action)
+        } else {
+            action()
+        }
+    }
     pub(super) fn mark(&mut self, status: &str) {
         if matches!(status, "completed" | "incomplete" | "requires_action") {
-            for action in self.hooks.drain(..) {
-                action()
+            for action in std::mem::take(&mut self.hooks) {
+                self.commit(action)
             }
         }
         if matches!(status, "completed" | "requires_action") {
-            for record in self.calls_pending.drain(..) {
-                record()
+            for record in std::mem::take(&mut self.calls_pending) {
+                self.commit(record)
             }
         }
         self.finished = true;
@@ -309,7 +319,7 @@ pub fn plain(mut trace: Trace, value: Value, outcome: &str, commit: Option<Commi
         .headers_mut()
         .insert("x-mock-request-id", trace.id.into());
     if let Some(commit) = commit {
-        commit()
+        trace.commit(commit)
     }
     trace.mark(outcome);
     reply

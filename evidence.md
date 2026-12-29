@@ -339,6 +339,18 @@ Linux x86_64. `bash checks/offline.sh` ran the locked Rust builds, D04 and all p
 
 **Recovery** — Review both sides of a stale draft, keep selected changes or reload the active catalog. Confirm rollback to restore the preceding snapshot. Reissue a missing secret with a new ID.
 
+<a id="run-m23"></a>
+
+## RUN-M23 · 2026-12-30 · Compose, claim, step and replay live provider replies
+
+**Accepted** — Added a [manual studio](docs/manual.md) with automatic, manual and hybrid routing, versioned operator claims, rotating action tokens, native previews, schema-checked tool calls, synthetic thinking, editable unsent text, explicit faults and opt-in exports. The [example client](examples/client.py) supports longer operator waits.
+
+Linux x86_64. The [queue exercise](checks/manual.py) verified two operators racing, reused and expired capabilities, hold, release, decline, explicit timeout, hybrid misses, claim abandonment, caller disconnection, malformed arguments, premature tool results, native thinking, delayed stored response visibility, last-event interruption and replay. It matched the edited application bytes exactly. The full test after adding a 16-client capacity probe and stale-suggestion refusal audited 312 scoped connections. The first cumulative pass stopped when an older stalled-tool test raced a host-time delay. Eight focused attempts passed, then the check isolated the provider wait with a paused virtual clock while preserving the real client timeout and rejection assertion. All eight repeats with the explicit clock stopped after four records. `bash checks/offline.sh` passed 49 minimal and 51 full Rust tests, D04 (138,026 bytes) and cumulative protocol checks. `bash checks/sdk.sh MODULE_DIRECTORY` passed 169 loopback connections including manual streamed text, function arguments, a thinking block and Gemini content. `OBSERVE=1 CHROMIUM=LOCAL_EXECUTABLE bash checks/studio.sh` passed Chromium 156.0.8078.4, two tabs including a reload and reclaim, role changes, a live unsent edit, saved timeline replay and L03–L05 observations. `bash checks/large.sh` passed with 103 scoped connections. The combined process was terminated during the conversation audit. A separate full `bash checks/conversations.sh` rerun passed both L05–L07 passes with the original digest and 11,200 scoped connections. No external connections or real spend.
+
+**Limits** — Controls apply to one process. Explicit answers are independent of the automatic session graph. The client can still act on an approved proposal. Only supported queued text deltas are editable after delivery begins. A byte replay carries synthetic application records without re-executing tools.
+
+**Recovery** — Release before delivery, explicitly interrupt an active stream or wait for the hard timeout. Return to automatic routing for subsequent requests. Reconcile uncertain client effects separately and discard reviewed recordings from the owner view.
+
 <a id="plan-001"></a>
 
 ## PLAN-001 · 2026-12-29 · Planning baseline

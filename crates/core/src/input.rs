@@ -20,7 +20,7 @@ pub struct Profile {
     pub temperature_milli: Option<u16>,
 }
 
-#[derive(Debug, Serialize)]
+#[derive(Clone, Debug, Serialize)]
 pub struct Issue {
     pub code: &'static str,
     pub path: String,
@@ -43,12 +43,14 @@ pub enum Role {
     Tool,
 }
 
+#[derive(Clone)]
 pub enum Part {
     Text(String),
     Image,
     Function,
 }
 
+#[derive(Clone)]
 pub struct Message {
     pub role: Role,
     pub parts: Vec<Part>,
@@ -57,6 +59,7 @@ pub struct Message {
     pub failed: bool,
 }
 
+#[derive(Clone)]
 pub struct Turn {
     pub native: Value,
     pub model: String,

@@ -132,6 +132,15 @@ impl Request<'_> {
                 return Err(ECHO_ERROR);
             }
         }
+        if consume
+            && self.state.stage.is_some()
+            && registry
+                .0
+                .iter()
+                .any(|entry| entry.once && seen.contains(entry.token.as_str()))
+        {
+            return Err(Error(409, "single_use_requires_direct_delivery"));
+        }
         if consume {
             registry
                 .0

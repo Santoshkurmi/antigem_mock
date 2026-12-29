@@ -35,6 +35,9 @@ pub(super) struct Inspector {
     items: VecDeque<(u64, Vec<u8>)>,
 }
 impl Inspector {
+    pub(super) fn start_at(&mut self, id: u64) {
+        self.next = id;
+    }
     pub(super) fn remember(&mut self, mut view: Value) -> u64 {
         self.next += 1;
         let id = self.next;

@@ -111,6 +111,10 @@ pub fn choose_for(
     state: &State,
     consume: bool,
 ) -> Option<Decision> {
+    if let Some(probe) = state.stage.as_ref().and_then(|m| m.probe.as_ref()) {
+        *probe.lock().unwrap() = Some(turn.clone());
+        return None;
+    }
     let mut active = state.scenario.lock().unwrap();
     if consume {
         if let Some(observer) = &state.observed {
