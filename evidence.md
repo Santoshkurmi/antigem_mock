@@ -137,6 +137,18 @@ Linux x86_64, Rust 1.97.0. `bash checks/offline.sh` passed 15 minimal and 16 ful
 
 **Recovery** — Select --gemini-api v1 or v1beta, disable storage with --response-ttl 0, or restore a prior snapshot.
 
+<a id="run-m10"></a>
+
+## RUN-M10 · 2026-12-29 · Schedule native stream records and measure transport pressure
+
+**Accepted** — Shared timing and transfer path across supported adapters. Added [schedule controls](docs/streaming.md), byte-level chunking, deterministic jitter, named pauses, heartbeat comments, injected damage and counters. The raw short-body peer is test only.
+
+Linux x86_64, Rust 1.97.0. `bash checks/offline.sh` passed 19 minimal and 20 full Rust tests, both release builds, static checks and prior suites. Fixed-clock tests included seed 71, group timing, target validation and deterministic ordering. In the independent 36-connection [transport run](checks/timing.py) the 911-byte reference arrived as 911 one-byte slices. All two-way splits reassembled identically. The data socket accepted 5,687 HTTP bytes including framing. Wall-clock delay was inside the declared 0.25–4 s range. Verified pre-header EOF, missing, repeated, swapped, unknown, malformed and invalid JSON events, cut bytes, mid-stream abort, seven cancellation boundaries, parallel readers, partial arguments via Messages and an observed stall before the 600,000-byte response completed. The reader also rejected an intentionally short Content-Length body. SDK checks across three providers passed via `bash checks/sdk.sh MODULE_DIRECTORY` on 57 scoped connections. Chromium and D04 checks passed. Zero outside attempts in traced suites and zero actual spend.
+
+**Limits** — Regular authored streams prepare at most 8 MiB of rendered records and deliver them on demand. This is not the later large generator. Receiver observations and server socket counters have different units. No claim about TCP resets or packet boundaries.
+
+**Recovery** — Remove wire.schedule for the standard stream or use --no-stream. Keep malformed length tests confined to the independent peer.
+
 <a id="plan-001"></a>
 
 ## PLAN-001 · 2026-12-29 · Planning baseline

@@ -6,6 +6,8 @@ use serde_json::Value;
 #[derive(Clone, Debug, Default, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Wire {
+    #[serde(default)]
+    pub schedule: crate::schedule::Schedule,
     pub anthropic: Option<Messages>,
     pub gemini: Option<Gemini>,
 }
@@ -65,6 +67,7 @@ pub enum Block {
 }
 impl Wire {
     pub fn validate(&self) -> Result<()> {
+        self.schedule.validate()?;
         if let Some(g) = &self.gemini
             && (g.alternatives.len() > 7
                 || (g.blocked

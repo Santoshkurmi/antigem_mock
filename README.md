@@ -40,6 +40,8 @@ Read the printed local addresses and follow the [server guide](docs/server.md) t
 
 Send a synthetic Chat Completions body to [the local inspector](docs/inspection.md). It explains field defaults and validation errors and lets an owner compare redacted request metadata. No tool is executed.
 
+[Configure stream timing and faults](docs/streaming.md) with bursts, heartbeat comments, named pauses, byte slicing, missing events or deliberate interruptions.
+
 ## Try the offline replay
 
 With the [toolchain and dependency cache](docs/replay.md) prepared, run the synthetic example from this directory.

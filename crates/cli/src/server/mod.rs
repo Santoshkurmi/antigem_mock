@@ -12,6 +12,7 @@ mod routes;
 mod scenario;
 #[cfg(feature = "studio")]
 mod studio;
+mod transport;
 
 use auth::{Channel, Keys, Options, random_id};
 use hyper::{server::conn::http1, service::service_fn};
@@ -90,6 +91,8 @@ struct Metrics {
     accepted: AtomicU64,
     denied: AtomicU64,
     timed_out: AtomicU64,
+    offered: Arc<AtomicU64>,
+    written: Arc<AtomicU64>,
 }
 struct State {
     id: String,
@@ -270,7 +273,24 @@ async fn connection(
         .max_buf_size(16384)
         .header_read_timeout(Duration::from_secs(4))
         .keep_alive(false);
-    let conn = builder.serve_connection(TokioIo::new(socket), service);
+    // Keep the peer's receive window visible to the producer. The kernel may
+    // adjust this request, so verify pressure with an independent slow peer.
+    if channel == Channel::Data
+        && socket2::SockRef::from(&socket)
+            .set_send_buffer_size(32768)
+            .is_err()
+    {
+        return;
+    }
+    let measured = transport::Meter {
+        socket,
+        accepted: if channel == Channel::Data {
+            Some(state.metrics.written.clone())
+        } else {
+            None
+        },
+    };
+    let conn = builder.serve_connection(TokioIo::new(measured), service);
     if timeout(Duration::from_secs(60), conn).await.is_err() {
         state.metrics.timed_out.fetch_add(1, Ordering::Relaxed);
     }

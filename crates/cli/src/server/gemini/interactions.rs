@@ -47,7 +47,19 @@ fn steps(input: &Value) -> Result<Vec<Value>> {
 
 fn event(events: &mut Events, kind: &str, mut value: Value) {
     value["event_type"] = kind.into();
-    events.push(Bytes::from(format!("event: {kind}\ndata: {value}\n\n")))
+    use mock_core::schedule::Kind;
+    let label = match kind {
+        "interaction.created" => Kind::Start,
+        "step.delta" => Kind::Text,
+        "interaction.completed" => Kind::End,
+        "step.start" if value["step"]["type"] == "thought" => Kind::Thought,
+        "step.start" if value["step"]["type"] == "function_call" => Kind::Arguments,
+        _ => Kind::Other,
+    };
+    events.named(
+        label,
+        Bytes::from(format!("event: {kind}\ndata: {value}\n\n")),
+    )
 }
 
 pub(super) fn serve(req: &Request, head: &Parts) -> Result<Reply> {

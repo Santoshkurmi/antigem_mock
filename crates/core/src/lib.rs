@@ -5,6 +5,7 @@ pub mod dialects;
 pub mod input;
 pub mod rules;
 mod run;
+pub mod schedule;
 #[cfg(feature = "yaml")]
 mod yaml;
 

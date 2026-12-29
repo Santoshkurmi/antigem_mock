@@ -1,4 +1,5 @@
 //! Shared admission, diagnostics and backpressure for provider-native events.
+use super::transport;
 use super::{
     State,
     auth::{Grant, Provider},
@@ -8,25 +9,17 @@ use super::{
     routes::{Reply, json_reply},
     scenario,
 };
-use http_body_util::BodyExt;
-use hyper::{
-    Response,
-    body::{Body, Bytes, Frame},
-};
+use hyper::body::Bytes;
+use mock_core::schedule::{Kind, Schedule};
 use mock_core::{
     input::{Mode, Profile, Turn},
     rules::{Finish, ResponsePlan, Usage},
 };
 use serde_json::{Value, json};
 use std::{
-    collections::VecDeque,
-    io,
-    pin::Pin,
     sync::{Arc, Mutex},
-    task::{Context, Poll},
-    time::{Duration, Instant},
+    time::Instant,
 };
-use tokio::time::Sleep;
 
 #[derive(Clone, Copy)]
 pub struct Error(pub u16, pub &'static str);
@@ -111,12 +104,14 @@ impl Request<'_> {
         let inspector = self.state.inspector.clone();
         let id = inspector.lock().unwrap().remember(log);
         Ok(Answer {
-            wire: decision.wire,
+            wire: decision.wire.clone(),
             parts,
             finish,
             usage,
             observation: Trace {
                 id,
+                schedule: decision.wire.schedule,
+                offered: self.state.metrics.offered.clone(),
                 inspector,
                 start: Instant::now(),
                 sent: 0,
@@ -135,13 +130,26 @@ pub struct Answer {
 
 pub struct Trace {
     pub id: u64,
+    pub(super) schedule: Schedule,
+    pub(super) offered: Arc<std::sync::atomic::AtomicU64>,
     inspector: Arc<Mutex<Inspector>>,
     start: Instant,
-    sent: u64,
+    pub(super) sent: u64,
     finished: bool,
 }
 impl Trace {
-    fn mark(&mut self, status: &str) {
+    pub fn new(id: u64, state: &State, start: Instant, schedule: Schedule) -> Self {
+        Self {
+            id,
+            start,
+            schedule,
+            offered: state.metrics.offered.clone(),
+            inspector: state.inspector.clone(),
+            sent: 0,
+            finished: false,
+        }
+    }
+    pub(super) fn mark(&mut self, status: &str) {
         self.finished = true;
         self.inspector.lock().unwrap().delivery(
             self.id,
@@ -160,7 +168,7 @@ impl Drop for Trace {
 }
 
 pub struct Events {
-    records: VecDeque<Bytes>,
+    records: Vec<(Kind, Bytes)>,
     bytes: usize,
     overflow: bool,
     deadline: Option<Instant>,
@@ -168,7 +176,7 @@ pub struct Events {
 impl Events {
     pub fn new() -> Self {
         Self {
-            records: VecDeque::new(),
+            records: Vec::new(),
             bytes: 0,
             overflow: false,
             deadline: None,
@@ -178,6 +186,9 @@ impl Events {
         self.deadline = Some(d)
     }
     pub fn push(&mut self, bytes: Bytes) {
+        self.named(Kind::Other, bytes)
+    }
+    pub fn named(&mut self, kind: Kind, bytes: Bytes) {
         if self.overflow {
             return;
         }
@@ -186,14 +197,34 @@ impl Events {
             self.overflow = true;
             return;
         }
-        self.records.push_back(bytes)
+        self.records.push((kind, bytes))
     }
     pub fn sse(&mut self, kind: &str, mut data: Value, sequence: bool) {
         if sequence {
             data["sequence_number"] = self.records.len().into();
         }
         data["type"] = kind.into();
-        self.push(Bytes::from(format!("event: {kind}\ndata: {data}\n\n")))
+        let label = match kind {
+            "response.created" | "message_start" => Kind::Start,
+            "response.output_text.delta" => Kind::Text,
+            "content_block_delta" => match data["delta"]["type"].as_str() {
+                Some("text_delta") => Kind::Text,
+                Some("input_json_delta") => Kind::Arguments,
+                Some("thinking_delta") => Kind::Thought,
+                _ => Kind::Other,
+            },
+            "response.function_call_arguments.delta" => Kind::Arguments,
+            "message_delta" => Kind::Usage,
+            "response.completed" | "response.failed" | "response.incomplete" | "message_stop" => {
+                Kind::End
+            }
+            "response.output_text.done" => Kind::Stop,
+            _ => Kind::Other,
+        };
+        self.named(
+            label,
+            Bytes::from(format!("event: {kind}\ndata: {data}\n\n")),
+        )
     }
     pub fn reply(
         self,
@@ -206,22 +237,7 @@ impl Events {
             trace.mark("rejected");
             return super::routes::error(413, "event_limit");
         }
-        let id = trace.id;
-        let stream = Stream {
-            items: self.records,
-            deadline: self.deadline,
-            timer: None,
-            outcome,
-            trace,
-            commit,
-        };
-        Response::builder()
-            .status(200)
-            .header("content-type", mime)
-            .header("cache-control", "no-store")
-            .header("x-mock-request-id", id)
-            .body(stream.boxed())
-            .expect("fixed headers")
+        transport::response(self.records, self.deadline, trace, outcome, mime, commit)
     }
 }
 pub type Commit = Box<dyn FnOnce() + Send + Sync>;
@@ -235,57 +251,4 @@ pub fn plain(mut trace: Trace, value: Value, outcome: &str, commit: Option<Commi
     }
     trace.mark(outcome);
     reply
-}
-
-struct Stream {
-    deadline: Option<Instant>,
-    items: VecDeque<Bytes>,
-    timer: Option<Pin<Box<Sleep>>>,
-    outcome: &'static str,
-    trace: Trace,
-    commit: Option<Commit>,
-}
-impl Body for Stream {
-    type Data = Bytes;
-    type Error = io::Error;
-    fn poll_frame(
-        mut self: Pin<&mut Self>,
-        cx: &mut Context<'_>,
-    ) -> Poll<Option<io::Result<Frame<Bytes>>>> {
-        if self.trace.finished {
-            return Poll::Ready(None);
-        }
-        if let Some(timer) = &mut self.timer {
-            std::task::ready!(timer.as_mut().poll(cx));
-            self.timer = None;
-        }
-        if self
-            .deadline
-            .is_some_and(|deadline| Instant::now() >= deadline)
-        {
-            self.trace.mark("interrupted");
-            return Poll::Ready(Some(Err(io::Error::new(
-                io::ErrorKind::TimedOut,
-                "fixture deadline",
-            ))));
-        }
-        let end = self.outcome;
-        let Some(bytes) = self.items.pop_front() else {
-            self.trace.mark("interrupted");
-            return Poll::Ready(Some(Err(io::Error::new(
-                io::ErrorKind::UnexpectedEof,
-                "scripted interruption",
-            ))));
-        };
-        self.trace.sent += 1;
-        if self.items.is_empty() && end != "interrupted" {
-            if let Some(commit) = self.commit.take() {
-                commit()
-            }
-            self.trace.mark(end)
-        } else {
-            self.timer = Some(Box::pin(tokio::time::sleep(Duration::from_millis(20))))
-        }
-        Poll::Ready(Some(Ok(Frame::data(bytes))))
-    }
 }

@@ -302,11 +302,25 @@ pub(super) fn serve(req: &Request, model: &str, op: &str, sse: bool, beta: bool)
         events.push(Bytes::from_static(b"["))
     }
     for (i, r) in records.into_iter().enumerate() {
-        events.push(if sse {
-            Bytes::from(format!("data: {r}\n\n"))
+        use mock_core::schedule::Kind;
+        let part = &r["candidates"][0]["content"]["parts"][0];
+        let label = if !r["usageMetadata"].is_null() {
+            Kind::End
+        } else if part["thought"] == true {
+            Kind::Thought
+        } else if part["functionCall"].is_object() {
+            Kind::Arguments
         } else {
-            Bytes::from(format!("{}{r}", if i > 0 { "," } else { "" }))
-        })
+            Kind::Text
+        };
+        events.named(
+            label,
+            if sse {
+                Bytes::from(format!("data: {r}\n\n"))
+            } else {
+                Bytes::from(format!("{}{r}", if i > 0 { "," } else { "" }))
+            },
+        )
     }
     if !sse && !truncated {
         events.push(Bytes::from_static(b"]"))

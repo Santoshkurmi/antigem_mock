@@ -14,7 +14,6 @@ use hyper::{
 use mock_core::{Format, parse};
 use serde_json::{Value, json};
 use std::{
-    convert::Infallible,
     sync::{Arc, atomic::Ordering},
     time::Duration,
 };
@@ -44,12 +43,24 @@ pub(super) async fn dispatch(
     state: Arc<State>,
     channel: Channel,
     host: String,
-) -> std::result::Result<Reply, Infallible> {
+) -> std::io::Result<Reply> {
     let (parts, body) = request.into_parts();
     state.metrics.accepted.fetch_add(1, Ordering::Relaxed);
     let response = handle(&parts, body, &state, channel, &host).await;
     if matches!(response.status().as_u16(), 401 | 403) {
         state.metrics.denied.fetch_add(1, Ordering::Relaxed);
+    }
+    if let Some(hint) = response
+        .extensions()
+        .get::<super::transport::Headers>()
+        .copied()
+    {
+        if hint.ms > 0 {
+            tokio::time::sleep(Duration::from_millis(hint.ms.into())).await
+        }
+        if hint.close {
+            return Err(std::io::Error::from(std::io::ErrorKind::ConnectionAborted));
+        }
     }
     Ok(response)
 }
@@ -313,7 +324,8 @@ fn control(parts: &Parts, body: &[u8], state: &State) -> Reply {
             json_reply(
                 200,
                 json!({"requests":m.accepted.load(Ordering::Relaxed),
-                "denied":m.denied.load(Ordering::Relaxed),"connection_timeouts":m.timed_out.load(Ordering::Relaxed)}),
+                "denied":m.denied.load(Ordering::Relaxed),"stream_body_bytes_offered":m.offered.load(Ordering::Relaxed),
+                "data_http_bytes_written":m.written.load(Ordering::Relaxed),"connection_timeouts":m.timed_out.load(Ordering::Relaxed)}),
             )
         }
         ("POST", "/control/v1/keys") => {

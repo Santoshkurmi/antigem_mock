@@ -1,0 +1,37 @@
+schema: antigem.rules/v1
+id: slow-stream
+revision: 1
+on_miss: fail
+rules:
+  - id: paced
+    priority: 1
+    when:
+      all:
+        - {field: last_user.text, eq: Hello}
+    wire:
+      schedule:
+        headers_ms: 100
+        first_text_ms: 450
+        interval_ms: 60
+        heartbeat_ms: 150
+        jitter_ms: 20
+        seed: 17
+        pauses: [{before: text, occurrence: 2, ms: 600}]
+        slice_bytes: 48
+    actions:
+      - text: "First paragraph.\n\n"
+      - text: "Second paragraph after the pause. 🌲"
+      - finish: stop
+  - id: cut
+    priority: 2
+    when:
+      all:
+        - {field: last_user.text, eq: Interrupt}
+    wire:
+      schedule:
+        interval_ms: 80
+        fault: {at: text, occurrence: 2, effect: cut_bytes, bytes: 32}
+    actions:
+      - text: "First part."
+      - text: "This record is cut."
+      - finish: stop

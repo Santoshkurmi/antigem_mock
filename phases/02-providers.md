@@ -46,11 +46,11 @@ After [M08](../phases/02-providers.md#m08). Model two different conversation con
 
 After [M09](../phases/02-providers.md#m09). Give authors precise control over what is sent and when.
 
-- [ ] **M10.1** Separate logical events, rendered protocol records and byte slices. Schedule first byte, first visible token, cadence, burst, jitter, silence, keepalives, usage and close. Define timing units and a fixed test clock.
-- [ ] **M10.2** Stream incrementally with bounded buffers and backpressure. Route cancellation to producers, handle client disconnect and partial writes and free delayed tasks. Track bytes offered, bytes accepted by the transport and client observations separately.
-- [ ] **M10.3** Add deliberate faults at named points including duplicate, missing, reordered, unknown or malformed events, split UTF-8, invalid JSON, partial arguments, pre-header close and mid-response abort. Provide a raw HTTP test peer for behavior unavailable through framework APIs.
-- [ ] **M10.T** Split reference messages at each byte, compare normal assembly, exercise slow readers, parallel streams, cancel at every boundary and prove deterministic event order. Measure real timing separately from virtual time.
-- [ ] **M10.E** Record which faults the selected transport truly produces. Fall back to validated protocol events when raw socket behavior cannot be guaranteed.
+- [x] **M10.1** Separate logical events, rendered protocol records and byte slices. Schedule first byte, first visible token, cadence, burst, jitter, silence, keepalives, usage and close. Define timing units and a fixed test clock.
+- [x] **M10.2** Stream incrementally with bounded buffers and backpressure. Route cancellation to producers, handle client disconnect and partial writes and free delayed tasks. Track bytes offered, bytes accepted by the transport and client observations separately.
+- [x] **M10.3** Add deliberate faults at named points including duplicate, missing, reordered, unknown or malformed events, split UTF-8, invalid JSON, partial arguments, pre-header close and mid-response abort. Provide a raw HTTP test peer for behavior unavailable through framework APIs.
+- [x] **M10.T** Split reference messages at each byte, compare normal assembly, exercise slow readers, parallel streams, cancel at every boundary and prove deterministic event order. Measure real timing separately from virtual time.
+- [x] **M10.E** Record which faults the selected transport truly produces. Fall back to validated protocol events when raw socket behavior cannot be guaranteed.
 
 <a id="m11"></a>
 

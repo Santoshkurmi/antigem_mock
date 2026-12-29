@@ -4,14 +4,14 @@
 
 ## Resume here
 
-**29 December 2026 · M09 accepted.** Next is [M10](phases/02-providers.md#m10). Build a shared streaming schedule with precise failure boundaries and bounded writes. See [the latest evidence](evidence.md#run-m09).
+**29 December 2026 · M10 accepted.** Next is [M11](phases/02-providers.md#m11). Add profile-specific synthetic reasoning, usage and scoped continuation placeholders. See [the latest evidence](evidence.md#run-m10).
 
 | Measure | Completed | Total |
 | --- | ---: | ---: |
-| Accepted phases | 10 | 53 |
-| Numbered work items | 30 | 159 |
-| Phase test gates | 10 | 53 |
-| Exit reviews | 10 | 53 |
+| Accepted phases | 11 | 53 |
+| Numbered work items | 33 | 159 |
+| Phase test gates | 11 | 53 |
+| Exit reviews | 11 | 53 |
 | SDK-verified discovery profiles | 3 | 3 in first preview |
 
 ## Phase ledger
@@ -21,7 +21,7 @@ Each milestone links to the authoritative checkboxes. Counts refer to accepted p
 | Milestone | Ordered phases | Accepted | State |
 | --- | --- | --- | --- |
 | [1 · Foundation](phases/01-foundation.md) | M00, M01, M02, M03, M04, M05, M06 | 7/7 | Accepted |
-| [2 · Provider fidelity](phases/02-providers.md) | M07, M08, M09, M10, M11, M12, M13 | 3/7 | Active |
+| [2 · Provider fidelity](phases/02-providers.md) | M07, M08, M09, M10, M11, M12, M13 | 4/7 | Active |
 | [3 · Programmable behavior](phases/03-behavior.md) | M14, M15, M15A, M16, M17, M18, M18A, M19, M20 | 0/9 | Planned |
 | [4 · Interactive studio](phases/04-studio.md) | M21, M22, M23, M24, M25, M26, M27 | 0/7 | Planned |
 | [5 · Agents and environments](phases/05-agents.md) | M28, M29, M30, M31, M32, M33, M34, M35 | 0/8 | Planned |
@@ -31,6 +31,14 @@ Each milestone links to the authoritative checkboxes. Counts refer to accepted p
 The three lettered phases each have the same weight as a numbered phase. Count one phase only after its numbered work, required checks, exit review, evidence update and local commit succeed. Keep commit pending visible if a local commit fails. Use Git history to recover the final hash. Keep the test and exit columns separate from work counts.
 
 ## Handoff history
+
+### 2026-12-29 · M10 · Schedule native stream records and measure transport pressure
+
+- **Completed** — M10.1–M10.3, M10.T and M10.E. Shared timing and transfer path across supported adapters. Added [schedule controls](docs/streaming.md), byte-level chunking, deterministic jitter, named pauses, heartbeat comments, injected damage and counters. The raw short-body peer is test only. 11/53 accepted, 33/159 work items.
+- **Checks and limits** — [RUN-M10](evidence.md#run-m10). Regular authored streams prepare at most 8 MiB of rendered records and deliver them on demand. This is not the later large generator. Receiver observations and server socket counters have different units. No claim about TCP resets or packet boundaries.
+- **Recovery** — Remove wire.schedule for the standard stream or use --no-stream. Keep malformed length tests confined to the independent peer.
+- **Commit subject** — `M10: Schedule native stream records and measure transport pressure`. Verify the pushed commit from Git history.
+- **Next** — M11. Add profile-specific synthetic reasoning, usage and scoped continuation placeholders.
 
 ### 2026-12-29 · M09 · Implement Gemini content, cached prefixes and Interactions
 
