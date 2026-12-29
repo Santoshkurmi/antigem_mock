@@ -34,6 +34,8 @@
 
 **M01 · 29 December 2026.** Freeze the [reference compiler](checks/rustc.version) and [dependency inventory](release/dependencies.tsv). Pin the workspace minimum to Rust 1.97.0 and verify the full version for acceptance builds. Keep YAML optional, use Serde plus a bounded preflight for JSON, and use the event parser from yaml-rust2 before typed deserialization. The [replay contract](docs/replay.md) sets the initial limits and recovery boundary. The inventory includes the Unicode-3.0 and Zlib obligations. Revisit with package notices before distribution.
 
+**M02 · 29 December 2026.** Use Tokio with Hyper HTTP/1 directly for this small service. A connection-level header timer, separate bounded accept loops and low-level stream tests are needed even on the first route. Defer Axum until more complex routing justifies another layer. No HTTP client dependency is enabled. Configure with monotonic TTLs, independent operator authority, generated test identities and a private Unix file as described in [the server guide](docs/server.md). Retain the headless replay in a build without server support.
+
 ## Decisions still needed
 
 | When | Question | Evidence to gather |

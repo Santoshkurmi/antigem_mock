@@ -55,5 +55,9 @@ for mode in --no-default-features --all-features; do
     exe="$CARGO_TARGET_DIR/release/antigem-mock"
     trace_network python3 -B checks/cli.py "$exe" "$mode"
     check_network
+    if [[ $mode == --all-features ]]; then
+        trace_network python3 -B checks/server.py "$exe"
+        python3 -B checks/network.py "$TMPDIR/trace" --loopback
+    fi
     python3 -B checks/baseline.py "$exe" "$mode"
 done

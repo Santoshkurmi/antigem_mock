@@ -4,14 +4,14 @@
 
 ## Resume here
 
-**29 December 2026 · M01 accepted.** Next is [M02](phases/01-foundation.md#m02). Implement isolated data and control listeners with scoped test identities. See [the latest evidence](evidence.md#run-m01).
+**29 December 2026 · M02 accepted.** Next is [M03](phases/01-foundation.md#m03). Add native discovery and revisioned provider profiles. See [the latest evidence](evidence.md#run-m02).
 
 | Measure | Completed | Total |
 | --- | ---: | ---: |
-| Accepted phases | 2 | 53 |
-| Numbered work items | 6 | 159 |
-| Phase test gates | 2 | 53 |
-| Exit reviews | 2 | 53 |
+| Accepted phases | 3 | 53 |
+| Numbered work items | 9 | 159 |
+| Phase test gates | 3 | 53 |
+| Exit reviews | 3 | 53 |
 | Implemented or SDK-verified provider profiles | 0 | 3 in first preview |
 
 ## Phase ledger
@@ -20,7 +20,7 @@ Each milestone links to the authoritative checkboxes. Counts refer to accepted p
 
 | Milestone | Ordered phases | Accepted | State |
 | --- | --- | --- | --- |
-| [1 · Foundation](phases/01-foundation.md) | M00, M01, M02, M03, M04, M05, M06 | 2/7 | Active |
+| [1 · Foundation](phases/01-foundation.md) | M00, M01, M02, M03, M04, M05, M06 | 3/7 | Active |
 | [2 · Provider fidelity](phases/02-providers.md) | M07, M08, M09, M10, M11, M12, M13 | 0/7 | Planned |
 | [3 · Programmable behavior](phases/03-behavior.md) | M14, M15, M15A, M16, M17, M18, M18A, M19, M20 | 0/9 | Planned |
 | [4 · Interactive studio](phases/04-studio.md) | M21, M22, M23, M24, M25, M26, M27 | 0/7 | Planned |
@@ -31,6 +31,14 @@ Each milestone links to the authoritative checkboxes. Counts refer to accepted p
 The three lettered phases each have the same weight as a numbered phase. Count one phase only after its numbered work, required checks, exit review, evidence update and local commit succeed. Keep commit pending visible if a local commit fails. Use Git history to recover the final hash. Keep the test and exit columns separate from work counts.
 
 ## Handoff history
+
+### 2026-12-29 · M02 · Serve isolated loopback endpoints with scoped test keys
+
+- **Completed** — M02.1–M02.3, M02.T and M02.E. Added separate HTTP data and control listeners, private credential handoff, expiry, revocation, resource bounds, readiness, metrics and drain. See [the server guide](docs/server.md). 3/53 accepted, 9/159 work items.
+- **Checks and limits** — [RUN-M02](evidence.md#run-m02). Linux single-user HTTP only. This phase checks identity and lifecycle. No SDK generation or real provider was tested.
+- **Recovery** — Stop the process, discard its keys, or build without the server feature.
+- **Commit subject** — `M02: Serve isolated loopback endpoints with scoped test keys`. Verify the pushed commit from Git history.
+- **Next** — M03. Add native discovery and revisioned provider profiles.
 
 ### 2026-12-29 · M01 · Add offline Rust replay and bounded v1 contracts
 

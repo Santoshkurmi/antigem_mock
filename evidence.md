@@ -35,6 +35,20 @@ An earlier clean check hit a shell offset error after the runner was changed dur
 
 **Recovery** — Reject an invalid replacement before activation. Omit the YAML feature to retain only JSON. Restore the pinned contract if a migration fails.
 
+<a id="run-m02"></a>
+
+## RUN-M02 · 2026-12-29 · Serve isolated loopback endpoints with scoped test keys
+
+**Accepted** — Added separate HTTP data and control listeners, private credential handoff, expiry, revocation, resource bounds, readiness, metrics and drain. See [the server guide](docs/server.md).
+
+On Linux x86_64 with the M01 toolchain, `bash checks/offline.sh` passed eight Rust tests per selection, CLI regressions, format, Clippy, dependency, offline and observer checks. Repeated release builds passed. The [independent client](checks/server.py) observed two live instances → separate IDs → correct-key 200 → invalid, expired and revoked 401 → wrong provider 403 → wrong media 415 → known and chunked oversized requests 413 → oversized header 431 → slow body 408 → failed second bind and interrupted readiness without artifacts → 32 occupied data slots and usable control → signal drain and owner shutdown 202 → closed ports and removed credentials. Confirmed no secret values on startup or logs. The syscall observer saw 78 scoped connections and zero outside attempts. Real spend zero.
+
+The first oversized-body test wrote after the server rejected a declared size. Switched to Expect: 100-continue and separately tested an over-limit chunked body. A 17 KB header passed the HTTP buffer setting during initial tests. Added a parsed-field limit and reran the full suite. Inventory reviewed for 46 locked third-party packages.
+
+**Limits** — Linux single-user HTTP only. This phase checks identity and lifecycle. No SDK generation or real provider was tested.
+
+**Recovery** — Stop the process, discard its keys, or build without the server feature.
+
 <a id="plan-001"></a>
 
 ## PLAN-001 · 2026-12-29 · Planning baseline

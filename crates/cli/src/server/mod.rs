@@ -1,0 +1,205 @@
+mod auth;
+mod private;
+mod routes;
+
+use auth::{Channel, Keys, Options, random_id};
+use hyper::{server::conn::http1, service::service_fn};
+use hyper_util::rt::{TokioIo, TokioTimer};
+use mock_core::{Diagnostic, Result};
+use serde_json::json;
+use std::{
+    net::Ipv4Addr,
+    path::PathBuf,
+    sync::{
+        Arc, Mutex,
+        atomic::{AtomicBool, AtomicU64, Ordering},
+    },
+    time::Duration,
+};
+use tokio::{net::TcpListener, sync::Notify, task::JoinSet, time::timeout};
+
+pub const HELP: &str =
+    "antigem-mock serve [--port N] [--control-port N] [--credentials NEW_FILE] [--allow-query-key]";
+
+#[derive(Default)]
+struct Config {
+    port: u16,
+    control_port: u16,
+    credentials: Option<PathBuf>,
+    allow_query: bool,
+}
+impl Config {
+    fn parse(args: &[String]) -> Result<Self> {
+        let mut config = Self::default();
+        let mut fields = std::collections::BTreeSet::new();
+        let mut iter = args.iter();
+        let bad = Diagnostic("invalid_serve_option");
+        while let Some(key) = iter.next() {
+            if !fields.insert(key) {
+                return Err(bad);
+            }
+            match key.as_str() {
+                "--port" => config.port = iter.next().ok_or(bad)?.parse().map_err(|_| bad)?,
+                "--control-port" => {
+                    config.control_port = iter.next().ok_or(bad)?.parse().map_err(|_| bad)?
+                }
+                "--credentials" => config.credentials = Some(iter.next().ok_or(bad)?.into()),
+                "--allow-query-key" => config.allow_query = true,
+                _ => return Err(bad),
+            }
+        }
+        Ok(config)
+    }
+}
+
+#[derive(Default)]
+struct Metrics {
+    accepted: AtomicU64,
+    denied: AtomicU64,
+    timed_out: AtomicU64,
+}
+struct State {
+    id: String,
+    keys: Mutex<Keys>,
+    metrics: Metrics,
+    allow_query: bool,
+    stopping: AtomicBool,
+    stop: Notify,
+}
+impl State {
+    fn shutdown(&self) {
+        self.stopping.store(true, Ordering::Release);
+        self.stop.notify_one();
+    }
+}
+
+pub fn run(args: &[String]) -> Result<()> {
+    if args == ["--help"] {
+        println!("{HELP}");
+        return Ok(());
+    }
+    let config = Config::parse(args)?;
+    tokio::runtime::Builder::new_current_thread()
+        .enable_all()
+        .build()
+        .map_err(|_| Diagnostic("runtime_unavailable"))?
+        .block_on(serve(config))
+}
+
+async fn bind(port: u16) -> Result<TcpListener> {
+    TcpListener::bind((Ipv4Addr::LOCALHOST, port))
+        .await
+        .map_err(|_| Diagnostic("bind_failed"))
+}
+
+async fn serve(config: Config) -> Result<()> {
+    use std::io::Write;
+    #[cfg(unix)]
+    let mut terminate = tokio::signal::unix::signal(tokio::signal::unix::SignalKind::terminate())
+        .map_err(|_| Diagnostic("signal_unavailable"))?;
+    #[cfg(unix)]
+    let term = terminate.recv();
+    #[cfg(not(unix))]
+    let term = std::future::pending::<()>();
+    let data = bind(config.port).await?;
+    let owner = bind(config.control_port).await?;
+    let data_host = data
+        .local_addr()
+        .map_err(|_| Diagnostic("bind_failed"))?
+        .to_string();
+    let owner_host = owner
+        .local_addr()
+        .map_err(|_| Diagnostic("bind_failed"))?
+        .to_string();
+    let id = random_id("instance-")?;
+    let path = config
+        .credentials
+        .unwrap_or_else(|| std::env::temp_dir().join(format!("antigem-{id}.json")));
+    let owner_key = random_id("mock-owner-")?;
+    let mut keys = Keys::new(owner_key.clone());
+    let (test_key, key_id) = keys.issue(Options {
+        ttl_seconds: 86400,
+        provider: None,
+    })?;
+    let secrets = json!({"owner":owner_key,"test":test_key,"id":key_id,"instance":id});
+    let state = Arc::new(State {
+        id: id.clone(),
+        keys: Mutex::new(keys),
+        metrics: Metrics::default(),
+        allow_query: config.allow_query,
+        stopping: AtomicBool::new(false),
+        stop: Notify::new(),
+    });
+    let _file = private::Handoff::create(&path, secrets.to_string().as_bytes())?;
+    let ready = json!({"ready":true,"instance":id,"credentials":path,
+        "data":format!("http://{data_host}"),"control":format!("http://{owner_host}"),
+        "allow_query_key":config.allow_query});
+    {
+        let mut out = std::io::stdout().lock();
+        writeln!(out, "{ready}")
+            .and_then(|_| out.flush())
+            .map_err(|_| Diagnostic("output_io"))?;
+    }
+    let mut data_jobs = JoinSet::new();
+    let mut owner_jobs = JoinSet::new();
+    let mut failure = None;
+    let interrupt = tokio::signal::ctrl_c();
+    tokio::pin!(interrupt, term);
+    loop {
+        tokio::select! {
+            biased;
+            _=state.stop.notified()=>break,
+            _=&mut interrupt=>break,
+            _=&mut term=>break,
+            Some(r)=owner_jobs.join_next(),if !owner_jobs.is_empty()=>if r.is_err(){failure=Some("handler_failed");break},
+            Some(r)=data_jobs.join_next(),if !data_jobs.is_empty()=>if r.is_err(){failure=Some("handler_failed");break},
+            result=owner.accept(),if owner_jobs.len()<4=>{
+                let Ok((socket,peer))=result else{failure=Some("accept_failed");break};
+                if peer.ip().is_loopback(){owner_jobs.spawn(connection(socket,state.clone(),Channel::Owner,owner_host.clone()));}
+            }
+            result=data.accept(),if data_jobs.len()<32=>{
+                let Ok((socket,peer))=result else{failure=Some("accept_failed");break};
+                if peer.ip().is_loopback(){data_jobs.spawn(connection(socket,state.clone(),Channel::Data,data_host.clone()));}
+            }
+        }
+    }
+    drop((data, owner));
+    state.stopping.store(true, Ordering::Release);
+    let drain = async {
+        while let Some(r) = owner_jobs.join_next().await {
+            if r.is_err() {
+                failure = Some("handler_failed")
+            }
+        }
+        while let Some(r) = data_jobs.join_next().await {
+            if r.is_err() {
+                failure = Some("handler_failed")
+            }
+        }
+    };
+    if timeout(Duration::from_secs(1), drain).await.is_err() {
+        data_jobs.shutdown().await;
+        owner_jobs.shutdown().await;
+    }
+    failure.map_or(Ok(()), |code| Err(Diagnostic(code)))
+}
+
+async fn connection(
+    socket: tokio::net::TcpStream,
+    state: Arc<State>,
+    channel: Channel,
+    host: String,
+) {
+    let service = service_fn(|req| routes::dispatch(req, state.clone(), channel, host.clone()));
+    let mut builder = http1::Builder::new();
+    builder
+        .timer(TokioTimer::new())
+        .max_headers(64)
+        .max_buf_size(16384)
+        .header_read_timeout(Duration::from_secs(4))
+        .keep_alive(false);
+    let conn = builder.serve_connection(TokioIo::new(socket), service);
+    if timeout(Duration::from_secs(60), conn).await.is_err() {
+        state.metrics.timed_out.fetch_add(1, Ordering::Relaxed);
+    }
+}

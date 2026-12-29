@@ -1,16 +1,35 @@
-"""Inspect syscall traces independently of application counters (Linux strace)."""
+"""Audit strace network syscalls separately from application counters."""
 from pathlib import Path
 import re
 import sys
 
-peers = 0
+local = sys.argv[2:] == ["--loopback"]
+listening = set()
+connections = 0
+pending = {}
 for line in Path(sys.argv[1]).read_text().splitlines():
-    if "AF_INET" not in line:
+    pid, _, op = line.partition(" ")
+    op = op.strip()
+    if op.endswith("<unfinished ...>"):
+        pending[pid] = op.split("<unfinished", 1)[0]
         continue
-    if re.search(r"\b(socket|socketpair)\(", line):
+    if op.startswith("<... "):
+        op = pending.pop(pid, "") + op.partition("resumed>")[2].strip()
+    if "AF_INET" not in op or op.startswith(("socket(", "socketpair(")):
         continue
-    # Initial replay harness has no IP peers.
-    peers += 1
-if peers:
-    sys.exit(f"unexpected IP traffic: {peers} records")
-print("isolated trace: zero IP peers")
+    target = re.search(r'sin_port=htons\((\d+)\), sin_addr=inet_addr\("127\.0\.0\.1"\)', op)
+    if not local or not target:
+        sys.exit("unexpected IP address in " + op.split("(")[0])
+    port = int(target[1])
+    if op.startswith("getsockname("):
+        listening.add(port)
+    if op.startswith(("connect(", "sendto(", "sendmsg(", "sendmmsg(")):
+        if port not in listening:
+            sys.exit("unexpected loopback peer")
+        connections += 1
+
+if any("AF_INET" in partial for partial in pending.values()):
+    sys.exit("incomplete IP trace")
+if local and connections == 0:
+    sys.exit("missing loopback traffic")
+print(f"isolated trace: {connections} scoped connections, zero outside attempts")

@@ -34,11 +34,11 @@ After [M00](../phases/01-foundation.md#m00). Make the core usable as a library w
 
 After [M01](../phases/01-foundation.md#m01). Give an external client a local endpoint with an observable lifecycle.
 
-- [ ] **M02.1** Bind numeric loopback on an assigned or requested port. Return machine-readable readiness, health, capabilities, instance ID and a shutdown path. Bound body reads, headers, queues, connection lifetime and shutdown drain.
-- [ ] **M02.2** Create independent test-key and owner credentials. Support bearer and named API-key headers, explicit test-only query credentials where required, scoped roles, revocation and expiry. Hide secrets in errors, traces and process arguments.
-- [ ] **M02.3** Separate data and control routes. Enforce allowed hosts, origins, content types and management authority. Disable remote dialing, implicit proxies, redirects, wildcard binds and accidental provider fallback. Provide content-free metrics.
-- [ ] **M02.T** Run two isolated servers, invalid and expired keys, duplicate auth, unauthorized control, hostile origin, oversized and slow bodies, occupied port, interrupted startup, shutdown in flight and independent egress checks.
-- [ ] **M02.E** Save a local lifecycle trace with zero outside attempts. Stop accepting requests on a failed check, drain or cancel once and release listeners and temporary state.
+- [x] **M02.1** Bind numeric loopback on an assigned or requested port. Return machine-readable readiness, health, capabilities, instance ID and a shutdown path. Bound body reads, headers, queues, connection lifetime and shutdown drain.
+- [x] **M02.2** Create independent test-key and owner credentials. Support bearer and named API-key headers, explicit test-only query credentials where required, scoped roles, revocation and expiry. Hide secrets in errors, traces and process arguments.
+- [x] **M02.3** Separate data and control routes. Enforce allowed hosts, origins, content types and management authority. Disable remote dialing, implicit proxies, redirects, wildcard binds and accidental provider fallback. Provide content-free metrics.
+- [x] **M02.T** Run two isolated servers, invalid and expired keys, duplicate auth, unauthorized control, hostile origin, oversized and slow bodies, occupied port, interrupted startup, shutdown in flight and independent egress checks.
+- [x] **M02.E** Save a local lifecycle trace with zero outside attempts. Stop accepting requests on a failed check, drain or cancel once and release listeners and temporary state.
 
 <a id="m03"></a>
 

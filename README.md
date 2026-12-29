@@ -1,10 +1,18 @@
 # AntiGem API Mock
 
-**Offline replay available** · [Roadmap](ROADMAP.md) · [Current handoff](progress.md) · [Design decisions](DECISIONS.md) · [Evidence](evidence.md)
+**Local service and offline replay** · [Roadmap](ROADMAP.md) · [Current handoff](progress.md) · [Design decisions](DECISIONS.md) · [Evidence](evidence.md)
 
 Test a real AI client against a local, programmable provider. Decide what it says, how it streams, which tool it requests and what happens if the connection breaks halfway through.
 
 The first user is a developer testing a coding agent. The broader audience includes anyone building an SDK, chat interface, gateway, evaluation suite or agent workflow. The proposed Rust server runs independently of AntiGem Agent. The web studio will use **SolidJS and TypeScript**.
+
+## Start the local server
+
+```sh
+cargo run --offline --locked --release -- serve
+```
+
+Read the printed local addresses and follow the [server guide](docs/server.md) to test a key or issue a restricted one. The controller and data service use separate ports. Use only synthetic test credentials.
 
 ## Try the offline replay
 

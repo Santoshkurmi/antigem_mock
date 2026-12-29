@@ -1,0 +1,233 @@
+use super::{
+    State,
+    auth::{self, Channel, Provider},
+};
+use http_body_util::{BodyExt, Full, Limited};
+use hyper::{
+    Request, Response,
+    body::{Bytes, Incoming},
+    header,
+    http::request::Parts,
+};
+use mock_core::{Format, parse};
+use serde_json::{Value, json};
+use std::{
+    convert::Infallible,
+    sync::{Arc, atomic::Ordering},
+    time::Duration,
+};
+use tokio::time::timeout;
+
+type Reply = Response<Full<Bytes>>;
+
+fn json_reply(status: u16, value: Value) -> Reply {
+    Response::builder()
+        .status(status)
+        .header(header::CONTENT_TYPE, "application/json")
+        .header(header::CACHE_CONTROL, "no-store")
+        .header("x-content-type-options", "nosniff")
+        .body(Full::new(Bytes::from(value.to_string())))
+        .expect("fixed headers")
+}
+
+fn error(status: u16, code: &str) -> Reply {
+    json_reply(status, json!({"error":{"code":code}}))
+}
+
+pub(super) async fn dispatch(
+    request: Request<Incoming>,
+    state: Arc<State>,
+    channel: Channel,
+    host: String,
+) -> std::result::Result<Reply, Infallible> {
+    let (parts, body) = request.into_parts();
+    state.metrics.accepted.fetch_add(1, Ordering::Relaxed);
+    let response = handle(&parts, body, &state, channel, &host).await;
+    if matches!(response.status().as_u16(), 401 | 403) {
+        state.metrics.denied.fetch_add(1, Ordering::Relaxed);
+    }
+    Ok(response)
+}
+
+fn valid_origin(parts: &Parts, host: &str) -> bool {
+    let mut hosts = parts.headers.get_all(header::HOST).iter();
+    if parts.uri.authority().is_some()
+        || hosts.next().and_then(|v| v.to_str().ok()) != Some(host)
+        || hosts.next().is_some()
+    {
+        return false;
+    }
+    let mut origins = parts.headers.get_all(header::ORIGIN).iter();
+    if let Some(origin) = origins.next()
+        && (origin != format!("http://{host}").as_str() || origins.next().is_some())
+    {
+        return false;
+    }
+    !parts.headers.contains_key("x-http-method-override")
+}
+
+fn json_type(parts: &Parts) -> bool {
+    let mut values = parts.headers.get_all(header::CONTENT_TYPE).iter();
+    let media = values
+        .next()
+        .and_then(|v| v.to_str().ok())
+        .and_then(|s| s.split(';').next());
+    media.is_some_and(|v| v.trim().eq_ignore_ascii_case("application/json"))
+        && values.next().is_none()
+        && !parts.headers.contains_key(header::CONTENT_ENCODING)
+}
+
+async fn read(parts: &Parts, body: Incoming, max: usize) -> Result<Bytes, Reply> {
+    if parts
+        .headers
+        .get(header::CONTENT_LENGTH)
+        .and_then(|h| h.to_str().ok()?.parse::<u64>().ok())
+        .is_some_and(|n| n > max as u64)
+    {
+        return Err(error(413, "body_limit"));
+    }
+    let data = timeout(Duration::from_secs(3), Limited::new(body, max).collect()).await;
+    match data {
+        Ok(Ok(c)) if c.trailers().is_none() => Ok(c.to_bytes()),
+        Ok(Ok(_)) => Err(error(400, "trailers_unsupported")),
+        Ok(Err(e)) if e.is::<http_body_util::LengthLimitError>() => Err(error(413, "body_limit")),
+        Ok(Err(_)) => Err(error(400, "invalid_body")),
+        Err(_) => Err(error(408, "body_timeout")),
+    }
+}
+
+async fn handle(
+    parts: &Parts,
+    body: Incoming,
+    state: &State,
+    channel: Channel,
+    host: &str,
+) -> Reply {
+    // Hyper's read buffer can grow by a final read. Limit parsed fields too.
+    let head = parts.uri.to_string().len()
+        + parts.method.as_str().len()
+        + 14
+        + parts
+            .headers
+            .iter()
+            .map(|(name, value)| name.as_str().len() + value.len() + 4)
+            .sum::<usize>();
+    if head > 16384 {
+        return error(431, "head_limit");
+    }
+    if !valid_origin(parts, host) {
+        return error(403, "origin_denied");
+    }
+    if state.stopping.load(Ordering::Acquire) {
+        return error(503, "stopping");
+    }
+    if parts.headers.contains_key(header::UPGRADE) {
+        return error(400, "upgrade_unsupported");
+    }
+    let path = parts.uri.path();
+    let method = parts.method.as_str();
+    if method == "GET" && path == "/health" && parts.uri.query().is_none() {
+        return json_reply(200, json!({"ready":true,"instance":state.id}));
+    }
+    let provider = Provider::from_path(path);
+    let Some(key) = auth::credential(parts, channel, provider, state.allow_query) else {
+        return error(401, "invalid_credentials");
+    };
+    if channel == Channel::Owner {
+        if !state.keys.lock().unwrap().owner(&key) {
+            return error(401, "invalid_credentials");
+        }
+        if parts.uri.query().is_some() {
+            return error(400, "invalid_query");
+        }
+    } else {
+        let grant = state.keys.lock().unwrap().lookup(&key);
+        let Some(grant) = grant else {
+            return error(401, "invalid_credentials");
+        };
+        if grant.provider.is_some() && grant.provider != provider {
+            return error(403, "scope_denied");
+        }
+    }
+    if method == "POST" && !json_type(parts) {
+        return error(415, "json_required");
+    }
+    let maximum = if channel == Channel::Owner {
+        8192
+    } else {
+        mock_core::MAX_INPUT
+    };
+    let bytes = match read(parts, body, maximum).await {
+        Ok(data) => data,
+        Err(r) => return r,
+    };
+    if state.stopping.load(Ordering::Acquire) {
+        return error(503, "stopping");
+    }
+    if method != "POST" && !bytes.is_empty() {
+        return error(400, "unexpected_body");
+    }
+    if channel == Channel::Owner {
+        return control(parts, &bytes, state);
+    }
+    // A revocation or expiration may have raced a slow body.
+    let Some(grant) = state.keys.lock().unwrap().lookup(&key) else {
+        return error(401, "invalid_credentials");
+    };
+    match (method, path) {
+        ("GET", "/openai/v1/check" | "/anthropic/v1/check" | "/gemini/v1beta/check") => {
+            json_reply(200, json!({"key_id":grant.id,"provider":provider}))
+        }
+        _ => error(404, "unsupported_route"),
+    }
+}
+
+fn control(parts: &Parts, body: &[u8], state: &State) -> Reply {
+    let path = parts.uri.path();
+    match (parts.method.as_str(), path) {
+        ("GET", "/control/v1/capabilities") => json_reply(
+            200,
+            json!({"instance":state.id,"offline":true,
+            "features":["test_keys","health","metrics","shutdown"],"query_keys":state.allow_query}),
+        ),
+        ("GET", "/control/v1/metrics") => {
+            let m = &state.metrics;
+            json_reply(
+                200,
+                json!({"requests":m.accepted.load(Ordering::Relaxed),
+                "denied":m.denied.load(Ordering::Relaxed),"connection_timeouts":m.timed_out.load(Ordering::Relaxed)}),
+            )
+        }
+        ("POST", "/control/v1/keys") => {
+            let Ok(opts) = parse::<auth::Options>(body, Format::Json) else {
+                return error(400, "invalid_key_options");
+            };
+            match state.keys.lock().unwrap().issue(opts) {
+                Ok((token, id)) => json_reply(201, json!({"id":id,"test":token})),
+                Err(e) => error(if e.0 == "invalid_ttl" { 400 } else { 503 }, e.0),
+            }
+        }
+        ("DELETE", p) if p.starts_with("/control/v1/keys/") => {
+            let Some(id) = p.rsplit('/').next().and_then(|s| s.parse::<u64>().ok()) else {
+                return error(400, "invalid_id");
+            };
+            if path != format!("/control/v1/keys/{id}") {
+                return error(400, "invalid_id");
+            }
+            if state.keys.lock().unwrap().revoke(id) {
+                json_reply(200, json!({"revoked":id}))
+            } else {
+                error(404, "unknown_key")
+            }
+        }
+        ("POST", "/control/v1/shutdown") => {
+            if !matches!(mock_core::decode(body,Format::Json),Ok(Value::Object(obj)) if obj.is_empty())
+            {
+                return error(400, "expected_empty_object");
+            }
+            state.shutdown();
+            json_reply(202, json!({"stopping":true}))
+        }
+        _ => error(404, "unknown_control"),
+    }
+}

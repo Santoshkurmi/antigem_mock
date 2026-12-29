@@ -1,3 +1,6 @@
+#[cfg(feature = "server")]
+mod server;
+
 use mock_core::{Diagnostic, Event, Format, MAX_INPUT, Outcome, Plan, Result, Sink, VirtualClock};
 use std::{
     fs::File,
@@ -24,12 +27,18 @@ fn run() -> Result<ExitCode> {
         .skip(1)
         .map(|v| v.into_string().map_err(|_| Diagnostic("invalid_arg")))
         .collect::<Result<Vec<_>>>()?;
+    #[cfg(feature = "server")]
+    if args.first().is_some_and(|s| s == "serve") {
+        return server::run(&args[1..]).map(|_| ExitCode::SUCCESS);
+    }
     let metrics = args.last().is_some_and(|x| x == "--metrics");
     if metrics {
         args.pop();
     }
     if matches!(args.first().map(String::as_str), Some("-h" | "--help")) {
         println!("antigem-mock <validate|replay> <SCRIPT.json|SCRIPT.yaml> [--metrics]");
+        #[cfg(feature = "server")]
+        println!("{}", server::HELP);
         return Ok(ExitCode::SUCCESS);
     }
     let [command, path] = args.as_slice() else {

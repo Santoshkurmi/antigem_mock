@@ -2,7 +2,7 @@
 
 [Roadmap](../ROADMAP.md) · [Decisions](../DECISIONS.md) · [Scenarios](scenarios.md) · [Safety](safety.md)
 
-This is a proposal for M00 review. No endpoint, binary or library exists yet. Keep the headless engine callable without sockets, a browser, an application checkout, an inference service or an account.
+This is the target design. See [replay](replay.md) and [local service](server.md) for implemented behavior. Keep the headless engine callable without sockets, a browser, an application checkout, an inference service or an account.
 
 ## Runtime boundaries
 
@@ -63,7 +63,7 @@ Default to one loopback data listener with an ephemeral port. Return concrete ba
 | Custom | `/custom/{profile}/…` | Per-profile fake identity |
 | Operator | Separate local origin or private socket, versioned `/control/v1` | Owner session, independent of any model key |
 
-Proposed CLI design. **These commands are not runnable yet.** A run uses a per-run test identity delivered through a private channel. Normal logs and readiness output contain no keys.
+Proposed CLI design. These draft scenario commands are future work. A run uses a per-run test identity delivered through a private channel. Normal logs and readiness output contain no keys.
 
 ```text
 antigem-mock validate examples/hello.json
