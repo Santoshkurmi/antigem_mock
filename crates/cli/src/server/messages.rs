@@ -145,6 +145,7 @@ fn turn(req: &Request, count: bool) -> Result<Turn> {
                 | "tools"
                 | "stream"
                 | "stop_sequences"
+                | "output_config"
                 | "tool_choice"
                 | "thinking"
                 | "cache_control"
@@ -326,7 +327,14 @@ fn serve(req: &Request, head: &Parts, gateway: bool, count: bool) -> Result<Repl
         )?;
         blocks.insert(s.position, block);
     }
-    let stop = if only {
+    let stop = if matches!(
+        result.wire.output.mode,
+        mock_core::dialects::OutputMode::Refusal | mock_core::dialects::OutputMode::Filtered
+    ) {
+        blocks.clear();
+        result.observation.calls_pending.clear();
+        Stop::Refusal
+    } else if only {
         Stop::MaxTokens
     } else {
         options.stop_reason.unwrap_or(if client {

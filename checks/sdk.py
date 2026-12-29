@@ -207,6 +207,29 @@ def tool_turn(s):
     print("SDK parallel tool loops passed on Chat, Responses, Messages and GenerateContent")
 
 
+def structured(s):
+    from structured import schema, value
+    import json
+    key=s.keys["test"]
+    text=[{"role":"user","content":"Generate"}]
+    with openai.OpenAI(api_key=key,base_url=s.data+"/openai/v1",max_retries=0) as client:
+        info={"name":"note","schema":schema,"strict":True}
+        c=client.chat.completions.create(model="demo-a",messages=text,response_format={"type":"json_schema","json_schema":info})
+        assert json.loads(c.choices[0].message.content)==value
+        response=client.responses.create(model="demo-a",input="Generate",text={"format":{"type":"json_schema",**info}})
+        assert json.loads(response.output_text)==value
+        assert client.responses.create(model="demo-a",input="Decline").output[0].content[0].type=="refusal"
+    with anthropic.Anthropic(api_key=key,base_url=s.data+"/anthropic",max_retries=0) as client:
+        message=client.messages.create(model="demo-a",max_tokens=100,messages=text,
+            output_config={"format":{"type":"json_schema","schema":schema}})
+        assert json.loads(message.content[0].text)==value
+    with genai.Client(api_key=key,http_options={"base_url":s.data+"/gemini","api_version":"v1beta"}) as client:
+        result=client.models.generate_content(model="demo-a",contents="Generate",
+            config={"response_mime_type":"application/json","response_json_schema":schema})
+        assert json.loads(result.text)==value
+    print("SDK structured replies and refusal passed")
+
+
 if __name__ == "__main__":
     for package, pin in (("openai","3.76.1"), ("anthropic","2.25.0"), ("google-genai","3.12.0")):
         assert version(package) == pin
@@ -226,4 +249,7 @@ if __name__ == "__main__":
         peer.shutdown()
     with Server(str(Path(sys.argv[1]).resolve()),"--scenario",str(Path("examples/tools.yaml").resolve())) as peer:
         tool_turn(peer)
+        peer.shutdown()
+    with Server(str(Path(sys.argv[1]).resolve()),"--scenario",str(Path("examples/structured.yaml").resolve())) as peer:
+        structured(peer)
         peer.shutdown()

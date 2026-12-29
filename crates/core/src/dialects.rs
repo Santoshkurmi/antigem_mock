@@ -11,6 +11,8 @@ pub struct Wire {
     pub reasoning: Option<Reasoning>,
     #[serde(default)]
     pub calls: Vec<Proposal>,
+    #[serde(default)]
+    pub output: Output,
     pub anthropic: Option<Messages>,
     pub gemini: Option<Gemini>,
 }
@@ -71,6 +73,10 @@ pub enum Block {
 impl Wire {
     pub fn validate(&self) -> Result<()> {
         self.schedule.validate()?;
+        self.output.validate()?;
+        if !self.calls.is_empty() && self.output.mode != OutputMode::Exact {
+            return Err(Diagnostic("incompatible_tool_output"));
+        }
         if self.calls.len() > 16 {
             return Err(Diagnostic("call_limit"));
         }
@@ -253,6 +259,60 @@ impl Proposal {
             }
         } else if self.invalid_json {
             return Err(bad);
+        }
+        Ok(())
+    }
+}
+
+#[derive(Clone, Copy, Debug, Default, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum OutputMode {
+    #[default]
+    Exact,
+    Generate,
+    Invalid,
+    Incomplete,
+    Refusal,
+    Filtered,
+}
+
+#[derive(Clone, Copy, Debug, Default, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum Accounting {
+    #[default]
+    Fixed,
+    Estimate,
+    Omit,
+    Fault,
+}
+
+#[derive(Clone, Debug, Default, Deserialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct Output {
+    pub mode: OutputMode,
+    pub alternatives: Vec<String>,
+    pub logprob: Option<f64>,
+    pub citation: Option<String>,
+    pub accounting: Accounting,
+    pub cached: u32,
+    pub reasoning: u32,
+    pub audio_input: u32,
+    pub audio_output: u32,
+    pub faulty_total: Option<u32>,
+}
+impl Output {
+    pub fn validate(&self) -> Result<()> {
+        if self.alternatives.len() > 7
+            || self.logprob.is_some_and(|v| !(-100.0..=0.0).contains(&v))
+            || self.citation.as_ref().is_some_and(|url| {
+                !url.starts_with("https://")
+                    || url.contains(['@', '?', '#'])
+                    || url.len() > 512
+                    || url.chars().any(|c| c.is_control())
+            })
+            || (self.accounting == Accounting::Fault) != self.faulty_total.is_some()
+        {
+            return Err(Diagnostic("invalid_output"));
         }
         Ok(())
     }

@@ -21,7 +21,7 @@ use std::{
     time::Instant,
 };
 
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, Debug)]
 pub struct Error(pub u16, pub &'static str);
 pub type Result<T> = std::result::Result<T, Error>;
 pub const INVALID: Error = Error(400, "invalid_input");
@@ -70,9 +70,12 @@ impl Request<'_> {
             return Err(Error(400, "stream_disabled"));
         }
         turn.native = native;
+        super::output::check_context(&turn, model.context)?;
         Ok(turn)
     }
     pub fn plan(&self, turn: &Turn, provider: &str) -> std::result::Result<Answer, Box<Reply>> {
+        let schema =
+            super::output::requested(turn).map_err(|e| Box::new(e.reply(self.provider)))?;
         let mut decision = scenario::choose_for(provider, turn, self.grant, self.state, true)
             .ok_or_else(|| Error(409, "scenario_missing").reply(self.provider))?;
         let mut log = json!({"route":self.route,"method":"POST","key_id":self.grant.id,"request_bytes":self.body.len(),
@@ -121,6 +124,17 @@ impl Request<'_> {
                 finished: false,
             },
         };
+        if let Err(e) = super::output::prepare(
+            turn,
+            &answer.wire.output,
+            schema.as_ref(),
+            &mut answer.parts,
+            &mut answer.usage,
+            &mut answer.finish,
+        ) {
+            answer.observation.reject(e.0);
+            return Err(Box::new(e.reply(self.provider)));
+        }
         answer.calls = match self.calls(turn, &answer.wire, &mut answer.observation) {
             Ok(calls) => calls,
             Err(e) => {

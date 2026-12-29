@@ -1,0 +1,76 @@
+schema: antigem.rules/v1
+id: documents
+revision: 1
+on_miss: fail
+rules:
+  - id: generated
+    priority: 1
+    when: {all: [{field: last_user.text, eq: Generate}]}
+    wire:
+      output: {mode: generate, accounting: estimate}
+    actions:
+      - text: ""
+      - finish: stop
+  - id: exact
+    priority: 1
+    when: {all: [{field: last_user.text, eq: Exact}]}
+    wire:
+      output: {cached: 3, reasoning: 2, audio_input: 1, audio_output: 1}
+    actions:
+      - json: {label: 'Pine "🌲"', rank: 7}
+      - usage: {input: 7, output: 4}
+      - finish: stop
+  - id: invalid
+    priority: 1
+    when: {all: [{field: last_user.text, eq: Invalid}]}
+    wire:
+      output: {mode: invalid}
+    actions:
+      - json: {rank: wrong}
+      - finish: stop
+  - id: short
+    priority: 1
+    when: {all: [{field: last_user.text, eq: Partial}]}
+    wire:
+      output: {mode: incomplete}
+    actions:
+      - text: '{"rank":'
+      - finish: stop
+  - id: refusal
+    priority: 1
+    when: {all: [{field: last_user.text, eq: Decline}]}
+    wire:
+      output: {mode: refusal}
+    actions:
+      - text: "Synthetic refusal."
+      - finish: stop
+  - id: filtered
+    priority: 1
+    when: {all: [{field: last_user.text, eq: Filter}]}
+    wire:
+      output: {mode: filtered}
+    actions:
+      - text: ""
+      - finish: stop
+  - id: choices
+    priority: 1
+    when: {all: [{field: last_user.text, eq: Options}]}
+    wire:
+      output:
+        alternatives: [Water, Hills]
+        citation: https://example.invalid/note
+        logprob: -0.3
+        accounting: omit
+    actions:
+      - text: Sun
+      - usage: {input: 10, output: 2}
+      - finish: stop
+  - id: accounting-fault
+    priority: 1
+    when: {all: [{field: last_user.text, eq: Mismatch}]}
+    wire:
+      output: {accounting: fault, faulty_total: 100}
+    actions:
+      - text: "Mismatched bill"
+      - usage: {input: 4, output: 2}
+      - finish: stop

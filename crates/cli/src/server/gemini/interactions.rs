@@ -91,6 +91,7 @@ pub(super) fn serve(req: &Request, head: &Parts) -> Result<Reply> {
                 | "generation_config"
                 | "store"
                 | "previous_interaction_id"
+                | "response_format"
                 | "tools"
         ) {
             return Err(UNSUPPORTED);
@@ -186,7 +187,13 @@ pub(super) fn serve(req: &Request, head: &Parts) -> Result<Reply> {
     let cfg = &turn.native["generation_config"]["thinking_config"];
     let spec =
         crate::server::reasoning::configure(req, &turn, &mut result, cfg, &cfg["thinking_budget"])?;
-    let options = result.wire.gemini.take().unwrap_or_default();
+    let mut options = result.wire.gemini.take().unwrap_or_default();
+    if matches!(
+        result.wire.output.mode,
+        mock_core::dialects::OutputMode::Refusal | mock_core::dialects::OutputMode::Filtered
+    ) {
+        options.blocked = true;
+    }
     let mut steps = vec![];
     let id = new_id("int_")?;
     let status = if options.blocked {

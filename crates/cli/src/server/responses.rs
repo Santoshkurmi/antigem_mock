@@ -217,6 +217,7 @@ fn create(req: &Request, open: bool) -> Result<Reply> {
                 | "temperature"
                 | "max_output_tokens"
                 | "metadata"
+                | "text"
                 | "tool_choice"
                 | "parallel_tool_calls"
                 | "tools"
@@ -252,6 +253,10 @@ fn create(req: &Request, open: bool) -> Result<Reply> {
                 return Err(INVALID);
             }
             messages.push(json!({"role":"tool","tool_call_id":m["call_id"],"content":m["output"],"is_error":m["status"]=="incomplete"}));
+            continue;
+        }
+        if m["content"][0]["type"] == "refusal" {
+            messages.push(json!({"role":"assistant","content":m["content"][0]["refusal"]}));
             continue;
         }
         let content = m["content"]
@@ -304,7 +309,15 @@ fn create(req: &Request, open: bool) -> Result<Reply> {
         Finish::Interrupted => "interrupted",
     };
     let text = result.parts.concat();
-    let part = json!({"type":"output_text","text":text,"annotations":[],"logprobs":[]});
+    let refusal = matches!(
+        result.wire.output.mode,
+        mock_core::dialects::OutputMode::Refusal | mock_core::dialects::OutputMode::Filtered
+    );
+    let part = if refusal {
+        json!({"type":"refusal","refusal":text})
+    } else {
+        json!({"type":"output_text","text":text,"annotations":super::output::citation(&result.wire.output,&text),"logprobs":[]})
+    };
     let item = json!({"id":message_id,"type":"message","role":"assistant",
         "status":if status=="completed"{"completed"}else{"incomplete"},"content":[part]});
     let mut reasoning = None;
@@ -344,7 +357,7 @@ fn create(req: &Request, open: bool) -> Result<Reply> {
         "error":if status=="failed"{json!({"code":"server_error","message":"scripted_failure"})}else{Value::Null},
         "incomplete_details":if status=="incomplete"{json!({"reason":"max_output_tokens"})}else{Value::Null},
         "usage":result.usage.map(|u|json!({"input_tokens":u.input,"output_tokens":u.output,
-            "total_tokens":u64::from(u.input)+u64::from(u.output),"input_tokens_details":{"cached_tokens":0},
+            "total_tokens":super::output::total(&result.wire.output,u),"input_tokens_details":{"cached_tokens":result.wire.output.cached},
             "output_tokens_details":{"reasoning_tokens":spec.as_ref().map_or(0,|s|s.tokens)}}))});
     let commit: Option<Commit> = if store && matches!(result.finish, Finish::Stop | Finish::Length)
     {
@@ -421,10 +434,14 @@ fn create(req: &Request, open: bool) -> Result<Reply> {
         events.sse(
             "response.content_part.added",
             json!({"output_index":output_index,"content_index":0,"item_id":message_id,
-            "part":{"type":"output_text","text":"","annotations":[],"logprobs":[]}}),
+            "part":if refusal{json!({"type":"refusal","refusal":""})}else{json!({"type":"output_text","text":"","annotations":[],"logprobs":[]})}}),
             true,
         );
         for delta in result.parts {
+            if refusal {
+                events.sse("response.refusal.delta",json!({"output_index":output_index,"content_index":0,"item_id":message_id,"delta":delta}),true);
+                continue;
+            }
             events.sse(
                 "response.output_text.delta",
                 json!({"output_index":output_index,"content_index":0,"item_id":message_id,
@@ -433,7 +450,11 @@ fn create(req: &Request, open: bool) -> Result<Reply> {
             );
         }
         if status != "interrupted" {
-            events.sse("response.output_text.done",json!({"output_index":output_index,"content_index":0,"item_id":message_id,"text":text,"logprobs":[]}),true);
+            if refusal {
+                events.sse("response.refusal.done",json!({"output_index":output_index,"content_index":0,"item_id":message_id,"refusal":text}),true);
+            } else {
+                events.sse("response.output_text.done",json!({"output_index":output_index,"content_index":0,"item_id":message_id,"text":text,"logprobs":[]}),true);
+            }
             events.sse(
                 "response.content_part.done",
                 json!({"output_index":output_index,"content_index":0,"item_id":message_id,"part":part}),

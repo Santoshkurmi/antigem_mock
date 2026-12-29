@@ -122,7 +122,13 @@ pub(super) fn serve(req: &Request, model: &str, op: &str, sse: bool, beta: bool)
         o.keys().any(|k| {
             !matches!(
                 k.as_str(),
-                "temperature" | "candidateCount" | "maxOutputTokens" | "thinkingConfig"
+                "temperature"
+                    | "candidateCount"
+                    | "maxOutputTokens"
+                    | "thinkingConfig"
+                    | "responseMimeType"
+                    | "responseJsonSchema"
+                    | "responseSchema"
             )
         })
     }) {
@@ -238,7 +244,13 @@ pub(super) fn serve(req: &Request, model: &str, op: &str, sse: bool, beta: bool)
     let cfg = &turn.native["generationConfig"]["thinkingConfig"];
     let spec =
         crate::server::reasoning::configure(req, &turn, &mut answer, cfg, &cfg["thinkingBudget"])?;
-    let opts = answer.wire.gemini.take().unwrap_or_default();
+    let mut opts = answer.wire.gemini.take().unwrap_or_default();
+    if matches!(
+        answer.wire.output.mode,
+        mock_core::dialects::OutputMode::Refusal | mock_core::dialects::OutputMode::Filtered
+    ) {
+        opts.blocked = true;
+    }
     let input = opts
         .input_tokens
         .or(answer.usage.map(|u| u.input))

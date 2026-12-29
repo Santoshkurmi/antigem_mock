@@ -4,14 +4,14 @@
 
 ## Resume here
 
-**29 December 2026 · M12 accepted.** Next is [M13](phases/02-providers.md#m13). Implement bounded schema-constrained replies, refusals, usage and the feature matrix. See [the latest evidence](evidence.md#run-m12).
+**29 December 2026 · M13 accepted.** Next is [M14](phases/03-behavior.md#m14). Implement nested guards and bounded selectors with safe explanations and captured values. See [the latest evidence](evidence.md#run-m13).
 
 | Measure | Completed | Total |
 | --- | ---: | ---: |
-| Accepted phases | 13 | 53 |
-| Numbered work items | 39 | 159 |
-| Phase test gates | 13 | 53 |
-| Exit reviews | 13 | 53 |
+| Accepted phases | 14 | 53 |
+| Numbered work items | 42 | 159 |
+| Phase test gates | 14 | 53 |
+| Exit reviews | 14 | 53 |
 | SDK-verified discovery profiles | 3 | 3 in first preview |
 
 ## Phase ledger
@@ -21,7 +21,7 @@ Each milestone links to the authoritative checkboxes. Counts refer to accepted p
 | Milestone | Ordered phases | Accepted | State |
 | --- | --- | --- | --- |
 | [1 · Foundation](phases/01-foundation.md) | M00, M01, M02, M03, M04, M05, M06 | 7/7 | Accepted |
-| [2 · Provider fidelity](phases/02-providers.md) | M07, M08, M09, M10, M11, M12, M13 | 6/7 | Active |
+| [2 · Provider fidelity](phases/02-providers.md) | M07, M08, M09, M10, M11, M12, M13 | 7/7 | Accepted |
 | [3 · Programmable behavior](phases/03-behavior.md) | M14, M15, M15A, M16, M17, M18, M18A, M19, M20 | 0/9 | Planned |
 | [4 · Interactive studio](phases/04-studio.md) | M21, M22, M23, M24, M25, M26, M27 | 0/7 | Planned |
 | [5 · Agents and environments](phases/05-agents.md) | M28, M29, M30, M31, M32, M33, M34, M35 | 0/8 | Planned |
@@ -31,6 +31,14 @@ Each milestone links to the authoritative checkboxes. Counts refer to accepted p
 The three lettered phases each have the same weight as a numbered phase. Count one phase only after its numbered work, required checks, exit review, evidence update and local commit succeed. Keep commit pending visible if a local commit fails. Use Git history to recover the final hash. Keep the test and exit columns separate from work counts.
 
 ## Handoff history
+
+### 2026-12-29 · M13 · Generate schema-constrained output and reconcile usage
+
+- **Completed** — M13.1–M13.3, M13.T and M13.E. Added [structured reply profiles](docs/output.md), a bounded local schema resolver, negative fixtures, multiple choices, probabilities, citations and a [provider matrix](research/compatibility.md). 14/53 accepted, 42/159 work items.
+- **Checks and limits** — [RUN-M13](evidence.md#run-m13). Explicit schema subset, fixture log probabilities and estimated counts. No claim of general schema satisfiability, vendor tokenization or live support.
+- **Recovery** — Supply an exact user object if bounded generation fails, use plain text, or restore the previous rule version.
+- **Commit subject** — `M13: Generate schema-constrained output and reconcile usage`. Verify the pushed commit from Git history.
+- **Next** — M14. Implement nested guards and bounded selectors with safe explanations and captured values.
 
 ### 2026-12-29 · M12 · Correlate parallel tool calls across four API formats
 

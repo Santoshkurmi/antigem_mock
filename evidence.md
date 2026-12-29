@@ -173,6 +173,18 @@ Linux x86_64. `bash checks/offline.sh` passed 19 minimal and 20 full Rust tests 
 
 **Recovery** — Revoke the test key, restore the last valid rule and start a fresh isolated group. Never replay an uncertain real effect.
 
+<a id="run-m13"></a>
+
+## RUN-M13 · 2026-12-29 · Generate schema-constrained output and reconcile usage
+
+**Accepted** — Added [structured reply profiles](docs/output.md), a bounded local schema resolver, negative fixtures, multiple choices, probabilities, citations and a [provider matrix](research/compatibility.md).
+
+Linux x86_64, Rust 1.97.0. `bash checks/offline.sh` passed 22 minimal and 23 full Rust tests and all cumulative builds, static checks and raw protocol regressions. The new [reader](checks/structured.py) observed 26 scoped connections and checked exact and generated JSON, escaped Unicode, missing usage, mismatch, content filter, partial object, refusal, extra choices, recursive and remote schema rejection and context overflow. The first parity check caught the estimator counting SSE options. Changed estimation to normalized input and repeated both paths. `python3 -B checks/schema.py` passed the independent draft schema and invalid object controls. `bash checks/sdk.sh MODULE_DIRECTORY` passed on 89 scoped connections. All four primary adapters returned the expected structured object through their pinned clients. `bash checks/studio.sh` and D04 passed. Zero outside attempts in traces and zero actual provider spend.
+
+**Limits** — Explicit schema subset, fixture log probabilities and estimated counts. No claim of general schema satisfiability, vendor tokenization or live support.
+
+**Recovery** — Supply an exact user object if bounded generation fails, use plain text, or restore the previous rule version.
+
 <a id="plan-001"></a>
 
 ## PLAN-001 · 2026-12-29 · Planning baseline

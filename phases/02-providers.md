@@ -82,8 +82,8 @@ After [M11](../phases/02-providers.md#m11). Exercise the client's real tool loop
 
 After [M12](../phases/02-providers.md#m12). Make both valid results and deliberate application failures easy to request.
 
-- [ ] **M13.1** Model plain text, JSON object, tool-constrained output and schema-constrained responses. Declare each supported schema subset, resolve only bundled references, cap recursion and report unsupported constraints before a run.
-- [ ] **M13.2** Generate deterministic examples, exact user objects, schema violations, incomplete JSON, refusals, length stops, filters, log probability fixtures, citations and multi-choice responses where applicable. Distinguish valid refusals from invalid data.
-- [ ] **M13.3** Provide fixed and estimated token counts, input, output, reasoning, cached and modality breakdowns. Define units and inclusion rules per provider. Reconcile final and streamed usage while allowing deliberate mismatches in fault mode.
-- [ ] **M13.T** Run schema-valid and invalid outputs, escaped data, Unicode, refusal before content, context overflow, partial object, unsupported recursive schema and absent usage. Test parity in at least one independent parser per family.
-- [ ] **M13.E** Publish the first provider feature matrix and typed unsupported list. Keep user-authored output available if a generator cannot satisfy a constraint.
+- [x] **M13.1** Model plain text, JSON object, tool-constrained output and schema-constrained responses. Declare each supported schema subset, resolve only bundled references, cap recursion and report unsupported constraints before a run.
+- [x] **M13.2** Generate deterministic examples, exact user objects, schema violations, incomplete JSON, refusals, length stops, filters, log probability fixtures, citations and multi-choice responses where applicable. Distinguish valid refusals from invalid data.
+- [x] **M13.3** Provide fixed and estimated token counts, input, output, reasoning, cached and modality breakdowns. Define units and inclusion rules per provider. Reconcile final and streamed usage while allowing deliberate mismatches in fault mode.
+- [x] **M13.T** Run schema-valid and invalid outputs, escaped data, Unicode, refusal before content, context overflow, partial object, unsupported recursive schema and absent usage. Test parity in at least one independent parser per family.
+- [x] **M13.E** Publish the first provider feature matrix and typed unsupported list. Keep user-authored output available if a generator cannot satisfy a constraint.

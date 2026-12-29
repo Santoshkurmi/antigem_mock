@@ -46,6 +46,8 @@ Send a synthetic Chat Completions body to [the local inspector](docs/inspection.
 
 [Simulate two parallel tool calls](docs/tool-calls.md) and return synthetic results in either order.
 
+[Generate structured responses](docs/output.md) or inject a schema violation, refusal or partial object. See the [tested feature matrix](research/compatibility.md) for exact SDK coverage.
+
 ## Try the offline replay
 
 With the [toolchain and dependency cache](docs/replay.md) prepared, run the synthetic example from this directory.

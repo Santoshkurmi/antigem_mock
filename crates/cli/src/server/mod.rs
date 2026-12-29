@@ -6,6 +6,7 @@ mod gemini;
 mod inspect;
 mod messages;
 mod native;
+mod output;
 mod private;
 mod reasoning;
 mod responses;

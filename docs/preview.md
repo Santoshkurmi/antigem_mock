@@ -47,7 +47,7 @@ The SDK obtains the same fields as the [independent HTTP client](../checks/chat.
 
 ## Local support matrix
 
-This matrix describes M06 evidence. The [ledger](../evidence.md#run-m06) scopes results to specific builds. Tests use private loopback and synthetic IDs.
+This matrix describes M06 evidence. See [the updated matrix](../research/compatibility.md) for subsequent phases. The [ledger](../evidence.md#run-m06) scopes results to specific builds. Tests use private loopback and synthetic IDs.
 
 | Client | Covered | Exclusions |
 | --- | --- | --- |
