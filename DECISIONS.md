@@ -32,11 +32,12 @@
 
 **Dependency policy.** Approve Rust standard library, Serde, serde_json, yaml-rust2, Tokio, Axum, HTTP utilities and platform entropy for the first path. Use test-only helpers for temporary storage and independent validation. Pin exact resolved dependencies and review notices before adding them. The headless binary requires no JavaScript runtime. SolidJS, TypeScript, pnpm and Vite are the first UI selection. Recheck bundle, graph libraries, licensing and keyboard behavior at M06 and M21. No external simulator is linked or copied. Keep model metadata attribution separate from the [original MIT grant](LICENSE).
 
+**M01 · 29 December 2026.** Freeze the [reference compiler](checks/rustc.version) and [dependency inventory](release/dependencies.tsv). Pin the workspace minimum to Rust 1.97.0 and verify the full version for acceptance builds. Keep YAML optional, use Serde plus a bounded preflight for JSON, and use the event parser from yaml-rust2 before typed deserialization. The [replay contract](docs/replay.md) sets the initial limits and recovery boundary. The inventory includes the Unicode-3.0 and Zlib obligations. Revisit with package notices before distribution.
+
 ## Decisions still needed
 
 | When | Question | Evidence to gather |
 | --- | --- | --- |
-| M01 | Minimum toolchain and feature split | Locked offline builds and minimal dependency report. Establish numeric resource budgets on a named host. |
 | M14–M15 | Expression and templating engine | Limit CPU, allocations, output size, deep objects and evaluation scope. Reject ambiguous semantics. |
 | M21 | Local dashboard origin and control authentication | Browser threat review, browser matrix and offline asset proof. |
 | M30 | Which hosts can enforce isolation for real workspace effects? | Per-host denial and cleanup tests. Remain virtual on an unverified host. |

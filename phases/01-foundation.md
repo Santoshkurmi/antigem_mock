@@ -22,11 +22,11 @@ After [planning handoff](../progress.md). Set the first release boundary. The [s
 
 After [M00](../phases/01-foundation.md#m00). Make the core usable as a library without a listening socket.
 
-- [ ] **M01.1** Create a locked workspace, headless CLI, pure engine, provider interfaces and test support. Pin the toolchain and document offline preparation. Separate development-only peers from the minimal build.
-- [ ] **M01.2** Define typed IDs, versioned request, event, action, fault and receipt envelopes. Specify capability negotiation, unknown-field behavior, stable diagnostics and JSON Schema. Accept JSON and a bounded YAML subset through one decoder.
-- [ ] **M01.3** Build the isolated test harness, clock and identity interfaces, event sink and small reference run. Set numeric memory, input, output, concurrency, recursion, disk and duration limits. Reserve a versioned release manifest.
-- [ ] **M01.T** Run clean and cached offline builds, minimal and full tests, deterministic event round-trips, invalid versions, duplicate keys, YAML expansion, oversized values and canceled sink tests. Record baseline size and memory.
-- [ ] **M01.E** Publish the first schema fixtures and reproducible commands in-tree. A bad schema stays inactive. Preserve the previous reader or reject newer input without changing files.
+- [x] **M01.1** Create a locked workspace, headless CLI, pure engine, provider interfaces and test support. Pin the toolchain and document offline preparation. Separate development-only peers from the minimal build.
+- [x] **M01.2** Define typed IDs, versioned request, event, action, fault and receipt envelopes. Specify capability negotiation, unknown-field behavior, stable diagnostics and JSON Schema. Accept JSON and a bounded YAML subset through one decoder.
+- [x] **M01.3** Build the isolated test harness, clock and identity interfaces, event sink and small reference run. Set numeric memory, input, output, concurrency, recursion, disk and duration limits. Reserve a versioned release manifest.
+- [x] **M01.T** Run clean and cached offline builds, minimal and full tests, deterministic event round-trips, invalid versions, duplicate keys, YAML expansion, oversized values and canceled sink tests. Record baseline size and memory.
+- [x] **M01.E** Publish the first schema fixtures and reproducible commands in-tree. A bad schema stays inactive. Preserve the previous reader or reject newer input without changing files.
 
 <a id="m02"></a>
 

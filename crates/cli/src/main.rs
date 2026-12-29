@@ -1,0 +1,80 @@
+use mock_core::{Diagnostic, Event, Format, MAX_INPUT, Outcome, Plan, Result, Sink, VirtualClock};
+use std::{
+    fs::File,
+    io::{self, Read, Write},
+    ops::ControlFlow,
+    process::ExitCode,
+};
+
+struct JsonLines<W>(W);
+impl<W: Write> JsonLines<W> {
+    fn line(&mut self, line: &str) -> Result<()> {
+        writeln!(self.0, "{line}").map_err(|_| Diagnostic("output_io"))
+    }
+}
+impl<W: Write> Sink for JsonLines<W> {
+    fn send(&mut self, event: &Event) -> Result<ControlFlow<()>> {
+        self.line(&serde_json::to_string(event).map_err(|_| Diagnostic("event_encoding"))?)?;
+        Ok(ControlFlow::Continue(()))
+    }
+}
+
+fn run() -> Result<ExitCode> {
+    let mut args = std::env::args_os()
+        .skip(1)
+        .map(|v| v.into_string().map_err(|_| Diagnostic("invalid_arg")))
+        .collect::<Result<Vec<_>>>()?;
+    let metrics = args.last().is_some_and(|x| x == "--metrics");
+    if metrics {
+        args.pop();
+    }
+    if matches!(args.first().map(String::as_str), Some("-h" | "--help")) {
+        println!("antigem-mock <validate|replay> <SCRIPT.json|SCRIPT.yaml> [--metrics]");
+        return Ok(ExitCode::SUCCESS);
+    }
+    let [command, path] = args.as_slice() else {
+        return Err(Diagnostic("usage"));
+    };
+    if !matches!(command.as_str(), "validate" | "replay") {
+        return Err(Diagnostic("usage"));
+    }
+    let format = if path.ends_with(".yaml") || path.ends_with(".yml") {
+        Format::Yaml
+    } else {
+        Format::Json
+    };
+    let mut bytes = Vec::new();
+    File::open(path)
+        .map_err(|_| Diagnostic("input_io"))?
+        .take(MAX_INPUT as u64 + 1)
+        .read_to_end(&mut bytes)
+        .map_err(|_| Diagnostic("input_io"))?;
+    let plan = Plan::from_bytes(&bytes, format)?;
+    let mut sink = JsonLines(io::stdout().lock());
+    if command == "validate" {
+        sink.line("valid")?;
+        return Ok(ExitCode::SUCCESS);
+    }
+    let receipt = plan.execute(&mut VirtualClock::default(), &mut sink)?;
+    sink.line(&serde_json::to_string(&receipt).map_err(|_| Diagnostic("receipt_encoding"))?)?;
+    if metrics {
+        let status = std::fs::read_to_string("/proc/self/status")
+            .map_err(|_| Diagnostic("metrics_unavailable"))?;
+        let kib = status
+            .lines()
+            .find_map(|s| s.strip_prefix("VmHWM:"))
+            .and_then(|s| s.split_whitespace().next()?.parse::<u64>().ok())
+            .ok_or(Diagnostic("metrics_unavailable"))?;
+        eprintln!("{}", serde_json::json!({"peak_rss_kib":kib}));
+    }
+    Ok(ExitCode::from(u8::from(
+        receipt.outcome != Outcome::Completed,
+    )))
+}
+
+fn main() -> ExitCode {
+    run().unwrap_or_else(|error| {
+        eprintln!("{error}");
+        ExitCode::from(2)
+    })
+}

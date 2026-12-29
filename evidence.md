@@ -16,6 +16,25 @@ All 41 documentation inputs returned HTTP 200. Verified their downloaded bytes a
 
 **Recovery** — Pin the audited sources and reopen the affected decision if a contract diverges.
 
+<a id="run-m01"></a>
+
+## RUN-M01 · 2026-12-29 · Add offline Rust replay and bounded v1 contracts
+
+**Accepted** — Created a locked Rust workspace with a socket-free engine, typed events and receipts, a JSON/YAML CLI, [schema and examples](docs/replay.md), independent network checks and the candidate manifest.
+
+Linux x86_64, Rust 1.97.0. Ran `bash checks/offline.sh --clean` then the same gate with the normal target cache, including repeated locked offline release builds. Both feature sets passed eight Rust tests each on both runs, CLI smoke and negative tests, rustfmt, Clippy with warnings denied, empty dependency-cache rejection, metadata and dependency review. Independent strace 7.4 in isolated network namespaces detected the blocked control and zero IP peers for the actual tests. Zero provider spend. The temporary tracer was extracted outside the checkout after matching the distribution package digest. `python3 -B checks/schema.py` passed against jsonschema 4.26.0 for the script and four output records with ten negative controls. The README command, YAML validation and staged whitespace checks passed.
+
+| Selection | Release bytes | Clean VmHWM KiB | Cached VmHWM KiB |
+| --- | ---: | ---: | ---: |
+| JSON only | 563344 | 2400 | 2408 |
+| With YAML | 702200 | 2596 | 2572 |
+
+An earlier clean check hit a shell offset error after the runner was changed during execution. A draft reference check caught a missing guide. Both final runs used the completed guide and unchanged runner. Measurements use the CLI's own Linux VmHWM before exit, outside tracing, under a 64 MiB address-space limit. The two builds shared a host, so no timing claim is made.
+
+**Limits** — Synthetic single-turn replay only. No provider socket, SDK or live effects. The reference resource figures are specific to the small sample.
+
+**Recovery** — Reject an invalid replacement before activation. Omit the YAML feature to retain only JSON. Restore the pinned contract if a migration fails.
+
 <a id="plan-001"></a>
 
 ## PLAN-001 · 2026-12-29 · Planning baseline

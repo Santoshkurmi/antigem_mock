@@ -4,14 +4,14 @@
 
 ## Resume here
 
-**29 December 2026 · M00 accepted.** Next is [M01](phases/01-foundation.md#m01). Create the locked Rust workspace, schemas and isolated test harness. See [the latest evidence](evidence.md#run-m00).
+**29 December 2026 · M01 accepted.** Next is [M02](phases/01-foundation.md#m02). Implement isolated data and control listeners with scoped test identities. See [the latest evidence](evidence.md#run-m01).
 
 | Measure | Completed | Total |
 | --- | ---: | ---: |
-| Accepted phases | 1 | 53 |
-| Numbered work items | 3 | 159 |
-| Phase test gates | 1 | 53 |
-| Exit reviews | 1 | 53 |
+| Accepted phases | 2 | 53 |
+| Numbered work items | 6 | 159 |
+| Phase test gates | 2 | 53 |
+| Exit reviews | 2 | 53 |
 | Implemented or SDK-verified provider profiles | 0 | 3 in first preview |
 
 ## Phase ledger
@@ -20,7 +20,7 @@ Each milestone links to the authoritative checkboxes. Counts refer to accepted p
 
 | Milestone | Ordered phases | Accepted | State |
 | --- | --- | --- | --- |
-| [1 · Foundation](phases/01-foundation.md) | M00, M01, M02, M03, M04, M05, M06 | 1/7 | Active |
+| [1 · Foundation](phases/01-foundation.md) | M00, M01, M02, M03, M04, M05, M06 | 2/7 | Active |
 | [2 · Provider fidelity](phases/02-providers.md) | M07, M08, M09, M10, M11, M12, M13 | 0/7 | Planned |
 | [3 · Programmable behavior](phases/03-behavior.md) | M14, M15, M15A, M16, M17, M18, M18A, M19, M20 | 0/9 | Planned |
 | [4 · Interactive studio](phases/04-studio.md) | M21, M22, M23, M24, M25, M26, M27 | 0/7 | Planned |
@@ -31,6 +31,14 @@ Each milestone links to the authoritative checkboxes. Counts refer to accepted p
 The three lettered phases each have the same weight as a numbered phase. Count one phase only after its numbered work, required checks, exit review, evidence update and local commit succeed. Keep commit pending visible if a local commit fails. Use Git history to recover the final hash. Keep the test and exit columns separate from work counts.
 
 ## Handoff history
+
+### 2026-12-29 · M01 · Add offline Rust replay and bounded v1 contracts
+
+- **Completed** — M01.1–M01.3, M01.T and M01.E. Created a locked Rust workspace with a socket-free engine, typed events and receipts, a JSON/YAML CLI, [schema and examples](docs/replay.md), independent network checks and the candidate manifest. 2/53 accepted, 6/159 work items.
+- **Checks and limits** — [RUN-M01](evidence.md#run-m01). Synthetic single-turn replay only. No provider socket, SDK or live effects. The reference resource figures are specific to the small sample.
+- **Recovery** — Reject an invalid replacement before activation. Omit the YAML feature to retain only JSON. Restore the pinned contract if a migration fails.
+- **Commit subject** — `M01: Add offline Rust replay and bounded v1 contracts`. Verify the pushed commit from Git history.
+- **Next** — M02. Implement isolated data and control listeners with scoped test identities.
 
 ### 2026-12-29 · M00 · Freeze MIT scope and audit native provider contracts
 

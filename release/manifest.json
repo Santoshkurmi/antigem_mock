@@ -1,0 +1,13 @@
+{
+  "schema": "antigem.mock.release/v1",
+  "target": "x86_64-unknown-linux-gnu",
+  "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+  "wire": "antigem.mock/v1",
+  "policy": "offline",
+  "profiles": [
+    "minimal",
+    "full"
+  ],
+  "claims": [],
+  "release": false
+}

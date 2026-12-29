@@ -1,0 +1,28 @@
+{
+  "schema": "antigem.mock/v1",
+  "run": "run_1",
+  "requires": [
+    "text",
+    "delay"
+  ],
+  "request": {
+    "id": "req_1",
+    "actor": "test",
+    "model": "demo-a",
+    "input": "Hello",
+    "stream": true
+  },
+  "actions": [
+    {
+      "type": "wait",
+      "ms": 20
+    },
+    {
+      "type": "text",
+      "value": "Hello, local client! 🌲"
+    },
+    {
+      "type": "finish"
+    }
+  ]
+}

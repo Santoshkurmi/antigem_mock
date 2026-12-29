@@ -2,7 +2,7 @@
 
 [Phase index](../ROADMAP.md) · [Evidence](../evidence.md) · [Long workloads](long-runs.md#workloads) · [Commit workflow](../AGENTS.md)
 
-These are requirements for future work. No test command or executable is available at the planning baseline.
+These are requirements for future work. The first [offline commands](replay.md#reproduce-the-linux-gate) apply from M01 onward.
 
 ## Before and after each phase
 

@@ -1,0 +1,4 @@
+{"schema":"antigem.mock/v1","run":"run_1","request":"req_1","sequence":0,"virtual_ms":20,"action":{"type":"wait","ms":20}}
+{"schema":"antigem.mock/v1","run":"run_1","request":"req_1","sequence":1,"virtual_ms":20,"action":{"type":"text","value":"Hello, local client! 🌲"}}
+{"schema":"antigem.mock/v1","run":"run_1","request":"req_1","sequence":2,"virtual_ms":20,"action":{"type":"finish"}}
+{"schema":"antigem.mock/v1","run":"run_1","request":"req_1","outcome":"completed","accepted_events":3,"virtual_ms":20}

@@ -1,0 +1,59 @@
+#!/usr/bin/env bash
+# Run from the workspace root. A fresh network namespace is mandatory on this host.
+set -euo pipefail
+if [[ ${1:-} != --inside ]]; then
+    root=$(pwd -P)
+    [[ -f checks/rustc.version && -f Cargo.lock ]]
+    [[ $(rustc --version) == "$(cat checks/rustc.version)" ]]
+    compiler=$(dirname "$(rustup which cargo)")
+    tracer=$(command -v strace)
+    tmp=$(mktemp -d)
+    trap 'rm -rf -- "$tmp"' EXIT
+    mkdir -p "$tmp"/{home,cargo,work,cache,vault,out}
+    ln -s "${CARGO_HOME:-$HOME/.cargo}/registry" "$tmp/cargo/registry"
+    case ${1:-} in
+        --clean) target="$tmp/target" ;;
+        '') target="$root/target" ;;
+        *) exit 2 ;;
+    esac
+    env -i PATH="$compiler:/usr/bin:/bin" HOME="$tmp/home" LC_ALL=C.UTF-8 \
+        CARGO_HOME="$tmp/cargo" CARGO_TARGET_DIR="$target" CARGO_NET_OFFLINE=true \
+        TMPDIR="$tmp" XDG_CACHE_HOME="$tmp/cache" XDG_CONFIG_HOME="$tmp/home/config" \
+        TRACE="$tracer" unshare --user --map-root-user --net bash checks/offline.sh --inside
+    exit
+fi
+ip link set lo up
+[[ $(ip -o link | wc -l) == 1 ]]
+export RUST_BACKTRACE=0
+cargo fmt --all --check
+python3 -B checks/review.py
+python3 -B checks/dependencies.py
+if CARGO_HOME="$TMPDIR/empty" cargo metadata --format-version 1 --offline --locked > /dev/null 2>"$TMPDIR/missing"; then
+    echo "Missing dependency accepted" >&2
+    exit 1
+fi
+grep -Eq 'no matching package|failed to download' "$TMPDIR/missing"
+# The observer must detect an attempted connection even though there is no outside route.
+trace_network() {
+    "$TRACE" -qq -f -e trace=network -s 0 -o "$TMPDIR/trace" "$@"
+}
+trace_network python3 -B -c 'import socket
+with socket.socket() as s:
+    assert s.connect_ex(("192.0.2.1", 9)) != 0'
+grep -q '192.0.2.1' "$TMPDIR/trace"
+check_network() {
+    python3 -B checks/network.py "$TMPDIR/trace"
+}
+if check_network >/dev/null 2>&1; then echo "Observer missed control" >&2; exit 1; fi
+for mode in --no-default-features --all-features; do
+    args=(--workspace --offline --locked "$mode")
+    cargo clippy "${args[@]}" --all-targets -- -D warnings
+    cargo build "${args[@]}" --release
+    cargo build "${args[@]}" --release
+    trace_network cargo test "${args[@]}"
+    check_network
+    exe="$CARGO_TARGET_DIR/release/antigem-mock"
+    trace_network python3 -B checks/cli.py "$exe" "$mode"
+    check_network
+    python3 -B checks/baseline.py "$exe" "$mode"
+done

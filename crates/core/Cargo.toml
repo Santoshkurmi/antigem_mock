@@ -1,0 +1,19 @@
+[package]
+name = "antigem-mock-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[features]
+default = ["yaml"]
+yaml = ["dep:yaml-rust2"]
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+yaml-rust2 = { version = "0.13.2", default-features = false, optional = true }
