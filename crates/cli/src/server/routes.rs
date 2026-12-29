@@ -20,9 +20,9 @@ use std::{
 };
 use tokio::time::timeout;
 
-type Reply = Response<Full<Bytes>>;
+pub(super) type Reply = Response<Full<Bytes>>;
 
-fn json_reply(status: u16, value: Value) -> Reply {
+pub(super) fn json_reply(status: u16, value: Value) -> Reply {
     Response::builder()
         .status(status)
         .header(header::CONTENT_TYPE, "application/json")
@@ -165,6 +165,9 @@ async fn handle(
     };
     let bytes = match read(parts, body, maximum).await {
         Ok(data) => data,
+        Err(r) if path == "/openai/v1/inspect" => {
+            return reject(r.status().as_u16(), "invalid_upload");
+        }
         Err(r) => return r,
     };
     if state.stopping.load(Ordering::Acquire) {
@@ -198,6 +201,7 @@ async fn handle(
         return response;
     }
     match (method, path) {
+        ("POST", "/openai/v1/inspect") => super::inspect::inspect(parts, &bytes, &grant, state),
         ("GET", "/openai/v1/check" | "/anthropic/v1/check" | "/gemini/v1beta/check") => {
             json_reply(200, json!({"key_id":grant.id,"provider":provider}))
         }
@@ -208,10 +212,21 @@ async fn handle(
 fn control(parts: &Parts, body: &[u8], state: &State) -> Reply {
     let path = parts.uri.path();
     match (parts.method.as_str(), path) {
+        ("POST", "/control/v1/inspect/synthetic") => super::inspect::synthetic(body, state),
+        ("GET", "/control/v1/requests") => json_reply(200, state.inspector.lock().unwrap().list()),
+        ("POST", "/control/v1/requests/diff") => {
+            let Ok(pair) = parse::<super::inspect::Diff>(body, Format::Json) else {
+                return error(400, "invalid_diff");
+            };
+            match state.inspector.lock().unwrap().diff(pair.left, pair.right) {
+                Some(value) => json_reply(200, value),
+                None => error(404, "request_evicted_or_unknown"),
+            }
+        }
         ("GET", "/control/v1/capabilities") => json_reply(
             200,
             json!({"instance":state.id,"offline":true,
-            "features":["test_keys","health","metrics","shutdown","model_discovery","catalog_revisions"],"query_keys":state.allow_query}),
+            "features":["test_keys","health","metrics","shutdown","model_discovery","catalog_revisions","request_inspection"],"query_keys":state.allow_query}),
         ),
         ("GET", "/control/v1/catalog") => {
             json_reply(200, state.registry.lock().unwrap().current.export())

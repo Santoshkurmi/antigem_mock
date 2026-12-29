@@ -1,6 +1,7 @@
 //! Socket-free contracts and deterministic execution for AntiGem API Mock.
 mod contract;
 mod decode;
+pub mod input;
 mod run;
 #[cfg(feature = "yaml")]
 mod yaml;

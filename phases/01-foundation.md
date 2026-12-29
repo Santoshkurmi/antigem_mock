@@ -58,11 +58,11 @@ After [M02](../phases/01-foundation.md#m02). Let a client discover precisely the
 
 After [M03](../phases/01-foundation.md#m03). Preserve the original protocol while exposing typed fields useful to the rule author.
 
-- [ ] **M04.1** Parse method, route, safe headers, query, body, ordered roles, content parts, tools, generation settings and prior references. Distinguish missing, null, false, empty and defaulted. Keep bounded native data separately from the normalized view.
-- [ ] **M04.2** Validate advertised capabilities and request structure under strict and exploratory policies. Locate failures by field path and return native errors. Preserve unknown extensions for explicit use without deriving authority from them.
-- [ ] **M04.3** Create an in-memory inspector with origin, timing, request ID, field source and redacted diff. Apply a retention limit before storage, with metadata only by default and explicit synthetic body inspection.
-- [ ] **M04.T** Test role order, multimodal placeholders, duplicate fields, invalid UTF-8, unknown enum, null versus absent, malicious metadata and truncated upload. Confirm secrets never appear in errors, inspection or logs.
-- [ ] **M04.E** Freeze a corpus of independent raw requests and expected views. Return a controlled validation failure if a decoder cannot safely normalize.
+- [x] **M04.1** Parse method, route, safe headers, query, body, ordered roles, content parts, tools, generation settings and prior references. Distinguish missing, null, false, empty and defaulted. Keep bounded native data separately from the normalized view.
+- [x] **M04.2** Validate advertised capabilities and request structure under strict and exploratory policies. Locate failures by field path and return native errors. Preserve unknown extensions for explicit use without deriving authority from them.
+- [x] **M04.3** Create an in-memory inspector with origin, timing, request ID, field source and redacted diff. Apply a retention limit before storage, with metadata only by default and explicit synthetic body inspection.
+- [x] **M04.T** Test role order, multimodal placeholders, duplicate fields, invalid UTF-8, unknown enum, null versus absent, malicious metadata and truncated upload. Confirm secrets never appear in errors, inspection or logs.
+- [x] **M04.E** Freeze a corpus of independent raw requests and expected views. Return a controlled validation failure if a decoder cannot safely normalize.
 
 <a id="m05"></a>
 

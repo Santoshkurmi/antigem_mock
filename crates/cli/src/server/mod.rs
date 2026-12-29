@@ -1,6 +1,7 @@
 mod auth;
 mod catalog;
 mod discovery;
+mod inspect;
 mod private;
 mod routes;
 
@@ -65,6 +66,7 @@ struct State {
     id: String,
     keys: Mutex<Keys>,
     registry: Mutex<catalog::Registry>,
+    inspector: Mutex<inspect::Inspector>,
     pages: Mutex<discovery::Pages>,
     metrics: Metrics,
     allow_query: bool,
@@ -137,6 +139,7 @@ async fn serve(config: Config) -> Result<()> {
         id: id.clone(),
         keys: Mutex::new(keys),
         registry: Mutex::new(registry),
+        inspector: Mutex::default(),
         pages: Mutex::default(),
         metrics: Metrics::default(),
         allow_query: config.allow_query,

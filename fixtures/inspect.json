@@ -1,0 +1,16 @@
+{
+  "model":"demo-a",
+  "messages":[
+    {"role":"system","content":"policy"},
+    {"role":"developer","content":"outline"},
+    {"role":"user","content":[{"type":"text","text":"A"},{"type":"image_url","image_url":{"url":"https://example.invalid/PRIVATE_MARKER"}},{"type":"text","text":"🌲"}]},
+    {"role":"assistant","content":null,"tool_calls":[{"id":"c1","type":"function","function":{"name":"inspect","arguments":"{}"}}]},
+    {"role":"tool","tool_call_id":"c1","content":"PRIVATE_MARKER"}
+  ],
+  "tools":[{"type":"function","function":{"name":"inspect","parameters":{"type":"object"}}}],
+  "previous_response_id":"PRIVATE_MARKER",
+  "metadata":{"access_token":"PRIVATE_MARKER"},
+  "extension_PRIVATE_MARKER":{"owner":true},
+  "temperature":null,
+  "stream":false
+}

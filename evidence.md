@@ -63,6 +63,18 @@ The separate `bash checks/sdk.sh MODULE_DIRECTORY` run with CPython 3.14.7 and t
 
 **Recovery** — Roll back with the expected revision or restart with a saved local snapshot. Revoke keys to withdraw pinned views.
 
+<a id="run-m04"></a>
+
+## RUN-M04 · 2026-12-29 · Normalize Chat inputs and retain redacted inspector metadata
+
+**Accepted** — Implemented strict and exploratory normalization of Chat Completions inputs and a 64-record owner-only window. Added structural inspection for explicitly supplied synthetic data, field sources and bounded diffs. [Guide and corpus](docs/inspection.md).
+
+Linux x86_64, Rust 1.97.0. `bash checks/offline.sh` passed 11 Rust tests per feature selection, format, static analysis, dependency, build, CLI and network controls. Matched the independently written corpus, preserved role order and image placeholders, tested unsupported capabilities and malformed roles, duplicate fields, UTF-8, interrupted upload, omitted, null, false, zero and empty values. Credentials and sentinel text were absent from retained metadata, validation errors, diffs, startup and exit logs. Verified record eviction. Lifecycle, inspection and discovery checks observed 78, 88 and 95 scoped connections respectively. `bash checks/sdk.sh MODULE_DIRECTORY` repeated the three pinned SDK discovery checks over 14 scoped connections. Zero outside attempts and zero spend.
+
+**Limits** — Chat dialect only. Structural previews retain no raw content. Full tool exchange semantics and additional native formats remain scheduled.
+
+**Recovery** — Use strict validation, stop the instance to clear its inspector, or run only offline replay.
+
 <a id="plan-001"></a>
 
 ## PLAN-001 · 2026-12-29 · Planning baseline

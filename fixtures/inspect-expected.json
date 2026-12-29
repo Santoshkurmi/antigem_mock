@@ -1,0 +1,25 @@
+{
+  "messages":[
+    {"role":"system","text_bytes":6,"images":0,"calls":0,"part_count":1,"tool_result":false},
+    {"role":"developer","text_bytes":7,"images":0,"calls":0,"part_count":1,"tool_result":false},
+    {"role":"user","text_bytes":5,"images":1,"calls":0,"part_count":3,"tool_result":false},
+    {"role":"assistant","text_bytes":0,"images":0,"calls":1,"part_count":1,"tool_result":false},
+    {"role":"tool","text_bytes":14,"images":0,"calls":0,"part_count":1,"tool_result":true}
+  ],
+  "message_count":5,
+  "tools":1,
+  "stream":false,
+  "extensions":1,
+  "prior":true,
+  "temperature":null,
+  "max_output":1024,
+  "source":{"stream":"explicit","temperature":"null","metadata":"explicit","tools":"explicit","max_tokens":"default","max_completion_tokens":"default","previous_response_id":"explicit"},
+  "warnings":[
+    {"code":"unsupported_feature","path":"/messages/2/content/1"},
+    {"code":"unsupported_feature","path":"/messages/3/tool_calls"},
+    {"code":"unsupported_feature","path":"/messages/4"},
+    {"code":"unsupported_feature","path":"/tools"},
+    {"code":"unsupported_feature","path":"/previous_response_id"},
+    {"code":"unsupported_feature","path":""}
+  ]
+}
