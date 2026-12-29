@@ -1,6 +1,7 @@
 mod generate;
 #[cfg(feature = "server")]
 mod server;
+mod timeline;
 
 use mock_core::{
     Diagnostic, Event, Format, MAX_INPUT, Outcome, Plan, Result, Sink, VirtualClock, decode,
@@ -59,12 +60,19 @@ fn run() -> Result<ExitCode> {
     if args.first().is_some_and(|k| k == "generate") {
         return generate::run(&args[1..]);
     }
+    if args
+        .first()
+        .is_some_and(|k| matches!(k.as_str(), "timeline" | "trace" | "compare"))
+    {
+        return timeline::run(&args);
+    }
     let metrics = args.last().is_some_and(|x| x == "--metrics");
     if metrics {
         args.pop();
     }
     if matches!(args.first().map(String::as_str), Some("-h" | "--help")) {
         println!("{}", generate::HELP);
+        println!("{}", timeline::HELP);
         println!("antigem-mock <validate|replay> <SCRIPT.json|SCRIPT.yaml> [--metrics]");
         println!(
             "antigem-mock validate RULES\nantigem-mock preview RULES --request REQUEST\nantigem-mock explain RULES --request REQUEST [--versus SECOND]"
@@ -125,6 +133,11 @@ fn run() -> Result<ExitCode> {
     let (bytes, format) = read_input(path)?;
     let mut sink = JsonLines(io::stdout().lock());
     let value = decode(&bytes, format)?;
+    if value["schema"] == "antigem.timeline/v1" && command == "validate" {
+        mock_core::timeline::Archive::record(value)?;
+        sink.line("valid")?;
+        return Ok(ExitCode::SUCCESS);
+    }
     let plan = if value["schema"] == "antigem.rules/v1" && command == "validate" {
         let checked = Scenario::compile(value)?;
         for warning in checked.lint {

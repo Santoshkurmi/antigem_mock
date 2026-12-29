@@ -114,6 +114,7 @@ impl Request<'_> {
             finish,
             usage,
             observation: Trace {
+                clock: self.state.clock.clone(),
                 id,
                 schedule: decision.wire.schedule,
                 hooks: vec![],
@@ -157,6 +158,7 @@ pub struct Answer {
 }
 
 pub struct Trace {
+    pub(super) clock: super::clock::Clock,
     pub id: u64,
     pub(super) schedule: Schedule,
     pub(super) hooks: Vec<Commit>,
@@ -170,6 +172,7 @@ pub struct Trace {
 impl Trace {
     pub fn new(id: u64, state: &State, start: Instant, schedule: Schedule) -> Self {
         Self {
+            clock: state.clock.clone(),
             id,
             start,
             schedule,

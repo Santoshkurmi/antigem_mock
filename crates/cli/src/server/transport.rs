@@ -19,12 +19,11 @@ use std::{
         atomic::{AtomicU64, Ordering},
     },
     task::{Context, Poll},
-    time::{Duration, Instant},
+    time::Instant,
 };
 use tokio::{
     io::{AsyncRead, AsyncWrite, ReadBuf},
     net::TcpStream,
-    time::Sleep,
 };
 
 pub struct Meter {
@@ -145,8 +144,8 @@ struct Scheduled {
     records: Vec<(Kind, Bytes)>,
     ticks: VecDeque<Tick>,
     deadline: Option<Instant>,
-    origin: Option<Instant>,
-    timer: Option<Pin<Box<Sleep>>>,
+    origin: Option<u64>,
+    timer: Option<super::clock::Timer>,
     pending: Bytes,
     split: Option<usize>,
     trace: Trace,
@@ -216,20 +215,17 @@ impl Body for Scheduled {
         if this.done {
             return Poll::Ready(None);
         }
-        let origin = *this.origin.get_or_insert_with(Instant::now);
+        let origin = *this.origin.get_or_insert_with(|| this.trace.clock.now());
         if this.deadline.is_some_and(|limit| Instant::now() >= limit) {
             return this.terminate(io::ErrorKind::TimedOut);
         }
         if this.pending.is_empty() {
             let tick = *this.ticks.front().expect("terminal tick");
-            let mut due = origin + Duration::from_millis(tick.at_ms);
-            if let Some(limit) = this.deadline {
-                due = due.min(limit)
-            }
-            if due > Instant::now() {
+            let due = origin + tick.at_ms;
+            if due > this.trace.clock.now() {
                 let timer = this
                     .timer
-                    .get_or_insert_with(|| Box::pin(tokio::time::sleep_until(due.into())));
+                    .get_or_insert_with(|| this.trace.clock.timer(due, this.deadline));
                 std::task::ready!(timer.as_mut().poll(cx));
             }
             this.timer = None;

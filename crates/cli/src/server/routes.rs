@@ -51,10 +51,10 @@ pub(super) async fn dispatch(
     parts.extensions.insert(delay.clone());
     state.metrics.accepted.fetch_add(1, Ordering::Relaxed);
     let response = handle(&parts, body, &state, channel, &host).await;
-    let response = lease.wrap(response).await;
+    let response = lease.wrap(response, &state.clock).await;
     let ms = delay.load(Ordering::Relaxed);
     if ms > 0 {
-        tokio::time::sleep(Duration::from_millis(ms)).await;
+        state.clock.delay(ms).await;
     }
     if matches!(response.status().as_u16(), 401 | 403) {
         state.metrics.denied.fetch_add(1, Ordering::Relaxed);
@@ -65,7 +65,7 @@ pub(super) async fn dispatch(
         .copied()
     {
         if hint.ms > 0 {
-            tokio::time::sleep(Duration::from_millis(hint.ms.into())).await
+            state.clock.delay(hint.ms.into()).await
         }
         if hint.close {
             return Err(std::io::Error::from(std::io::ErrorKind::ConnectionAborted));
@@ -286,7 +286,7 @@ async fn handle(
     grant.hints.force = hint("x-mock-force");
     grant.hints.group = hint("x-mock-draw-group").or_else(|| grant.operation.clone());
     grant.hints.region = hint("x-mock-region");
-    grant.hints.time_ms = t.unwrap_or_else(|| state.started.elapsed().as_millis() as u64);
+    grant.hints.time_ms = t.unwrap_or_else(|| state.clock.now());
     grant.expected = match hint("x-mock-version").map(|s| s.parse::<u64>()).transpose() {
         Ok(v) => v,
         Err(_) => return reject(400, "invalid_version"),
@@ -369,6 +369,8 @@ async fn handle(
 fn control(parts: &Parts, body: &[u8], state: &State) -> Reply {
     let path = parts.uri.path();
     match (parts.method.as_str(), path) {
+        ("GET", "/control/v1/clock") => json_reply(200, state.clock.status()),
+        ("POST", "/control/v1/clock") => state.clock.command(body),
         ("GET", "/control/v1/generators") => {
             json_reply(200, state.generators.lock().unwrap().list())
         }
@@ -402,7 +404,7 @@ fn control(parts: &Parts, body: &[u8], state: &State) -> Reply {
         ("GET", "/control/v1/capabilities") => json_reply(
             200,
             json!({"instance":state.id,"offline":true,"studio":cfg!(feature="studio"),"streaming":!state.no_stream,
-            "features":["test_keys","health","metrics","shutdown","model_discovery","catalog_revisions","request_inspection","scenario_rules","chat_completions","responses","openresponses","messages","generate_content","gemini_interactions"],"query_keys":state.allow_query}),
+            "features":["virtual_clock","test_keys","health","metrics","shutdown","model_discovery","catalog_revisions","request_inspection","scenario_rules","chat_completions","responses","openresponses","messages","generate_content","gemini_interactions"],"query_keys":state.allow_query}),
         ),
         ("GET", "/control/v1/catalog") => {
             json_reply(200, state.registry.lock().unwrap().current.export())

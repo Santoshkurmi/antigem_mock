@@ -42,6 +42,8 @@ Read the printed local addresses and follow the [server guide](docs/server.md) t
 
 [Weight outcomes and replay faults](docs/probability.md) with independent actor seeds, delays, region-wide failures and retry rules.
 
+[Pause the server clock or replay a race](docs/timeline.md) with named barriers, deadline ties, exact committed bytes and checkpoint forks.
+
 ### Inspect a request
 
 Send a synthetic Chat Completions body to [the local inspector](docs/inspection.md). It explains field defaults and validation errors and lets an owner compare redacted request metadata. No tool is executed.

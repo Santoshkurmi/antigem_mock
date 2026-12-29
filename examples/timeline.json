@@ -1,0 +1,152 @@
+{
+  "schema": "antigem.timeline/v1",
+  "id": "join",
+  "profile": "chat",
+  "profile_revision": 1,
+  "scenario_revision": 3,
+  "seed": 42,
+  "step_limit": 20,
+  "volatile": [
+    "/output/call_id",
+    "/input/reply_to"
+  ],
+  "barriers": {
+    "both": [
+      "slow_result",
+      "fast_result"
+    ]
+  },
+  "artifacts": {
+    "report": {
+      "revision": 2,
+      "data": "fixture result"
+    }
+  },
+  "events": [
+    {
+      "id": "slow_start",
+      "actor": "index",
+      "kind": "arrival",
+      "input": {
+        "text": "index the project"
+      }
+    },
+    {
+      "id": "fast_start",
+      "actor": "lint",
+      "kind": "arrival",
+      "input": {
+        "text": "check the project"
+      }
+    },
+    {
+      "id": "slow_result",
+      "actor": "index",
+      "at_ms": 60,
+      "kind": "completion",
+      "output": {
+        "call_id": "f2",
+        "answer": "index"
+      },
+      "draw": {
+        "algorithm": "indexed-v1",
+        "chosen": "answer",
+        "counter": 0
+      },
+      "rule": "complete"
+    },
+    {
+      "id": "fast_result",
+      "actor": "lint",
+      "at_ms": 20,
+      "kind": "completion",
+      "output": {
+        "call_id": "f1",
+        "answer": "lint"
+      },
+      "rule": "complete"
+    },
+    {
+      "id": "expires",
+      "actor": "cache",
+      "kind": "expiry",
+      "at_ms": 60
+    },
+    {
+      "id": "late",
+      "actor": "watch",
+      "kind": "deadline",
+      "at_ms": 60,
+      "fault": "timeout"
+    },
+    {
+      "id": "retry",
+      "actor": "watch",
+      "kind": "retry",
+      "after_ms": 5,
+      "depends": [
+        "late"
+      ]
+    },
+    {
+      "id": "approve",
+      "actor": "owner",
+      "kind": "manual",
+      "barrier": "both",
+      "intervention": "approved"
+    },
+    {
+      "id": "observed",
+      "actor": "observer",
+      "kind": "effect",
+      "depends": [
+        "approve"
+      ],
+      "state_revision": 2,
+      "artifact": "report",
+      "input": {
+        "reply_to": "f2"
+      }
+    },
+    {
+      "id": "interrupted",
+      "actor": "writer",
+      "kind": "fault",
+      "depends": [
+        "observed"
+      ],
+      "fault": "disconnect",
+      "bytes": "saved\nunconfirmed\n",
+      "committed": 6
+    },
+    {
+      "id": "done",
+      "actor": "writer",
+      "kind": "output",
+      "depends": [
+        "retry"
+      ],
+      "after_ms": 5,
+      "bytes": "verified once\n"
+    }
+  ],
+  "commands": [
+    {
+      "op": "pause"
+    },
+    {
+      "op": "step"
+    },
+    {
+      "op": "advance",
+      "ms": 20
+    },
+    {
+      "op": "until",
+      "event": "observed"
+    },
+    {
+      "op": "idle"
+    }
+  ]
+}

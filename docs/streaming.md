@@ -6,7 +6,7 @@ Run `target/release/antigem-mock serve --scenario examples/slow-stream.yaml`. St
 
 ## From a logical action to the wire
 
-The adapter converts actions to provider records. Each record is marked with a boundary. The pure scheduler builds a list of absolute due times using an injected virtual clock and a deterministic jitter pattern. The HTTP body yields byte slices on demand, driven by the actual monotonic clock. The receiver independently reconstructs logical records. A clock plan, a write to Hyper, a successful socket write and a client observation are four distinct measurements.
+The adapter converts actions to provider records. Each record is marked with a boundary. The pure scheduler builds a list of absolute due times using an injected virtual clock and a deterministic jitter pattern. The HTTP body yields byte slices on demand, driven by the [provider clock](timeline.md#pause-a-real-local-client) which follows monotonic time until paused. The receiver independently reconstructs logical records. A clock plan, a write to Hyper, a successful socket write and a client observation are four distinct measurements.
 
 Use `wire.schedule` on a rule. All durations are nonnegative integer milliseconds.
 

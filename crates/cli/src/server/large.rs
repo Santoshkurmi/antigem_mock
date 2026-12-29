@@ -27,7 +27,6 @@ use std::{
     task::{Context, Poll},
     time::{Duration, Instant},
 };
-use tokio::time::Sleep;
 
 pub const WIRE_CAP: u64 = 8 << 30;
 struct Switch {
@@ -178,7 +177,7 @@ struct Generated {
     phase: Phase,
     include_usage: bool,
     deadline: Instant,
-    timer: Option<Pin<Box<Sleep>>>,
+    timer: Option<super::clock::Timer>,
     wire: u64,
     last_report: u64,
     keys: Arc<Mutex<super::auth::Keys>>,
@@ -334,7 +333,10 @@ impl Body for Generated {
         }
         if let Some(timer) = &mut this.timer {
             std::task::ready!(timer.as_mut().poll(cx));
-            this.timer = None
+            this.timer = None;
+            if Instant::now() >= this.deadline {
+                return this.fail();
+            }
         }
         let mode = this.handle.mode.load(Ordering::Acquire);
         if mode == 2 {
@@ -362,8 +364,11 @@ impl Body for Generated {
                         Ok(Some(piece)) => {
                             let delay = this.cursor.program.emit.tick_ms;
                             if delay > 0 {
-                                this.timer =
-                                    Some(Box::pin(tokio::time::sleep(Duration::from_millis(delay))))
+                                this.timer = Some(
+                                    this.trace
+                                        .clock
+                                        .timer(this.trace.clock.now() + delay, Some(this.deadline)),
+                                )
                             }
                             break this.fragment(&piece);
                         }

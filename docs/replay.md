@@ -1,5 +1,7 @@
 # Offline replay v1
 
+For multiple actors, decision archives and live time controls, see [virtual time and decision replay](timeline.md).
+
 [Home](../README.md) · [Reference script](../fixtures/turn.json) · [Expected JSON Lines](../fixtures/expected.jsonl) · [JSON Schema](../schemas/v1.json)
 
 ## Run a turn

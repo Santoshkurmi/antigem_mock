@@ -1,6 +1,7 @@
 mod auth;
 mod catalog;
 mod chat;
+mod clock;
 mod discovery;
 mod gemini;
 mod inspect;
@@ -111,7 +112,7 @@ struct Metrics {
     written: Arc<AtomicU64>,
 }
 struct State {
-    started: std::time::Instant,
+    clock: clock::Clock,
     id: String,
     keys: Arc<Mutex<Keys>>,
     registry: Mutex<catalog::Registry>,
@@ -203,7 +204,7 @@ async fn serve(config: Config) -> Result<()> {
     )?;
     let secrets = json!({"owner":owner_key,"test":test_key,"id":key_id,"instance":id});
     let state = Arc::new(State {
-        started: std::time::Instant::now(),
+        clock: clock::Clock::default(),
         id: id.clone(),
         keys: Arc::new(Mutex::new(keys)),
         registry: Mutex::new(registry),

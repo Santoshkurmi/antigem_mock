@@ -12,6 +12,7 @@ pub mod schedule;
 pub mod schema;
 pub mod session;
 pub mod template;
+pub mod timeline;
 #[cfg(feature = "yaml")]
 mod yaml;
 

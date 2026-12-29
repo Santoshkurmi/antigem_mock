@@ -70,11 +70,11 @@ After [M16](../phases/03-behavior.md#m16). Combine predictable tests with varied
 
 After [M17](../phases/03-behavior.md#m17). Make timing bugs reproducible even when several clients race.
 
-- [ ] **M18.1** Add step, pause, advance, run-to-idle and run-until interfaces. Schedule deterministic timers, named barriers, actor dependencies, retries and expiry. Detect stalled waits, lost participants and step-limit exhaustion.
-- [ ] **M18.2** Save a versioned decision log with rule, profile, clock, draw, schedule, manual intervention, fault, artifact and state revisions. Record causal ordering, independent outcomes and buffered output commitments. Distinguish content-free diagnostics from replay material.
-- [ ] **M18.3** Provide strict replay, semantic comparison and fork from a checkpoint. Normalize only declared volatile values while preserving ID links. Explain the first divergent input, event, configuration or missing artifact. Never re-execute a recorded real effect during playback.
-- [ ] **M18.T** Reproduce reversed agent completion, a deadline tie, missing barrier, crash during logging, reordered independent events and changed input. Replay the same archived test twice and compare semantic and application byte outputs as declared.
-- [ ] **M18.E** Store the minimal shareable reproducer and report unsupported timing guarantees. Reject incompatible trace revisions without editing the original.
+- [x] **M18.1** Add step, pause, advance, run-to-idle and run-until interfaces. Schedule deterministic timers, named barriers, actor dependencies, retries and expiry. Detect stalled waits, lost participants and step-limit exhaustion.
+- [x] **M18.2** Save a versioned decision log with rule, profile, clock, draw, schedule, manual intervention, fault, artifact and state revisions. Record causal ordering, independent outcomes and buffered output commitments. Distinguish content-free diagnostics from replay material.
+- [x] **M18.3** Provide strict replay, semantic comparison and fork from a checkpoint. Normalize only declared volatile values while preserving ID links. Explain the first divergent input, event, configuration or missing artifact. Never re-execute a recorded real effect during playback.
+- [x] **M18.T** Reproduce reversed agent completion, a deadline tie, missing barrier, crash during logging, reordered independent events and changed input. Replay the same archived test twice and compare semantic and application byte outputs as declared.
+- [x] **M18.E** Store the minimal shareable reproducer and report unsupported timing guarantees. Reject incompatible trace revisions without editing the original.
 
 <a id="m18a"></a>
 

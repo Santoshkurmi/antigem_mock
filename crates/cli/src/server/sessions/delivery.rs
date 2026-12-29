@@ -6,7 +6,6 @@ use std::{
     pin::Pin,
     sync::{Arc, Mutex},
     task::{Context, Poll},
-    time::Duration,
 };
 
 #[derive(Clone, Default)]
@@ -37,7 +36,7 @@ impl Lease {
     pub fn tag(&self) -> Option<String> {
         self.0.lock().unwrap().as_ref().map(|t| t.id.clone())
     }
-    pub async fn wrap(&self, reply: Reply) -> Reply {
+    pub async fn wrap(&self, reply: Reply, clock: &super::super::clock::Clock) -> Reply {
         let Some(ticket) = self.0.lock().unwrap().take() else {
             return reply;
         };
@@ -51,7 +50,7 @@ impl Lease {
         }
         let wait = body.ticket.as_ref().unwrap().wait_ms;
         if wait != 0 {
-            tokio::time::sleep(Duration::from_millis(wait.into())).await
+            clock.delay(wait.into()).await
         }
         let (mut parts, inner) = reply.into_parts();
         parts.headers.insert(

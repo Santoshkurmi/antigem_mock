@@ -261,6 +261,18 @@ Linux x86_64. `bash checks/offline.sh` passed 37 minimal and 38 full Rust cases 
 
 **Recovery** — Remove any force header or tape and start a fresh run. Use the recorded seed, scope, algorithm and pinned definition for comparison.
 
+<a id="run-m18"></a>
+
+## RUN-M18 · 2026-12-29 · Control virtual time and replay causal decision archives
+
+**Accepted** — Added a [virtual scheduler and live clock](docs/timeline.md), a [two-agent race](examples/timeline.json), private versioned archives, strict and semantic comparison, checkpoint forks and committed byte playback without effect callbacks.
+
+Linux x86_64. `bash checks/offline.sh` passed 40 minimal and 41 full Rust tests, D04 and the cumulative local protocol checks. The [timeline reader](checks/timeline.py) used 60 scoped connections. It controlled simultaneous JSON latency, separate stream headers and text, owner command deduplication and stale commands. It recorded actual synthetic draw metadata and replayed an interrupted confirmation twice after server shutdown. One dictionary edit occurred. The application bytes matched, unsent bytes stayed out, and missing artifacts, an altered input, changed profile, broken ID reference, unsupported revision, truncated file and a real 512-byte file limit were detected. The [core tests](crates/core/tests/timeline.rs) exercised paused step and advance, deadline and expiry ties, barrier failure, cycles, loss, budget and checkpoint conflicts. Repeated `python3 -B checks/timeline.py target/release/antigem-mock` after adding a seeded independent oracle. Matched 80 schedules of 42 events at seed 2613 and recorded 59 scoped connections. `bash checks/sdk.sh MODULE_DIRECTORY` and `bash checks/studio.sh` passed with 89 SDK connections and Chromium 156.0.8078.4. `bash checks/large.sh` passed both L01–L04 runs, largest untraced sample 6,564 KiB, 12 settled descriptors, 103 audited connections. All network checks found zero outside attempts. No live spend.
+
+**Limits** — Only reviewed synthetic material is replayable. The server uses a shared provider clock. Live step releases the next due timestamp. The pure scheduler steps one event. Socket timing and client observations remain independent.
+
+**Recovery** — Resume the provider clock or restart the instance. Keep an unmodified sealed archive, reject incomplete or incompatible logs and fork a validated prefix to a new private file.
+
 <a id="plan-001"></a>
 
 ## PLAN-001 · 2026-12-29 · Planning baseline

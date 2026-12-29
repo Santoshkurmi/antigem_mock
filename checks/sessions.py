@@ -69,7 +69,9 @@ def synthetic(s,granted):
     conn=http.client.HTTPConnection("127.0.0.1",urlsplit(s.data).port,timeout=5)
     conn.request("POST",route,json.dumps(report),scope|{"Content-Type":"application/json"})
     try:conn.getresponse().read()
-    except http.client.IncompleteRead as e:assert b"Change saved" in e.partial
+    except http.client.IncompleteRead as e:
+        partial=e.partial
+        assert b"Change saved" in partial
     else:raise AssertionError("lost confirmation was not interrupted")
     finally:conn.close()
     assert get(s,label)["state"]=="interrupted"
@@ -82,6 +84,7 @@ def synthetic(s,granted):
     done=manage(s,check,"verify",assert_state="interrupted")
     assert done["state"]=="done" and "effect_verified" in done["history"]
     manage(s,check,"verify",409)
+    return (read,proposal,partial,completed,done,notes,writes)
 
 
 def fixture(wait=100,ttl=120):

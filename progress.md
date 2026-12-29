@@ -4,14 +4,14 @@
 
 ## Resume here
 
-**29 December 2026 · M17 accepted.** Next is [M18](phases/03-behavior.md#m18). Add deterministic virtual time controls, causal traces, strict and semantic replay and checkpoint forks. See [the latest evidence](evidence.md#run-m17).
+**29 December 2026 · M18 accepted.** Next is [M18A](phases/03-behavior.md#m18a). Drive long conversations against an actual protocol listener with bounded history, fact probes and recoverable checkpoints. Run L05–L07. See [the latest evidence](evidence.md#run-m18).
 
 | Measure | Completed | Total |
 | --- | ---: | ---: |
-| Accepted phases | 19 | 53 |
-| Numbered work items | 57 | 159 |
-| Phase test gates | 19 | 53 |
-| Exit reviews | 19 | 53 |
+| Accepted phases | 20 | 53 |
+| Numbered work items | 60 | 159 |
+| Phase test gates | 20 | 53 |
+| Exit reviews | 20 | 53 |
 | SDK-verified discovery profiles | 3 | 3 in first preview |
 
 ## Phase ledger
@@ -22,7 +22,7 @@ Each milestone links to the authoritative checkboxes. Counts refer to accepted p
 | --- | --- | --- | --- |
 | [1 · Foundation](phases/01-foundation.md) | M00, M01, M02, M03, M04, M05, M06 | 7/7 | Accepted |
 | [2 · Provider fidelity](phases/02-providers.md) | M07, M08, M09, M10, M11, M12, M13 | 7/7 | Accepted |
-| [3 · Programmable behavior](phases/03-behavior.md) | M14, M15, M15A, M16, M17, M18, M18A, M19, M20 | 5/9 | Active |
+| [3 · Programmable behavior](phases/03-behavior.md) | M14, M15, M15A, M16, M17, M18, M18A, M19, M20 | 6/9 | Active |
 | [4 · Interactive studio](phases/04-studio.md) | M21, M22, M23, M24, M25, M26, M27 | 0/7 | Planned |
 | [5 · Agents and environments](phases/05-agents.md) | M28, M29, M30, M31, M32, M33, M34, M35 | 0/8 | Planned |
 | [6 · Extended ecosystem](phases/06-ecosystem.md) | M36, M37, M38, M39, M40, M41, M42, M43 | 0/8 | Planned |
@@ -31,6 +31,14 @@ Each milestone links to the authoritative checkboxes. Counts refer to accepted p
 The three lettered phases each have the same weight as a numbered phase. Count one phase only after its numbered work, required checks, exit review, evidence update and local commit succeed. Keep commit pending visible if a local commit fails. Use Git history to recover the final hash. Keep the test and exit columns separate from work counts.
 
 ## Handoff history
+
+### 2026-12-29 · M18 · Control virtual time and replay causal decision archives
+
+- **Completed** — M18.1–M18.3, M18.T and M18.E. Added a [virtual scheduler and live clock](docs/timeline.md), a [two-agent race](examples/timeline.json), private versioned archives, strict and semantic comparison, checkpoint forks and committed byte playback without effect callbacks. 20/53 accepted, 60/159 work items.
+- **Checks and limits** — [RUN-M18](evidence.md#run-m18). Only reviewed synthetic material is replayable. The server uses a shared provider clock. Live step releases the next due timestamp. The pure scheduler steps one event. Socket timing and client observations remain independent.
+- **Recovery** — Resume the provider clock or restart the instance. Keep an unmodified sealed archive, reject incomplete or incompatible logs and fork a validated prefix to a new private file.
+- **Commit subject** — `M18: Control virtual time and replay causal decision archives`. Verify the pushed commit from Git history.
+- **Next** — M18A. Drive long conversations against an actual protocol listener with bounded history, fact probes and recoverable checkpoints. Run L05–L07.
 
 ### 2026-12-29 · M17 · Add repeatable weighted outcomes, latency and regional faults
 
