@@ -111,6 +111,7 @@ impl Request<'_> {
             observation: Trace {
                 id,
                 schedule: decision.wire.schedule,
+                hooks: vec![],
                 offered: self.state.metrics.offered.clone(),
                 inspector,
                 start: Instant::now(),
@@ -131,6 +132,7 @@ pub struct Answer {
 pub struct Trace {
     pub id: u64,
     pub(super) schedule: Schedule,
+    pub(super) hooks: Vec<Commit>,
     pub(super) offered: Arc<std::sync::atomic::AtomicU64>,
     inspector: Arc<Mutex<Inspector>>,
     start: Instant,
@@ -143,6 +145,7 @@ impl Trace {
             id,
             start,
             schedule,
+            hooks: vec![],
             offered: state.metrics.offered.clone(),
             inspector: state.inspector.clone(),
             sent: 0,
@@ -150,6 +153,11 @@ impl Trace {
         }
     }
     pub(super) fn mark(&mut self, status: &str) {
+        if matches!(status, "completed" | "incomplete" | "requires_action") {
+            for action in self.hooks.drain(..) {
+                action()
+            }
+        }
         self.finished = true;
         self.inspector.lock().unwrap().delivery(
             self.id,
@@ -207,6 +215,7 @@ impl Events {
         let label = match kind {
             "response.created" | "message_start" => Kind::Start,
             "response.output_text.delta" => Kind::Text,
+            "response.reasoning_summary_text.delta" => Kind::Thought,
             "content_block_delta" => match data["delta"]["type"].as_str() {
                 Some("text_delta") => Kind::Text,
                 Some("input_json_delta") => Kind::Arguments,

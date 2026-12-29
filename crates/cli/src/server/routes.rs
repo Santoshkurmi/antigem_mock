@@ -363,6 +363,7 @@ fn control(parts: &Parts, body: &[u8], state: &State) -> Reply {
             if state.keys.lock().unwrap().revoke(id) {
                 state.responses.lock().unwrap().revoke(id);
                 state.google.lock().unwrap().revoke(id);
+                state.reasoning.lock().unwrap().revoke(id);
                 json_reply(200, json!({"revoked":id}))
             } else {
                 error(404, "unknown_key")

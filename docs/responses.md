@@ -39,7 +39,7 @@ Assembly starts with the stored parent input followed by its output items and th
 
 ## Stream lifecycle
 
-Created and in-progress frames precede a message item, a part and ordered output_text deltas. The final text, part, item and response must agree. Sequence numbers start at zero. Frame indexes refer to the owning item and part. This preview emits a single assistant item containing one part. The fixture sequences exercise four outcomes.
+Created and in-progress frames precede a message item, a part and ordered output_text deltas. The final text, part, item and response must agree. Sequence numbers start at zero. Frame indexes refer to the owning item and part. A text-only reply emits one assistant item. [Synthetic reasoning](reasoning.md) can precede it as a separate item. The fixture sequences exercise four outcomes.
 
 | Input | Expected end |
 | --- | --- |

@@ -122,7 +122,7 @@ pub(super) fn serve(req: &Request, model: &str, op: &str, sse: bool, beta: bool)
         o.keys().any(|k| {
             !matches!(
                 k.as_str(),
-                "temperature" | "candidateCount" | "maxOutputTokens"
+                "temperature" | "candidateCount" | "maxOutputTokens" | "thinkingConfig"
             )
         })
     }) {
@@ -197,6 +197,26 @@ pub(super) fn serve(req: &Request, model: &str, op: &str, sse: bool, beta: bool)
         request["tools"] = list.into()
     }
     let turn = req.normalize(input, request)?;
+    let mut echoes = vec![];
+    for content in turn.native["contents"].as_array().ok_or(INVALID)? {
+        for (slot, part) in content["parts"]
+            .as_array()
+            .ok_or(INVALID)?
+            .iter()
+            .enumerate()
+        {
+            if part.get("thoughtSignature").is_some()
+                || part["thought"] == true
+                || part["functionCall"].is_object()
+            {
+                if content["role"] != "model" {
+                    return Err(INVALID);
+                }
+                echoes.push((slot, part, "thoughtSignature"));
+            }
+        }
+    }
+    req.check_echoes(&turn.model, echoes, !count)?;
     let approx = req.body.len().div_ceil(4) as u32;
     if count {
         let choice = scenario::choose_for("gemini", &turn, req.grant, req.state, false);
@@ -210,11 +230,14 @@ pub(super) fn serve(req: &Request, model: &str, op: &str, sse: bool, beta: bool)
             .unwrap_or(approx);
         return Ok(json_reply(200, json!({"totalTokens":tokens})));
     }
-    let answer = match req.plan(&turn, "gemini") {
+    let mut answer = match req.plan(&turn, "gemini") {
         Ok(a) => a,
         Err(reply) => return Ok(*reply),
     };
-    let opts = answer.wire.gemini.unwrap_or_default();
+    let cfg = &turn.native["generationConfig"]["thinkingConfig"];
+    let spec =
+        crate::server::reasoning::configure(req, &turn, &mut answer, cfg, &cfg["thinkingBudget"])?;
+    let opts = answer.wire.gemini.take().unwrap_or_default();
     let input = opts
         .input_tokens
         .or(answer.usage.map(|u| u.input))
@@ -225,9 +248,14 @@ pub(super) fn serve(req: &Request, model: &str, op: &str, sse: bool, beta: bool)
         answer.usage.map(|u| u.output).unwrap_or_default()
     };
     let id = new_id("mock_")?;
-    let usage = json!({"promptTokenCount":input,"candidatesTokenCount":output,
+    let mut usage = json!({"promptTokenCount":input,"candidatesTokenCount":output,
         "totalTokenCount":u64::from(input)+u64::from(output),
         "cachedContentTokenCount":if has_cache{opts.cache_tokens}else{0}});
+    if let Some(s) = &spec {
+        usage["thoughtsTokenCount"] = s.tokens.into();
+        usage["totalTokenCount"] =
+            (u64::from(input) + u64::from(output) + u64::from(s.tokens)).into();
+    }
     let envelope = || json!({"modelVersion":model,"responseId":id});
     let mut final_record = envelope();
     final_record["usageMetadata"] = usage;
@@ -246,9 +274,19 @@ pub(super) fn serve(req: &Request, model: &str, op: &str, sse: bool, beta: bool)
         for index in 0..n {
             let mut parts = vec![];
             if !matches!(answer.finish, Finish::Failed) {
-                if let Some(summary) = &opts.summary {
-                    parts
-                        .push(json!({"thought":true,"text":summary,"thoughtSignature":"bW9jaw=="}));
+                use mock_core::dialects::Visibility;
+                let summary = match &spec {
+                    Some(s) if matches!(s.visibility, Visibility::Summary | Visibility::Only) => {
+                        Some(&s.summary)
+                    }
+                    Some(s) if s.visibility == Visibility::Redacted => return Err(UNSUPPORTED),
+                    Some(_) => None,
+                    None => opts.summary.as_ref(),
+                };
+                if let Some(summary) = summary {
+                    let mut block = json!({"thought":true,"text":summary});
+                    req.protect(&turn, &mut answer, &mut block, 0, "thoughtSignature")?;
+                    parts.push(block)
                 }
                 if index == 0 {
                     for part in &answer.parts {
@@ -260,7 +298,15 @@ pub(super) fn serve(req: &Request, model: &str, op: &str, sse: bool, beta: bool)
                         if !turn.tools.contains(&f.name) {
                             return Err(Error(400, "tool_not_offered"));
                         }
-                        parts.push(json!({"functionCall":{"name":f.name,"args":f.args},"thoughtSignature":"bW9jaw=="}));
+                        let mut block = json!({"functionCall":{"name":f.name,"args":f.args}});
+                        req.protect(
+                            &turn,
+                            &mut answer,
+                            &mut block,
+                            parts.len(),
+                            "thoughtSignature",
+                        )?;
+                        parts.push(block);
                     }
                 } else {
                     let text = opts

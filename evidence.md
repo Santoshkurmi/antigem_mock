@@ -149,6 +149,18 @@ Linux x86_64, Rust 1.97.0. `bash checks/offline.sh` passed 19 minimal and 20 ful
 
 **Recovery** — Remove wire.schedule for the standard stream or use --no-stream. Keep malformed length tests confined to the independent peer.
 
+<a id="run-m11"></a>
+
+## RUN-M11 · 2026-12-29 · Simulate visible reasoning and scoped continuation handles
+
+**Accepted** — Added [reasoning fixtures](docs/reasoning.md) for summary, redaction, answer-only, budget and timing variants, and per-run continuity checks.
+
+Linux x86_64, Rust 1.97.0. `bash checks/offline.sh` passed both build selections (19 minimal, 20 full Rust tests), static checks, studio build, CLI, prior protocol and scheduling regressions. The [independent fixture tests](checks/reasoning.py) passed over 53 scoped connections. Verified missing and empty summaries, interleaved tool and thought blocks, masked content, interruption and budget stops. Rejected modified text, mismatched, shifted, missing, replayed and expired handles and reuse by a different test key, instance, model or provider. No protected placeholder appeared in retained inspector history. `bash checks/sdk.sh MODULE_DIRECTORY` passed the pinned Python SDK matrix on 66 scoped connections, including Responses summaries, Messages thinking and signature deltas and Gemini thought parts. `bash checks/studio.sh` passed browser checks. Zero outside attempts in traces and zero spend.
+
+**Limits** — Synthetic visible data only. No genuine vendor signature or access to private model reasoning. A test key scopes the run. Use separate test keys for isolation.
+
+**Recovery** — Remove wire.reasoning for plain fixtures. Revoke affected keys or restart to clear the registry.
+
 <a id="plan-001"></a>
 
 ## PLAN-001 · 2026-12-29 · Planning baseline

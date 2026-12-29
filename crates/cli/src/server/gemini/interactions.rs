@@ -157,11 +157,33 @@ pub(super) fn serve(req: &Request, head: &Parts) -> Result<Reply> {
     if Instant::now() >= deadline {
         return Err(Error(504, "deadline_exceeded"));
     }
-    let result = match req.plan(&turn, "gemini") {
+    if let Some(items) = turn.native["input"].as_array() {
+        req.check_echoes(
+            &turn.model,
+            items
+                .iter()
+                .enumerate()
+                .filter(|(_, p)| p["type"] == "thought")
+                .map(|(i, p)| (i, p, "signature"))
+                .collect(),
+            true,
+        )?;
+    } else if turn.native["input"]["type"] == "thought" {
+        req.check_echoes(
+            &turn.model,
+            vec![(0, &turn.native["input"], "signature")],
+            true,
+        )?;
+    }
+    let mut result = match req.plan(&turn, "gemini") {
         Ok(a) => a,
         Err(r) => return Ok(*r),
     };
-    let options = result.wire.gemini.unwrap_or_default();
+    use mock_core::dialects::Visibility;
+    let cfg = &turn.native["generation_config"]["thinking_config"];
+    let spec =
+        crate::server::reasoning::configure(req, &turn, &mut result, cfg, &cfg["thinking_budget"])?;
+    let options = result.wire.gemini.take().unwrap_or_default();
     let mut steps = vec![];
     let id = new_id("int_")?;
     let status = if options.blocked {
@@ -177,15 +199,23 @@ pub(super) fn serve(req: &Request, head: &Parts) -> Result<Reply> {
         }
     };
     if status != "failed" {
-        if let Some(summary) = options.summary {
-            steps.push(json!({"type":"thought","summary":[{"type":"text","text":summary}],"signature":"bW9jaw=="}))
+        let summary = match &spec {
+            Some(s) if s.visibility == Visibility::Omitted => None,
+            Some(s) if s.visibility == Visibility::Redacted => return Err(UNSUPPORTED),
+            Some(s) => Some(&s.summary),
+            None => options.summary.as_ref(),
+        };
+        if let Some(summary) = summary {
+            let mut step = json!({"type":"thought","summary":[{"type":"text","text":summary}]});
+            req.protect(&turn, &mut result, &mut step, 0, "signature")?;
+            steps.push(step)
         }
         if let Some(tool) = options.function {
             if !turn.tools.contains(&tool.name) {
                 return Err(Error(400, "tool_not_offered"));
             }
             steps.push(json!({"type":"function_call","name":tool.name,"arguments":tool.args,"id":new_id("call_")?}))
-        } else {
+        } else if !result.parts.is_empty() {
             let text = result.parts.concat();
             steps.push(json!({"type":"model_output","content":[{"type":"text","text":text}]}));
             history.push(json!({"role":"assistant","content":text}));
@@ -199,6 +229,11 @@ pub(super) fn serve(req: &Request, head: &Parts) -> Result<Reply> {
     let mut public = json!({"id":id,"model":turn.model,"previous_interaction_id":prior,"status":status,"steps":steps,
         "created":"1970-01-01T00:00:00Z","updated":"1970-01-01T00:00:00Z",
         "usage":{"total_input_tokens":input_tokens,"total_output_tokens":output_tokens,"total_tokens":u64::from(input_tokens)+u64::from(output_tokens)}});
+    if let Some(s) = spec {
+        public["usage"]["total_thought_tokens"] = s.tokens.into();
+        public["usage"]["total_tokens"] =
+            (u64::from(input_tokens) + u64::from(output_tokens) + u64::from(s.tokens)).into();
+    }
     if status == "failed" {
         public["errors"] = json!([{"code":"blocked","message":"synthetic failure"}])
     }

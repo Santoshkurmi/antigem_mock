@@ -138,6 +138,27 @@ def gemini(s):
     print("SDK Gemini count, candidates, safety, streaming, typed interactions and continuation passed")
 
 
+def reasoning(s):
+    key=s.keys["test"]
+    with openai.OpenAI(api_key=key,base_url=s.data+"/openai/v1",max_retries=0) as client:
+        plain=client.responses.create(model="demo-a",input="summary",reasoning={"effort":"high","summary":"auto"})
+        assert plain.output[0].type=="reasoning" and plain.output_text=="Answer"
+        with client.responses.create(model="demo-a",input="summary",stream=True) as stream:
+            events=list(stream)
+        assert any(e.type=="response.reasoning_summary_text.delta" for e in events)
+        assert events[-1].response.usage.output_tokens_details.reasoning_tokens==4
+    with anthropic.Anthropic(api_key=key,base_url=s.data+"/anthropic",max_retries=0) as client:
+        with client.messages.stream(model="demo-a",max_tokens=100,messages=[{"role":"user","content":"summary"}]) as stream:
+            final=stream.get_final_message()
+        assert final.content[0].type=="thinking" and final.content[0].signature
+        assert final.usage.output_tokens_details.thinking_tokens==4
+    with genai.Client(api_key=key,http_options={"base_url":s.data+"/gemini","api_version":"v1beta"}) as client:
+        summary=client.models.generate_content(model="demo-a",contents="summary")
+        first=summary.candidates[0].content.parts[0]
+        assert first.thought and first.thought_signature and summary.text=="Answer"
+    print("SDK Responses, Messages and Gemini reasoning fixtures passed")
+
+
 if __name__ == "__main__":
     for package, pin in (("openai","3.76.1"), ("anthropic","2.25.0"), ("google-genai","3.12.0")):
         assert version(package) == pin
@@ -151,4 +172,7 @@ if __name__ == "__main__":
         peer.shutdown()
     with Server(str(Path(sys.argv[1]).resolve()),"--scenario",str(Path("examples/gemini.json").resolve())) as peer:
         gemini(peer)
+        peer.shutdown()
+    with Server(str(Path(sys.argv[1]).resolve()),"--scenario",str(Path("examples/reasoning.json").resolve())) as peer:
+        reasoning(peer)
         peer.shutdown()

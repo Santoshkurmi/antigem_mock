@@ -58,11 +58,11 @@ After [M09](../phases/02-providers.md#m09). Give authors precise control over wh
 
 After [M10](../phases/02-providers.md#m10). Let authors script the reasoning surface each client can actually observe.
 
-- [ ] **M11.1** Specify typed visible summaries, thinking blocks, redactions, reasoning usage, durations, effort levels, thinking budgets and answer-only variants. Generate only synthetic author-provided or fixture-derived content.
-- [ ] **M11.2** Render provider-specific representation including absent or empty summaries, permitted interleaving, masked content and opaque continuation handles. Bind simulated handles to their run, model, response position and expected echo policy.
-- [ ] **M11.3** Support deliberate missing, mismatched, stale and replayed test handles and budget exhaustion. Show client-visible fields separately from simulator notes. Do not claim genuine signatures or access to hidden model internals.
-- [ ] **M11.T** Check empty summary, thinking-only stop, interrupted block, interleaved call, altered signature, expiry and provider switch. Verify protected placeholders never migrate between runs.
-- [ ] **M11.E** Pin a capability table per route. Disable unsupported reasoning modes with an explicit error and keep plain answers available.
+- [x] **M11.1** Specify typed visible summaries, thinking blocks, redactions, reasoning usage, durations, effort levels, thinking budgets and answer-only variants. Generate only synthetic author-provided or fixture-derived content.
+- [x] **M11.2** Render provider-specific representation including absent or empty summaries, permitted interleaving, masked content and opaque continuation handles. Bind simulated handles to their run, model, response position and expected echo policy.
+- [x] **M11.3** Support deliberate missing, mismatched, stale and replayed test handles and budget exhaustion. Show client-visible fields separately from simulator notes. Do not claim genuine signatures or access to hidden model internals.
+- [x] **M11.T** Check empty summary, thinking-only stop, interrupted block, interleaved call, altered signature, expiry and provider switch. Verify protected placeholders never migrate between runs.
+- [x] **M11.E** Pin a capability table per route. Disable unsupported reasoning modes with an explicit error and keep plain answers available.
 
 <a id="m12"></a>
 

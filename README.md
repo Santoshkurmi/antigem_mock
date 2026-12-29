@@ -42,6 +42,8 @@ Send a synthetic Chat Completions body to [the local inspector](docs/inspection.
 
 [Configure stream timing and faults](docs/streaming.md) with bursts, heartbeat comments, named pauses, byte slicing, missing events or deliberate interruptions.
 
+[Script synthetic summaries and thinking blocks](docs/reasoning.md) and test whether clients preserve opaque fields through a tool call.
+
 ## Try the offline replay
 
 With the [toolchain and dependency cache](docs/replay.md) prepared, run the synthetic example from this directory.

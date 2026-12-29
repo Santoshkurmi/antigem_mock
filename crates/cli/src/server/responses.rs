@@ -171,9 +171,15 @@ fn assemble(req: &Request, body: &Value) -> Result<Vec<Value>> {
     match &body["input"] {
         Value::String(text) => history.push(item(&json!({"role":"user","content":text}))?),
         Value::Array(items) if !items.is_empty() => {
-            for m in items {
+            let mut echoes = vec![];
+            for (i, m) in items.iter().enumerate() {
+                if m["type"] == "reasoning" {
+                    echoes.push((i, m, "encrypted_content"));
+                    continue;
+                }
                 history.push(item(m)?)
             }
+            req.check_echoes(body["model"].as_str().ok_or(INVALID)?, echoes, true)?;
         }
         _ => return Err(INVALID),
     }
@@ -195,6 +201,7 @@ fn create(req: &Request, open: bool) -> Result<Reply> {
                 | "stream"
                 | "model"
                 | "instructions"
+                | "reasoning"
                 | "previous_response_id"
                 | "store"
                 | "temperature"
@@ -227,6 +234,9 @@ fn create(req: &Request, open: bool) -> Result<Reply> {
         messages.push(json!({"role":"developer","content":i.as_str().ok_or(INVALID)?}));
     }
     for m in &history {
+        if m["type"] == "reasoning" {
+            continue;
+        }
         let content = m["content"]
             .as_array()
             .ok_or(INVALID)?
@@ -253,10 +263,13 @@ fn create(req: &Request, open: bool) -> Result<Reply> {
     turn.extensions = obj_count(&turn.native);
     let response_id = random_id("resp_").map_err(|_| Error(503, "entropy_unavailable"))?;
     let message_id = random_id("msg_").map_err(|_| Error(503, "entropy_unavailable"))?;
-    let result = match req.plan(&turn, if open { "openresponses" } else { "openai" }) {
+    let mut result = match req.plan(&turn, if open { "openresponses" } else { "openai" }) {
         Ok(a) => a,
         Err(reply) => return Ok(*reply),
     };
+    use mock_core::dialects::Visibility;
+    let cfg = &turn.native["reasoning"];
+    let spec = super::reasoning::configure(req, &turn, &mut result, cfg, &Value::Null)?;
     let status = match result.finish {
         Finish::Stop => "completed",
         Finish::Length => "incomplete",
@@ -267,9 +280,34 @@ fn create(req: &Request, open: bool) -> Result<Reply> {
     let part = json!({"type":"output_text","text":text,"annotations":[],"logprobs":[]});
     let item = json!({"id":message_id,"type":"message","role":"assistant",
         "status":if status=="completed"{"completed"}else{"incomplete"},"content":[part]});
+    let mut reasoning = None;
+    let mut show_message = status != "failed";
+    if let Some(s) = &spec
+        && s.visibility != Visibility::Omitted
+        && status != "failed"
+    {
+        if s.position != 0 {
+            return Err(UNSUPPORTED);
+        }
+        let summary = if s.visibility == Visibility::Redacted {
+            vec![]
+        } else {
+            vec![json!({"type":"summary_text","text":s.summary})]
+        };
+        let mut value = json!({"type":"reasoning","id":random_id("rs_").map_err(|_|Error(503,"entropy_unavailable"))?,
+            "summary":summary,"status":if s.visibility==Visibility::Only{"incomplete"}else{"completed"}});
+        req.protect(&turn, &mut result, &mut value, 0, "encrypted_content")?;
+        reasoning = Some(value);
+        show_message = s.visibility != Visibility::Only;
+    }
+    let mut output: Vec<Value> = reasoning.iter().cloned().collect();
+    let output_index = output.len();
+    if show_message {
+        output.push(item.clone())
+    }
     let response = json!({"id":response_id,"object":"response","model":turn.model,
         "status":status,"created_at":0,"completed_at":if status=="completed"{Some(0)}else{None},
-        "output":if status=="failed"{vec![]}else{vec![item.clone()]},
+        "output":output,
         "instructions":turn.native["instructions"],"previous_response_id":turn.prior,
         "parallel_tool_calls":false,"tool_choice":"none","tools":[],"store":store,
         "max_output_tokens":turn.native["max_output_tokens"],"temperature":turn.temperature,
@@ -278,7 +316,7 @@ fn create(req: &Request, open: bool) -> Result<Reply> {
         "incomplete_details":if status=="incomplete"{json!({"reason":"max_output_tokens"})}else{Value::Null},
         "usage":result.usage.map(|u|json!({"input_tokens":u.input,"output_tokens":u.output,
             "total_tokens":u64::from(u.input)+u64::from(u.output),"input_tokens_details":{"cached_tokens":0},
-            "output_tokens_details":{"reasoning_tokens":0}}))});
+            "output_tokens_details":{"reasoning_tokens":spec.as_ref().map_or(0,|s|s.tokens)}}))});
     let commit: Option<Commit> = if store && matches!(result.finish, Finish::Stop | Finish::Length)
     {
         let storage = req.state.responses.clone();
@@ -315,33 +353,66 @@ fn create(req: &Request, open: bool) -> Result<Reply> {
     for kind in ["response.created", "response.in_progress"] {
         events.sse(kind, json!({"response":pending}), true)
     }
-    if status != "failed" {
-        events.sse("response.output_item.added",json!({"output_index":0,"item":{
+    if let Some(r) = reasoning {
+        let rid = &r["id"];
+        events.sse("response.output_item.added",json!({"output_index":0,"item":{"type":"reasoning","id":rid,"summary":[],"status":"in_progress"}}),true);
+        if let Some(part) = r["summary"].get(0) {
+            events.sse("response.reasoning_summary_part.added",json!({"output_index":0,"item_id":rid,"summary_index":0,"part":{"type":"summary_text","text":""}}),true);
+            events.sse(
+                "response.reasoning_summary_text.delta",
+                json!({"output_index":0,"item_id":rid,"summary_index":0,"delta":part["text"]}),
+                true,
+            );
+            if status != "interrupted" {
+                events.sse(
+                    "response.reasoning_summary_text.done",
+                    json!({"output_index":0,"item_id":rid,"summary_index":0,"text":part["text"]}),
+                    true,
+                );
+                events.sse(
+                    "response.reasoning_summary_part.done",
+                    json!({"output_index":0,"item_id":rid,"summary_index":0,"part":part}),
+                    true,
+                )
+            }
+        }
+        if status == "interrupted" {
+            show_message = false
+        } else {
+            events.sse(
+                "response.output_item.done",
+                json!({"output_index":0,"item":r}),
+                true,
+            )
+        }
+    }
+    if show_message {
+        events.sse("response.output_item.added",json!({"output_index":output_index,"item":{
             "id":message_id,"type":"message","role":"assistant","status":"in_progress","content":[]}}),true);
         events.sse(
             "response.content_part.added",
-            json!({"output_index":0,"content_index":0,"item_id":message_id,
+            json!({"output_index":output_index,"content_index":0,"item_id":message_id,
             "part":{"type":"output_text","text":"","annotations":[],"logprobs":[]}}),
             true,
         );
         for delta in result.parts {
             events.sse(
                 "response.output_text.delta",
-                json!({"output_index":0,"content_index":0,"item_id":message_id,
+                json!({"output_index":output_index,"content_index":0,"item_id":message_id,
                 "delta":delta,"logprobs":[]}),
                 true,
             );
         }
         if status != "interrupted" {
-            events.sse("response.output_text.done",json!({"output_index":0,"content_index":0,"item_id":message_id,"text":text,"logprobs":[]}),true);
+            events.sse("response.output_text.done",json!({"output_index":output_index,"content_index":0,"item_id":message_id,"text":text,"logprobs":[]}),true);
             events.sse(
                 "response.content_part.done",
-                json!({"output_index":0,"content_index":0,"item_id":message_id,"part":part}),
+                json!({"output_index":output_index,"content_index":0,"item_id":message_id,"part":part}),
                 true,
             );
             events.sse(
                 "response.output_item.done",
-                json!({"output_index":0,"item":item}),
+                json!({"output_index":output_index,"item":item}),
                 true,
             );
         }

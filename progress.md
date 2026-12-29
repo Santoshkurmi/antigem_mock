@@ -4,14 +4,14 @@
 
 ## Resume here
 
-**29 December 2026 · M10 accepted.** Next is [M11](phases/02-providers.md#m11). Add profile-specific synthetic reasoning, usage and scoped continuation placeholders. See [the latest evidence](evidence.md#run-m10).
+**29 December 2026 · M11 accepted.** Next is [M12](phases/02-providers.md#m12). Connect correlated tool calls and their results across the primary provider formats. See [the latest evidence](evidence.md#run-m11).
 
 | Measure | Completed | Total |
 | --- | ---: | ---: |
-| Accepted phases | 11 | 53 |
-| Numbered work items | 33 | 159 |
-| Phase test gates | 11 | 53 |
-| Exit reviews | 11 | 53 |
+| Accepted phases | 12 | 53 |
+| Numbered work items | 36 | 159 |
+| Phase test gates | 12 | 53 |
+| Exit reviews | 12 | 53 |
 | SDK-verified discovery profiles | 3 | 3 in first preview |
 
 ## Phase ledger
@@ -21,7 +21,7 @@ Each milestone links to the authoritative checkboxes. Counts refer to accepted p
 | Milestone | Ordered phases | Accepted | State |
 | --- | --- | --- | --- |
 | [1 · Foundation](phases/01-foundation.md) | M00, M01, M02, M03, M04, M05, M06 | 7/7 | Accepted |
-| [2 · Provider fidelity](phases/02-providers.md) | M07, M08, M09, M10, M11, M12, M13 | 4/7 | Active |
+| [2 · Provider fidelity](phases/02-providers.md) | M07, M08, M09, M10, M11, M12, M13 | 5/7 | Active |
 | [3 · Programmable behavior](phases/03-behavior.md) | M14, M15, M15A, M16, M17, M18, M18A, M19, M20 | 0/9 | Planned |
 | [4 · Interactive studio](phases/04-studio.md) | M21, M22, M23, M24, M25, M26, M27 | 0/7 | Planned |
 | [5 · Agents and environments](phases/05-agents.md) | M28, M29, M30, M31, M32, M33, M34, M35 | 0/8 | Planned |
@@ -31,6 +31,14 @@ Each milestone links to the authoritative checkboxes. Counts refer to accepted p
 The three lettered phases each have the same weight as a numbered phase. Count one phase only after its numbered work, required checks, exit review, evidence update and local commit succeed. Keep commit pending visible if a local commit fails. Use Git history to recover the final hash. Keep the test and exit columns separate from work counts.
 
 ## Handoff history
+
+### 2026-12-29 · M11 · Simulate visible reasoning and scoped continuation handles
+
+- **Completed** — M11.1–M11.3, M11.T and M11.E. Added [reasoning fixtures](docs/reasoning.md) for summary, redaction, answer-only, budget and timing variants, and per-run continuity checks. 12/53 accepted, 36/159 work items.
+- **Checks and limits** — [RUN-M11](evidence.md#run-m11). Synthetic visible data only. No genuine vendor signature or access to private model reasoning. A test key scopes the run. Use separate test keys for isolation.
+- **Recovery** — Remove wire.reasoning for plain fixtures. Revoke affected keys or restart to clear the registry.
+- **Commit subject** — `M11: Simulate visible reasoning and scoped continuation handles`. Verify the pushed commit from Git history.
+- **Next** — M12. Connect correlated tool calls and their results across the primary provider formats.
 
 ### 2026-12-29 · M10 · Schedule native stream records and measure transport pressure
 

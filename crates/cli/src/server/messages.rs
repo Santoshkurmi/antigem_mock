@@ -86,6 +86,7 @@ fn messages(body: &Value) -> Result<Vec<Value>> {
                 current.clear();
             }
             match (role, part["type"].as_str()) {
+                ("assistant", Some("thinking" | "redacted_thinking")) => continue,
                 ("assistant", Some("tool_use" | "server_tool_use")) => {
                     let id = part["id"].as_str().ok_or(INVALID)?;
                     let ids = if part["type"] == "tool_use" {
@@ -144,6 +145,7 @@ fn turn(req: &Request, count: bool) -> Result<Turn> {
                 | "tools"
                 | "stream"
                 | "stop_sequences"
+                | "thinking"
                 | "cache_control"
         ) {
             return Err(UNSUPPORTED);
@@ -202,6 +204,19 @@ fn serve(req: &Request, head: &Parts, gateway: bool, count: bool) -> Result<Repl
         return Err(Error(400, "unsupported_version"));
     }
     let turn = turn(req, count)?;
+    let mut echoes = vec![];
+    for message in turn.native["messages"].as_array().ok_or(INVALID)? {
+        if let Some(parts) = message["content"].as_array() {
+            for (slot, block) in parts.iter().enumerate() {
+                match block["type"].as_str() {
+                    Some("thinking") => echoes.push((slot, block, "signature")),
+                    Some("redacted_thinking") => echoes.push((slot, block, "data")),
+                    _ => {}
+                }
+            }
+        }
+    }
+    req.check_echoes(&turn.model, echoes, !count)?;
     if count {
         let preview = scenario::choose_for("anthropic", &turn, req.grant, req.state, false);
         let fixed = preview.and_then(|d| {
@@ -218,14 +233,38 @@ fn serve(req: &Request, head: &Parts, gateway: bool, count: bool) -> Result<Repl
             json!({"input_tokens":fixed.unwrap_or(req.body.len().div_ceil(4) as u32)}),
         ));
     }
-    let result = match req.plan(&turn, "anthropic") {
+    let mut result = match req.plan(&turn, "anthropic") {
         Ok(a) => a,
         Err(reply) => return Ok(*reply),
     };
-    let options = result.wire.anthropic.unwrap_or_default();
-    let mut blocks = vec![json!({"type":"text","text":result.parts.concat()})];
+    let thinking = &turn.native["thinking"];
+    if !thinking.is_null()
+        && !matches!(
+            thinking["type"].as_str(),
+            Some("enabled" | "disabled" | "adaptive")
+        )
+    {
+        return Err(INVALID);
+    }
+    let spec = super::reasoning::configure(
+        req,
+        &turn,
+        &mut result,
+        thinking,
+        &thinking["budget_tokens"],
+    )?;
+    let options = result.wire.anthropic.take().unwrap_or_default();
+    let mut blocks = vec![];
+    if !result.parts.is_empty() {
+        blocks.push(json!({"type":"text","text":result.parts.concat()}))
+    }
+    use mock_core::dialects::Visibility;
+    let only = spec
+        .as_ref()
+        .is_some_and(|v| v.visibility == Visibility::Only);
+
     let mut client = false;
-    for block in &options.additional_blocks {
+    for block in options.additional_blocks.iter().filter(|_| !only) {
         match block {
             Block::ToolUse { name, .. } => {
                 if !turn.tools.contains(name) {
@@ -248,13 +287,38 @@ fn serve(req: &Request, head: &Parts, gateway: bool, count: bool) -> Result<Repl
         }
         blocks.push(json!(block))
     }
-    let stop = options.stop_reason.unwrap_or(if client {
-        Stop::ToolUse
-    } else if matches!(result.finish, Finish::Length) {
+    if let Some(s) = &spec
+        && s.visibility != Visibility::Omitted
+    {
+        if s.position > blocks.len() {
+            return Err(INVALID);
+        }
+        let masked = s.visibility == Visibility::Redacted;
+        let mut block = if masked {
+            json!({"type":"redacted_thinking"})
+        } else {
+            json!({"type":"thinking","thinking":s.summary})
+        };
+        req.protect(
+            &turn,
+            &mut result,
+            &mut block,
+            s.position,
+            if masked { "data" } else { "signature" },
+        )?;
+        blocks.insert(s.position, block);
+    }
+    let stop = if only {
         Stop::MaxTokens
     } else {
-        Stop::EndTurn
-    });
+        options.stop_reason.unwrap_or(if client {
+            Stop::ToolUse
+        } else if matches!(result.finish, Finish::Length) {
+            Stop::MaxTokens
+        } else {
+            Stop::EndTurn
+        })
+    };
     let input = options
         .input_tokens
         .or(result.usage.map(|u| u.input))
@@ -267,8 +331,11 @@ fn serve(req: &Request, head: &Parts, gateway: bool, count: bool) -> Result<Repl
             .sum::<usize>()
             .div_ceil(4) as u32,
     );
-    let usage = json!({"input_tokens":input,"output_tokens":output,
+    let mut usage = json!({"input_tokens":input,"output_tokens":output,
         "cache_read_input_tokens":options.cache_read,"cache_creation_input_tokens":options.cache_write});
+    if let Some(s) = spec {
+        usage["output_tokens_details"] = json!({"thinking_tokens":s.tokens})
+    }
     let id = random_id("msg_").map_err(|_| Error(503, "entropy_unavailable"))?;
     let mut message = json!({"id":id,"model":turn.model,"role":"assistant","type":"message",
         "content":blocks,"stop_reason":stop,"stop_sequence":options.stop_sequence,"usage":usage});
@@ -283,6 +350,9 @@ fn serve(req: &Request, head: &Parts, gateway: bool, count: bool) -> Result<Repl
     let mut events = Events::new();
     message["content"] = json!([]);
     message["usage"]["output_tokens"] = 0.into();
+    if !message["usage"]["output_tokens_details"].is_null() {
+        message["usage"]["output_tokens_details"]["thinking_tokens"] = 0.into();
+    }
     message["stop_reason"] = Value::Null;
     message["stop_sequence"] = Value::Null;
     if options.fault == Some(BlockFault::WrongOrder) {
@@ -330,7 +400,16 @@ fn emit(
 ) -> bool {
     let mut deltas = vec![];
     let mut partial = false;
-    if block["type"] == "text" {
+    if block["type"] == "thinking" {
+        let thought = block["thinking"].take();
+        let sig = block.as_object_mut().unwrap().remove("signature");
+        block["thinking"] = "".into();
+        block["signature"] = "".into();
+        deltas.push(json!({"type":"thinking_delta","thinking":thought}));
+        if !cut && let Some(signature) = sig {
+            deltas.push(json!({"type":"signature_delta","signature":signature}));
+        }
+    } else if block["type"] == "text" {
         let value = block["text"].take();
         block["text"] = "".into();
         if i == 0 {

@@ -60,6 +60,9 @@ pub fn complete(parts: &Parts, body: &[u8], grant: &Grant, state: &State) -> Rep
                 } else if stream && state.no_stream {
                     failure = Some(problem(400, "stream_disabled"))
                 } else if let Some(mut decision) = scenario::choose(&turn, grant, state, true) {
+                    if decision.wire.reasoning.is_some() {
+                        failure = Some(problem(400, "reasoning_use_responses"));
+                    }
                     selected = decision.plan.take();
                     schedule = decision.wire.schedule.clone();
                     if let Some(code) = decision.reason {

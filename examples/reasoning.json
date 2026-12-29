@@ -1,0 +1,442 @@
+{
+  "schema": "antigem.rules/v1",
+  "id": "reasoning",
+  "revision": 1,
+  "on_miss": "demo",
+  "rules": [
+    {
+      "id": "summary",
+      "priority": 10,
+      "when": {
+        "all": [
+          {
+            "field": "last_user.text",
+            "eq": "summary"
+          }
+        ]
+      },
+      "wire": {
+        "reasoning": {
+          "summary": "Synthetic summary: reviewed the fixture.",
+          "tokens": 4,
+          "duration_ms": 100
+        }
+      },
+      "actions": [
+        {
+          "text": "Answer"
+        },
+        {
+          "usage": {
+            "input": 3,
+            "output": 9
+          }
+        },
+        {
+          "finish": "stop"
+        }
+      ]
+    },
+    {
+      "id": "empty",
+      "priority": 10,
+      "when": {
+        "all": [
+          {
+            "field": "last_user.text",
+            "eq": "empty"
+          }
+        ]
+      },
+      "wire": {
+        "reasoning": {
+          "summary": "",
+          "tokens": 4,
+          "duration_ms": 100
+        }
+      },
+      "actions": [
+        {
+          "text": "Answer"
+        },
+        {
+          "usage": {
+            "input": 3,
+            "output": 9
+          }
+        },
+        {
+          "finish": "stop"
+        }
+      ]
+    },
+    {
+      "id": "omit",
+      "priority": 10,
+      "when": {
+        "all": [
+          {
+            "field": "last_user.text",
+            "eq": "omit"
+          }
+        ]
+      },
+      "wire": {
+        "reasoning": {
+          "summary": "Synthetic summary: reviewed the fixture.",
+          "tokens": 4,
+          "duration_ms": 100,
+          "visibility": "omitted"
+        }
+      },
+      "actions": [
+        {
+          "text": "Answer"
+        },
+        {
+          "usage": {
+            "input": 3,
+            "output": 9
+          }
+        },
+        {
+          "finish": "stop"
+        }
+      ]
+    },
+    {
+      "id": "masked",
+      "priority": 10,
+      "when": {
+        "all": [
+          {
+            "field": "last_user.text",
+            "eq": "masked"
+          }
+        ]
+      },
+      "wire": {
+        "reasoning": {
+          "summary": "Synthetic summary: reviewed the fixture.",
+          "tokens": 4,
+          "duration_ms": 100,
+          "visibility": "redacted"
+        }
+      },
+      "actions": [
+        {
+          "text": "Answer"
+        },
+        {
+          "usage": {
+            "input": 3,
+            "output": 9
+          }
+        },
+        {
+          "finish": "stop"
+        }
+      ]
+    },
+    {
+      "id": "only",
+      "priority": 10,
+      "when": {
+        "all": [
+          {
+            "field": "last_user.text",
+            "eq": "only"
+          }
+        ]
+      },
+      "wire": {
+        "reasoning": {
+          "summary": "Synthetic summary: reviewed the fixture.",
+          "tokens": 4,
+          "duration_ms": 100,
+          "visibility": "only"
+        }
+      },
+      "actions": [
+        {
+          "text": "Answer"
+        },
+        {
+          "usage": {
+            "input": 3,
+            "output": 9
+          }
+        },
+        {
+          "finish": "stop"
+        }
+      ]
+    },
+    {
+      "id": "broken",
+      "priority": 10,
+      "when": {
+        "all": [
+          {
+            "field": "last_user.text",
+            "eq": "broken"
+          }
+        ]
+      },
+      "wire": {
+        "reasoning": {
+          "summary": "Synthetic summary: reviewed the fixture.",
+          "tokens": 4,
+          "duration_ms": 100
+        }
+      },
+      "actions": [
+        {
+          "text": "Answer"
+        },
+        {
+          "usage": {
+            "input": 3,
+            "output": 9
+          }
+        },
+        {
+          "finish": "interrupted"
+        }
+      ]
+    },
+    {
+      "id": "once",
+      "priority": 10,
+      "when": {
+        "all": [
+          {
+            "field": "last_user.text",
+            "eq": "once"
+          }
+        ]
+      },
+      "wire": {
+        "reasoning": {
+          "summary": "Synthetic summary: reviewed the fixture.",
+          "tokens": 4,
+          "duration_ms": 100,
+          "echo": "once"
+        }
+      },
+      "actions": [
+        {
+          "text": "Answer"
+        },
+        {
+          "usage": {
+            "input": 3,
+            "output": 9
+          }
+        },
+        {
+          "finish": "stop"
+        }
+      ]
+    },
+    {
+      "id": "missing",
+      "priority": 10,
+      "when": {
+        "all": [
+          {
+            "field": "last_user.text",
+            "eq": "missing"
+          }
+        ]
+      },
+      "wire": {
+        "reasoning": {
+          "summary": "Synthetic summary: reviewed the fixture.",
+          "tokens": 4,
+          "duration_ms": 100,
+          "echo": "missing"
+        }
+      },
+      "actions": [
+        {
+          "text": "Answer"
+        },
+        {
+          "usage": {
+            "input": 3,
+            "output": 9
+          }
+        },
+        {
+          "finish": "stop"
+        }
+      ]
+    },
+    {
+      "id": "mismatch",
+      "priority": 10,
+      "when": {
+        "all": [
+          {
+            "field": "last_user.text",
+            "eq": "mismatch"
+          }
+        ]
+      },
+      "wire": {
+        "reasoning": {
+          "summary": "Synthetic summary: reviewed the fixture.",
+          "tokens": 4,
+          "duration_ms": 100,
+          "echo": "mismatched"
+        }
+      },
+      "actions": [
+        {
+          "text": "Answer"
+        },
+        {
+          "usage": {
+            "input": 3,
+            "output": 9
+          }
+        },
+        {
+          "finish": "stop"
+        }
+      ]
+    },
+    {
+      "id": "stale",
+      "priority": 10,
+      "when": {
+        "all": [
+          {
+            "field": "last_user.text",
+            "eq": "stale"
+          }
+        ]
+      },
+      "wire": {
+        "reasoning": {
+          "summary": "Synthetic summary: reviewed the fixture.",
+          "tokens": 4,
+          "duration_ms": 100,
+          "echo": "stale"
+        }
+      },
+      "actions": [
+        {
+          "text": "Answer"
+        },
+        {
+          "usage": {
+            "input": 3,
+            "output": 9
+          }
+        },
+        {
+          "finish": "stop"
+        }
+      ]
+    },
+    {
+      "id": "expires",
+      "priority": 10,
+      "when": {
+        "all": [
+          {
+            "field": "last_user.text",
+            "eq": "expires"
+          }
+        ]
+      },
+      "wire": {
+        "reasoning": {
+          "summary": "Synthetic summary: reviewed the fixture.",
+          "tokens": 4,
+          "duration_ms": 100,
+          "ttl_seconds": 1
+        }
+      },
+      "actions": [
+        {
+          "text": "Answer"
+        },
+        {
+          "usage": {
+            "input": 3,
+            "output": 9
+          }
+        },
+        {
+          "finish": "stop"
+        }
+      ]
+    },
+    {
+      "id": "interleave",
+      "priority": 10,
+      "when": {
+        "all": [
+          {
+            "field": "last_user.text",
+            "eq": "interleave"
+          }
+        ]
+      },
+      "wire": {
+        "reasoning": {
+          "summary": "Synthetic summary: reviewed the fixture.",
+          "tokens": 4,
+          "duration_ms": 100,
+          "position": 2
+        },
+        "anthropic": {
+          "additional_blocks": [
+            {
+              "type": "tool_use",
+              "id": "toolu_1",
+              "name": "read_note",
+              "input": {
+                "id": 2
+              }
+            },
+            {
+              "type": "text",
+              "text": "after"
+            }
+          ]
+        }
+      },
+      "actions": [
+        {
+          "text": "Answer"
+        },
+        {
+          "usage": {
+            "input": 3,
+            "output": 9
+          }
+        },
+        {
+          "finish": "stop"
+        }
+      ]
+    },
+    {
+      "id": "plain",
+      "priority": 0,
+      "catch_all": true,
+      "actions": [
+        {
+          "text": "Plain answer"
+        },
+        {
+          "finish": "stop"
+        }
+      ]
+    }
+  ]
+}

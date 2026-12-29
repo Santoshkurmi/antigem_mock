@@ -22,6 +22,8 @@ Submit model, max_tokens and ordered user or assistant messages. The optional to
 }
 ```
 
+[Reasoning controls](reasoning.md) add synthetic thought, redaction and scoped signature fixtures.
+
 ## Fixture controls
 
 The shared text actions become deltas in the first text block. A rule can attach `wire.anthropic` options for additional text, client tool_use, synthetic web_search server_tool_use and its paired web_search_tool_result, cache_read, cache_write, input_tokens, ping, stop_reason, stop_sequence and one deliberate fault. Named stop reasons include end_turn, max_tokens, pause_turn, refusal, tool_use, stop_sequence and model_context_window_exceeded. A stop_sequence requires a literal sequence. No tokenizer or real cache is used. The fixed input count overrides usage.input, followed by an estimate of one token per four request bytes rounded up. Output defaults to an estimate from scripted text. Set usage explicitly when asserting totals.

@@ -7,6 +7,7 @@ mod inspect;
 mod messages;
 mod native;
 mod private;
+mod reasoning;
 mod responses;
 mod routes;
 mod scenario;
@@ -98,6 +99,7 @@ struct State {
     id: String,
     keys: Arc<Mutex<Keys>>,
     registry: Mutex<catalog::Registry>,
+    reasoning: Arc<Mutex<reasoning::Handles>>,
     inspector: Arc<Mutex<inspect::Inspector>>,
     scenario: Mutex<scenario::Active>,
     responses: Arc<Mutex<responses::Archive>>,
@@ -183,6 +185,7 @@ async fn serve(config: Config) -> Result<()> {
         id: id.clone(),
         keys: Arc::new(Mutex::new(keys)),
         registry: Mutex::new(registry),
+        reasoning: Arc::default(),
         inspector: Arc::default(),
         scenario: Mutex::new(scenario),
         google: Arc::new(Mutex::new(gemini::Memory::new(
@@ -225,6 +228,7 @@ async fn serve(config: Config) -> Result<()> {
                 state.keys.lock().unwrap().expire();
                 state.responses.lock().unwrap().remove_expired();
                 state.google.lock().unwrap().expire();
+                state.reasoning.lock().unwrap().expire();
             },
             Some(r)=owner_jobs.join_next(),if !owner_jobs.is_empty()=>if r.is_err(){failure=Some("handler_failed");break},
             Some(r)=data_jobs.join_next(),if !data_jobs.is_empty()=>if r.is_err(){failure=Some("handler_failed");break},

@@ -8,6 +8,7 @@ use serde_json::Value;
 pub struct Wire {
     #[serde(default)]
     pub schedule: crate::schedule::Schedule,
+    pub reasoning: Option<Reasoning>,
     pub anthropic: Option<Messages>,
     pub gemini: Option<Gemini>,
 }
@@ -68,6 +69,15 @@ pub enum Block {
 impl Wire {
     pub fn validate(&self) -> Result<()> {
         self.schedule.validate()?;
+        if self.reasoning.as_ref().is_some_and(|r| {
+            r.duration_ms > 30000
+                || r.position > 64
+                || r.tokens > 1_000_000
+                || r.summary.len() > 8192
+                || !(1..=86400).contains(&r.ttl_seconds)
+        }) {
+            return Err(Diagnostic("invalid_reasoning_fixture"));
+        }
         if let Some(g) = &self.gemini
             && (g.alternatives.len() > 7
                 || (g.blocked
@@ -149,4 +159,50 @@ pub struct Gemini {
 pub struct Call {
     pub name: String,
     pub args: Value,
+}
+
+#[derive(Clone, Copy, Debug, Default, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum Visibility {
+    #[default]
+    Summary,
+    Redacted,
+    Omitted,
+    Only,
+}
+
+#[derive(Clone, Copy, Debug, Default, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum Echo {
+    #[default]
+    Repeat,
+    Once,
+    Missing,
+    Stale,
+    Mismatched,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields, default)]
+pub struct Reasoning {
+    pub summary: String,
+    pub visibility: Visibility,
+    pub echo: Echo,
+    pub tokens: u32,
+    pub duration_ms: u32,
+    pub ttl_seconds: u32,
+    pub position: usize,
+}
+impl Default for Reasoning {
+    fn default() -> Self {
+        Self {
+            summary: String::new(),
+            visibility: Visibility::Summary,
+            echo: Echo::Repeat,
+            tokens: 0,
+            duration_ms: 0,
+            ttl_seconds: 900,
+            position: 0,
+        }
+    }
 }
