@@ -25,7 +25,9 @@ The highest matching priority wins. Equally ranked winners produce `ambiguous_ma
 A rule supplies exactly one of the following.
 
 - `actions` describes a reusable response. Use one or more text actions or a single JSON value, then optional fixed usage with nonnegative input and output counts, then finish with stop, length, failed (scripted generation failure) or interrupted (deliberate streaming failure). An error response consists of a single error with a 400–599 status, safe code and optional retry_after_seconds.
-- `sequence` holds 1–128 action arrays. The zero-based slot is local to this scenario, rule and test key. On exhaustion choose fail (default), repeat_last or cycle. Reserve once on acceptance. A client retry is another attempt, even after the connection drops. A preview never advances the position.
+- `sequence` holds 1–128 action arrays. The zero-based slot is local to this scenario, rule, test key, run and actor. Without stateful sessions there are 512 active key, run and actor combinations per scenario. Replacing the scenario clears this table. On exhaustion choose fail (default), repeat_last or cycle. Reserve once on acceptance. A client retry is another attempt, even after the connection drops. A preview never advances the position.
+
+For shuffle, weighted alternatives, force and tapes see [selection controls](probability.md).
 
 The [retry example](../examples/retry.yaml) emits a 429 plan, then JSON and usage, then reports exhaustion. Changing `exhaustion: fail` to `exhaustion: cycle` makes the fourth selection the second plan again. Each plan allows up to 512 steps with the standard input and output bounds. Metadata and extensions do not confer any execution authority.
 

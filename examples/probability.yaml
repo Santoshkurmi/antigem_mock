@@ -1,0 +1,50 @@
+schema: antigem.rules/v1
+id: suite
+revision: 1
+seed: 42
+on_miss: fail
+rules:
+  - id: first
+    priority: 10
+    when: {field: last_user.text, eq: Hello}
+    selection:
+      mode: weighted
+      scope: request
+      labels: [answer, limited, refusal, never]
+      weights: [70, 20, 10, 0]
+      refusals: [refusal]
+      allow_force: true
+      delay_ms: [5, 30]
+      distribution: triangular
+    sequence:
+      - [{text: "The scripted reply."}, {finish: stop}]
+      - [{error: {status: 429, code: rate_limit_exceeded, retry_after_seconds: 2}}]
+      - [{text: "Fixture refused."}, {finish: stop}]
+      - [{text: "Disabled."}, {finish: stop}]
+  - id: regional
+    priority: 20
+    when: {field: last_user.text, eq: Region}
+    selection:
+      mode: weighted
+      scope: region
+      window_ms: 30000
+      labels: [healthy, unavailable]
+      weights: [4, 1]
+    sequence:
+      - [{text: "Available."}, {finish: stop}]
+      - [{error: {status: 503, code: unavailable}}]
+  - id: transient
+    priority: 40
+    when:
+      all:
+        - {field: last_user.text, eq: Retry}
+        - {field: attempt, eq: 1}
+    actions: [{error: {status: 429, code: first_attempt}}]
+  - id: busy
+    priority: 50
+    when: {field: load, gte: 8}
+    actions: [{error: {status: 503, code: overload}}]
+  - id: recovered
+    priority: 10
+    when: {field: last_user.text, eq: Retry}
+    actions: [{text: "Recovered."}, {finish: stop}]

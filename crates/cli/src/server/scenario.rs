@@ -15,7 +15,7 @@ use std::collections::HashMap;
 
 pub(super) struct Active {
     scenario: Option<std::sync::Arc<Scenario>>,
-    positions: HashMap<u64, Position>,
+    positions: HashMap<(u64, Option<String>, Option<String>), Position>,
 }
 impl Active {
     pub fn new(scenario: Option<Scenario>) -> Self {
@@ -46,10 +46,22 @@ impl Active {
     ) -> Option<Decision> {
         let s = self.scenario.as_ref()?;
         if consume {
-            let pos = self.positions.entry(grant.id).or_default();
+            let key = (grant.id, grant.hints.run.clone(), grant.hints.actor.clone());
+            if self.positions.len() >= 512 && !self.positions.contains_key(&key) {
+                return Some(Decision {
+                    revision: s.revision,
+                    reason: Some("position_limit"),
+                    ..Decision::default()
+                });
+            }
+            let pos = self.positions.entry(key).or_default();
             Some(s.scoped(provider, turn, pos, true, &grant.hints))
         } else {
-            let mut pos = self.positions.get(&grant.id).cloned().unwrap_or_default();
+            let mut pos = self
+                .positions
+                .get(&(grant.id, grant.hints.run.clone(), grant.hints.actor.clone()))
+                .cloned()
+                .unwrap_or_default();
             Some(s.scoped(provider, turn, &mut pos, false, &grant.hints))
         }
     }
@@ -93,14 +105,23 @@ pub fn choose_for(
     let mut active = state.scenario.lock().unwrap();
     if consume {
         let keys = state.keys.lock().unwrap();
-        active.positions.retain(|id, _| keys.is_live(*id));
+        active.positions.retain(|id, _| keys.is_live(id.0));
     }
-    if let Some(source) = active.source()
-        && let Some(d) = super::sessions::select(state, source, provider, turn, grant, consume)
+    let selected = active
+        .source()
+        .and_then(|source| super::sessions::select(state, source, provider, turn, grant, consume))
+        .or_else(|| active.select(provider, turn, grant, consume));
+    if consume
+        && let Some(draw) = selected
+            .as_ref()
+            .and_then(|decision| decision.draw.as_ref())
     {
-        return Some(d);
+        grant.delay.store(
+            u64::from(draw.delay_ms),
+            std::sync::atomic::Ordering::Relaxed,
+        );
     }
-    active.select(provider, turn, grant, consume)
+    selected
 }
 
 pub(super) fn evaluate(parts: &Parts, bytes: &[u8], grant: &Grant, state: &State) -> Reply {

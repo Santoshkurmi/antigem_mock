@@ -45,6 +45,7 @@ impl Provider {
 
 #[derive(Clone)]
 pub struct Grant {
+    pub delay: Arc<std::sync::atomic::AtomicU64>,
     pub expected: Option<u64>,
     pub operation: Option<String>,
     pub lease: super::sessions::Lease,
@@ -115,6 +116,7 @@ impl Keys {
         self.active.insert(
             token.clone(),
             Grant {
+                delay: Arc::default(),
                 expected: None,
                 operation: None,
                 lease: Default::default(),

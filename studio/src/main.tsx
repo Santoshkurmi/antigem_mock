@@ -10,7 +10,7 @@ type RecordView = {
   progress?:{bytes:number;items:number;wire_body_bytes:number;steps:number;approx_tokens:number;sha256:string;complete:boolean}
   fields?:{stream:boolean; message_count:number; tools:number}
   issue?:{code:string; path?:string}
-  decision?:{winner?:string; reason?:string; candidates:Candidate[]; slot?:number}
+  decision?:{winner?:string; reason?:string; candidates:Candidate[]; slot?:number; draw?:{chosen:string;ordinal:number;algorithm:string;source:string;delay_ms:number}}
 }
 type Snapshot = {records:RecordView[]; capacity:number; evicted:number}
 
@@ -66,6 +66,11 @@ function Details(p:{r:RecordView}) {
       <Show when={p.r.decision} fallback={<p>No rule evaluated.</p>}>
         <p>{p.r.decision?.reason || "Matched " + p.r.decision?.winner}
           {p.r.decision?.slot != null && " · Slot " + p.r.decision?.slot}</p>
+        <Show when={p.r.decision?.draw}>{d=><dl>
+          <dt>Outcome</dt><dd>{d().chosen}</dd>
+          <dt>Selection</dt><dd>{d().source} · #{d().ordinal}</dd>
+          <dt>Added delay</dt><dd>{d().delay_ms} ms</dd>
+        </dl>}</Show>
         <ul><For each={p.r.decision?.candidates}>{c=>
           <li><strong>{c.id}</strong><span>{c.failed_field || c.result}</span></li>
         }</For></ul>

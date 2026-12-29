@@ -249,6 +249,18 @@ Linux x86_64, system SQLite 3.53.4. `bash checks/offline.sh` passed 33 minimal a
 
 **Recovery** — Stop the service and use a compatible private backup copy. Inspect detached sessions and reconcile indeterminate outcomes before a fresh run.
 
+<a id="run-m17"></a>
+
+## RUN-M17 · 2026-12-29 · Add repeatable weighted outcomes, latency and regional faults
+
+**Accepted** — Added [weighted replies](docs/probability.md), finite and shuffled sequences, force and tape controls, versioned draws scoped by actor, attempt, event, operation, session or region and inspector details.
+
+Linux x86_64. `bash checks/offline.sh` passed 37 minimal and 38 full Rust cases and the cumulative CLI, API, trace and D04 gates. With seed 42 the indexed-v1 [choice tests](crates/core/tests/choice.rs) matched a 16-draw vector, 7,053 answers, 1,989 throttles, 958 refusals and zero disabled outcomes over 10,000 draws, within ±150 for nonzero weights, unchanged under independent jitter. Invalid weights, overflow, zero total, malformed library calls, tape exhaustion and mode boundaries passed. The [independent reader](checks/probability.py) checked 111 scoped connections including reversed actor arrivals, forced refusal, disconnected stream, load, retry and 24 shared regional windows. Ran the documented curl example in isolation and saw 429 with Retry-After 2 then 200. `bash checks/sdk.sh MODULE_DIRECTORY` passed 89 connections. `bash checks/studio.sh` passed on Chromium 156.0.8078.4. `bash checks/large.sh` passed L01–L04 including the 1 GiB chat and direct reader checks, largest untraced sample 6,408 KiB, 12 settled descriptors and 103 audited connections. No outside attempts or live spend.
+
+**Limits** — Replaying a label tape fixes the branch only. Use fixed timing and explicit time hints for independent timing comparisons. Regional choices share one draw by design.
+
+**Recovery** — Remove any force header or tape and start a fresh run. Use the recorded seed, scope, algorithm and pinned definition for comparison.
+
 <a id="plan-001"></a>
 
 ## PLAN-001 · 2026-12-29 · Planning baseline

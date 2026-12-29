@@ -4,14 +4,14 @@
 
 ## Resume here
 
-**29 December 2026 · M16 accepted.** Next is [M17](phases/03-behavior.md#m17). Add deterministic weighted and shuffled outcomes with scoped selection logs and shared outage fixtures. See [the latest evidence](evidence.md#run-m16).
+**29 December 2026 · M17 accepted.** Next is [M18](phases/03-behavior.md#m18). Add deterministic virtual time controls, causal traces, strict and semantic replay and checkpoint forks. See [the latest evidence](evidence.md#run-m17).
 
 | Measure | Completed | Total |
 | --- | ---: | ---: |
-| Accepted phases | 18 | 53 |
-| Numbered work items | 54 | 159 |
-| Phase test gates | 18 | 53 |
-| Exit reviews | 18 | 53 |
+| Accepted phases | 19 | 53 |
+| Numbered work items | 57 | 159 |
+| Phase test gates | 19 | 53 |
+| Exit reviews | 19 | 53 |
 | SDK-verified discovery profiles | 3 | 3 in first preview |
 
 ## Phase ledger
@@ -22,7 +22,7 @@ Each milestone links to the authoritative checkboxes. Counts refer to accepted p
 | --- | --- | --- | --- |
 | [1 · Foundation](phases/01-foundation.md) | M00, M01, M02, M03, M04, M05, M06 | 7/7 | Accepted |
 | [2 · Provider fidelity](phases/02-providers.md) | M07, M08, M09, M10, M11, M12, M13 | 7/7 | Accepted |
-| [3 · Programmable behavior](phases/03-behavior.md) | M14, M15, M15A, M16, M17, M18, M18A, M19, M20 | 4/9 | Active |
+| [3 · Programmable behavior](phases/03-behavior.md) | M14, M15, M15A, M16, M17, M18, M18A, M19, M20 | 5/9 | Active |
 | [4 · Interactive studio](phases/04-studio.md) | M21, M22, M23, M24, M25, M26, M27 | 0/7 | Planned |
 | [5 · Agents and environments](phases/05-agents.md) | M28, M29, M30, M31, M32, M33, M34, M35 | 0/8 | Planned |
 | [6 · Extended ecosystem](phases/06-ecosystem.md) | M36, M37, M38, M39, M40, M41, M42, M43 | 0/8 | Planned |
@@ -31,6 +31,14 @@ Each milestone links to the authoritative checkboxes. Counts refer to accepted p
 The three lettered phases each have the same weight as a numbered phase. Count one phase only after its numbered work, required checks, exit review, evidence update and local commit succeed. Keep commit pending visible if a local commit fails. Use Git history to recover the final hash. Keep the test and exit columns separate from work counts.
 
 ## Handoff history
+
+### 2026-12-29 · M17 · Add repeatable weighted outcomes, latency and regional faults
+
+- **Completed** — M17.1–M17.3, M17.T and M17.E. Added [weighted replies](docs/probability.md), finite and shuffled sequences, force and tape controls, versioned draws scoped by actor, attempt, event, operation, session or region and inspector details. 19/53 accepted, 57/159 work items.
+- **Checks and limits** — [RUN-M17](evidence.md#run-m17). Replaying a label tape fixes the branch only. Use fixed timing and explicit time hints for independent timing comparisons. Regional choices share one draw by design.
+- **Recovery** — Remove any force header or tape and start a fresh run. Use the recorded seed, scope, algorithm and pinned definition for comparison.
+- **Commit subject** — `M17: Add repeatable weighted outcomes, latency and regional faults`. Verify the pushed commit from Git history.
+- **Next** — M18. Add deterministic virtual time controls, causal traces, strict and semantic replay and checkpoint forks.
 
 ### 2026-12-29 · M16 · Pin conversation state and recover interrupted reservations
 

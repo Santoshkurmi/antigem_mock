@@ -40,6 +40,7 @@ struct File {
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Rule {
+    selection: Option<crate::choice::Selection>,
     state: Option<String>,
     transition: Option<crate::session::Transition>,
     #[serde(default)]
@@ -194,6 +195,7 @@ fn label(name: &str) -> bool {
 }
 
 struct Entry {
+    selection: Option<crate::choice::Selection>,
     transition: Option<crate::session::Transition>,
     wire: crate::dialects::Wire,
     id: String,
@@ -205,6 +207,7 @@ struct Entry {
 }
 
 pub struct Scenario {
+    pub seed: u64,
     pub session: Option<crate::session::Flow>,
     pub fingerprint: String,
     pub generators: BTreeMap<String, std::sync::Arc<crate::generation::Program>>,
@@ -230,6 +233,8 @@ pub struct Reason {
 
 #[derive(Debug, Default, Serialize)]
 pub struct Decision {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub draw: Option<crate::choice::Draw>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub transition: Option<crate::session::Transition>,
     #[serde(skip)]
@@ -341,6 +346,12 @@ impl Scenario {
                 ),
                 _ => return Err(Diagnostic("invalid_sequence")),
             };
+            if let Some(selection) = &r.selection {
+                selection.validate(variants.len())?;
+                if !sequence || r.exhaustion != Exhaustion::Fail {
+                    return Err(Diagnostic("invalid_distribution"));
+                }
+            }
             for v in &variants {
                 if let Some(id) = &v.generator
                     && (!generators.contains_key(id)
@@ -356,6 +367,7 @@ impl Scenario {
             }
             r.wire.validate()?;
             entries.push(Entry {
+                selection: r.selection,
                 transition: r.transition,
                 wire: r.wire,
                 id: r.id,
@@ -374,6 +386,7 @@ impl Scenario {
         }
         Ok(Self {
             fingerprint,
+            seed: file.seed,
             session: file.session,
             templates: file.templates,
             generators,
@@ -406,6 +419,7 @@ impl Scenario {
         let mut context = Context::new(provider, turn, hints);
         let mut captures = BTreeMap::new();
         let mut choice = Decision {
+            draw: None,
             transition: None,
             generator: None,
             expansion: None,
@@ -472,7 +486,28 @@ impl Scenario {
             return choice;
         };
         let entry = &self.entries[i];
-        let slot = *position.0.get(&i).unwrap_or(&0);
+        let visit = *position.0.get(&i).unwrap_or(&0);
+        let slot = if let Some(selection) = &entry.selection {
+            let key = crate::choice::Identity {
+                scenario: &self.id,
+                seed: hints.seed.unwrap_or(self.seed),
+                rule: &entry.id,
+                hints,
+            };
+            match selection.draw_validated(key, visit) {
+                Ok((n, draw)) => {
+                    choice.draw = Some(draw);
+                    n
+                }
+                Err(err) => {
+                    choice.reason = Some(err.0);
+                    choice.candidates[i].result = "selection_failed";
+                    return choice;
+                }
+            }
+        } else {
+            visit
+        };
         let Some(reply) = entry.variants.get(slot) else {
             choice.reason = Some("exhausted");
             choice.candidates[i].result = "exhausted";
@@ -485,6 +520,10 @@ impl Scenario {
         choice.candidates[i].result = "selected";
         choice.slot = entry.sequence.then_some(slot);
         choice.wire = entry.wire.clone();
+        if choice.draw.as_ref().is_some_and(|draw| draw.refused) {
+            choice.wire.output.mode = crate::dialects::OutputMode::Refusal;
+            choice.wire.calls.clear();
+        }
         if let Some(name) = &reply.generator {
             let program = self.generators[name].clone();
             choice.expansion = Some(program.preview());
@@ -504,10 +543,14 @@ impl Scenario {
         choice.plan = Some(value);
         if entry.sequence && consume {
             let len = entry.variants.len();
-            let next = match entry.exhaustion {
-                Exhaustion::Fail => slot + 1,
-                Exhaustion::RepeatLast => (slot + 1).min(len - 1),
-                Exhaustion::Cycle => (slot + 1) % len,
+            let next = if entry.selection.is_some() {
+                visit.saturating_add(1)
+            } else {
+                match entry.exhaustion {
+                    Exhaustion::Fail => slot + 1,
+                    Exhaustion::RepeatLast => (slot + 1).min(len - 1),
+                    Exhaustion::Cycle => (slot + 1) % len,
+                }
             };
             position.0.insert(i, next);
         }

@@ -103,6 +103,7 @@ impl Config {
 
 #[derive(Default)]
 struct Metrics {
+    active: AtomicU64,
     accepted: AtomicU64,
     denied: AtomicU64,
     timed_out: AtomicU64,
@@ -110,6 +111,7 @@ struct Metrics {
     written: Arc<AtomicU64>,
 }
 struct State {
+    started: std::time::Instant,
     id: String,
     keys: Arc<Mutex<Keys>>,
     registry: Mutex<catalog::Registry>,
@@ -201,6 +203,7 @@ async fn serve(config: Config) -> Result<()> {
     )?;
     let secrets = json!({"owner":owner_key,"test":test_key,"id":key_id,"instance":id});
     let state = Arc::new(State {
+        started: std::time::Instant::now(),
         id: id.clone(),
         keys: Arc::new(Mutex::new(keys)),
         registry: Mutex::new(registry),
@@ -294,6 +297,18 @@ async fn connection(
     channel: Channel,
     host: String,
 ) {
+    struct Count<'a>(&'a AtomicU64);
+    impl Drop for Count<'_> {
+        fn drop(&mut self) {
+            self.0.fetch_sub(1, Ordering::Relaxed);
+        }
+    }
+    let _guard = if channel == Channel::Data {
+        state.metrics.active.fetch_add(1, Ordering::Relaxed);
+        Some(Count(&state.metrics.active))
+    } else {
+        None
+    };
     let cancel = Arc::new(Notify::new());
     let service = service_fn(|mut req: hyper::Request<hyper::body::Incoming>| {
         req.extensions_mut().insert(cancel.clone());

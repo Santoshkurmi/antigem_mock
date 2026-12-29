@@ -58,11 +58,11 @@ After [M15A](../phases/03-behavior.md#m15a). Script a whole conversation and res
 
 After [M16](../phases/03-behavior.md#m16). Combine predictable tests with varied model behavior.
 
-- [ ] **M17.1** Provide fixed, once, ordered, cyclic, shuffled without replacement and weighted selection. Define finite nonnegative integer weights, exhausted sequence behavior, zero cases and validation. Let a guard select a distribution by attempt, load or state.
-- [ ] **M17.2** Version the random algorithm. Derive independent streams by scenario, run seed, actor, rule and purpose. Record draw ordinal, eligible choices and winning ID. Provide force-branch testing and repeatable fault campaigns.
-- [ ] **M17.3** Model latency distributions, occasional refusal, bursts, correlated regional outages, load thresholds and retry-specific recovery. Specify whether each choice is per operation, attempt, request, event or session.
-- [ ] **M17.T** Assert exact decisions for fixed seeds and algorithm versions. Test zero weight, overflow, invalid totals, actor isolation, forced branches, correlated outages and statistical behavior using a documented sample and tolerance.
-- [ ] **M17.E** A failed run can be reproduced from selected decisions. Freeze a draw tape or select a fixed reply when the algorithm changes.
+- [x] **M17.1** Provide fixed, once, ordered, cyclic, shuffled without replacement and weighted selection. Define finite nonnegative integer weights, exhausted sequence behavior, zero cases and validation. Let a guard select a distribution by attempt, load or state.
+- [x] **M17.2** Version the random algorithm. Derive independent streams by scenario, run seed, actor, rule and purpose. Record draw ordinal, eligible choices and winning ID. Provide force-branch testing and repeatable fault campaigns.
+- [x] **M17.3** Model latency distributions, occasional refusal, bursts, correlated regional outages, load thresholds and retry-specific recovery. Specify whether each choice is per operation, attempt, request, event or session.
+- [x] **M17.T** Assert exact decisions for fixed seeds and algorithm versions. Test zero weight, overflow, invalid totals, actor isolation, forced branches, correlated outages and statistical behavior using a documented sample and tolerance.
+- [x] **M17.E** A failed run can be reproduced from selected decisions. Freeze a draw tape or select a fixed reply when the algorithm changes.
 
 <a id="m18"></a>
 

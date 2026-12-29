@@ -47,9 +47,15 @@ pub(super) async fn dispatch(
     let (mut parts, body) = request.into_parts();
     let lease = super::sessions::Lease::default();
     parts.extensions.insert(lease.clone());
+    let delay = Arc::new(std::sync::atomic::AtomicU64::new(0));
+    parts.extensions.insert(delay.clone());
     state.metrics.accepted.fetch_add(1, Ordering::Relaxed);
     let response = handle(&parts, body, &state, channel, &host).await;
     let response = lease.wrap(response).await;
+    let ms = delay.load(Ordering::Relaxed);
+    if ms > 0 {
+        tokio::time::sleep(Duration::from_millis(ms)).await;
+    }
     if matches!(response.status().as_u16(), 401 | 403) {
         state.metrics.denied.fetch_add(1, Ordering::Relaxed);
     }
@@ -238,7 +244,49 @@ async fn handle(
         .get::<super::sessions::Lease>()
         .cloned()
         .unwrap_or_default();
+    grant.delay = parts
+        .extensions
+        .get::<Arc<std::sync::atomic::AtomicU64>>()
+        .cloned()
+        .unwrap_or_default();
     grant.operation = hint("x-mock-operation");
+    for field in [
+        "x-mock-force",
+        "x-mock-attempt",
+        "x-mock-load",
+        "x-mock-time-ms",
+        "x-mock-draw-group",
+        "x-mock-event",
+        "x-mock-seed",
+        "x-mock-region",
+    ] {
+        if parts.headers.get_all(field).iter().count() > 1
+            || parts.headers.contains_key(field) && hint(field).is_none()
+        {
+            return reject(400, "invalid_draw_header");
+        }
+    }
+    let number = |name: &str| hint(name).map(|t| t.parse::<u64>()).transpose();
+    let (Ok(attempt), Ok(load), Ok(t), Ok(event), Ok(seed)) = (
+        number("x-mock-attempt"),
+        number("x-mock-load"),
+        number("x-mock-time-ms"),
+        number("x-mock-event"),
+        number("x-mock-seed"),
+    ) else {
+        return reject(400, "invalid_draw_header");
+    };
+    if attempt == Some(0) || attempt.unwrap_or(1) > 1_000_000 || load.unwrap_or(0) > 1_000_000 {
+        return reject(400, "invalid_draw_header");
+    }
+    grant.hints.attempt = attempt.unwrap_or(1) as u32;
+    grant.hints.load = load.unwrap_or_else(|| state.metrics.active.load(Ordering::Relaxed)) as u32;
+    grant.hints.event = event;
+    grant.hints.seed = seed;
+    grant.hints.force = hint("x-mock-force");
+    grant.hints.group = hint("x-mock-draw-group").or_else(|| grant.operation.clone());
+    grant.hints.region = hint("x-mock-region");
+    grant.hints.time_ms = t.unwrap_or_else(|| state.started.elapsed().as_millis() as u64);
     grant.expected = match hint("x-mock-version").map(|s| s.parse::<u64>()).transpose() {
         Ok(v) => v,
         Err(_) => return reject(400, "invalid_version"),

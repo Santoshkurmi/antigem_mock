@@ -14,6 +14,14 @@ const LIMIT: Diagnostic = Diagnostic("evaluation_limit");
 
 #[derive(Debug, Default, Clone)]
 pub struct Hints {
+    pub attempt: u32,
+    pub load: u32,
+    pub event: Option<u64>,
+    pub group: Option<String>,
+    pub region: Option<String>,
+    pub time_ms: u64,
+    pub force: Option<String>,
+    pub seed: Option<u64>,
     pub run: Option<String>,
     pub actor: Option<String>,
     pub state: Option<String>,
@@ -54,6 +62,15 @@ impl Context {
             "message_count":turn.messages.len(),"stream":turn.stream,
             "tools":{"names":turn.tools,"schemas":turn.tool_schemas},
             "max_output":turn.max_output,"native":turn.native});
+        root["attempt"] = hints.attempt.max(1).into();
+        root["load"] = hints.load.into();
+        root["time_ms"] = hints.time_ms.into();
+        if let Some(n) = hints.event {
+            root["event"] = n.into()
+        }
+        if let Some(r) = &hints.region {
+            root["region"] = r.clone().into()
+        }
         root["vars"] = hints.vars.clone();
         root["turn"] = hints.turn.into();
         if let Some(text) = turn.last_user_text() {
@@ -185,9 +202,10 @@ fn path(s: &str) -> Result<Vec<Segment>> {
         return Err(BAD);
     }
     match s.split(['.', '[']).next().unwrap_or("") {
-        "provider" | "model" | "messages" | "message_count" | "stream" | "tools" | "max_output"
-        | "state" | "turn" | "vars" | "last_rule" | "actor" | "run" | "last_user" | "result"
-        | "temperature" | "account" | "language" | "route" => {}
+        "attempt" | "load" | "event" | "region" | "time_ms" | "provider" | "model" | "messages"
+        | "message_count" | "stream" | "tools" | "max_output" | "state" | "turn" | "vars"
+        | "last_rule" | "actor" | "run" | "last_user" | "result" | "temperature" | "account"
+        | "language" | "route" => {}
         "headers" if s == "headers.x-mock-client" => {}
         "native" if segments.len() >= 2 && !s.starts_with("native.headers") => {}
         _ => return Err(Diagnostic("unsupported_selector")),

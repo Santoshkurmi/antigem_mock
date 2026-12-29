@@ -360,6 +360,10 @@ pub fn select(
         transition: decision.transition.clone(),
         has_result: turn.result_status().is_some(),
         has_calls: !decision.wire.calls.is_empty(),
+        scripted_error: matches!(
+            decision.plan,
+            Some(mock_core::rules::ResponsePlan::Error(_))
+        ),
         wait_ms: current_state.wait_ms,
     };
     grant.lease.set(ticket);
@@ -374,6 +378,7 @@ struct Ticket {
     transition: Option<Transition>,
     has_result: bool,
     has_calls: bool,
+    scripted_error: bool,
     wait_ms: u32,
 }
 impl Ticket {
@@ -392,6 +397,7 @@ impl Ticket {
         let mut run = slot.run.clone();
         run.pending = false;
         match delivery {
+            "rejected" if self.scripted_error => run.log(flow, "scripted_error"),
             "rejected" => {
                 run = self.before.clone();
                 run.version = self.version;

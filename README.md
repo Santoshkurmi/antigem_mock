@@ -40,6 +40,8 @@ Read the printed local addresses and follow the [server guide](docs/server.md) t
 
 [Build replies with typed templates](docs/templates.md) using captured fields, synthetic datasets and reusable snippets.
 
+[Weight outcomes and replay faults](docs/probability.md) with independent actor seeds, delays, region-wide failures and retry rules.
+
 ### Inspect a request
 
 Send a synthetic Chat Completions body to [the local inspector](docs/inspection.md). It explains field defaults and validation errors and lets an owner compare redacted request metadata. No tool is executed.
