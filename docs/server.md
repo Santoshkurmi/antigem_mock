@@ -10,7 +10,7 @@ Build with default features and the [prepared cache](replay.md#run-a-turn). Only
 cargo run --locked --offline --release -- serve
 ```
 
-The single readiness line contains `ready`, `instance`, `data` and `control` URLs, `allow_query_key` and a `credentials` file path. Ports are picked by the OS. Use `--port 8080` or `--control-port 8081` to request a specific local port. An occupied port aborts startup. [Responses history](responses.md#private-opt-in-history) can be disabled with `--response-ttl 0`. No wildcard, DNS or upstream address is accepted.
+The single readiness line contains `ready`, `instance`, `data` and `control` URLs, `allow_query_key` and a `credentials` file path. Ports are picked by the OS. Use `--port 8080` or `--control-port 8081` to request a specific local port. An occupied port aborts startup. [Responses history](responses.md#private-opt-in-history) and [Gemini storage](gemini.md#interactions) can be disabled with `--response-ttl 0`. No wildcard, DNS or upstream address is accepted.
 
 The process creates a new private file with mode 0600 on a normal Unix umask. Set `--credentials NEW_FILE` to choose a trusted location. The file contains the instance ID, a numeric key ID and the independent `test` and `owner` tokens. Never give this file to an application. Copy only the test value to an isolated test client. Do not paste real keys into the simulator. Avoid synced directories and untrusted temporary directories. An existing file cannot be overwritten.
 

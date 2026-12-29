@@ -125,6 +125,18 @@ Linux x86_64. `bash checks/offline.sh` passed 15 minimal and 16 full Rust tests,
 
 **Recovery** — Select the supported stable header and remove an invalid wire override. Revert the scenario with a fresh revision.
 
+<a id="run-m09"></a>
+
+## RUN-M09 · 2026-12-29 · Implement Gemini content, cached prefixes and Interactions
+
+**Accepted** — Added [Gemini v1 and v1beta](docs/gemini.md) profiles for content, counts, safety, multiple candidates and version-specific streams. Added typed interaction steps, optional scoped continuations, cache fixtures and deadlines.
+
+Linux x86_64, Rust 1.97.0. `bash checks/offline.sh` passed 15 minimal and 16 full Rust tests, static checks, studio build, CLI and prior HTTP suites. The independent Gemini reader exercised 66 scoped connections including omitted role, encoded and invalid paths, count, three candidates, no-candidate block, empty length stop, function parts, cache ownership, expiry, API selection, disabled store, transfer truncation and deadline cutoff. `bash checks/sdk.sh MODULE_DIRECTORY` passed on 57 scoped connections including google-genai 3.12.0 v1 and v1beta generation, SSE, blocked prompt, two candidates, counts, v1beta Interactions steps and stored continuation. The first SDK run exposed a stream=false retrieval query and string-valued interaction error code. Corrected the adapter and repeated both suites. Prior OpenAI and Anthropic cases, Chromium inspector smoke and D04 audit passed. No outside attempts recorded by service and SDK traces. No provider spend.
+
+**Limits** — Only declared fixture profiles. No live media, real inference, actual hosted tools or vendor signature authenticity.
+
+**Recovery** — Select --gemini-api v1 or v1beta, disable storage with --response-ttl 0, or restore a prior snapshot.
+
 <a id="plan-001"></a>
 
 ## PLAN-001 · 2026-12-29 · Planning baseline

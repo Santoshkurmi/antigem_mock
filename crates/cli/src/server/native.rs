@@ -163,6 +163,7 @@ pub struct Events {
     records: VecDeque<Bytes>,
     bytes: usize,
     overflow: bool,
+    deadline: Option<Instant>,
 }
 impl Events {
     pub fn new() -> Self {
@@ -170,7 +171,11 @@ impl Events {
             records: VecDeque::new(),
             bytes: 0,
             overflow: false,
+            deadline: None,
         }
+    }
+    pub fn deadline(&mut self, d: Instant) {
+        self.deadline = Some(d)
     }
     pub fn push(&mut self, bytes: Bytes) {
         if self.overflow {
@@ -204,6 +209,7 @@ impl Events {
         let id = trace.id;
         let stream = Stream {
             items: self.records,
+            deadline: self.deadline,
             timer: None,
             outcome,
             trace,
@@ -232,6 +238,7 @@ pub fn plain(mut trace: Trace, value: Value, outcome: &str, commit: Option<Commi
 }
 
 struct Stream {
+    deadline: Option<Instant>,
     items: VecDeque<Bytes>,
     timer: Option<Pin<Box<Sleep>>>,
     outcome: &'static str,
@@ -251,6 +258,16 @@ impl Body for Stream {
         if let Some(timer) = &mut self.timer {
             std::task::ready!(timer.as_mut().poll(cx));
             self.timer = None;
+        }
+        if self
+            .deadline
+            .is_some_and(|deadline| Instant::now() >= deadline)
+        {
+            self.trace.mark("interrupted");
+            return Poll::Ready(Some(Err(io::Error::new(
+                io::ErrorKind::TimedOut,
+                "fixture deadline",
+            ))));
         }
         let end = self.outcome;
         let Some(bytes) = self.items.pop_front() else {

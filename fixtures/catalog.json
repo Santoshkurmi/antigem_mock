@@ -41,13 +41,17 @@
       "aliases": [
         "starter"
       ],
-      "context": 8192
+      "context": 8192,
+      "stream": true,
+      "tools": true
     },
     {
       "provider": "gemini",
       "id": "demo-b",
       "context": 16384,
-      "output": 2048
+      "output": 2048,
+      "stream": true,
+      "tools": true
     }
   ]
 }

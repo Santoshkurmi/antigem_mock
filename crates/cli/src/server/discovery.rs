@@ -25,6 +25,7 @@ pub fn problem(provider: Provider, status: u16, code: &str) -> Value {
         404 => ("not_found_error", "NOT_FOUND"),
         529 => ("overloaded_error", "UNAVAILABLE"),
         429 => ("rate_limit_error", "RESOURCE_EXHAUSTED"),
+        504 => ("timeout_error", "DEADLINE_EXCEEDED"),
         500.. => ("api_error", "INTERNAL"),
         _ => ("invalid_request_error", "INVALID_ARGUMENT"),
     };
@@ -46,7 +47,7 @@ fn wire(model: &Model) -> Value {
             "max_tokens":model.output,"capabilities":null}),
         Provider::Gemini => json!({"name":format!("models/{}",model.id),"displayName":model.id,
             "baseModelId":model.id,"version":"001","inputTokenLimit":model.context,
-            "outputTokenLimit":model.output,"supportedGenerationMethods":[]}),
+            "outputTokenLimit":model.output,"supportedGenerationMethods":if model.stream{vec!["generateContent","streamGenerateContent","countTokens"]}else{vec!["generateContent","countTokens"]}}),
     }
 }
 
@@ -57,6 +58,7 @@ const QUERY: Failure = (400, "invalid_query");
 
 #[derive(PartialEq, Eq, Clone, Copy)]
 struct Context {
+    stable: bool,
     revision: u64,
     grant: u64,
     size: usize,
@@ -123,7 +125,11 @@ pub fn lookup(
     state: &State,
 ) -> Result<Value> {
     let path = parts.uri.path();
-    let base = root(provider);
+    let base = if provider == Provider::Gemini && path.starts_with("/gemini/v1/") {
+        "/gemini/v1/models"
+    } else {
+        root(provider)
+    };
     if provider == Provider::Anthropic {
         let mut versions = parts.headers.get_all("anthropic-version").iter();
         if versions.next().is_none_or(|v| v != "2026-10-21") || versions.next().is_some() {
@@ -187,6 +193,7 @@ pub fn lookup(
     if provider == Provider::Gemini {
         let n = size(q.remove("pageSize"), 50, usize::MAX)?.min(1000);
         let context = Context {
+            stable: base == "/gemini/v1/models",
             revision: catalog.revision,
             grant: grant.id,
             size: n,

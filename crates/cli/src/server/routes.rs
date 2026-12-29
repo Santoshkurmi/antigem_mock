@@ -197,9 +197,19 @@ async fn handle(
     let Some(grant) = state.keys.lock().unwrap().lookup(&key) else {
         return reject(401, "invalid_credentials");
     };
+    if provider == Some(Provider::Gemini) && path != "/gemini/v1beta/check" {
+        if !state.google_api.permits(path) {
+            return reject(404, "disabled_version");
+        }
+        if method != "GET"
+            || !(path.starts_with("/gemini/v1beta/models") || path.starts_with("/gemini/v1/models"))
+        {
+            return super::gemini::handle(parts, &bytes, &grant, state);
+        }
+    }
     if let Some(p) = provider
         && method == "GET"
-        && path.starts_with(discovery::root(p))
+        && (path.starts_with(discovery::root(p)) || path.starts_with("/gemini/v1/models"))
     {
         let catalog = grant
             .pinned
@@ -260,7 +270,7 @@ fn control(parts: &Parts, body: &[u8], state: &State) -> Reply {
         ("GET", "/control/v1/capabilities") => json_reply(
             200,
             json!({"instance":state.id,"offline":true,"studio":cfg!(feature="studio"),"streaming":!state.no_stream,
-            "features":["test_keys","health","metrics","shutdown","model_discovery","catalog_revisions","request_inspection","scenario_rules","chat_completions","responses","openresponses","messages"],"query_keys":state.allow_query}),
+            "features":["test_keys","health","metrics","shutdown","model_discovery","catalog_revisions","request_inspection","scenario_rules","chat_completions","responses","openresponses","messages","generate_content","gemini_interactions"],"query_keys":state.allow_query}),
         ),
         ("GET", "/control/v1/catalog") => {
             json_reply(200, state.registry.lock().unwrap().current.export())
@@ -340,6 +350,7 @@ fn control(parts: &Parts, body: &[u8], state: &State) -> Reply {
             }
             if state.keys.lock().unwrap().revoke(id) {
                 state.responses.lock().unwrap().revoke(id);
+                state.google.lock().unwrap().revoke(id);
                 json_reply(200, json!({"revoked":id}))
             } else {
                 error(404, "unknown_key")

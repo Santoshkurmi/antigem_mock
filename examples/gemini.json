@@ -1,0 +1,248 @@
+{
+  "schema": "antigem.rules/v1",
+  "id": "gemini-demo",
+  "revision": 1,
+  "on_miss": "demo",
+  "rules": [
+    {
+      "id": "multi",
+      "priority": 10,
+      "when": {
+        "all": [
+          {
+            "field": "provider",
+            "eq": "gemini"
+          },
+          {
+            "field": "last_user.text",
+            "eq": "multi"
+          }
+        ]
+      },
+      "actions": [
+        {
+          "text": "Snow"
+        },
+        {
+          "text": " 🌲"
+        },
+        {
+          "usage": {
+            "input": 10,
+            "output": 4
+          }
+        },
+        {
+          "finish": "stop"
+        }
+      ],
+      "wire": {
+        "gemini": {
+          "alternatives": [
+            "Lake",
+            "Hill"
+          ],
+          "cache_tokens": 4
+        }
+      }
+    },
+    {
+      "id": "blocked",
+      "priority": 10,
+      "when": {
+        "all": [
+          {
+            "field": "provider",
+            "eq": "gemini"
+          },
+          {
+            "field": "last_user.text",
+            "eq": "blocked"
+          }
+        ]
+      },
+      "actions": [
+        {
+          "text": "Snow"
+        },
+        {
+          "text": " 🌲"
+        },
+        {
+          "usage": {
+            "input": 10,
+            "output": 4
+          }
+        },
+        {
+          "finish": "stop"
+        }
+      ],
+      "wire": {
+        "gemini": {
+          "blocked": true
+        }
+      }
+    },
+    {
+      "id": "cut",
+      "priority": 10,
+      "when": {
+        "all": [
+          {
+            "field": "provider",
+            "eq": "gemini"
+          },
+          {
+            "field": "last_user.text",
+            "eq": "cut"
+          }
+        ]
+      },
+      "actions": [
+        {
+          "text": "Snow"
+        },
+        {
+          "text": " 🌲"
+        },
+        {
+          "usage": {
+            "input": 10,
+            "output": 4
+          }
+        },
+        {
+          "finish": "interrupted"
+        }
+      ],
+      "wire": {
+        "gemini": {}
+      }
+    },
+    {
+      "id": "summary",
+      "priority": 10,
+      "when": {
+        "all": [
+          {
+            "field": "provider",
+            "eq": "gemini"
+          },
+          {
+            "field": "last_user.text",
+            "eq": "summary"
+          }
+        ]
+      },
+      "actions": [
+        {
+          "text": "Snow"
+        },
+        {
+          "text": " 🌲"
+        },
+        {
+          "usage": {
+            "input": 10,
+            "output": 4
+          }
+        },
+        {
+          "finish": "stop"
+        }
+      ],
+      "wire": {
+        "gemini": {
+          "summary": "Summarized fixture."
+        }
+      }
+    },
+    {
+      "id": "empty",
+      "priority": 10,
+      "when": {
+        "all": [
+          {
+            "field": "provider",
+            "eq": "gemini"
+          },
+          {
+            "field": "last_user.text",
+            "eq": "empty"
+          }
+        ]
+      },
+      "actions": [
+        {
+          "text": ""
+        },
+        {
+          "usage": {
+            "input": 10,
+            "output": 4
+          }
+        },
+        {
+          "finish": "length"
+        }
+      ],
+      "wire": {
+        "gemini": {}
+      }
+    },
+    {
+      "id": "lookup",
+      "priority": 10,
+      "when": {
+        "all": [
+          {
+            "field": "provider",
+            "eq": "gemini"
+          },
+          {
+            "field": "last_user.text",
+            "eq": "lookup"
+          }
+        ]
+      },
+      "actions": [
+        {
+          "text": ""
+        },
+        {
+          "usage": {
+            "input": 10,
+            "output": 4
+          }
+        },
+        {
+          "finish": "stop"
+        }
+      ],
+      "wire": {
+        "gemini": {
+          "function": {
+            "name": "read_note",
+            "args": {
+              "id": 12
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "other",
+      "priority": 0,
+      "catch_all": true,
+      "actions": [
+        {
+          "text": "Done"
+        },
+        {
+          "finish": "stop"
+        }
+      ]
+    }
+  ]
+}

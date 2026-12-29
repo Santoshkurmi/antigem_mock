@@ -34,11 +34,11 @@ After [M07](../phases/02-providers.md#m07). Make a real Messages client read con
 
 After [M08](../phases/02-providers.md#m08). Model two different conversation contracts.
 
-- [ ] **M09.1** Support model-qualified generateContent and streamGenerateContent paths, content parts, roles, system instruction, generation config, multiple candidates, function parts, safety feedback, finish reasons and usage. Gate JSON array and SSE framing by version.
-- [ ] **M09.2** Implement a separate Interactions adapter with typed steps, interaction identity, previous interaction, stored versus explicit state, deadlines and version-specific errors. Handle part metadata and thought steps according to the chosen contract.
-- [ ] **M09.3** Add native count, model and cache references, selectable API versions and strict safety-block fixtures. Allow a blocked prompt with no candidates and an incomplete candidate without fabricating text.
-- [ ] **M09.T** Check both routes with native examples and supported SDK versions. Test anonymous role, blocked prompt, multiple candidates, escaped model name, old reference, account isolation, interrupted array and truncated SSE.
-- [ ] **M09.E** List each operation and transport independently. Turn off the failing version or storage mode and retain direct content calls.
+- [x] **M09.1** Support model-qualified generateContent and streamGenerateContent paths, content parts, roles, system instruction, generation config, multiple candidates, function parts, safety feedback, finish reasons and usage. Gate JSON array and SSE framing by version.
+- [x] **M09.2** Implement a separate Interactions adapter with typed steps, interaction identity, previous interaction, stored versus explicit state, deadlines and version-specific errors. Handle part metadata and thought steps according to the chosen contract.
+- [x] **M09.3** Add native count, model and cache references, selectable API versions and strict safety-block fixtures. Allow a blocked prompt with no candidates and an incomplete candidate without fabricating text.
+- [x] **M09.T** Check both routes with native examples and supported SDK versions. Test anonymous role, blocked prompt, multiple candidates, escaped model name, old reference, account isolation, interrupted array and truncated SSE.
+- [x] **M09.E** List each operation and transport independently. Turn off the failing version or storage mode and retain direct content calls.
 
 <a id="m10"></a>
 

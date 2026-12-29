@@ -30,6 +30,8 @@ Read the printed local addresses and follow the [server guide](docs/server.md) t
 
 [Anthropic Messages](docs/messages.md) supports text, streamed tool-input blocks, token-count fixtures and interrupted streams.
 
+[Gemini](docs/gemini.md) supports GenerateContent, countTokens, multiple candidates, blocked prompts, cache fixtures and typed Interactions.
+
 ### Write a custom response
 
 [Validate and explain a rule](docs/rules.md) or start the server with `--scenario examples/retry.yaml`. That sequence returns a rate limit, then structured data. The diagnostic endpoints can preview a choice or advance it once.

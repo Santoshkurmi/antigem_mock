@@ -114,6 +114,30 @@ def messages(s):
     print("SDK Messages count, mixed blocks, tool assembly, usage, unknown and fault frames passed")
 
 
+def gemini(s):
+    for version in ("v1beta","v1"):
+        with genai.Client(api_key=s.keys["test"],http_options={"base_url":s.data+"/gemini","api_version":version}) as client:
+            assert client.models.count_tokens(model="demo-a",contents="multi").total_tokens==10
+            result=client.models.generate_content(model="demo-a",contents="multi",config={"candidate_count":2})
+            assert len(result.candidates)==2 and result.candidates[1].content.parts[0].text=="Lake"
+            assert result.usage_metadata.total_token_count==14
+            assert not client.models.generate_content(model="demo-a",contents="blocked").candidates
+            chunks=list(client.models.generate_content_stream(model="demo-a",contents="multi"))
+            assert "".join(x.text or "" for x in chunks)=="Snow 🌲"
+            assert chunks[-1].candidates[0].finish_reason=="STOP"
+            if version=="v1beta":
+                root=client.interactions.create(model="demo-a", input="multi",store=True)
+                assert root.output_text=="Snow 🌲"
+                assert client.interactions.get(root.id).id==root.id
+                child=client.interactions.create(model="demo-a",input="multi",previous_interaction_id=root.id)
+                assert child.status=="completed" and child.previous_interaction_id==root.id
+                events=list(client.interactions.create(model="demo-a",input="multi",stream=True))
+                assert events[0].event_type=="interaction.created"
+                assert events[-1].event_type=="interaction.completed"
+                assert "".join(e.delta.text for e in events if e.event_type=="step.delta")=="Snow 🌲"
+    print("SDK Gemini count, candidates, safety, streaming, typed interactions and continuation passed")
+
+
 if __name__ == "__main__":
     for package, pin in (("openai","3.76.1"), ("anthropic","2.25.0"), ("google-genai","3.12.0")):
         assert version(package) == pin
@@ -124,4 +148,7 @@ if __name__ == "__main__":
         peer.shutdown()
     with Server(str(Path(sys.argv[1]).resolve()),"--scenario",str(Path("examples/messages.json").resolve())) as peer:
         messages(peer)
+        peer.shutdown()
+    with Server(str(Path(sys.argv[1]).resolve()),"--scenario",str(Path("examples/gemini.json").resolve())) as peer:
+        gemini(peer)
         peer.shutdown()

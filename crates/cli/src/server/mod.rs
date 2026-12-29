@@ -2,6 +2,7 @@ mod auth;
 mod catalog;
 mod chat;
 mod discovery;
+mod gemini;
 mod inspect;
 mod messages;
 mod native;
@@ -28,7 +29,7 @@ use std::{
 };
 use tokio::{net::TcpListener, sync::Notify, task::JoinSet, time::timeout};
 
-pub const HELP: &str = "antigem-mock serve [--port N] [--control-port N] [--credentials NEW_FILE] [--allow-query-key] [--catalog SNAPSHOT.json] [--scenario RULES] [--no-stream] [--response-ttl SECONDS]";
+pub const HELP: &str = "antigem-mock serve [--port N] [--control-port N] [--credentials NEW_FILE] [--allow-query-key] [--catalog SNAPSHOT.json] [--scenario RULES] [--no-stream] [--response-ttl SECONDS] [--gemini-api v1|v1beta|both]";
 
 #[derive(Default)]
 struct Config {
@@ -38,6 +39,7 @@ struct Config {
     catalog: Option<PathBuf>,
     scenario: Option<String>,
     response_ttl: Option<u32>,
+    gemini_api: Option<gemini::Api>,
     allow_query: bool,
     no_stream: bool,
 }
@@ -59,6 +61,14 @@ impl Config {
                 "--scenario" => config.scenario = Some(iter.next().ok_or(bad)?.clone()),
                 "--catalog" => config.catalog = Some(iter.next().ok_or(bad)?.into()),
                 "--credentials" => config.credentials = Some(iter.next().ok_or(bad)?.into()),
+                "--gemini-api" => {
+                    config.gemini_api = Some(match iter.next().map(String::as_str) {
+                        Some("v1") => gemini::Api::Stable,
+                        Some("v1beta") => gemini::Api::Beta,
+                        Some("both") => gemini::Api::Both,
+                        _ => return Err(bad),
+                    })
+                }
                 "--response-ttl" => {
                     let n = iter.next().ok_or(bad)?.parse().map_err(|_| bad)?;
                     if n > 86400 {
@@ -88,6 +98,8 @@ struct State {
     inspector: Arc<Mutex<inspect::Inspector>>,
     scenario: Mutex<scenario::Active>,
     responses: Arc<Mutex<responses::Archive>>,
+    google: Arc<Mutex<gemini::Memory>>,
+    google_api: gemini::Api,
     pages: Mutex<discovery::Pages>,
     metrics: Metrics,
     allow_query: bool,
@@ -170,6 +182,10 @@ async fn serve(config: Config) -> Result<()> {
         registry: Mutex::new(registry),
         inspector: Arc::default(),
         scenario: Mutex::new(scenario),
+        google: Arc::new(Mutex::new(gemini::Memory::new(
+            config.response_ttl.unwrap_or(900),
+        ))),
+        google_api: config.gemini_api.unwrap_or(gemini::Api::Both),
         responses: Arc::new(Mutex::new(responses::Archive::new(
             config.response_ttl.unwrap_or(900),
         ))),
@@ -205,6 +221,7 @@ async fn serve(config: Config) -> Result<()> {
             _=housekeeping.tick()=>{
                 state.keys.lock().unwrap().expire();
                 state.responses.lock().unwrap().remove_expired();
+                state.google.lock().unwrap().expire();
             },
             Some(r)=owner_jobs.join_next(),if !owner_jobs.is_empty()=>if r.is_err(){failure=Some("handler_failed");break},
             Some(r)=data_jobs.join_next(),if !data_jobs.is_empty()=>if r.is_err(){failure=Some("handler_failed");break},

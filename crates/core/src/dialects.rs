@@ -7,6 +7,7 @@ use serde_json::Value;
 #[serde(deny_unknown_fields)]
 pub struct Wire {
     pub anthropic: Option<Messages>,
+    pub gemini: Option<Gemini>,
 }
 
 #[derive(Clone, Debug, Default, Deserialize)]
@@ -64,6 +65,16 @@ pub enum Block {
 }
 impl Wire {
     pub fn validate(&self) -> Result<()> {
+        if let Some(g) = &self.gemini
+            && (g.alternatives.len() > 7
+                || (g.blocked
+                    && (g.function.is_some() || g.summary.is_some() || !g.alternatives.is_empty()))
+                || g.function
+                    .as_ref()
+                    .is_some_and(|f| f.name.is_empty() || f.name.len() > 64 || !f.args.is_object()))
+        {
+            return Err(Diagnostic("invalid_gemini_fixture"));
+        }
         if let Some(opts) = &self.anthropic {
             let bad = Diagnostic("invalid_messages_fixture");
             if opts.additional_blocks.len() > 64
@@ -118,4 +129,21 @@ impl Wire {
         }
         Ok(())
     }
+}
+
+#[derive(Clone, Debug, Default, Deserialize)]
+#[serde(deny_unknown_fields, default)]
+pub struct Gemini {
+    pub blocked: bool,
+    pub alternatives: Vec<String>,
+    pub function: Option<Call>,
+    pub summary: Option<String>,
+    pub input_tokens: Option<u32>,
+    pub cache_tokens: u32,
+}
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Call {
+    pub name: String,
+    pub args: Value,
 }
