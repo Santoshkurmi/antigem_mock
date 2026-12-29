@@ -187,6 +187,12 @@ impl Trace {
             finished: false,
         }
     }
+    pub(super) fn timeline(&self, data: Value) {
+        self.inspector
+            .lock()
+            .unwrap()
+            .note(self.id, "timeline", data)
+    }
     pub(super) fn progress(&self, data: Value) {
         self.inspector.lock().unwrap().progress(self.id, data);
     }

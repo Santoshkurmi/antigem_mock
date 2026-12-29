@@ -9,6 +9,7 @@ mod gemini;
 mod inspect;
 mod large;
 mod ledger;
+mod live;
 mod messages;
 mod native;
 mod oauth;
@@ -120,6 +121,8 @@ struct Metrics {
     written: Arc<AtomicU64>,
 }
 struct State {
+    live: Arc<Mutex<live::Live>>,
+    endpoint: std::sync::OnceLock<String>,
     faults: Mutex<faults::Lab>,
     ledger: Arc<Mutex<ledger::Ledger>>,
     oauth: Mutex<oauth::Issuer>,
@@ -195,6 +198,8 @@ fn initialize(
     let state = Arc::new(State {
         faults: Mutex::new(faults::Lab::open(config.faults.as_deref())?),
         observed: None,
+        live: Arc::default(),
+        endpoint: Default::default(),
         oauth: Mutex::default(),
         ledger: Arc::new(Mutex::new(ledger::Ledger::open(config.ledger.as_deref())?)),
         clock,
@@ -264,6 +269,7 @@ async fn serve(config: Config) -> Result<()> {
         registry,
         clock::Clock::default(),
     )?;
+    let _ = state.endpoint.set(format!("http://{data_host}"));
     let _file = private::Handoff::create(&path, secrets.to_string().as_bytes())?;
     let ready = json!({"ready":true,"instance":id,"credentials":path,
         "data":format!("http://{data_host}"),"control":format!("http://{owner_host}"),
@@ -287,6 +293,7 @@ async fn serve(config: Config) -> Result<()> {
             _=&mut interrupt=>break,
             _=&mut term=>break,
             _=housekeeping.tick()=>{
+                state.inspector.lock().unwrap().prune();
                 state.keys.lock().unwrap().expire();
                 {
                     let keys=state.keys.lock().unwrap();

@@ -10,11 +10,11 @@
 
 After [M20](../phases/03-behavior.md#m20). Expand the first inspector into the [studio](../docs/studio.md). D04 applies to every UI component.
 
-- [ ] **M21.1** Build a strict TypeScript and SolidJS application using pnpm, bundled local assets and a typed management client. Provide overview, projects, live sessions, providers, models, test keys, scenarios, agents, runs and settings. Include accessible focus and keyboard navigation.
-- [ ] **M21.2** Stream redacted metadata with monotonic cursors, explicit gaps and resumable subscriptions. Use fine-grained signals and bounded virtual lists, on-demand details, full-text opt-in only for synthetic data, filter chips, pause display and copy-safe exports.
-- [ ] **M21.3** Show raw versus normalized request, matched conditions, state diff, response timeline, usage, child events and faults. Separate read-only inspection from privileged controls. Treat all displayed content as untrusted.
-- [ ] **M21.T** Run D04 dependency and bundle checks, offline startup, reconnect beyond retention, hostile text, denied control, large run scrolling, keyboard, narrow screen, dark mode and reduced motion.
-- [ ] **M21.E** Demonstrate browsing a long trace without retaining every event. Fall back to the CLI and minimal inspector if the dashboard is unavailable.
+- [x] **M21.1** Build a strict TypeScript and SolidJS application using pnpm, bundled local assets and a typed management client. Provide overview, projects, live sessions, providers, models, test keys, scenarios, agents, runs and settings. Include accessible focus and keyboard navigation.
+- [x] **M21.2** Stream redacted metadata with monotonic cursors, explicit gaps and resumable subscriptions. Use fine-grained signals and bounded virtual lists, on-demand details, full-text opt-in only for synthetic data, filter chips, pause display and copy-safe exports.
+- [x] **M21.3** Show raw versus normalized request, matched conditions, state diff, response timeline, usage, child events and faults. Separate read-only inspection from privileged controls. Treat all displayed content as untrusted.
+- [x] **M21.T** Run D04 dependency and bundle checks, offline startup, reconnect beyond retention, hostile text, denied control, large run scrolling, keyboard, narrow screen, dark mode and reduced motion.
+- [x] **M21.E** Demonstrate browsing a long trace without retaining every event. Fall back to the CLI and minimal inspector if the dashboard is unavailable.
 
 <a id="m22"></a>
 

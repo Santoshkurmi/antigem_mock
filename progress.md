@@ -4,14 +4,14 @@
 
 ## Resume here
 
-**29 December 2026 · M20 accepted.** Next is [M21](phases/04-studio.md#m21). Expand the SolidJS and TypeScript inspector into the dashboard with resumable redacted events, role separation, bounded navigation and accessibility coverage. See [the latest evidence](evidence.md#run-m20).
+**29 December 2026 · M21 accepted.** Next is [M22](phases/04-studio.md#m22). Add provider and model forms, scoped key rotation, pricing and quota editors, identity preview, import review, conflict resolution and rollback. See [the latest evidence](evidence.md#run-m21).
 
 | Measure | Completed | Total |
 | --- | ---: | ---: |
-| Accepted phases | 23 | 53 |
-| Numbered work items | 69 | 159 |
-| Phase test gates | 23 | 53 |
-| Exit reviews | 23 | 53 |
+| Accepted phases | 24 | 53 |
+| Numbered work items | 72 | 159 |
+| Phase test gates | 24 | 53 |
+| Exit reviews | 24 | 53 |
 | SDK-verified discovery profiles | 3 | 3 in first preview |
 
 ## Phase ledger
@@ -23,7 +23,7 @@ Each milestone links to the authoritative checkboxes. Counts refer to accepted p
 | [1 · Foundation](phases/01-foundation.md) | M00, M01, M02, M03, M04, M05, M06 | 7/7 | Accepted |
 | [2 · Provider fidelity](phases/02-providers.md) | M07, M08, M09, M10, M11, M12, M13 | 7/7 | Accepted |
 | [3 · Programmable behavior](phases/03-behavior.md) | M14, M15, M15A, M16, M17, M18, M18A, M19, M20 | 9/9 | Accepted |
-| [4 · Interactive studio](phases/04-studio.md) | M21, M22, M23, M24, M25, M26, M27 | 0/7 | Planned |
+| [4 · Interactive studio](phases/04-studio.md) | M21, M22, M23, M24, M25, M26, M27 | 1/7 | Active |
 | [5 · Agents and environments](phases/05-agents.md) | M28, M29, M30, M31, M32, M33, M34, M35 | 0/8 | Planned |
 | [6 · Extended ecosystem](phases/06-ecosystem.md) | M36, M37, M38, M39, M40, M41, M42, M43 | 0/8 | Planned |
 | [7 · Verification and delivery](phases/07-delivery.md) | M44, M45, M45A, M46, M47, M48, M49 | 0/7 | Planned |
@@ -31,6 +31,14 @@ Each milestone links to the authoritative checkboxes. Counts refer to accepted p
 The three lettered phases each have the same weight as a numbered phase. Count one phase only after its numbered work, required checks, exit review, evidence update and local commit succeed. Keep commit pending visible if a local commit fails. Use Git history to recover the final hash. Keep the test and exit columns separate from work counts.
 
 ## Handoff history
+
+### 2026-12-29 · M21 · Build the SolidJS studio with resumable request inspection
+
+- **Completed** — M21.1–M21.3, M21.T and M21.E. Expanded the [dashboard](docs/dashboard.md) with typed management access, an expiring viewer role, virtualized traffic, request details, timing, state transitions, synthetic text opt-in, safe export, run controls, account and project views and a finite-run observer. Recorded the loopback-origin [decision](DECISIONS.md). 24/53 accepted, 72/159 work items.
+- **Checks and limits** — [RUN-M21](evidence.md#run-m21). The dashboard runs on the control listener. Browser evidence is limited to the named Chromium build. Ordinary inspection retains redacted structures and 64 summaries. Selected synthetic text requires owner consent and client marking. A viewer has no mutation authority.
+- **Recovery** — Use the compact inspector, lock the tab or revoke a viewer. Use the control snapshot and headless CLI if browser assets are unavailable. Restart the finite driver with a fresh viewer-file path if its initial observer wait expires.
+- **Commit subject** — `M21: Build the SolidJS studio with resumable request inspection`. Verify the pushed commit from Git history.
+- **Next** — M22. Add provider and model forms, scoped key rotation, pricing and quota editors, identity preview, import review, conflict resolution and rollback.
 
 ### 2026-12-29 · M20 · Enforce scoped quotas and reconcile virtual account charges
 

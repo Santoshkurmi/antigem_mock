@@ -12,7 +12,10 @@ use mock_core::{
 };
 use serde::Deserialize;
 use serde_json::{Value, json};
-use std::{collections::VecDeque, time::Instant};
+use std::{
+    collections::{BTreeMap, VecDeque},
+    time::{Duration, Instant},
+};
 
 const WINDOW: usize = 64;
 const RECORD_BYTES: usize = 8192;
@@ -22,6 +25,13 @@ const RECORD_BYTES: usize = 8192;
 #[derive(Default)]
 pub(super) struct Inspector {
     next: u64,
+    pub(super) cursor: u64,
+    finished: Option<Value>,
+    removed_through: u64,
+    versions: BTreeMap<u64, u64>,
+    extras: BTreeMap<u64, Value>,
+    capture_until: Option<Instant>,
+    captures: BTreeMap<u64, Value>,
     items: VecDeque<(u64, Vec<u8>)>,
 }
 impl Inspector {
@@ -29,9 +39,16 @@ impl Inspector {
         self.next += 1;
         let id = self.next;
         view["id"] = id.into();
-        if self.items.len() >= WINDOW {
-            self.items.pop_front();
+        if self.items.len() >= WINDOW
+            && let Some((old, _)) = self.items.pop_front()
+        {
+            self.removed_through = self
+                .removed_through
+                .max(self.versions.remove(&old).unwrap_or_default());
+            self.extras.remove(&old);
+            self.captures.remove(&old);
         }
+        self.changed(id);
         let mut bytes = view.to_string().into_bytes();
         if bytes.len() > RECORD_BYTES - 128 {
             bytes = json!({"id":id,"omitted":"record_limit"})
@@ -48,6 +65,7 @@ impl Inspector {
             let changed = data.to_string().into_bytes();
             if changed.len() <= RECORD_BYTES - 128 {
                 *bytes = changed;
+                self.changed(id);
             }
         }
     }
@@ -56,6 +74,7 @@ impl Inspector {
             let mut data: Value = serde_json::from_slice(bytes).expect("stored projection");
             data["status"] = status.into();
             *bytes = data.to_string().into_bytes();
+            self.changed(id);
         }
     }
     pub(super) fn delivery(&mut self, id: u64, outcome: &str, frames: u64, ms: u64) {
@@ -68,8 +87,198 @@ impl Inspector {
         data["elapsed_ms"] = json!(ms);
         let changed = data.to_string().into_bytes();
         if changed.len() <= RECORD_BYTES {
-            *bytes = changed
+            *bytes = changed;
+            self.changed(id);
         }
+    }
+    fn changed(&mut self, id: u64) {
+        self.cursor += 1;
+        self.versions.insert(id, self.cursor);
+    }
+    pub fn note(&mut self, id: u64, key: &str, value: Value) {
+        if !self.versions.contains_key(&id) {
+            return;
+        }
+        let extra = self.extras.entry(id).or_insert_with(|| json!({}));
+        extra[key] = value;
+        if extra.to_string().len() > RECORD_BYTES {
+            extra[key] = json!({"omitted":"detail_limit"})
+        }
+        self.changed(id);
+    }
+    pub fn prune(&mut self) {
+        if self.capture_until.is_some_and(|end| end <= Instant::now()) {
+            self.captures.clear();
+            self.capture_until = None;
+        }
+    }
+    pub fn capture_status(&mut self) -> Value {
+        self.prune();
+        json!({"enabled":self.capture_until.is_some(),"count":self.captures.len(),
+            "remaining_ms":self.capture_until.map(|d|d.saturating_duration_since(Instant::now()).as_millis())})
+    }
+    pub fn capture_command(&mut self, bytes: &[u8]) -> Reply {
+        #[derive(Deserialize)]
+        #[serde(tag = "action", rename_all = "snake_case", deny_unknown_fields)]
+        enum Action {
+            Start { seconds: u32 },
+            Clear,
+            Read { id: u64 },
+            Search { text: String },
+        }
+        self.prune();
+        match mock_core::parse::<Action>(bytes, Format::Json) {
+            Ok(Action::Start { seconds }) if (1..=900).contains(&seconds) => {
+                self.capture_until = Some(Instant::now() + Duration::from_secs(seconds.into()));
+            }
+            Ok(Action::Clear) => {
+                self.capture_until = None;
+                self.captures.clear();
+            }
+            Ok(Action::Read { id }) => {
+                return self.captures.get(&id).map_or_else(
+                    || super::routes::error(404, "capture_missing"),
+                    |rows| json_reply(200, json!({"messages":rows,"remaining_ms":self.capture_until.map(|v|v.saturating_duration_since(Instant::now()).as_millis())})),
+                );
+            }
+            Ok(Action::Search { text }) if !text.is_empty() && text.len() <= 128 => {
+                let q = text.to_lowercase();
+                let ids: Vec<_> = self
+                    .captures
+                    .iter()
+                    .filter_map(|(id, rows)| {
+                        rows.as_array()?
+                            .iter()
+                            .any(|m| {
+                                m["text"]
+                                    .as_str()
+                                    .is_some_and(|s| s.to_lowercase().contains(&q))
+                            })
+                            .then_some(*id)
+                    })
+                    .collect();
+                return json_reply(200, json!({"ids":ids}));
+            }
+            _ => return super::routes::error(400, "invalid_capture"),
+        }
+        json_reply(200, self.capture_status())
+    }
+    pub fn annotate(&mut self, id: u64, parts: &Parts, raw: &[u8], grant: &Grant) {
+        if !self.versions.contains_key(&id) {
+            return;
+        }
+        let Ok(v) = decode(raw, Format::Json) else {
+            return;
+        };
+        let mut shapes = serde_json::Map::new();
+        for key in [
+            "model",
+            "messages",
+            "temperature",
+            "max_tokens",
+            "max_completion_tokens",
+            "max_output_tokens",
+            "input",
+            "tools",
+            "system",
+            "contents",
+            "instructions",
+            "generationConfig",
+            "stream",
+            "metadata",
+            "reasoning",
+            "previous_response_id",
+        ] {
+            if let Some(v) = v.get(key) {
+                let shape = match v {
+                    Value::Null => json!("null"),
+                    Value::Bool(v) => json!(v),
+                    Value::Number(n) => json!(n),
+                    Value::String(s) => json!({"bytes":s.len()}),
+                    Value::Array(a) => json!({"items":a.len()}),
+                    Value::Object(m) => json!({"fields":m.len()}),
+                };
+                shapes.insert(key.into(), shape);
+            }
+        }
+        let headers = parts
+            .headers
+            .get_all("x-mock-synthetic")
+            .iter()
+            .collect::<Vec<_>>();
+        self.prune();
+        if self.capture_until.is_some()
+            && headers.len() == 1
+            && headers[0] == "true"
+            && raw.len() <= 4096
+            && let Some(messages) = v["messages"].as_array()
+            && messages.len() <= 16
+        {
+            let safe = messages
+                .iter()
+                .map(|m| {
+                    let role = m["role"].as_str()?;
+                    let text = m["content"].as_str()?;
+                    if !matches!(role, "user" | "assistant" | "system" | "developer")
+                        || text.len() > 2048
+                        || [
+                            "bearer ",
+                            "mock-owner-",
+                            "mock-viewer-",
+                            "mock-test-",
+                            "sk-",
+                            "api_key",
+                            "private_key",
+                            "password",
+                            "private_marker",
+                        ]
+                        .iter()
+                        .any(|p| text.to_ascii_lowercase().contains(p))
+                    {
+                        return None;
+                    }
+                    Some(json!({"role":role,"text":text}))
+                })
+                .collect::<Option<Vec<_>>>();
+            if let Some(entries) = safe {
+                self.captures.insert(id, Value::Array(entries));
+            }
+        }
+        self.note(id,"request",json!({"shape":shapes,"usage":grant.receipt.configured(),
+          "work":match parts.headers.get("x-mock-work").and_then(|v|v.to_str().ok()){
+            Some("child")=>"child",Some("background")=>"background",_ if grant.hints.attempt>1=>"retry",_=>"request"
+          },"attempt":grant.hints.attempt,"fault":grant.incident.as_ref().map(|v|v.marker())}));
+    }
+    pub fn detail(&mut self, id: u64, owner: bool) -> Option<Value> {
+        self.prune();
+        let mut row = self.record(id)?;
+        row["details"] = self.extras.get(&id).cloned().unwrap_or_else(|| json!({}));
+        row["captured"] = json!(owner && self.captures.contains_key(&id));
+        Some(row)
+    }
+    pub fn end_observation(&mut self, report: &Value) {
+        self.cursor += 1;
+        self.finished = Some(
+            json!({"turns":report["completed"],"stop":report["stop"],"ms":report["virtual_ms"]}),
+        );
+    }
+    pub fn updates(&self, from: Option<u64>) -> Value {
+        let gap = from.is_some_and(|n| n < self.removed_through || n > self.cursor);
+        let reset = from.is_none() || gap;
+        let records=self.items.iter().filter_map(|(id,data)|{
+            let stamp=self.versions[id];
+            if !reset&&stamp<=from.unwrap_or(0){return None}
+            let v:Value=serde_json::from_slice(data).ok()?;
+            let mut row=json!({"id":id,"stamp":stamp});
+            for k in ["route","status","key_id","delivery","frames","elapsed_ms","normalize_us","request_bytes","omitted"]{
+                if let Some(value)=v.get(k){row[k]=value.clone()}
+            }
+            row["fields"]=json!({"stream":v["fields"]["stream"],"message_count":v["fields"]["message_count"]});
+            row["decision"]=json!({"winner":v["decision"]["winner"],"reason":v["decision"]["reason"]});
+            Some(row)
+        }).collect::<Vec<_>>();
+        json!({"cursor":self.cursor,"finished":self.finished,"gap":gap,"reset":reset,"capacity":WINDOW,"evicted":self.next-self.items.len() as u64,
+               "oldest":self.items.front().map(|(id,_)|id),"total":self.next,"records":records})
     }
     pub fn record(&self, id: u64) -> Option<Value> {
         let (_, s) = self.items.iter().rev().find(|(i, _)| *i == id)?;

@@ -4,8 +4,10 @@ set -eu
 tmp=$(mktemp -d)
 trap 'rm -rf -- "$tmp"' EXIT
 env -i PATH=/usr/bin:/bin HOME="$tmp" TMPDIR="$tmp" CHROMIUM="${CHROMIUM:?path to headless browser}" \
-    SHOTS="${SHOTS:-}" unshare --user --map-root-user --net bash -ec '
+    OBSERVE="${OBSERVE:-0}" SHOTS="${SHOTS:-}" unshare --user --map-root-user --net bash -ec '
       ip link set lo up
       [[ $(ip -o link | wc -l) == 1 ]]
-      timeout 60s node studio/test.mjs
+      timeout 90s node studio/test.mjs
+      timeout 60s node studio/layout.mjs
+      if [[ ${OBSERVE:-0} == 1 ]]; then timeout 180s node studio/observe.mjs; fi
     '

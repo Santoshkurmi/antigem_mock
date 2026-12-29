@@ -126,6 +126,18 @@ pub fn response(
             return error(400, "invalid_cut");
         }
     }
+    let steps = ticks
+        .iter()
+        .take(48)
+        .map(|t| {
+            let label = match t.action {
+                Action::Record(i) | Action::Cut(i, _) => serde_json::json!(records[i].0),
+                _ => serde_json::json!(format!("{:?}", t.action).to_lowercase()),
+            };
+            serde_json::json!({"event":label,"at_ms":t.at_ms})
+        })
+        .collect::<Vec<_>>();
+    trace.timeline(serde_json::json!({"count":ticks.len(),"steps":steps,"headers_ms":hint.ms}));
     let id = trace.id;
     let body = Scheduled {
         records,

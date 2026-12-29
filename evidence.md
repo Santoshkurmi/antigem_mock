@@ -313,6 +313,20 @@ Linux x86_64. `bash checks/offline.sh` passed 49 minimal and 50 full Rust tests,
 
 **Recovery** — Inspect pending reservations and reconcile against independent receipts before reattaching a key. Restore a private backup if the store is damaged. Invalidate a prefix or reset an individual wallet after settling its holds.
 
+<a id="run-m21"></a>
+
+## RUN-M21 · 2026-12-29 · Build the SolidJS studio with resumable request inspection
+
+**Accepted** — Expanded the [dashboard](docs/dashboard.md) with typed management access, an expiring viewer role, virtualized traffic, request details, timing, state transitions, synthetic text opt-in, safe export, run controls, account and project views and a finite-run observer. Recorded the loopback-origin [decision](DECISIONS.md).
+
+Linux x86_64, Rust 1.97.0. `bash checks/offline.sh` passed 49 minimal and 51 full Rust tests and prior client checks. The [independent feed reader](checks/live.py) exercised 212 scoped connections including observer limits, expired permissions, rejected model keys, gap recovery, metadata-only inputs, shape and role comparison, and a lost-confirmation transition. `bash checks/sdk.sh MODULE_DIRECTORY` passed 119 connections. The SDK campaign also checks the six separately recorded early errors and two normal decisions.
+
+The D04 gate built the 81,543-byte local bundle with strict TypeScript and audited the pnpm graph and emitted code. `OBSERVE=1 CHROMIUM=LOCAL_EXECUTABLE bash checks/studio.sh` exercised the [owner and viewer](studio/test.mjs), cursor replay after an aborted connection, 95 arrivals while paused, untrusted markup, safe downloads, keyboard navigation, dark mode, narrow width and reduced motion. The [layout check](studio/layout.mjs) covered 12 views at 13 widths from 320 through 1,680 pixels. A finite driver originally looked disconnected at the end. A terminal feed update now displays its final virtual clock and stop reason. The [observed workload](studio/observe.mjs) verified a 1 GiB digest, browser cancellation, all 10,000 turns and their final digest with at most 16 mounted rows in the test viewport. An earlier heavy audit process terminated before completion. A subsequent session regression exposed stale expired rows between housekeeping ticks. Listing and state lookup now expire synchronously. The deterministic regression and three isolated repetitions of `python3 -B checks/sessions.py target/release/antigem-mock` passed with 258 connections. The feed also passed 212 connections on a default-feature headless build. The complete rerun of `bash checks/large.sh` and `bash checks/conversations.sh` passed L01–L07 with 103 and 11,200 audited connections and an unchanged 10,000-turn digest. No outside network attempts, foreign page requests or live spend.
+
+**Limits** — The dashboard runs on the control listener. Browser evidence is limited to the named Chromium build. Ordinary inspection retains redacted structures and 64 summaries. Selected synthetic text requires owner consent and client marking. A viewer has no mutation authority.
+
+**Recovery** — Use the compact inspector, lock the tab or revoke a viewer. Use the control snapshot and headless CLI if browser assets are unavailable. Restart the finite driver with a fresh viewer-file path if its initial observer wait expires.
+
 <a id="plan-001"></a>
 
 ## PLAN-001 · 2026-12-29 · Planning baseline

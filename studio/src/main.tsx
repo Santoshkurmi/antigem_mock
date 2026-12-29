@@ -1,156 +1,188 @@
-import {createMemo, createSignal, For, onCleanup, Show} from "solid-js"
+import {ErrorBoundary,For,Show,createSignal,onCleanup,onMount,batch,createMemo} from "solid-js"
 import {render} from "solid-js/web"
+import {Api,Failure,Row,Workspace,ChangePage,every,number} from "./api"
+import {Brand,Icon,SignalArt} from "./icons"
+import {Requests} from "./requests"
+import {Sections,Section,navigation} from "./sections"
+import {demo,exampleRows} from "./sample"
 import "./style.css"
 
-type Candidate = {id:string, result:string, failed_field?:string}
-type RecordView = {
-  id:number; status:number; route?:string; revision?:number; key_id?:number
-  method?:string; request_bytes?:number; normalize_us?:number
-  delivery?:string; frames?:number; elapsed_ms?:number; omitted?:string
-  progress?:{bytes:number;items:number;wire_body_bytes:number;steps:number;approx_tokens:number;sha256:string;complete:boolean}
-  fields?:{stream:boolean; message_count:number; tools:number}
-  issue?:{code:string; path?:string}
-  decision?:{winner?:string; reason?:string; candidates:Candidate[]; slot?:number; draw?:{chosen:string;ordinal:number;algorithm:string;source:string;delay_ms:number}}
-}
-type Snapshot = {records:RecordView[]; capacity:number; evicted:number}
+type Login={api:Api;workspace:Workspace}
 
-function Gem(){
-  return <svg aria-hidden="true" width="34" height="34" viewBox="0 0 36 36">
-    <path fill="#6563ff" d="M2 12 10 3H26L34 12 18 34Z"/>
-    <path fill="#969bff" d="M2 12 10 3 13 12 18 34Z"/>
-    <path fill="#4342ce" d="M23 12 26 3 34 12 18 34Z"/>
-    <path fill="#d0d3ff" d="M10 3H26L23 12H13Z"/>
-    <path fill="#ffffff" d="M18 5 19.5 10.5 25 12 19.5 13.5 18 19 16.5 13.5 11 12 16.5 10.5Z"/>
-  </svg>
-}
-
-const status = (r:RecordView) => r.delivery ?? (r.status >= 400 ? "rejected" : r.omitted ? "omitted" : "inspected")
-const failed = (r:RecordView) => r.status >= 400 || ["interrupted","canceled","rejected","failed","incomplete","faulted"].includes(status(r))
-const mode = (r:RecordView) => r.fields?.stream ? "Stream" : "JSON"
-const duration = (r:RecordView) => r.elapsed_ms !== undefined ? r.elapsed_ms+" ms" : r.normalize_us !== undefined ? r.normalize_us+" µs" : "—"
-const path = (r:RecordView) => r.route === "openai.chat" ? "/v1/chat/completions" : r.route === "openai.inspect" ? "/v1/inspect" : r.route ?? "—"
-const num = (n?:number) => n?.toLocaleString("en-US") ?? "—"
-
-function Details(p:{r:RecordView}) {
-  return <section class="panel detail" aria-label="Request details">
-    <div class="paneltop"><h2>Request #{p.r.id}</h2>
-      <span class="badge" classList={{bad:failed(p.r)}}>{status(p.r)}</span>
+function Studio(p:{login:Login;lock:()=>void}){
+  const api=p.login.api
+  const [workspace,setWorkspace]=createSignal(p.login.workspace)
+  const owner=workspace().role==="owner"
+  const sample=workspace().role==="sample"
+  const [page,setPage]=createSignal<Section>("Requests")
+  const [menu,setMenu]=createSignal(false)
+  const [compact,setCompact]=createSignal(location.hash==="#compact")
+  const [rows,setRows]=createSignal<Row[]>(sample?exampleRows:[])
+  const [total,setTotal]=createSignal(rows().length)
+  const [paused,setPaused]=createSignal(false)
+  const [finished,setFinished]=createSignal<ChangePage["finished"]>()
+  const [warning,setWarning]=createSignal("")
+  const [gap,setGap]=createSignal(false)
+  let cursor:number|undefined
+  let run=0
+  let active:AbortController|undefined
+  let retry=0
+  let main!:HTMLElement
+  const allowed=navigation.map(group=>group.filter(([item])=>owner||item==="Requests"||item==="Overview"))
+  function go(to:Section){
+    if(!allowed.flat().some(([s])=>s===to))return
+    setPage(to)
+    setMenu(false)
+    main.focus()
+    main.scrollTop=0
+  }
+  async function refresh(){
+    if(sample||finished())return
+    try{setWorkspace(await api.get("workspace"))}
+    catch(e){if(e instanceof Failure&&e.status===401)p.lock()}
+  }
+  function update(data:ChangePage){
+    const received=new Map((data.reset?[]:rows()).map(row=>[row.id,row]))
+    for(const r of data.records)received.set(r.id,r)
+    const list=[...received.values()].filter(r=>r.id>=data.oldest).sort((a,b)=>b.id-a.id).slice(0,64)
+    cursor=data.cursor
+    batch(()=>{
+      setRows(list);setTotal(data.total)
+      if(data.gap)setGap(true)
+      const summary=data.finished
+      if(summary){
+        setFinished(summary)
+        setWorkspace(w=>({...w,clock:{...w.clock,now_ms:summary.ms}}))
+        stop()
+      }
+      setWarning("")
+    })
+  }
+  function stop(){
+    ++run
+    active?.abort()
+    clearTimeout(retry)
+  }
+  async function start(){
+    if(sample||paused()||finished())return
+    stop()
+    const current=run
+    active=new AbortController()
+    let delay=200
+    try{
+      await api.changes(cursor,active.signal,data=>{if(current===run)update(data)})
+    }catch(e){
+      if(current!==run)return
+      delay=1600
+      if(e instanceof Failure&&e.status===429){
+        try{
+          const snap=await api.get("requests")
+          if(current===run){
+            setRows(snap.records.toReversed());setTotal(snap.evicted+snap.records.length)
+            setWarning("Live listeners are busy. Showing a recent snapshot while reconnecting.")
+          }
+        }catch{if(current===run)setWarning("Connection lost. Reconnecting…")}
+      }else setWarning("Connection lost. Reconnecting…")
+    }finally{
+      if(current===run)retry=window.setTimeout(()=>void start(),delay)
+    }
+  }
+  function toggle(){
+    if(paused()){setPaused(false);void start()}
+    else{stop();setPaused(true)}
+  }
+  function keyboard(e:KeyboardEvent){
+    if(e.key==="Escape")setMenu(false)
+    if(e.altKey&&e.key==="1"){e.preventDefault();go("Overview")}
+    if(e.altKey&&e.key==="2"){e.preventDefault();go("Requests")}
+  }
+  onMount(()=>{void start();document.addEventListener("keydown",keyboard)})
+  onCleanup(()=>{stop();api.dispose();document.removeEventListener("keydown",keyboard)})
+  every(5500,()=>{if(!paused())void refresh()})
+  const now=createMemo(()=>workspace().clock)
+  return <div class="shell" classList={{compact:compact()&&!menu(),expanded:menu()}}>
+    <a class="skip" href="#content">Skip to content</a>
+    <Show when={menu()}><button aria-label="Close navigation" class="scrim" onClick={()=>setMenu(false)}/></Show>
+    <aside class="sidebar">
+      <Brand/>
+      <nav aria-label="Workspace">
+        <For each={allowed}>{(group,i)=><Show when={group.length}>
+          <div class="navgroup">
+            <div>{["Monitor","Configure","Workspace"][i()]}</div>
+            <For each={group}>{([title,glyph])=>
+              <button aria-current={page()===title?"page":undefined} onClick={()=>go(title)}>
+                <Icon name={glyph} size={18}/>{title}
+                <Show when={title==="Requests"&&total()}><span class="navcount">{number(total())}</span></Show>
+              </button>
+            }</For>
+          </div>
+        </Show>}</For>
+      </nav>
+      <div class="side-end"><div class="cluster"><Icon name="shield" size={18}/><b>{sample?"Sample workspace":"Local only"}</b></div>
+        <span>{sample?"No live connection":"Version "+workspace().version+" · HTTP"}</span>
+      </div>
+    </aside>
+    <div class="surface">
+      <header class="head">
+        <button class="bare hamburger" aria-label="Open navigation" aria-expanded={menu()} onClick={()=>setMenu(true)}><Icon name="menu" size={21}/></button>
+        <button class="bare project" onClick={()=>go(owner?"Projects":"Overview")}>
+          <Icon name="box" size={19}/><b>{workspace().project.id??"Local project"}</b><span class="tag">r{workspace().project.revision}</span>
+        </button>
+        <span class="stretch"/>
+        <Show when={!sample}>
+          <button class="bare clock" title="Control provider time" disabled={!owner} onClick={()=>go("Settings")}>
+            <Icon name="clock" size={16}/>{now().paused?"Virtual · "+number(now().now_ms)+" ms":"Wall time"}
+          </button>
+        </Show>
+        <div class="access"><Icon name={owner?"keys":"eye"} size={16}/>{owner?"Owner":sample?"Sample · read only":"Read only"}</div>
+        <button class="bare collapse" aria-pressed={compact()} title="Toggle compact inspector" aria-label="Compact inspector" onClick={()=>{setCompact(!compact());go("Requests")}}><Icon name="grid"/></button>
+        <button class="lock" onClick={p.lock}><Icon name="lock" size={15}/>{sample?"Exit":"Lock"}</button>
+      </header>
+      <main ref={main} id="content" tabindex="-1">
+        <Show when={warning()}><div class="banner" role="status">{warning()}</div></Show>
+        <Show when={gap()&&!finished()}><div class="banner pair" role="status">
+          <span>Some requests expired before display. Showing the latest 64.</span><button class="bare" onClick={()=>setGap(false)} aria-label="Dismiss gap"><Icon name="close"/></button>
+        </div></Show>
+        <ErrorBoundary fallback={(_,reset)=><div class="banner">This view is unavailable. <button onClick={reset}>Try again</button></div>}>
+          <Show when={page()==="Requests"} fallback={<Sections page={page()} api={api} workspace={workspace()} rows={rows()} total={total()} go={go} refresh={()=>void refresh()}/>}>
+            <Requests api={api} role={workspace().role} finished={finished()?.stop} rows={rows()} total={total()} paused={paused()} disconnected={!!warning()} toggle={toggle} compact={compact()}/>
+          </Show>
+        </ErrorBoundary>
+      </main>
     </div>
-    <div class="block">
-      <code>{p.r.method} {path(p.r)}</code>
-      <dl>
-        <dt>HTTP status</dt><dd>{p.r.status ?? "—"}</dd>
-        <dt>Delivery</dt><dd>{mode(p.r)}</dd>
-        <dt>Request size</dt><dd>{num(p.r.request_bytes)} B</dd>
-        <dt>Messages</dt><dd>{num(p.r.fields?.message_count)}</dd>
-        <dt>Test key</dt><dd>#{p.r.key_id ?? "—"}</dd>
-        <dt>Catalog revision</dt><dd>{p.r.revision ?? "—"}</dd>
-        <Show when={p.r.fields?.stream}><dt>Stream records</dt><dd>{num(p.r.frames)}</dd></Show>
-        <dt>Elapsed</dt><dd>{duration(p.r)}</dd>
-      </dl>
-    </div>
-    <div class="block">
-      <Show when={p.r.progress}>{g=><>
-        <h3>Generated output</h3>
-        <dl>
-          <dt>Decoded bytes</dt><dd>{num(g().bytes)}</dd>
-          <dt>Wire body bytes</dt><dd>{num(g().wire_body_bytes)}</dd>
-          <dt>Loop steps</dt><dd>{num(g().steps)}</dd>
-          <dt>Estimated tokens</dt><dd>{num(g().approx_tokens)}</dd>
-        </dl>
-        <p>{g().complete ? "Final SHA-256" : "Prefix SHA-256"}</p>
-        <code>{g().sha256}</code>
-      </>}</Show>
-      <h3>Rule evaluation</h3>
-      <Show when={p.r.issue}><p class="warning">{p.r.issue?.code} {p.r.issue?.path}</p></Show>
-      <Show when={p.r.decision} fallback={<p>No rule evaluated.</p>}>
-        <p>{p.r.decision?.reason || "Matched " + p.r.decision?.winner}
-          {p.r.decision?.slot != null && " · Slot " + p.r.decision?.slot}</p>
-        <Show when={p.r.decision?.draw}>{d=><dl>
-          <dt>Outcome</dt><dd>{d().chosen}</dd>
-          <dt>Selection</dt><dd>{d().source} · #{d().ordinal}</dd>
-          <dt>Added delay</dt><dd>{d().delay_ms} ms</dd>
-        </dl>}</Show>
-        <ul><For each={p.r.decision?.candidates}>{c=>
-          <li><strong>{c.id}</strong><span>{c.failed_field || c.result}</span></li>
-        }</For></ul>
-      </Show>
-    </div>
-  </section>
+  </div>
 }
 
 function App(){
-  const [live,setLive] = createSignal(false)
-  const [paused,setPaused] = createSignal(false)
-  const [busy,setBusy] = createSignal(false)
-  const [warning,setWarning] = createSignal("")
-  const [snapshot,setSnapshot] = createSignal<Snapshot>({records:[],capacity:64,evicted:0})
-  const [selected,setSelected] = createSignal<number>()
-  const [filter,setFilter] = createSignal("All")
-  const rows = createMemo(()=>snapshot().records.toReversed())
-  const visible = createMemo(()=>rows().filter(r=>filter()==="All" || (filter()==="Errors" ? failed(r) : r.fields?.stream)))
-  const active = createMemo(()=>visible().find(r=>r.id===selected()) ?? visible()[0])
-  let timer = 0
-  let generation = 0
-  let token = ""
-  let inflight:AbortController|undefined
+  const [login,setLogin]=createSignal<Login>()
+  const [busy,setBusy]=createSignal(false)
+  const [warning,setWarning]=createSignal("")
   let keyField!:HTMLInputElement
   let picker!:HTMLInputElement
-
-  function stop(){
+  let generation=0
+  function lock(reason=""){
     generation++
-    clearTimeout(timer)
-    inflight?.abort()
+    setLogin(undefined)
     setBusy(false)
+    setWarning(reason)
   }
-  function lock(){
-    stop()
-    token=""
-    setSelected(undefined)
-    setSnapshot({records:[],capacity:64,evicted:0})
-    setLive(false)
-    setPaused(false)
-    setWarning("")
-  }
-  async function refresh(){
-    const current = generation
-    setBusy(true)
-    const request = new AbortController()
-    inflight = request
-    const timeout=window.setTimeout(()=>request.abort(),5000)
-    try{
-      const res=await fetch("/control/v1/requests",{
-        headers: {Authorization:"Bearer "+token}, cache:"no-store", redirect:"error",
-        credentials:"omit",signal:request.signal
-      })
-      if (current!==generation) return
-      if (res.status===401 || res.status===403){
-        lock()
-        setWarning("Owner key rejected. Choose the current instance’s credential file.")
-        return
-      }
-      if (!res.ok) throw new Error()
-      const next:Snapshot = await res.json()
-      if(current!==generation)return
-      if(JSON.stringify(next)!==JSON.stringify(snapshot())) setSnapshot(next)
-      setWarning("")
-      setLive(true)
-    }catch{
-      if(current===generation)setWarning("The control service is unavailable. Check the server and try again.")
-    }finally{
-      window.clearTimeout(timeout)
-      if(current===generation){
-        setBusy(false)
-        if(live()&&!paused())timer=window.setTimeout(refresh,1250)
-      }
-    }
-  }
-  function connect(value:string){
-    stop()
+  async function connect(raw:string){
+    const value=raw.trim()
     keyField.value=""
-    token=value.trim()
-    if(!/^mock-owner-[a-f0-9]{48}$/.test(token)){token="";setWarning("Use an owner key from the running server.");return}
-    void refresh()
+    if(!/^mock-(?:owner|viewer)-[a-f0-9]{48}$/.test(value)){
+      setWarning("Use a current owner or viewer key from the control service.")
+      return
+    }
+    setBusy(true)
+    const version=++generation
+    const api=new Api(value,()=>{if(generation===version)lock("Key expired or rejected. Reconnect with a current credential.")})
+    try{
+      const workspace=await api.get("workspace")
+      if(generation===version){setWarning("");setLogin({api,workspace})}
+    }catch{
+      api.dispose()
+      if(generation===version)setWarning("Could not connect to the local service.")
+    }finally{if(generation===version)setBusy(false)}
   }
   async function fromFile(){
     const file=picker.files?.[0]
@@ -159,76 +191,43 @@ function App(){
     const version=generation
     try{
       if(file.size>4096)throw new Error()
-      const {owner}=JSON.parse(await file.text())
+      const data=JSON.parse(await file.text())
+      const owner=data.owner??data.viewer
       if(typeof owner!=="string")throw new Error()
-      if(version===generation)connect(owner)
+      if(version===generation)void connect(owner)
     }catch{setWarning("Choose the small JSON credential file created at startup.")}
   }
-  function toggle(){
-    stop()
-    setPaused(!paused())
-    if(!paused())void refresh()
+  function samples(){
+    generation++
+    setWarning("")
+    setLogin({api:new Api("",()=>{}),workspace:demo})
   }
-  onCleanup(stop)
-  return <>
-    <header><div class="wrap brand"><Gem/><b>AntiGem <span>API Mock</span></b>
-      <div class="spacer"/>
-      <span class="host">{location.host}</span>
-      <Show when={live()}><button class="plain" onClick={lock}>Lock</button></Show>
-    </div></header>
-    <main class="wrap">
-      <Show when={live()} fallback={
-        <section class="panel login">
-          <span class="eyebrow"><i/> Local service</span>
-          <h1>Request inspector</h1>
-          <p>Open the credential file shown at startup to inspect request timing, rule matches and stream status.</p>
+  if(document.documentElement.hasAttribute("data-sample"))samples()
+  return <Show when={login()} keyed fallback={
+    <div class="entrance">
+      <section class="splash"><Brand/><SignalArt/>
+        <div class="splashtext"><h2>Test the conversation.<br/>Control every reply.</h2>
+          <p>Simulate model responses, stream events and trigger failures on your machine.</p></div>
+        <div class="protocols"><span>OpenAI</span><i/><span>Anthropic</span><i/><span>Gemini</span></div>
+      </section>
+      <section class="welcome">
+        <div class="host"><i/>Local service <code>{location.host}</code></div>
+        <form onSubmit={e=>{e.preventDefault();void connect(keyField.value)}}>
+          <span class="seal"><Icon name="lock" size={22}/></span>
+          <h1>Open your studio</h1>
+          <p>Choose the credential file printed at startup to connect to your local API mock.</p>
           <input type="file" hidden ref={picker} accept=".json" onChange={fromFile}/>
-          <button class="primary" disabled={busy()} onClick={()=>picker.click()}>Choose credential file</button>
-          <div class="separator">or use the owner key</div>
-          <form onSubmit={e=>{e.preventDefault();connect(keyField.value)}}>
-            <input ref={keyField} type="password" aria-label="Owner key" autocomplete="off" placeholder="Owner key" required/>
-            <button disabled={busy()}>Connect</button>
-          </form>
-          <Show when={warning()}><p role="alert" class="warning">{warning()}</p></Show>
-          <small>The file stays in this browser. Only the owner key goes to the local control service.</small>
-        </section>
-      }>
-        <section class="heading"><div><h1>Request inspector</h1><p>Local activity · Last {snapshot().capacity} requests</p></div>
-          <div class="tools"><span aria-live="polite" class="live" classList={{off:paused()||!!warning()}}><i/>{paused()?"Paused":warning()?"Offline":"Live"}</span>
-          <button onClick={toggle}>{paused()?"Resume":"Pause"}</button></div>
-        </section>
-        <Show when={warning()}><p role="alert" class="warning">{warning()}</p></Show>
-        <section class="panel stats">
-          <div><label>Requests</label><strong>{num(snapshot().evicted+rows().length)}</strong></div>
-          <div><label>Streams in view</label><strong>{rows().filter(r=>r.fields?.stream).length}</strong></div>
-          <div><label>Errors in view</label><strong>{rows().filter(failed).length}</strong></div>
-          <div class="chart"><label>Recent outcomes</label><div class="bars" aria-label="Recent outcomes, newest on right">
-            <For each={Array.from({length:32},(_,i)=>rows()[31-i])}>{r=>
-              <span classList={{ok:!!r&&!failed(r),err:!!r&&failed(r)}} title={r?"#"+r.id+" · "+status(r):""}/>
-            }</For>
-          </div></div>
-        </section>
-        <div class="grid">
-          <section class="panel history">
-            <div class="paneltop"><h2>Traffic</h2>
-              <div class="filters"><For each={["All","Streams","Errors"]}>{v=>
-                <button aria-pressed={filter()===v} onClick={()=>{setSelected(undefined);setFilter(v)}}>{v}</button>
-              }</For></div>
-            </div>
-            <div class="row columns"><span>ID</span><span>Endpoint</span><span>Result</span><span>Time</span></div>
-            <div class="list"><For each={visible()} fallback={<div class="empty">{rows().length?"No requests match this filter.":"Send a chat or inspection request to the data port to begin."}</div>}>{r=>
-              <button class="row item" aria-pressed={active()?.id===r.id} onClick={()=>setSelected(r.id)}>
-                <span>#{r.id}</span><span><code>{path(r)}</code><small>{mode(r)} · {r.decision?.winner ?? r.issue?.code ?? status(r)}</small></span>
-                <span class="badge" classList={{bad:failed(r)}}>{status(r)}</span><span>{duration(r)}</span>
-              </button>
-            }</For></div>
-          </section>
-          <Show when={active()} fallback={<aside class="panel empty">Select a request to inspect its details.</aside>}>{r=><Details r={r()}/>}</Show>
-        </div>
-        <footer>Metadata only · Prompt text, tool arguments and keys are excluded.</footer>
-      </Show>
-    </main>
-  </>
+          <button type="button" class="primary" disabled={busy()} onClick={()=>picker.click()}><Icon name="upload"/>Choose credential file</button>
+          <div class="or">or enter a key</div>
+          <div class="entry"><input type="password" ref={keyField} aria-label="Owner key" autocomplete="off" placeholder="Owner or viewer key" required/>
+            <button type="submit" disabled={busy()}>Connect</button>
+          </div>
+          <Show when={warning()}><p class="warning" role="alert">{warning()}</p></Show>
+          <small><Icon name="shield" size={15}/>Keys stay in memory until you lock the studio.</small>
+          <button class="bare sample" type="button" onClick={samples}>Explore sample traffic <Icon name="arrow" size={15}/></button>
+        </form>
+      </section>
+    </div>
+  }>{current=><Studio login={current} lock={()=>lock()}/>}</Show>
 }
-
 render(()=><App/>,document.getElementById("app")!)

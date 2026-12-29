@@ -16,6 +16,8 @@ Open the printed **control** URL, choose the private credential file from the re
 
 In another terminal run `python3 -B examples/client.py` and paste the readiness JSON printed by your own instance. The [caller](../examples/client.py) reads the private file locally and uses only the test identity. Expect `Hello, local client! 🌲`. Keep the credential file in a trusted directory and never paste the file contents into a terminal history, project or hosted service. Stop the service with Ctrl+C.
 
+See the [dashboard guide](dashboard.md) for viewer keys, redacted event subscriptions, inspection controls and shortcuts.
+
 ## Using a client
 
 Use a fresh client configuration with no real credentials, proxies, remote fallbacks, tools, plugins or background connections. Set the API base URL to the printed **data** URL plus `/openai/v1`. Supply the file's `test` value as the bearer API key, never the owner key. For a real agent first isolate its workspace and tools independently. A simulated response does not prevent an application from acting on it.

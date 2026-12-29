@@ -6,7 +6,7 @@ Test a real AI client against a local, programmable provider. Decide what it say
 
 The first user is a developer testing a coding agent. The broader audience includes anyone building an SDK, chat interface, gateway, evaluation suite or agent workflow. The Rust server runs independently of AntiGem Agent. The web inspector uses **SolidJS and TypeScript**.
 
-## Try it with the inspector
+## Open the studio
 
 Follow the [one-time setup](docs/preview.md#start) and launch the preview on Linux.
 
@@ -14,7 +14,7 @@ Follow the [one-time setup](docs/preview.md#start) and launch the preview on Lin
 pnpm --dir studio start
 ```
 
-Open the printed control URL and select the local credential file. Run `python3 -B examples/client.py` in another terminal to stream a synthetic reply. [Try the SDK, 429 and broken-stream examples](docs/preview.md#using-a-client).
+Open the printed control URL and select the local credential file. [Explore live traffic](docs/dashboard.md), create a read-only viewer or choose sample traffic to try the interface immediately. Run `python3 -B examples/client.py` in another terminal to stream a synthetic reply. [Try the SDK, 429 and broken-stream examples](docs/preview.md#using-a-client).
 
 ## Start the local server without a browser
 

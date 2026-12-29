@@ -219,9 +219,16 @@ async fn handle(
     let Some(key) = auth::credential(parts, channel, provider, state.allow_query) else {
         return reject(401, "invalid_credentials");
     };
+    let mut viewer = None;
     if channel == Channel::Owner {
         if !state.keys.lock().unwrap().owner(&key) {
-            return reject(401, "invalid_credentials");
+            viewer = state.live.lock().unwrap().lookup(&key);
+            if viewer.is_none() {
+                return reject(401, "invalid_credentials");
+            }
+            if method != "GET" {
+                return reject(403, "read_only");
+            }
         }
         if parts.uri.query().is_some() {
             return error(400, "invalid_query");
@@ -262,6 +269,22 @@ async fn handle(
         return error(400, "unexpected_body");
     }
     if channel == Channel::Owner {
+        if let Some(ref reader) = viewer
+            && state
+                .live
+                .lock()
+                .unwrap()
+                .lookup(&key)
+                .is_none_or(|v| reader.id != v.id)
+        {
+            return error(401, "expired_viewer");
+        }
+        if let Some(reply) = super::live::read(parts, state, viewer.clone()) {
+            return reply;
+        }
+        if viewer.is_some() {
+            return error(403, "read_only");
+        }
         return control(parts, &bytes, state);
     }
     // A revocation or expiration may have raced a slow body.
@@ -374,16 +397,41 @@ async fn handle(
         }
         match super::faults::select(parts, &bytes, p, &grant, state) {
             Ok(Some(incident)) => {
-                if let Some(reply) = incident.early() {
+                let early = incident.early();
+                grant.incident = Some(Arc::new(incident));
+                if let Some(mut reply) = early {
+                    let mut journal = state.inspector.lock().unwrap();
+                    let route = if grant.hints.route.as_deref() == Some("chat") {
+                        "openai.chat"
+                    } else {
+                        grant.hints.route.as_deref().unwrap_or("other")
+                    };
+                    let id=journal.remember(json!({"route":route,"method":"POST","key_id":grant.id,
+                        "status":reply.status().as_u16(),"request_bytes":bytes.len(),"delivery":"faulted"}));
+                    journal.annotate(id, parts, &bytes, &grant);
+                    reply.headers_mut().insert("x-mock-request-id", id.into());
                     return reply;
                 }
-                grant.incident = Some(Arc::new(incident))
             }
             Ok(None) => {}
             Err(r) => return *r,
         }
     }
-    let reply = provider_reply(parts, bytes, provider, &grant, state);
+    let reply = provider_reply(parts, bytes.clone(), provider, &grant, state);
+    if state.observed.is_none()
+        && let Some(id) = reply
+            .headers()
+            .get("x-mock-request-id")
+            .and_then(|v| v.to_str().ok())
+            .and_then(|s| s.parse::<u64>().ok())
+    {
+        grant.lease.observe(id, state.inspector.clone());
+        state
+            .inspector
+            .lock()
+            .unwrap()
+            .annotate(id, parts, &bytes, &grant);
+    }
     match grant.incident {
         Some(incident) => incident.after(state, reply),
         None => reply,
@@ -489,7 +537,11 @@ fn control(parts: &Parts, body: &[u8], state: &State) -> Reply {
         ("GET", "/control/v1/scenario") => json_reply(200, state.scenario.lock().unwrap().status()),
         ("POST", "/control/v1/scenario") => super::scenario::replace(body, state),
         ("POST", "/control/v1/inspect/synthetic") => super::inspect::synthetic(body, state),
-        ("GET", "/control/v1/requests") => json_reply(200, state.inspector.lock().unwrap().list()),
+        ("POST", "/control/v1/viewers") => state.live.lock().unwrap().manage(body),
+        ("GET", "/control/v1/captures") => {
+            json_reply(200, state.inspector.lock().unwrap().capture_status())
+        }
+        ("POST", "/control/v1/captures") => state.inspector.lock().unwrap().capture_command(body),
         ("POST", "/control/v1/requests/diff") => {
             let Ok(pair) = parse::<super::inspect::Diff>(body, Format::Json) else {
                 return error(400, "invalid_diff");
@@ -502,7 +554,7 @@ fn control(parts: &Parts, body: &[u8], state: &State) -> Reply {
         ("GET", "/control/v1/capabilities") => json_reply(
             200,
             json!({"instance":state.id,"offline":true,"studio":cfg!(feature="studio"),"streaming":!state.no_stream,
-            "features":["mock_oauth","virtual_billing","faults","virtual_clock","test_keys","health","metrics","shutdown","model_discovery","catalog_revisions","request_inspection","scenario_rules","chat_completions","responses","openresponses","messages","generate_content","gemini_interactions"],"query_keys":state.allow_query}),
+            "features":["live_metadata","mock_oauth","virtual_billing","faults","virtual_clock","test_keys","health","metrics","shutdown","model_discovery","catalog_revisions","request_inspection","scenario_rules","chat_completions","responses","openresponses","messages","generate_content","gemini_interactions"],"query_keys":state.allow_query}),
         ),
         ("GET", "/control/v1/catalog") => {
             json_reply(200, state.registry.lock().unwrap().current.export())

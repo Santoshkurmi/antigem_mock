@@ -21,6 +21,11 @@ impl Lease {
     pub(super) fn set(&self, ticket: Ticket) {
         *self.0.lock().unwrap() = Some(ticket)
     }
+    pub fn observe(&self, id: u64, inspector: Arc<Mutex<super::super::inspect::Inspector>>) {
+        if let Some(t) = self.0.lock().unwrap().as_mut() {
+            t.audit = Some((id, inspector))
+        }
+    }
     pub fn link(&self) -> Option<Link> {
         self.0.lock().unwrap().as_ref().map(|r| Link {
             id: r.id.clone(),

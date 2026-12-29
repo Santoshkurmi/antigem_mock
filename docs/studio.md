@@ -18,6 +18,8 @@
 
 Only the framework and language are owner-selected. Validate libraries, licenses, sizes and dependencies before adoption. At every UI gate inspect the manifest, pnpm resolution graph and emitted chunks. Reject packages that require the excluded UI stack, compatibility shims or embedded applications relying on it. Verify independent CLI startup without dashboard assets.
 
+[Current dashboard and keyboard guide](dashboard.md) · [Connect a read-only observer](dashboard.md#watch-a-long-client-run)
+
 ## Primary navigation
 
 - **Operate** — Overview, live requests, manual queue, conversations, streaming timeline, usage and virtual balances.

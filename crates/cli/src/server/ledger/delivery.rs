@@ -68,6 +68,9 @@ impl Receipt {
         });
         None
     }
+    pub fn configured(&self) -> Option<[u32; 2]> {
+        self.0.lock().unwrap().as_ref()?.fixture
+    }
     pub fn fixture(&self, usage: [u32; 2]) {
         if let Some(m) = self.0.lock().unwrap().as_mut() {
             m.fixture = Some(usage)

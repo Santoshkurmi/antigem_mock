@@ -269,6 +269,9 @@ pub fn select(
     }))
 }
 impl Incident {
+    pub fn marker(&self) -> Value {
+        json!({"id":self.hit.id,"kind":self.hit.kind,"request_id":self.request})
+    }
     fn tag(&self, r: &mut Reply) {
         let name = match self.provider {
             Provider::Anthropic => "request-id",

@@ -4,6 +4,7 @@ mod journal;
 mod peer;
 mod reader;
 mod turn;
+mod watch;
 
 use journal::Journal;
 use mock_core::{
@@ -19,7 +20,7 @@ use std::{collections::BTreeMap, io::Write, process::ExitCode, sync::Arc, time::
 
 const BAD: Diagnostic = Diagnostic("driver_usage");
 const MISMATCH: Diagnostic = Diagnostic("expectation_failed");
-pub const HELP:&str="antigem-mock run RULES [--journal PRIVATE_DB] [--until TURN] [--resume TURN] [--fork NEW_DB] [--recover TOKEN] [--choice TURN:INDEX] [--cancel-at TURN] [--pause-at TURN:chunk|effect|reserved]
+pub const HELP:&str="antigem-mock run RULES [--journal PRIVATE_DB] [--observe NEW_FILE] [--until TURN] [--resume TURN] [--fork NEW_DB] [--recover TOKEN] [--choice TURN:INDEX] [--cancel-at TURN] [--pause-at TURN:chunk|effect|reserved]
 antigem-mock transcript PRIVATE_DB [--from TURN] [--limit COUNT]";
 
 fn digest(data: impl AsRef<[u8]>) -> String {
@@ -29,6 +30,7 @@ fn digest(data: impl AsRef<[u8]>) -> String {
 #[derive(Default)]
 struct Args {
     journal: Option<String>,
+    observe: Option<String>,
     fork: Option<String>,
     resume: Option<u64>,
     until: Option<u64>,
@@ -48,6 +50,7 @@ impl Args {
             }
             let number = || value.parse::<u64>().map_err(|_| BAD);
             match key.as_str() {
+                "--observe" => opts.observe = Some(value.clone()),
                 "--journal" => opts.journal = Some(value.clone()),
                 "--fork" => opts.fork = Some(value.clone()),
                 "--recover" => opts.recover = Some(value.clone()),
@@ -247,6 +250,7 @@ pub fn run(args: &[String]) -> Result<ExitCode> {
             }
         });
         let peer=Peer::open(source,&snapshot).await?;
+        let observer=if let Some(path)=&opts.observe{Some(watch::Watch::start(path,&peer).await?)}else{None};
         let scenario=peer.state.scenario.lock().unwrap().source().ok_or(BAD)?;
         let d=scenario.driver.as_ref().unwrap();
         let mut stop="completed";
@@ -276,6 +280,10 @@ pub fn run(args: &[String]) -> Result<ExitCode> {
             "requested":goal,"completed":snapshot.turn,"virtual_ms":snapshot.time_ms,
             "recipe":snapshot.recipe,"digest":snapshot.digest,"actors":actor_visits,"counts":snapshot.totals,
             "checkpoints":growth["checkpoints"],"external_calls":0});
+        if observer.is_some(){
+            peer.state.inspector.lock().unwrap().end_observation(&summary);
+            tokio::time::sleep(Duration::from_millis(900)).await;
+        }
         report(summary)
     })
 }

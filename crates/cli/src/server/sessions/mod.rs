@@ -188,7 +188,8 @@ impl Ledger {
             }
         }
     }
-    pub(super) fn state_for(&self, key: u64, run: &str, actor: &str) -> Option<String> {
+    pub(super) fn state_for(&mut self, key: u64, run: &str, actor: &str) -> Option<String> {
+        self.expire();
         self.find(key, run, actor).map(|s| s.run.state.clone())
     }
     fn find(&self, key: u64, run: &str, actor: &str) -> Option<&Slot> {
@@ -200,7 +201,8 @@ impl Ledger {
                 && s.run.actor == actor
         })
     }
-    pub fn list(&self) -> Value {
+    pub fn list(&mut self) -> Value {
+        self.expire();
         json!({"storage_failed":self.failed,"sessions":self.runs.values().map(|s|s.run.view(s.scenario.is_none())).collect::<Vec<_>>()})
     }
 }
@@ -356,6 +358,7 @@ pub fn select(
         return rejected(e.0);
     }
     let ticket = Ticket {
+        audit: None,
         ledger: state.sessions.clone(),
         id: run.id,
         version: run.version,
@@ -374,6 +377,7 @@ pub fn select(
 }
 
 struct Ticket {
+    audit: Option<(u64, Arc<Mutex<super::inspect::Inspector>>)>,
     ledger: Arc<Mutex<Ledger>>,
     id: String,
     version: u64,
@@ -441,6 +445,10 @@ impl Ticket {
                     run.indeterminate = true
                 }
             }
+        }
+        if let Some((id, inspector)) = &self.audit {
+            inspector.lock().unwrap().note(*id,"transition",json!({"before":self.before.state,"after":run.state,
+                "turn":run.turn,"version":run.version,"unknown":run.indeterminate,"waiting":run.waiting}));
         }
         if db.persist(run, Some(s)).is_err() {
             db.failed = true;
@@ -556,5 +564,37 @@ pub fn command(state: &State, body: &[u8]) -> Reply {
     match db.persist(run, Some(s)) {
         Ok(_) => json_reply(200, result),
         Err(e) => error(409, e.0),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn dashboard_excludes_expired_sessions_before_housekeeping() {
+        let scene = Arc::new(
+            Scenario::compile(json!({
+                "schema":"antigem.rules/v1","id":"expiry","revision":1,"on_miss":"demo",
+                "session":{"initial":"one","states":{"one":{}}},
+                "rules":[{"id":"hello","catch_all":true,"priority":1,
+                          "actions":[{"text":"ok"},{"finish":"stop"}]}]
+            }))
+            .unwrap(),
+        );
+        let mut db = Ledger::open(None).unwrap();
+        let mut run = Run::fresh(
+            &scene,
+            scene.session.as_ref().unwrap(),
+            1,
+            "default".into(),
+            "main".into(),
+        )
+        .unwrap();
+        run.expires = now();
+        db.persist(run.clone(), Some(scene.clone())).unwrap();
+        assert_eq!(db.list()["sessions"], json!([]));
+        db.persist(run, Some(scene)).unwrap();
+        assert_eq!(db.state_for(1, "default", "main"), None);
+        assert!(db.runs.is_empty());
     }
 }

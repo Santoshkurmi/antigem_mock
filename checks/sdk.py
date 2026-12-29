@@ -266,7 +266,9 @@ def campaign(s):
         set_fault()
         assert send("refusal").choices[0].message.refusal=="Fixture refused."
         records=call(s.control,"/control/v1/requests",s.owner)["records"]
-        assert len(records)==2 and records[-1]["decision"]["draw"]["ordinal"]==1
+        assert len(records)==8 and sum(r["delivery"]=="faulted" for r in records)==6
+        delivered=[r for r in records if r["delivery"]=="completed"]
+        assert len(delivered)==2 and delivered[-1]["decision"]["draw"]["ordinal"]==1
     with anthropic.Anthropic(api_key=s.keys["test"],base_url=s.data+"/anthropic",max_retries=0) as client:
         set_fault("overload")
         try:client.messages.create(model="demo-a",max_tokens=2,messages=[{"role":"user","content":"Hello"}])

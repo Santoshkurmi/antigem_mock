@@ -50,11 +50,12 @@
 
 **M20 · 29 December 2026.** Use [integer virtual credits](docs/accounts.md) with explicit prices and opt-in durable holds. Cache metadata is per test grant, even when two keys share a wallet. Keep [OAuth fixtures](docs/oauth.md) in process memory and separate the owner decision route from public test-client exchanges. No real issuer, external callback or payment service is involved.
 
+**M21 · 29 December 2026.** Serve the [studio](docs/dashboard.md) from the numeric loopback control origin with same-origin HTTP, explicit bearer credentials kept in memory and no query or cookie credentials. Distinguish owner and expiring viewer authority. Limit live subscriptions to two so ordinary management requests can proceed. Keep the safe summary export independent of any opted-in synthetic text. Use SolidJS signals and a bounded list with no additional frontend runtime.
+
 ## Decisions still needed
 
 | When | Question | Evidence to gather |
 | --- | --- | --- |
-| M21 | Local dashboard origin and control authentication | Browser threat review, browser matrix and offline asset proof. |
 | M30 | Which hosts can enforce isolation for real workspace effects? | Per-host denial and cleanup tests. Remain virtual on an unverified host. |
 | M42–M43 | Extension runtime and separate inference bridge | Capability isolation, reproducibility boundaries and explicit opt-in. Avoid any automatic routing to remote services. |
 | M49 | Release targets, packaging, signing and distribution | Reviewed release record per target. Publication needs separate owner authorization. |

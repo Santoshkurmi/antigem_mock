@@ -21,7 +21,7 @@ After authentication and a successful bounded upload, the service returns `x-moc
 
 Record a fixed operation, method, origin category, accepted media category, validation policy, key ID, revision, byte count, status, normalization microseconds and a field projection or safe issue. Retain only counts and roles for the first 32 messages. Names, arguments, text, IDs supplied by callers, file data, query strings and arbitrary header values are omitted. The 8 KiB per-record serialized limit includes the projection. A larger record becomes an omission marker. Service metadata is ephemeral and discarded at shutdown.
 
-The owner can submit a separate synthetic body to `POST /control/v1/inspect/synthetic` for detailed part order and lengths, using the 8 KiB control limit. The preview does not append to history. For exact private inspection, open the original synthetic input locally alongside this structural view. The core library exposes native input on the request-local `Turn` value only. Do not log or persist it. The HTTP surface deliberately never returns a previous raw request.
+The owner can submit a separate synthetic body to `POST /control/v1/inspect/synthetic` for detailed part order and lengths, using the 8 KiB control limit. The preview does not append to history. For exact private inspection, open the original synthetic input locally alongside this structural view. The core library exposes native input on the request-local `Turn` value only. Do not log or persist it. The HTTP surface never returns a previous raw request. A separate [synthetic opt-in](dashboard.md#opt-in-to-synthetic-text) lets the owner reveal only reviewed short message text.
 
 ### Boundaries
 
