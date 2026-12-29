@@ -177,7 +177,17 @@ fn assemble(req: &Request, body: &Value) -> Result<Vec<Value>> {
                     echoes.push((i, m, "encrypted_content"));
                     continue;
                 }
-                history.push(item(m)?)
+                if matches!(
+                    m["type"].as_str(),
+                    Some("function_call" | "function_call_output")
+                ) {
+                    if !m["call_id"].is_string() {
+                        return Err(INVALID);
+                    }
+                    history.push(m.clone())
+                } else {
+                    history.push(item(m)?)
+                }
             }
             req.check_echoes(body["model"].as_str().ok_or(INVALID)?, echoes, true)?;
         }
@@ -207,17 +217,13 @@ fn create(req: &Request, open: bool) -> Result<Reply> {
                 | "temperature"
                 | "max_output_tokens"
                 | "metadata"
+                | "tool_choice"
+                | "parallel_tool_calls"
                 | "tools"
         ) && !(open && k.contains(':'))
         {
             return Err(UNSUPPORTED);
         }
-    }
-    if body
-        .get("tools")
-        .is_some_and(|v| v.as_array().is_none_or(|tools| !tools.is_empty()))
-    {
-        return Err(UNSUPPORTED);
     }
     let store = match body.get("store") {
         None => false,
@@ -235,6 +241,17 @@ fn create(req: &Request, open: bool) -> Result<Reply> {
     }
     for m in &history {
         if m["type"] == "reasoning" {
+            continue;
+        }
+        if m["type"] == "function_call" {
+            messages.push(json!({"role":"assistant","tool_calls":[{"id":m["call_id"],"type":"function","function":{"name":m["name"],"arguments":m["arguments"]}}]}));
+            continue;
+        }
+        if m["type"] == "function_call_output" {
+            if !m["output"].is_string() && !m["output"].is_array() {
+                return Err(INVALID);
+            }
+            messages.push(json!({"role":"tool","tool_call_id":m["call_id"],"content":m["output"],"is_error":m["status"]=="incomplete"}));
             continue;
         }
         let content = m["content"]
@@ -255,6 +272,16 @@ fn create(req: &Request, open: bool) -> Result<Reply> {
         if let Some(v) = body.get(from) {
             normalized[to] = v.clone()
         }
+    }
+    if let Some(tools) = body.get("tools") {
+        let mut list = vec![];
+        for tool in tools.as_array().ok_or(INVALID)? {
+            if tool["type"] != "function" {
+                return Err(UNSUPPORTED);
+            }
+            list.push(json!({"type":"function","function":tool}))
+        }
+        normalized["tools"] = list.into()
     }
     let mut turn = req.normalize(body, normalized)?;
     turn.prior = turn.native["previous_response_id"]
@@ -305,11 +332,13 @@ fn create(req: &Request, open: bool) -> Result<Reply> {
     if show_message {
         output.push(item.clone())
     }
+    let calls_offset = output.len();
+    output.extend(result.calls.iter().map(super::tools::Call::response));
     let response = json!({"id":response_id,"object":"response","model":turn.model,
         "status":status,"created_at":0,"completed_at":if status=="completed"{Some(0)}else{None},
         "output":output,
         "instructions":turn.native["instructions"],"previous_response_id":turn.prior,
-        "parallel_tool_calls":false,"tool_choice":"none","tools":[],"store":store,
+        "parallel_tool_calls":turn.native["parallel_tool_calls"].as_bool().unwrap_or(true),"tool_choice":turn.native.get("tool_choice").cloned().unwrap_or_else(||json!("auto")),"tools":turn.native.get("tools").cloned().unwrap_or_else(||json!([])),"store":store,
         "max_output_tokens":turn.native["max_output_tokens"],"temperature":turn.temperature,
         "metadata":turn.native.get("metadata").cloned().unwrap_or_else(||json!({})),
         "error":if status=="failed"{json!({"code":"server_error","message":"scripted_failure"})}else{Value::Null},
@@ -417,7 +446,42 @@ fn create(req: &Request, open: bool) -> Result<Reply> {
             );
         }
     }
+    for (i, c) in result.calls.iter().enumerate() {
+        let mut item = c.response();
+        item["arguments"] = "".into();
+        item["status"] = "in_progress".into();
+        events.sse(
+            "response.output_item.added",
+            json!({"output_index":calls_offset+i,"item":item}),
+            true,
+        )
+    }
+    for frag in 0..result
+        .calls
+        .iter()
+        .map(|c| c.fragments.len())
+        .max()
+        .unwrap_or(0)
+    {
+        for (i, c) in result.calls.iter().enumerate() {
+            if let Some(delta) = c.fragments.get(frag) {
+                events.sse(
+                    "response.function_call_arguments.delta",
+                    json!({"output_index":calls_offset+i,"item_id":c.item,"delta":delta}),
+                    true,
+                )
+            }
+        }
+    }
     if status != "interrupted" {
+        for (i, c) in result.calls.iter().enumerate() {
+            events.sse("response.function_call_arguments.done",json!({"output_index":calls_offset+i,"item_id":c.item,"name":c.name,"arguments":c.fragments.concat()}),true);
+            events.sse(
+                "response.output_item.done",
+                json!({"output_index":calls_offset+i,"item":c.response()}),
+                true,
+            )
+        }
         events.sse(
             &format!("response.{status}"),
             json!({"response":response}),

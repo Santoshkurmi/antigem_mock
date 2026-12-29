@@ -103,7 +103,8 @@ impl Request<'_> {
         };
         let inspector = self.state.inspector.clone();
         let id = inspector.lock().unwrap().remember(log);
-        Ok(Answer {
+        let mut answer = Answer {
+            calls: vec![],
             wire: decision.wire.clone(),
             parts,
             finish,
@@ -112,16 +113,26 @@ impl Request<'_> {
                 id,
                 schedule: decision.wire.schedule,
                 hooks: vec![],
+                calls_pending: vec![],
                 offered: self.state.metrics.offered.clone(),
                 inspector,
                 start: Instant::now(),
                 sent: 0,
                 finished: false,
             },
-        })
+        };
+        answer.calls = match self.calls(turn, &answer.wire, &mut answer.observation) {
+            Ok(calls) => calls,
+            Err(e) => {
+                answer.observation.reject(e.0);
+                return Err(Box::new(self.tool_error(turn, e)));
+            }
+        };
+        Ok(answer)
     }
 }
 pub struct Answer {
+    pub calls: Vec<super::tools::Call>,
     pub wire: mock_core::dialects::Wire,
     pub parts: Vec<String>,
     pub usage: Option<Usage>,
@@ -133,6 +144,7 @@ pub struct Trace {
     pub id: u64,
     pub(super) schedule: Schedule,
     pub(super) hooks: Vec<Commit>,
+    pub(super) calls_pending: Vec<Commit>,
     pub(super) offered: Arc<std::sync::atomic::AtomicU64>,
     inspector: Arc<Mutex<Inspector>>,
     start: Instant,
@@ -146,16 +158,26 @@ impl Trace {
             start,
             schedule,
             hooks: vec![],
+            calls_pending: vec![],
             offered: state.metrics.offered.clone(),
             inspector: state.inspector.clone(),
             sent: 0,
             finished: false,
         }
     }
+    pub(super) fn reject(&mut self, status: u16) {
+        self.inspector.lock().unwrap().status(self.id, status);
+        self.mark("rejected")
+    }
     pub(super) fn mark(&mut self, status: &str) {
         if matches!(status, "completed" | "incomplete" | "requires_action") {
             for action in self.hooks.drain(..) {
                 action()
+            }
+        }
+        if matches!(status, "completed" | "requires_action") {
+            for record in self.calls_pending.drain(..) {
+                record()
             }
         }
         self.finished = true;

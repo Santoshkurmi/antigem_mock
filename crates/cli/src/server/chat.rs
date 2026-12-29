@@ -29,6 +29,7 @@ pub fn complete(parts: &Parts, body: &[u8], grant: &Grant, state: &State) -> Rep
     let mut view = json!({"method":"POST","route":"openai.chat","revision":catalog.revision,"key_id":grant.id,
         "policy":"strict","request_bytes":body.len(),"delivery":"pending"});
     let mut selected = None;
+    let mut exchange = None;
     let mut schedule = Schedule::default();
     let mut failure = None;
     let mut stream = false;
@@ -47,13 +48,12 @@ pub fn complete(parts: &Parts, body: &[u8], grant: &Grant, state: &State) -> Rep
                 stream = turn.stream;
                 model = turn.model.clone();
                 include_usage = turn.native["stream_options"]["include_usage"] == true;
-                let unsupported = !turn.tools.is_empty()
-                    || !turn.native["reasoning_effort"].is_null()
+                let unsupported = !turn.native["reasoning_effort"].is_null()
                     || turn.messages.iter().any(|m| {
-                        m.result.is_some()
-                            || m.parts
+                        m.result.is_none()
+                            && m.parts
                                 .iter()
-                                .any(|p| !matches!(p, mock_core::input::Part::Text(_)))
+                                .any(|p| matches!(p, mock_core::input::Part::Image))
                     });
                 if unsupported {
                     failure = Some(problem(400, "unsupported_generation"))
@@ -69,6 +69,7 @@ pub fn complete(parts: &Parts, body: &[u8], grant: &Grant, state: &State) -> Rep
                         failure = Some(problem(409, code))
                     }
                     view["decision"] = json!(decision);
+                    exchange = Some((turn, decision.wire));
                 } else {
                     failure = Some(problem(409, "scenario_missing"))
                 }
@@ -115,6 +116,21 @@ pub fn complete(parts: &Parts, body: &[u8], grant: &Grant, state: &State) -> Rep
         usage,
     }) = selected
     {
+        let (turn, wire) = exchange.expect("matching turn");
+        let req = super::native::Request {
+            state,
+            body,
+            grant,
+            provider: Provider::Openai,
+            route: "openai.chat",
+        };
+        let calls = match req.calls(&turn, &wire, &mut observation) {
+            Ok(calls) => calls,
+            Err(e) => {
+                observation.reject(e.0);
+                return req.tool_error(&turn, e);
+            }
+        };
         let data = Completion {
             id: format!("chatcmpl-mock-{id}"),
             model,
@@ -132,10 +148,43 @@ pub fn complete(parts: &Parts, body: &[u8], grant: &Grant, state: &State) -> Rep
             for part in &data.parts {
                 events.named(Kind::Text, data.chunk(json!({"content":part}), None));
             }
+            for (i, call) in calls.iter().enumerate() {
+                events.named(
+                    Kind::Other,
+                    data.chunk(
+                        json!({"tool_calls":[{"index":i,"type":"function","id":call.id,
+                    "function":{"name":call.name,"arguments":""}}]}),
+                        None,
+                    ),
+                )
+            }
+            for frag in 0..calls.iter().map(|c| c.fragments.len()).max().unwrap_or(0) {
+                for (i, call) in calls.iter().enumerate() {
+                    if let Some(arg) = call.fragments.get(frag) {
+                        events.named(
+                            Kind::Arguments,
+                            data.chunk(
+                                json!({"tool_calls":[{"index":i,"function":{"arguments":arg}}]}),
+                                None,
+                            ),
+                        )
+                    }
+                }
+            }
             let status = if matches!(data.finish, Finish::Interrupted) {
                 "interrupted"
             } else {
-                events.named(Kind::Stop, data.chunk(json!({}), Some(data.finish)));
+                events.named(
+                    Kind::Stop,
+                    data.chunk(
+                        json!({}),
+                        Some(if calls.is_empty() {
+                            json!(data.finish)
+                        } else {
+                            json!("tool_calls")
+                        }),
+                    ),
+                );
                 if data.include_usage && data.usage.is_some() {
                     events.named(Kind::Usage, data.chunk(Value::Null, None))
                 }
@@ -144,7 +193,16 @@ pub fn complete(parts: &Parts, body: &[u8], grant: &Grant, state: &State) -> Rep
             };
             events.reply(observation, status, "text/event-stream", None)
         } else {
-            let reply = json_reply(200, data.plain());
+            let mut value = data.plain();
+            if !calls.is_empty() {
+                value["choices"][0]["message"]["tool_calls"] = calls
+                    .iter()
+                    .map(super::tools::Call::chat)
+                    .collect::<Vec<_>>()
+                    .into();
+                value["choices"][0]["finish_reason"] = "tool_calls".into();
+            }
+            let reply = json_reply(200, value);
             observation.mark("completed");
             reply
         }
@@ -182,7 +240,7 @@ impl Completion {
         }
         out
     }
-    fn chunk(&self, delta: Value, finish: Option<Finish>) -> Bytes {
+    fn chunk(&self, delta: Value, finish: Option<Value>) -> Bytes {
         let usage = delta.is_null();
         let choices = if usage {
             json!([])

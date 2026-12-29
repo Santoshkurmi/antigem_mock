@@ -25,4 +25,4 @@ The owner can submit a separate synthetic body to `POST /control/v1/inspect/synt
 
 ### Boundaries
 
-The request body and depth limits follow [the decoder](replay.md#wire-rules). Require 1–1,024 messages. Each message may have up to 64 content parts or 128 function proposals. Allow up to 128 declared tools. Client-generated argument strings are data. Full validation of a multi-request tool exchange belongs to [M12](../phases/02-providers.md#m12). This inspector handles the first chat dialect. Other native formats receive their own adapters and independent examples in M07–M09.
+The request body and depth limits follow [the decoder](replay.md#wire-rules). Require 1–1,024 messages. Each message may have up to 64 content parts or 128 function proposals. Allow up to 128 declared tools. Client-generated argument strings are data. The [tool loop](tool-calls.md) separately tracks pending result groups. This inspector handles the first chat dialect. Other native formats receive their own adapters and independent examples in M07–M09.

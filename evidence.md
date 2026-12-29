@@ -161,6 +161,18 @@ Linux x86_64, Rust 1.97.0. `bash checks/offline.sh` passed both build selections
 
 **Recovery** — Remove wire.reasoning for plain fixtures. Revoke affected keys or restart to clear the registry.
 
+<a id="run-m12"></a>
+
+## RUN-M12 · 2026-12-29 · Correlate parallel tool calls across four API formats
+
+**Accepted** — Added [portable tool proposals](docs/tool-calls.md), independent call and item IDs, split arguments, bounded pending groups, checked result matching, refusal and explicit malformed cases. No execution authority is attached.
+
+Linux x86_64. `bash checks/offline.sh` passed 19 minimal and 20 full Rust tests and all prior build and loopback checks. The 30-connection [tool reader](checks/tools.py) verified required and forbidden choice, named mismatch, missing offers, schema denial, reverse delivery, mixed and partial groups, error receipts, binary references, duplicate, late and truncated results. A first regression pass revealed a no-op M03 edit after enabling tools on demo-b. Toggled the existing setting to keep the two-change expectation and repeated the whole suite. `bash checks/sdk.sh MODULE_DIRECTORY` passed the three pinned SDKs on 79 scoped connections including text → two calls → reversed synthetic results → text on Chat, Responses, Messages and GenerateContent. Verified independent item and call IDs, alternating argument indexes, exact client arguments and final text. Chromium smoke and D04 passed. Zero observed outside attempts or real spend.
+
+**Limits** — A key is one run scope. The current result group must be complete in one request. Calls are synthetic and do not establish that an external tool executed. No host effect observed or required.
+
+**Recovery** — Revoke the test key, restore the last valid rule and start a fresh isolated group. Never replay an uncertain real effect.
+
 <a id="plan-001"></a>
 
 ## PLAN-001 · 2026-12-29 · Planning baseline

@@ -41,6 +41,13 @@ impl Inspector {
         self.items.push_back((id, bytes));
         id
     }
+    pub(super) fn status(&mut self, id: u64, status: u16) {
+        if let Some((_, bytes)) = self.items.iter_mut().find(|(i, _)| *i == id) {
+            let mut data: Value = serde_json::from_slice(bytes).expect("stored projection");
+            data["status"] = status.into();
+            *bytes = data.to_string().into_bytes();
+        }
+    }
     pub(super) fn delivery(&mut self, id: u64, outcome: &str, frames: u64, ms: u64) {
         let Some((_, bytes)) = self.items.iter_mut().find(|(i, _)| *i == id) else {
             return;

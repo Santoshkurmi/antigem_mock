@@ -1,0 +1,60 @@
+schema: antigem.rules/v1
+id: parallel-notes
+revision: 1
+on_miss: fail
+rules:
+  - id: receive
+    priority: 100
+    when:
+      all: [{field: result.status, eq: ok}]
+    actions:
+      - text: "Both receipts arrived."
+      - finish: stop
+  - id: declined
+    priority: 100
+    when:
+      all: [{field: result.status, eq: error}]
+    actions:
+      - text: "An operation was declined."
+      - finish: stop
+  - id: propose
+    priority: 5
+    when:
+      all: [{field: last_user.text, eq: Notes}]
+    wire:
+      calls:
+        - name: read_note
+          arguments: {id: 12}
+          fragments: ['{"id":', '12}']
+        - name: read_note
+          arguments: {id: 13}
+          fragments: ['{"id":', '13}']
+    actions:
+      - text: "Checking both notes."
+      - finish: stop
+  - id: malformed
+    priority: 5
+    when:
+      all: [{field: last_user.text, eq: Bad}]
+    wire:
+      calls:
+        - name: read_note
+          arguments: {}
+          invalid_json: true
+          fragments: ['{"id":', 'oops']
+    actions:
+      - text: "Malformed argument test."
+      - finish: stop
+  - id: interrupted
+    priority: 5
+    when:
+      all: [{field: last_user.text, eq: Truncate}]
+    wire:
+      schedule:
+        fault: {at: arguments, effect: partial_arguments}
+      calls:
+        - name: read_note
+          arguments: {id: 9}
+    actions:
+      - text: "Unfinished tool call."
+      - finish: stop

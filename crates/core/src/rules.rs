@@ -59,6 +59,8 @@ pub enum Field {
     Model,
     #[serde(rename = "last_user.text")]
     LastUser,
+    #[serde(rename = "result.status")]
+    ResultStatus,
 }
 
 #[derive(Deserialize)]
@@ -69,11 +71,12 @@ struct Condition {
     contains: Option<String>,
 }
 impl Condition {
-    fn check(&self, provider: &str, model: &str, text: Option<&str>) -> bool {
+    fn check(&self, provider: &str, model: &str, text: Option<&str>, result: Option<&str>) -> bool {
         let value = match self.field {
             Field::Provider => Some(provider),
             Field::Model => Some(model),
             Field::LastUser => text,
+            Field::ResultStatus => result,
         };
         value.is_some_and(|v| {
             self.eq.as_deref() == Some(v)
@@ -292,6 +295,7 @@ impl Scenario {
         consume: bool,
     ) -> Decision {
         let text = turn.last_user_text();
+        let result = turn.result_status();
         let mut choice = Decision {
             revision: self.revision,
             winner: None,
@@ -307,7 +311,7 @@ impl Scenario {
             let failed = entry.guard.as_ref().and_then(|g| {
                 g.all
                     .iter()
-                    .find(|c| !c.check(provider, &turn.model, text.as_deref()))
+                    .find(|c| !c.check(provider, &turn.model, text.as_deref(), result))
                     .map(|c| c.field)
             });
             let result = if failed.is_some() {

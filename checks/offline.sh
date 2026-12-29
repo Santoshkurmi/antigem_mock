@@ -10,14 +10,21 @@ if [[ ${1:-} != --inside ]]; then
     tmp=$(mktemp -d)
     trap 'rm -rf -- "$tmp"' EXIT
     mkdir -p "$tmp"/{home,cargo,work,cache,vault,out}
-    ln -s "${CARGO_HOME:-$HOME/.cargo}/registry" "$tmp/cargo/registry"
+    # Give Cargo a stable registry path for incremental builds without loading
+    # the developer's Cargo config or credentials. Only the package cache is shared.
+    registry="${CARGO_HOME:-$HOME/.cargo}/registry"
     case ${1:-} in
         --clean) target="$tmp/target" ;;
         '') target="$root/target" ;;
         *) exit 2 ;;
     esac
+    cache="$target/check-cargo"
+    mkdir -p "$cache"
+    [[ ! -e "$cache/config" && ! -e "$cache/config.toml" && ! -e "$cache/credentials" && ! -e "$cache/credentials.toml" ]]
+    if [[ ! -e "$cache/registry" ]]; then ln -s "$registry" "$cache/registry"; fi
+    [[ "$cache/registry" -ef "$registry" ]]
     env -i PATH="$compiler:/usr/bin:/bin" HOME="$tmp/home" LC_ALL=C.UTF-8 \
-        CARGO_HOME="$tmp/cargo" CARGO_TARGET_DIR="$target" CARGO_NET_OFFLINE=true \
+        CARGO_HOME="$cache" CARGO_TARGET_DIR="$target" CARGO_NET_OFFLINE=true \
         TMPDIR="$tmp" XDG_CACHE_HOME="$tmp/cache" XDG_CONFIG_HOME="$tmp/home/config" \
         TRACE="$tracer" unshare --user --map-root-user --net bash checks/offline.sh --inside
     exit
@@ -58,6 +65,8 @@ for mode in --no-default-features --all-features; do
     check_network
     if [[ $mode == --all-features ]]; then
         trace_network python3 -B checks/server.py "$exe"
+        python3 -B checks/network.py "$TMPDIR/trace" --loopback
+        trace_network python3 -B checks/tools.py "$exe"
         python3 -B checks/network.py "$TMPDIR/trace" --loopback
         trace_network python3 -B checks/reasoning.py "$exe"
         python3 -B checks/network.py "$TMPDIR/trace" --loopback

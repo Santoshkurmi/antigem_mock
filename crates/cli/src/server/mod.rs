@@ -13,6 +13,7 @@ mod routes;
 mod scenario;
 #[cfg(feature = "studio")]
 mod studio;
+mod tools;
 mod transport;
 
 use auth::{Channel, Keys, Options, random_id};
@@ -100,6 +101,7 @@ struct State {
     keys: Arc<Mutex<Keys>>,
     registry: Mutex<catalog::Registry>,
     reasoning: Arc<Mutex<reasoning::Handles>>,
+    tools: Arc<Mutex<tools::Book>>,
     inspector: Arc<Mutex<inspect::Inspector>>,
     scenario: Mutex<scenario::Active>,
     responses: Arc<Mutex<responses::Archive>>,
@@ -186,6 +188,7 @@ async fn serve(config: Config) -> Result<()> {
         keys: Arc::new(Mutex::new(keys)),
         registry: Mutex::new(registry),
         reasoning: Arc::default(),
+        tools: Arc::default(),
         inspector: Arc::default(),
         scenario: Mutex::new(scenario),
         google: Arc::new(Mutex::new(gemini::Memory::new(
@@ -229,6 +232,7 @@ async fn serve(config: Config) -> Result<()> {
                 state.responses.lock().unwrap().remove_expired();
                 state.google.lock().unwrap().expire();
                 state.reasoning.lock().unwrap().expire();
+                state.tools.lock().unwrap().expire();
             },
             Some(r)=owner_jobs.join_next(),if !owner_jobs.is_empty()=>if r.is_err(){failure=Some("handler_failed");break},
             Some(r)=data_jobs.join_next(),if !data_jobs.is_empty()=>if r.is_err(){failure=Some("handler_failed");break},

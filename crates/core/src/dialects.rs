@@ -9,6 +9,8 @@ pub struct Wire {
     #[serde(default)]
     pub schedule: crate::schedule::Schedule,
     pub reasoning: Option<Reasoning>,
+    #[serde(default)]
+    pub calls: Vec<Proposal>,
     pub anthropic: Option<Messages>,
     pub gemini: Option<Gemini>,
 }
@@ -69,6 +71,12 @@ pub enum Block {
 impl Wire {
     pub fn validate(&self) -> Result<()> {
         self.schedule.validate()?;
+        if self.calls.len() > 16 {
+            return Err(Diagnostic("call_limit"));
+        }
+        for call in &self.calls {
+            call.validate()?
+        }
         if self.reasoning.as_ref().is_some_and(|r| {
             r.duration_ms > 30000
                 || r.position > 64
@@ -204,5 +212,48 @@ impl Default for Reasoning {
             ttl_seconds: 900,
             position: 0,
         }
+    }
+}
+
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Proposal {
+    pub name: String,
+    pub arguments: Value,
+    pub fragments: Option<Vec<String>>,
+    #[serde(default)]
+    pub invalid_json: bool,
+}
+impl Proposal {
+    fn validate(&self) -> Result<()> {
+        let bad = Diagnostic("invalid_call");
+        if !(1..=64).contains(&self.name.len())
+            || !self
+                .name
+                .bytes()
+                .all(|b| b.is_ascii_alphanumeric() || b"_-".contains(&b))
+            || !self.arguments.is_object()
+            || self.arguments.to_string().len() > 16384
+        {
+            return Err(bad);
+        }
+        if let Some(parts) = &self.fragments {
+            if !(1..=64).contains(&parts.len()) {
+                return Err(bad);
+            }
+            let bytes = parts.concat();
+            if bytes.len() > 16384 {
+                return Err(bad);
+            }
+            let val = crate::decode(bytes.as_bytes(), crate::Format::Json);
+            if self.invalid_json && val.is_ok()
+                || !self.invalid_json && val.ok().as_ref() != Some(&self.arguments)
+            {
+                return Err(bad);
+            }
+        } else if self.invalid_json {
+            return Err(bad);
+        }
+        Ok(())
     }
 }

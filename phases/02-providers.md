@@ -70,11 +70,11 @@ After [M10](../phases/02-providers.md#m10). Let authors script the reasoning sur
 
 After [M11](../phases/02-providers.md#m11). Exercise the client's real tool loop without executing an author-supplied command.
 
-- [ ] **M12.1** Normalize tool declarations, schema, choice, required, forbidden, named and parallel settings. Validate names and arguments only after complete assembly. Keep provider-hosted and client-executed tools distinct.
-- [ ] **M12.2** Stream single and interleaved calls with stable IDs or provider-specific positions. Preserve raw JSON fragments, multiple content blocks, error results, binary references and cancellation. Map return messages back to exactly one pending request.
-- [ ] **M12.3** Handle out-of-order results where permitted, duplicated, late, missing or unknown results and invalid argument injection. Provide strict detail on call name, expected result location and missing reference without dumping values.
-- [ ] **M12.T** Exercise text → tool → result → text on every primary adapter with pinned clients. Test two concurrent calls, malformed partial arguments, hidden tool, refusal, duplicate result, truncation and reconnect without duplicate effects.
-- [ ] **M12.E** Save independent event fixtures and request sequences. Quarantine invalid pending calls. A fake model response alone grants no execution.
+- [x] **M12.1** Normalize tool declarations, schema, choice, required, forbidden, named and parallel settings. Validate names and arguments only after complete assembly. Keep provider-hosted and client-executed tools distinct.
+- [x] **M12.2** Stream single and interleaved calls with stable IDs or provider-specific positions. Preserve raw JSON fragments, multiple content blocks, error results, binary references and cancellation. Map return messages back to exactly one pending request.
+- [x] **M12.3** Handle out-of-order results where permitted, duplicated, late, missing or unknown results and invalid argument injection. Provide strict detail on call name, expected result location and missing reference without dumping values.
+- [x] **M12.T** Exercise text → tool → result → text on every primary adapter with pinned clients. Test two concurrent calls, malformed partial arguments, hidden tool, refusal, duplicate result, truncation and reconnect without duplicate effects.
+- [x] **M12.E** Save independent event fixtures and request sequences. Quarantine invalid pending calls. A fake model response alone grants no execution.
 
 <a id="m13"></a>
 

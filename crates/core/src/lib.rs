@@ -6,6 +6,7 @@ pub mod input;
 pub mod rules;
 mod run;
 pub mod schedule;
+pub mod schema;
 #[cfg(feature = "yaml")]
 mod yaml;
 

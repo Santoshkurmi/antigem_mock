@@ -51,7 +51,7 @@ This matrix describes M06 evidence. The [ledger](../evidence.md#run-m06) scopes 
 
 | Client | Covered | Exclusions |
 | --- | --- | --- |
-| openai 3.76.1 on CPython 3.14 | List and retrieve, JSON and SSE Chat Completions, usage, transport interruption, reconnect and throttling | One text choice. Tools, hosted reasoning and real billing are outside this preview. |
+| openai 3.76.1 on CPython 3.14 | List and retrieve, JSON and SSE Chat Completions, usage, transport interruption, reconnect and throttling | One text choice. See the later [tool gate](tool-calls.md) for client functions. No hosted reasoning or billing. |
 | anthropic 2.25.0 | Model list, pagination and alias detail | See [Messages](messages.md) for later evidence. |
 | google-genai 3.12.0 | Model list, pagination and detail | See [Gemini](gemini.md) for the later version matrix. |
 | Independent Python HTTP reader | Chunk boundaries including a split UTF-8 character, stable ID, role, index, text, finish, usage, terminal count, error shapes, cancel and recovery | Application-level framing. No claim about packet segmentation. |

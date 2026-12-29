@@ -62,7 +62,7 @@ fn project(contents: &Value) -> Result<Vec<Value>> {
                     parts.clear();
                 }
                 let data = &p["functionResponse"];
-                messages.push(json!({"role":"tool","tool_call_id":data["id"].as_str().unwrap_or("mock_call"),"content":data["response"].to_string()}));
+                messages.push(json!({"role":"tool","tool_call_id":data["id"].as_str().unwrap_or("mock_call"),"name":data["name"],"is_error":data["response"].get("error").is_some(),"content":data["response"].to_string()}));
             } else {
                 return Err(INVALID);
             }
@@ -137,6 +137,7 @@ pub(super) fn serve(req: &Request, model: &str, op: &str, sse: bool, beta: bool)
             "contents"
                 | "systemInstruction"
                 | "generationConfig"
+                | "toolConfig"
                 | "tools"
                 | "cachedContent"
                 | "safetySettings"
@@ -294,7 +295,25 @@ pub(super) fn serve(req: &Request, model: &str, op: &str, sse: bool, beta: bool)
                             parts.push(json!({"text":part}))
                         }
                     }
+                    for i in 0..answer.calls.len() {
+                        let c = &answer.calls[i];
+                        let mut block =
+                            json!({"functionCall":{"name":c.name,"args":c.arguments,"id":c.id}});
+                        req.protect(
+                            &turn,
+                            &mut answer,
+                            &mut block,
+                            parts.len(),
+                            "thoughtSignature",
+                        )?;
+                        parts.push(block);
+                    }
                     if let Some(f) = &opts.function {
+                        req.pending(
+                            &turn,
+                            &mut answer.observation,
+                            vec![("mock_call".into(), f.name.clone())],
+                        );
                         if !turn.tools.contains(&f.name) {
                             return Err(Error(400, "tool_not_offered"));
                         }

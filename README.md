@@ -44,6 +44,8 @@ Send a synthetic Chat Completions body to [the local inspector](docs/inspection.
 
 [Script synthetic summaries and thinking blocks](docs/reasoning.md) and test whether clients preserve opaque fields through a tool call.
 
+[Simulate two parallel tool calls](docs/tool-calls.md) and return synthetic results in either order.
+
 ## Try the offline replay
 
 With the [toolchain and dependency cache](docs/replay.md) prepared, run the synthetic example from this directory.

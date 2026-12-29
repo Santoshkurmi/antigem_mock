@@ -38,6 +38,9 @@ fn steps(input: &Value) -> Result<Vec<Value>> {
                     .collect::<Result<Vec<_>>>()?;
                 out.push(json!({"role":role,"content":parts}))
             }
+            Some("function_result")=>{
+                out.push(json!({"role":"tool","tool_call_id":item["call_id"],"name":item["name"],"is_error":item["is_error"]==true,"content":item["result"].to_string()}))
+            }
             Some("thought") if item["signature"].is_string() => {}
             _ => return Err(UNSUPPORTED),
         }
@@ -148,7 +151,7 @@ pub(super) fn serve(req: &Request, head: &Parts) -> Result<Reply> {
             if tool["type"] != "function" {
                 return Err(UNSUPPORTED);
             }
-            list.push(json!({"type":"function","function":{"name":tool["name"]}}))
+            list.push(json!({"type":"function","function":tool}))
         }
         request["tools"] = list.into()
     }
@@ -188,7 +191,7 @@ pub(super) fn serve(req: &Request, head: &Parts) -> Result<Reply> {
     let id = new_id("int_")?;
     let status = if options.blocked {
         "failed"
-    } else if options.function.is_some() {
+    } else if options.function.is_some() || !result.calls.is_empty() {
         "requires_action"
     } else {
         match result.finish {
@@ -210,12 +213,25 @@ pub(super) fn serve(req: &Request, head: &Parts) -> Result<Reply> {
             req.protect(&turn, &mut result, &mut step, 0, "signature")?;
             steps.push(step)
         }
+        for c in &result.calls {
+            steps.push(
+                json!({"type":"function_call","name":c.name,"arguments":c.arguments,"id":c.id}),
+            )
+        }
         if let Some(tool) = options.function {
             if !turn.tools.contains(&tool.name) {
                 return Err(Error(400, "tool_not_offered"));
             }
-            steps.push(json!({"type":"function_call","name":tool.name,"arguments":tool.args,"id":new_id("call_")?}))
-        } else if !result.parts.is_empty() {
+            let call_id = new_id("call_")?;
+            req.pending(
+                &turn,
+                &mut result.observation,
+                vec![(call_id.clone(), tool.name.clone())],
+            );
+            steps.push(
+                json!({"type":"function_call","name":tool.name,"arguments":tool.args,"id":call_id}),
+            )
+        } else if !result.parts.is_empty() && result.calls.is_empty() {
             let text = result.parts.concat();
             steps.push(json!({"type":"model_output","content":[{"type":"text","text":text}]}));
             history.push(json!({"role":"assistant","content":text}));

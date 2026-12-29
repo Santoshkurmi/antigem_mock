@@ -9,7 +9,7 @@ Use the data listener and a test bearer credential with OpenAI scope. The follow
 | POST JSON and SSE | Yes | Yes |
 | Rule provider selector | `openai` | `openresponses` |
 | Text string or ordered typed messages | Yes | Yes |
-| Native input fields | Model, input, instructions, temperature, max_output_tokens, stream, metadata, empty tools, store and previous_response_id | Same text subset. Stateless. Additional namespaced fields are retained in the transient native value. They confer no capabilities and do not act as commands. |
+| Native input fields | Model, input, instructions, temperature, max_output_tokens, stream, metadata, client function declarations and results, store and previous_response_id | Same text subset. Stateless. Additional namespaced fields are retained in the transient native value. They confer no capabilities and do not act as commands. |
 | GET or DELETE by ID, prior turns | Opt-in storage | Unsupported operation |
 | Background jobs, hosted tools, MCP and additional input items | Future work | Future work |
 

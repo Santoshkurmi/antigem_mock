@@ -53,6 +53,8 @@ pub struct Message {
     pub role: Role,
     pub parts: Vec<Part>,
     pub result: Option<String>,
+    pub result_name: Option<String>,
+    pub failed: bool,
 }
 
 pub struct Turn {
@@ -60,6 +62,7 @@ pub struct Turn {
     pub model: String,
     pub messages: Vec<Message>,
     pub tools: Vec<String>,
+    pub tool_schemas: std::collections::BTreeMap<String, Value>,
     pub prior: Option<String>,
     pub stream: bool,
     pub temperature: Option<f64>,
@@ -160,7 +163,24 @@ fn messages(
             _ => return Err(issue("invalid_role", format!("{path}/role"))),
         };
         let mut parts = vec![];
-        if !item["content"].is_null() {
+        if role == Role::Tool && item["content"].is_array() {
+            for p in item["content"]
+                .as_array()
+                .ok_or_else(|| issue("invalid_result", &path))?
+            {
+                match p["type"].as_str() {
+                    Some("text" | "input_text") if p["text"].is_string() => {
+                        parts.push(Part::Text(p["text"].as_str().unwrap().to_owned()))
+                    }
+                    Some("file" | "input_file" | "input_image")
+                        if p["file_id"].is_string() || p["file"]["file_id"].is_string() =>
+                    {
+                        parts.push(Part::Image)
+                    }
+                    _ => return Err(issue("invalid_result", &path)),
+                }
+            }
+        } else if !item["content"].is_null() {
             content(
                 &item["content"],
                 &format!("{path}/content"),
@@ -210,6 +230,8 @@ fn messages(
             role,
             parts,
             result,
+            result_name: item.get("name").and_then(Value::as_str).map(str::to_owned),
+            failed: item["is_error"] == true,
         })
     }
     Ok(out)
@@ -266,6 +288,7 @@ impl Turn {
             }
         }
         let mut tools = vec![];
+        let mut tool_schemas = std::collections::BTreeMap::new();
         if let Some(t) = native.get("tools").filter(|v| !v.is_null()) {
             let mut names = BTreeSet::new();
             let list = t
@@ -289,6 +312,13 @@ impl Turn {
                         format!("/tools/{i}/function/parameters"),
                     ));
                 }
+                tool_schemas.insert(
+                    name.clone(),
+                    entry["function"]
+                        .get("parameters")
+                        .cloned()
+                        .unwrap_or_else(|| json!({})),
+                );
                 tools.push(name)
             }
         }
@@ -334,6 +364,8 @@ impl Turn {
                         | "max_completion_tokens"
                         | "tools"
                         | "metadata"
+                        | "tool_choice"
+                        | "parallel_tool_calls"
                         | "previous_response_id"
                         | "reasoning_effort"
                 )
@@ -347,6 +379,7 @@ impl Turn {
             model,
             messages,
             tools,
+            tool_schemas,
             prior,
             stream,
             temperature,
@@ -354,6 +387,21 @@ impl Turn {
             warnings,
             extensions,
         })
+    }
+    pub fn result_status(&self) -> Option<&'static str> {
+        let mut found = false;
+        for msg in self
+            .messages
+            .iter()
+            .rev()
+            .take_while(|m| m.role == Role::Tool)
+        {
+            found = true;
+            if msg.failed {
+                return Some("error");
+            }
+        }
+        found.then_some("ok")
     }
     pub fn last_user_text(&self) -> Option<String> {
         self.messages

@@ -67,7 +67,7 @@ def verify(s):
         assert call(s.control,admin,s.owner)==old
     update=deepcopy(old["catalog"])
     update["models"][0]["id"]="manual"
-    update["models"][1]["tools"]=True
+    update["models"][1]["tools"]=not old["catalog"]["models"][1]["tools"]
     update["models"][2]["lifecycle"]="retired"
     body={"expected":1,"catalog":update}
     delta=call(s.control,admin+"/preview",s.owner,"POST",body)

@@ -16,7 +16,8 @@
       "id": "demo-b",
       "context": 16384,
       "output": 2048,
-      "stream": true
+      "stream": true,
+      "tools": true
     },
     {
       "provider": "anthropic",

@@ -220,6 +220,8 @@ pub fn configure(
     }
     if spec.visibility == Visibility::Only {
         answer.parts.clear();
+        answer.calls.clear();
+        answer.observation.calls_pending.clear();
         if !matches!(answer.finish, Finish::Interrupted) {
             answer.finish = Finish::Length
         }

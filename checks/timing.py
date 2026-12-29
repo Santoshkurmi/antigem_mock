@@ -73,7 +73,10 @@ def verify(s):
     # configured close. A stream body must never continue producing after loss.
     def cancel(n):
         with opened(s,"cancel") as sock, sock.makefile("rb") as reader:
-            while reader.readline()!=b"\r\n": pass
+            while True:
+                line=reader.readline()
+                assert line, "incomplete response headers"
+                if line==b"\r\n": break
             seen=0
             while seen<n:
                 size=int(reader.readline(),16)

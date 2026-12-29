@@ -112,14 +112,14 @@ fn messages(body: &Value) -> Result<Vec<Value>> {
                         .map(text)
                         .transpose()?
                         .unwrap_or_default();
-                    result.push(json!({"role":"tool","tool_call_id":id,"content":output}))
+                    result.push(json!({"role":"tool","tool_call_id":id,"content":output,"is_error":part["is_error"]==true}))
                 }
                 ("assistant", Some("web_search_tool_result")) => {
                     let id = part["tool_use_id"].as_str().ok_or(INVALID)?;
                     if !server.remove(id) {
                         return Err(Error(400, "unknown_server_tool"));
                     }
-                    result.push(json!({"role":"tool","tool_call_id":id,"content":""}))
+                    result.push(json!({"role":"assistant","content":""}))
                 }
                 _ => return Err(UNSUPPORTED),
             }
@@ -145,6 +145,7 @@ fn turn(req: &Request, count: bool) -> Result<Turn> {
                 | "tools"
                 | "stream"
                 | "stop_sequences"
+                | "tool_choice"
                 | "thinking"
                 | "cache_control"
         ) {
@@ -287,6 +288,23 @@ fn serve(req: &Request, head: &Parts, gateway: bool, count: bool) -> Result<Repl
         }
         blocks.push(json!(block))
     }
+    let mut legacy = vec![];
+    for block in &options.additional_blocks {
+        if let Block::ToolUse { id, name, .. } = block {
+            legacy.push((id.clone(), name.clone()))
+        }
+    }
+    if !legacy.is_empty() && !only {
+        req.pending(&turn, &mut result.observation, legacy);
+    }
+    for call in &result.calls {
+        if !only {
+            client = true;
+            blocks.push(
+                json!({"type":"tool_use","id":call.id,"name":call.name,"input":call.arguments}),
+            )
+        }
+    }
     if let Some(s) = &spec
         && s.visibility != Visibility::Omitted
     {
@@ -368,7 +386,12 @@ fn serve(req: &Request, head: &Parts, gateway: bool, count: bool) -> Result<Repl
     let mut outcome = "completed";
     for (i, block) in blocks.into_iter().enumerate() {
         let cut = matches!(result.finish, Finish::Interrupted) && i == 0;
-        if emit(&mut events, block, i, &result.parts, &options, cut) {
+        let exact = result
+            .calls
+            .iter()
+            .find(|c| block["id"] == c.id)
+            .map(|c| c.fragments.as_slice());
+        if emit(&mut events, block, i, &result.parts, &options, cut, exact) {
             outcome = "interrupted";
             break;
         }
@@ -386,6 +409,12 @@ fn serve(req: &Request, head: &Parts, gateway: bool, count: bool) -> Result<Repl
         events.sse("message_delta",json!({"delta":{"stop_reason":stop,"stop_sequence":options.stop_sequence},"usage":usage}),false);
         events.sse("message_stop", json!({}), false);
     }
+    if matches!(
+        options.fault,
+        Some(BlockFault::DuplicateIndex | BlockFault::WrongOrder)
+    ) {
+        outcome = "faulted"
+    }
     Ok(events.reply(result.observation, outcome, "text/event-stream", None))
 }
 
@@ -397,6 +426,7 @@ fn emit(
     text: &[String],
     opts: &Messages,
     cut: bool,
+    fragments: Option<&[String]>,
 ) -> bool {
     let mut deltas = vec![];
     let mut partial = false;
@@ -422,10 +452,16 @@ fn emit(
     } else if matches!(block["type"].as_str(), Some("tool_use" | "server_tool_use")) {
         let input = block["input"].take().to_string();
         block["input"] = json!({});
-        deltas.push(json!({"type":"input_json_delta","partial_json":"{"}));
         partial = opts.fault == Some(BlockFault::PartialInput);
-        if !partial {
-            deltas.push(json!({"type":"input_json_delta","partial_json":&input[1..]}))
+        if let Some(fragments) = fragments.filter(|_| !partial) {
+            for f in fragments {
+                deltas.push(json!({"type":"input_json_delta","partial_json":f}))
+            }
+        } else {
+            deltas.push(json!({"type":"input_json_delta","partial_json":"{"}));
+            if !partial {
+                deltas.push(json!({"type":"input_json_delta","partial_json":&input[1..]}))
+            }
         }
     }
     let start = json!({"index":i,"content_block":block});

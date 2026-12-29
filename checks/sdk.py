@@ -159,6 +159,54 @@ def reasoning(s):
     print("SDK Responses, Messages and Gemini reasoning fixtures passed")
 
 
+def tool_turn(s):
+    import json
+    model="demo-b"
+    schema={"type":"object","properties":{"id":{"type":"integer"}},"required":["id"]}
+    tool={"name":"read_note","parameters":schema}
+    text=[{"role":"user","content":"Notes"}]
+    key=s.keys["test"]
+    with openai.OpenAI(api_key=key,base_url=s.data+"/openai/v1",max_retries=0) as client:
+        with client.chat.completions.create(model=model,messages=text,tools=[{"type":"function","function":tool}],
+                                            tool_choice="required",stream=True) as stream:
+            ids={};args={};seen=[]
+            for chunk in stream:
+                for c in chunk.choices[0].delta.tool_calls or []:
+                    if c.id:ids[c.index]=c.id
+                    if c.function.arguments:
+                        args[c.index]=args.get(c.index,"")+c.function.arguments
+                        seen.append(c.index)
+        assert seen==[0,1,0,1] and json.loads(args[1])=={"id":13}
+        returned=[{"role":"tool","tool_call_id":ids[i],"content":"ok"} for i in [1,0]]
+        assert client.chat.completions.create(model=model,messages=text+returned).choices[0].message.content=="Both receipts arrived."
+        with client.responses.create(model=model,input="Notes",tools=[{"type":"function",**tool}],stream=True,store=True) as stream:
+            events=list(stream)
+        reply=events[-1].response
+        calls=[item for item in reply.output if item.type=="function_call"]
+        assert len(calls)==2 and all(c.id!=c.call_id for c in calls)
+        assert [e.output_index for e in events if e.type=="response.function_call_arguments.delta"]==[1,2,1,2]
+        outputs=[{"type":"function_call_output","call_id":c.call_id,"output":"ok"} for c in reversed(calls)]
+        assert client.responses.create(model=model,previous_response_id=reply.id,input=outputs).output_text=="Both receipts arrived."
+    with anthropic.Anthropic(api_key=key,base_url=s.data+"/anthropic",max_retries=0) as client:
+        with client.messages.stream(model=model,max_tokens=100,messages=text,tools=[{"name":"read_note","input_schema":schema}]) as stream:
+            reply=stream.get_final_message()
+        calls=[p for p in reply.content if p.type=="tool_use"]
+        assert [c.input for c in calls]==[{"id":12},{"id":13}]
+        results=[{"type":"tool_result","tool_use_id":c.id,"content":"ok"} for c in reversed(calls)]
+        out=client.messages.create(model=model,max_tokens=100,messages=text+[
+            {"role":"assistant","content":reply.content},{"role":"user","content":results}])
+        assert out.content[0].text=="Both receipts arrived."
+    with genai.Client(api_key=key,http_options={"base_url":s.data+"/gemini","api_version":"v1beta"}) as client:
+        config={"tools":[{"function_declarations":[tool]}],"automatic_function_calling":{"disable":True}}
+        reply=client.models.generate_content(model=model,contents="Notes",config=config)
+        calls=reply.function_calls
+        assert [c.args for c in calls]==[{"id":12},{"id":13}]
+        results=[{"function_response":{"id":c.id,"name":c.name,"response":{"result":"ok"}}} for c in reversed(calls)]
+        out=client.models.generate_content(model=model,contents=[reply.candidates[0].content,{"role":"user","parts":results}])
+        assert out.text=="Both receipts arrived."
+    print("SDK parallel tool loops passed on Chat, Responses, Messages and GenerateContent")
+
+
 if __name__ == "__main__":
     for package, pin in (("openai","3.76.1"), ("anthropic","2.25.0"), ("google-genai","3.12.0")):
         assert version(package) == pin
@@ -175,4 +223,7 @@ if __name__ == "__main__":
         peer.shutdown()
     with Server(str(Path(sys.argv[1]).resolve()),"--scenario",str(Path("examples/reasoning.json").resolve())) as peer:
         reasoning(peer)
+        peer.shutdown()
+    with Server(str(Path(sys.argv[1]).resolve()),"--scenario",str(Path("examples/tools.yaml").resolve())) as peer:
+        tool_turn(peer)
         peer.shutdown()
