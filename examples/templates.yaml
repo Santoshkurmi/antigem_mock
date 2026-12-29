@@ -1,0 +1,69 @@
+schema: antigem.rules/v1
+id: templates
+revision: 1
+on_miss: demo
+templates:
+  seed: 73
+  clock_ms: 1500
+  parameters:
+    label: {type: string, default: "Local"}
+    edition: {type: integer, default: 1}
+  values: {edition: 2}
+  fixtures:
+    towns: [Kathmandu, Pokhara, Dhulikhel]
+    greetings: ["नमस्ते", "Hello", "こんにちは"]
+  snippets:
+    heading:
+      $text: "## ${params.label} · ${arg.title}"
+    station:
+      city: {$get: arg.town}
+      id: {$id: note}
+      owner: {$fake: name}
+    code:
+      $literal: |
+        ```rust
+        fn main() { println!("🌲"); }
+        ```
+rules:
+  - id: markdown
+    priority: 20
+    when: {field: last_user.text, eq: Markdown}
+    actions:
+      - template:
+          $join:
+            - {$call: heading, with: {title: "Sample"}}
+            - "\n\n"
+            - {$call: code}
+      - finish: stop
+  - id: typed
+    priority: 10
+    when:
+      all:
+        - {field: last_user.text, type: string, capture: question}
+        - {field: max_output, type: integer, capture: budget}
+    actions:
+      - template:
+          heading: {$call: heading, with: {title: {$get: capture.question}}}
+          greeting: {$pick: {$get: fixtures.greetings}}
+          edition: {$get: params.edition}
+          original: {$get: capture.question}
+          max_tokens: {$get: capture.budget}
+          missing: {$get: capture.optional, default: null}
+          at: {$clock: ms}
+          stations:
+            $each:
+              from: {$get: fixtures.towns}
+              as: town
+              do: {$call: station, with: {town: {$get: local.town}}}
+          flags:
+            $sample:
+              type: object
+              properties: {active: {type: boolean}}
+              required: [active]
+      - finish: stop
+  - id: literal
+    priority: 0
+    catch_all: true
+    actions:
+      - text: "No user message."
+      - finish: stop

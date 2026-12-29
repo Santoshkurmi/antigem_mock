@@ -62,14 +62,14 @@ fn run() -> Result<ExitCode> {
     if matches!(args.first().map(String::as_str), Some("-h" | "--help")) {
         println!("antigem-mock <validate|replay> <SCRIPT.json|SCRIPT.yaml> [--metrics]");
         println!(
-            "antigem-mock validate RULES\nantigem-mock explain RULES --request REQUEST [--versus SECOND]"
+            "antigem-mock validate RULES\nantigem-mock preview RULES --request REQUEST\nantigem-mock explain RULES --request REQUEST [--versus SECOND]"
         );
         #[cfg(feature = "server")]
         println!("{}", server::HELP);
         return Ok(ExitCode::SUCCESS);
     }
     if let [op, path, flag, request, extra @ ..] = args.as_slice()
-        && op == "explain"
+        && matches!(op.as_str(), "explain" | "preview")
         && flag == "--request"
     {
         let scenario = load_scenario(path)?;
@@ -82,7 +82,7 @@ fn run() -> Result<ExitCode> {
                     tools: true,
                     reasoning: true,
                     stream: true,
-                    max_output: u32::MAX,
+                    max_output: 1024,
                     ..Default::default()
                 },
                 Mode::Strict,
@@ -97,6 +97,7 @@ fn run() -> Result<ExitCode> {
         };
         let left = evaluate(request)?;
         let result = match extra {
+            [] if op == "preview" => serde_json::json!({"decision":left,"plan":left.plan}),
             [] => serde_json::json!(left),
             [key, other] if key == "--versus" => {
                 let right = evaluate(other)?;

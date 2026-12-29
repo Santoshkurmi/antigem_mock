@@ -38,6 +38,8 @@ Read the printed local addresses and follow the [server guide](docs/server.md) t
 
 [Compare conditional matches](docs/matching.md) using nested guards, history, model, request parameters and safe client hints.
 
+[Build replies with typed templates](docs/templates.md) using captured fields, synthetic datasets and reusable snippets.
+
 ### Inspect a request
 
 Send a synthetic Chat Completions body to [the local inspector](docs/inspection.md). It explains field defaults and validation errors and lets an owner compare redacted request metadata. No tool is executed.

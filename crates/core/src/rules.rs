@@ -15,6 +15,8 @@ enum OnMiss {
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct File {
+    #[serde(default)]
+    templates: crate::template::Library,
     schema: String,
     id: String,
     revision: u64,
@@ -49,6 +51,7 @@ enum Exhaustion {
 #[derive(Deserialize)]
 #[serde(rename_all = "snake_case")]
 enum Step {
+    Template(Value),
     Text(String),
     Json(Value),
     Usage(Usage),
@@ -89,6 +92,33 @@ pub enum ResponsePlan {
         finish: Finish,
     },
     Error(ServiceError),
+}
+
+struct Variant {
+    literal: ResponsePlan,
+    expression: Option<Value>,
+}
+fn variant(mut steps: Vec<Step>, library: &crate::template::Library) -> Result<Variant> {
+    let expression = if matches!(steps.first(), Some(Step::Template(_))) {
+        let Step::Template(expr) = std::mem::replace(&mut steps[0], Step::Text(String::new()))
+        else {
+            unreachable!()
+        };
+        library.check_expr(&expr)?;
+        if steps[1..]
+            .iter()
+            .any(|s| matches!(s, Step::Text(_) | Step::Json(_) | Step::Template(_)))
+        {
+            return Err(Diagnostic("multiple_templates"));
+        }
+        Some(expr)
+    } else {
+        None
+    };
+    Ok(Variant {
+        literal: plan(steps)?,
+        expression,
+    })
 }
 
 fn plan(mut steps: Vec<Step>) -> Result<ResponsePlan> {
@@ -143,12 +173,13 @@ struct Entry {
     id: String,
     priority: i32,
     guard: Option<Guard>,
-    variants: Vec<ResponsePlan>,
+    variants: Vec<Variant>,
     exhaustion: Exhaustion,
     sequence: bool,
 }
 
 pub struct Scenario {
+    templates: crate::template::Library,
     pub id: String,
     pub revision: u64,
     entries: Vec<Entry>,
@@ -198,6 +229,7 @@ impl Scenario {
         {
             return Err(Diagnostic("invalid_scenario"));
         }
+        file.templates.validate()?;
         let mut ids = BTreeSet::new();
         let mut fallback = false;
         let mut entries = vec![];
@@ -230,10 +262,15 @@ impl Scenario {
                 _ => return Err(Diagnostic("unsafe_guard")),
             };
             let (variants, sequence) = match (r.actions, r.sequence) {
-                (Some(a), None) if r.exhaustion == Exhaustion::Fail => (vec![plan(a)?], false),
-                (None, Some(s)) if (1..=128).contains(&s.len()) => {
-                    (s.into_iter().map(plan).collect::<Result<Vec<_>>>()?, true)
+                (Some(a), None) if r.exhaustion == Exhaustion::Fail => {
+                    (vec![variant(a, &file.templates)?], false)
                 }
+                (None, Some(s)) if (1..=128).contains(&s.len()) => (
+                    s.into_iter()
+                        .map(|a| variant(a, &file.templates))
+                        .collect::<Result<Vec<_>>>()?,
+                    true,
+                ),
                 _ => return Err(Diagnostic("invalid_sequence")),
             };
             terms += guard.as_ref().map_or(0, Guard::terms);
@@ -255,6 +292,7 @@ impl Scenario {
             return Err(Diagnostic("missing_fallback"));
         }
         Ok(Self {
+            templates: file.templates,
             id: file.id,
             revision: file.revision,
             entries,
@@ -359,7 +397,18 @@ impl Scenario {
         choice.candidates[i].result = "selected";
         choice.slot = entry.sequence.then_some(slot);
         choice.wire = entry.wire.clone();
-        choice.plan = Some(reply.clone());
+        let mut value = reply.literal.clone();
+        if let (Some(expr), ResponsePlan::Message { parts, .. }) = (&reply.expression, &mut value) {
+            match self.templates.render(expr, &choice.bindings, slot) {
+                Ok(rendered) => parts[0] = rendered,
+                Err(e) => {
+                    choice.reason = Some(e.0);
+                    choice.candidates[i].result = "template_failed";
+                    return choice;
+                }
+            }
+        }
+        choice.plan = Some(value);
         if entry.sequence && consume {
             let len = entry.variants.len();
             let next = match entry.exhaustion {

@@ -66,6 +66,8 @@ for mode in --no-default-features --all-features; do
     if [[ $mode == --all-features ]]; then
         trace_network python3 -B checks/server.py "$exe"
         python3 -B checks/network.py "$TMPDIR/trace" --loopback
+        trace_network python3 -B checks/templates.py "$exe"
+        python3 -B checks/network.py "$TMPDIR/trace" --loopback
         trace_network python3 -B checks/matching.py "$exe"
         python3 -B checks/network.py "$TMPDIR/trace" --loopback
         trace_network python3 -B checks/structured.py "$exe"

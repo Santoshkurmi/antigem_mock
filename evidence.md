@@ -197,6 +197,18 @@ Linux x86_64. `bash checks/offline.sh` passed 25 minimal and 26 full Rust tests,
 
 **Recovery** — Remove the unsafe predicate or revert to the last reviewed scenario under a new revision.
 
+<a id="run-m15"></a>
+
+## RUN-M15 · 2026-12-29 · Render typed templates with bounded reusable snippets
+
+**Accepted** — Added the [v1 evaluator](docs/templates.md), declared parameters, immutable fixture data, scoped iteration, schema samples, deterministic IDs, multilingual text, local preview and opt-out.
+
+Linux x86_64. `bash checks/offline.sh` passed 28 minimal and 29 full Rust tests, lint, CLI, dependency and prior protocol suites. The [template loopback checks](checks/templates.py) passed on 13 scoped connections. Covered typed numeric values and null, literal braces, captured template-like text, escaped quotes, emoji, Markdown, code, missing bindings, deterministic output, 1,024-item lists, blocked credentials and disabling templates. Negative tests rejected cyclic snippets, shadowing, unknown operations, external references, step and memory overrun. The three SDKs passed cumulative checks via `bash checks/sdk.sh MODULE_DIRECTORY` on 89 scoped connections. Chromium and D04 passed. No outside attempts recorded by service or SDK traces, no real provider spend.
+
+**Limits** — Small template expressions with a 64 KiB final limit. Preview intentionally returns rendered data. Large streamed generation has a separate gate.
+
+**Recovery** — Disable templates in a reviewed revision, retain static responses and revert to a known literal fixture.
+
 <a id="plan-001"></a>
 
 ## PLAN-001 · 2026-12-29 · Planning baseline

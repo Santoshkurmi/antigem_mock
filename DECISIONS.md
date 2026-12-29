@@ -40,11 +40,12 @@
 
 **M14 · 29 December 2026.** Keep predicates declarative with a reviewed path subset. Use regex-lite with explicit compile and input limits and unicode-normalization for opt-in NFC. The updated locked inventory includes tinyvec and Unicode notice requirements. Do not evaluate arbitrary scripts or accept transport credentials as matchable values.
 
+**M15 · 29 December 2026.** Use the in-tree [v1 expression evaluator](docs/templates.md). Input, depth, visit, iteration and byte ceilings bound evaluation. All operators are explicit. No runtime compilation or general scripting library is needed. Keep capture values out of explanations and provide a separate explicit preview.
+
 ## Decisions still needed
 
 | When | Question | Evidence to gather |
 | --- | --- | --- |
-| M14–M15 | Expression and templating engine | Limit CPU, allocations, output size, deep objects and evaluation scope. Reject ambiguous semantics. |
 | M21 | Local dashboard origin and control authentication | Browser threat review, browser matrix and offline asset proof. |
 | M30 | Which hosts can enforce isolation for real workspace effects? | Per-host denial and cleanup tests. Remain virtual on an unverified host. |
 | M42–M43 | Extension runtime and separate inference bridge | Capability isolation, reproducibility boundaries and explicit opt-in. Avoid any automatic routing to remote services. |

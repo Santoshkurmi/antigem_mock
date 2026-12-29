@@ -22,11 +22,11 @@ After [M13](../phases/02-providers.md#m13). Select the right reply from the actu
 
 After [M14](../phases/03-behavior.md#m14). Let a rule build new responses from bounded, declared inputs.
 
-- [ ] **M15.1** Define typed parameters, defaults, captured variables, scenarios calling reusable subflows, fixtures, lists and bounded iteration. Add scoped values and immutable snapshots. Prevent variable shadowing and recursive expansion errors.
-- [ ] **M15.2** Provide context-aware JSON construction, text interpolation, timestamps, IDs, fake datasets, multilingual text, Unicode, Markdown and code samples. Keep user strings as data. Allow generated data from a declared schema subset.
-- [ ] **M15.3** Select and pin a constrained expression evaluator. Permit only deterministic functions and the injected clock and random source. No arbitrary file, environment, network or process access. Enforce input, runtime and output budgets.
-- [ ] **M15.T** Round-trip strings containing braces and quotes, numeric types, absent captures and large arrays. Reject recursive templates, data overrun, secret expansion, external schema references and a runaway expression.
-- [ ] **M15.E** Ship a reusable snippet library with preview and precise diagnostics. Disable generation independently of literal replies.
+- [x] **M15.1** Define typed parameters, defaults, captured variables, scenarios calling reusable subflows, fixtures, lists and bounded iteration. Add scoped values and immutable snapshots. Prevent variable shadowing and recursive expansion errors.
+- [x] **M15.2** Provide context-aware JSON construction, text interpolation, timestamps, IDs, fake datasets, multilingual text, Unicode, Markdown and code samples. Keep user strings as data. Allow generated data from a declared schema subset.
+- [x] **M15.3** Select and pin a constrained expression evaluator. Permit only deterministic functions and the injected clock and random source. No arbitrary file, environment, network or process access. Enforce input, runtime and output budgets.
+- [x] **M15.T** Round-trip strings containing braces and quotes, numeric types, absent captures and large arrays. Reject recursive templates, data overrun, secret expansion, external schema references and a runaway expression.
+- [x] **M15.E** Ship a reusable snippet library with preview and precise diagnostics. Disable generation independently of literal replies.
 
 <a id="m15a"></a>
 

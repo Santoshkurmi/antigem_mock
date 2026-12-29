@@ -109,7 +109,7 @@ enum Segment {
     All,
 }
 
-fn sensitive(s: &str) -> bool {
+pub(crate) fn sensitive(s: &str) -> bool {
     let name = s.to_ascii_lowercase().replace(['-', '_'], "");
     [
         "authorization",
