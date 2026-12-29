@@ -20,6 +20,7 @@ mod output;
 mod private;
 mod profiles;
 mod reasoning;
+mod recordings;
 mod responses;
 mod routes;
 mod scenario;
@@ -126,6 +127,7 @@ struct Metrics {
     written: Arc<AtomicU64>,
 }
 struct State {
+    recordings: Arc<Mutex<recordings::Staging>>,
     graph: Mutex<graph::Workspace>,
     editors: Arc<tokio::sync::Semaphore>,
     manual: Arc<Mutex<manual::Desk>>,
@@ -208,6 +210,7 @@ fn initialize(
         faults: Mutex::new(faults::Lab::open(config.faults.as_deref())?),
         observed: None,
         graph: Mutex::default(),
+        recordings: Arc::default(),
         editors: Arc::new(tokio::sync::Semaphore::new(2)),
         manual: Arc::default(),
         stage: None,
@@ -318,6 +321,7 @@ async fn serve(config: Config) -> Result<()> {
                 state.reasoning.lock().unwrap().expire();
                 state.tools.lock().unwrap().expire();
                 state.sessions.lock().unwrap().expire();
+                state.recordings.lock().unwrap().expire();
             },
             Some(r)=owner_jobs.join_next(),if !owner_jobs.is_empty()=>if r.is_err(){failure=Some("handler_failed");break},
             Some(r)=data_jobs.join_next(),if !data_jobs.is_empty()=>if r.is_err(){failure=Some("handler_failed");break},

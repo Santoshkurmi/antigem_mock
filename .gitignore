@@ -6,3 +6,8 @@
 /.private/
 **/node_modules/
 /studio/dist/
+# Only reviewed, redistributable sample recordings belong in Git.
+*.recording.json
+*.pack.json
+!/examples/conversation.recording.json
+!/examples/conversation.pack.json

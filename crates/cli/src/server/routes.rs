@@ -263,11 +263,13 @@ async fn handle(
         && path != "/control/v1/editor"
         && path != "/control/v1/graph"
         && path != "/control/v1/streams"
+        && path != "/control/v1/packs"
     {
         8192
     } else {
         mock_core::MAX_INPUT
     };
+    let window = super::recordings::window(state, parts);
     let bytes = match read(parts, body, maximum).await {
         Ok(data) => data,
         Err(r) if matches!(path, "/openai/v1/inspect" | "/openai/v1/chat/completions") => {
@@ -443,7 +445,7 @@ async fn handle(
         && super::faults::enabled(parts)
         && let Some(reply) = super::manual::offer(state, parts, &bytes, p, &mut grant).await
     {
-        return reply;
+        return super::recordings::capture(window, state, parts, &bytes, &grant, p, reply);
     }
     let reply = provider_reply(parts, bytes.clone(), provider, &grant, state);
     if state.observed.is_none()
@@ -460,8 +462,12 @@ async fn handle(
             .unwrap()
             .annotate(id, parts, &bytes, &grant);
     }
-    match grant.incident {
+    let reply = match &grant.incident {
         Some(incident) => incident.after(state, reply),
+        None => reply,
+    };
+    match provider {
+        Some(p) => super::recordings::capture(window, state, parts, &bytes, &grant, p, reply),
         None => reply,
     }
 }
@@ -534,6 +540,8 @@ pub(super) fn provider_reply(
 fn control(parts: &Parts, body: &[u8], state: &State) -> Reply {
     let path = parts.uri.path();
     match (parts.method.as_str(), path) {
+        ("GET", "/control/v1/packs") => json_reply(200, state.recordings.lock().unwrap().status()),
+        ("POST", "/control/v1/packs") => super::recordings::command(state, body),
         ("GET", "/control/v1/manual") => json_reply(200, state.manual.lock().unwrap().status()),
         ("GET", "/control/v1/oauth") => json_reply(200, state.oauth.lock().unwrap().status()),
         ("POST", "/control/v1/oauth") => state.oauth.lock().unwrap().owner(state, body),

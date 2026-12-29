@@ -56,6 +56,8 @@
 
 **M25 · 30 December 2026.** Keep the [workflow engine](docs/workflows.md) socket-free and fixture-only. Use stable node names, typed variables, explicit merge ownership and independently replayed checkpoint prefixes. Keep coordinates and breakpoints outside the behavior digest. Use the in-tree layout pass and accessible SolidJS outline with no additional runtime.
 
+**M27 · 30 December 2026.** Use [bounded plain JSON packs](docs/packs.md) for logical text. Filter before retaining, require a human review and validate extracted rules against the typed source. No extraction to disk or automatic activation. Keep membership checks, integrity and attribution distinct. Unsupported artifacts and missing dependencies cannot grant new capabilities.
+
 ## Decisions still needed
 
 | When | Question | Evidence to gather |

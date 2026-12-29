@@ -389,6 +389,22 @@ Linux x86_64. `bash checks/offline.sh` ran 58 minimal and 60 full Rust tests and
 
 **Recovery** — Reset the playhead, restore the validated project and review its schedule before publishing to a rule. Keep the original project and a byte timeline for comparisons.
 
+<a id="run-m27"></a>
+
+## RUN-M27 · 2026-12-30 · Record, review and replay portable synthetic conversations
+
+**Accepted** — Added [replay packs](docs/packs.md), bounded opt-in capture, filtered recording import with v0 migration, versioned manifests, required human review, CLI and Studio comparison, rule extraction, offline playback, branches, failure reduction and rejection metadata. Published [a synthetic sample](examples/conversation.pack.json) with its source and completed milestone 4.
+
+Linux x86_64. `bash checks/offline.sh` passed 63 minimal and 65 full Rust tests, locked builds, static checks, inventory, denial controls, CLI and cumulative raw cases. `bash checks/sdk.sh <pinned-module-directory>` passed the pinned Python matrix (170 scoped connections). `OBSERVE=1 CHROMIUM=<local-headless-shell> bash checks/studio.sh` passed Chromium, keyboard and multi-owner checks, 16 screens at 13 widths and observed L03–L05. D04 verified 151038 initial and 253979 total bytes. `bash checks/large.sh` passed L01–L04 twice, four 1 GiB deliveries per pass, peak 8920 KiB in the untraced pass. `bash checks/conversations.sh` passed L05–L07 twice including 10,000 turns per pass, digest `00373b7ec9a917174fc3465393df2b0ae6607082a53983ac147be0212aed6c6d`. Independent network audits saw 103 and 11199 scoped connections respectively, zero outside attempts.
+
+[Pack checks](checks/packs.py) passed with 75 scoped connections. Verified rejection of traversal, links, executables, malformed and oversized inputs, false expectations, invalid checksums, stale versions, unauthorized capabilities, cross-role access and unresolved text. Missing artifacts and incompatible pins stayed inspection only. Observed stream interruption, stale capture disposal, filtered native inputs, concurrent operators, identical CLI download and unchanged active rules. An additional offline exercise at seed 2701 passed 64 mixed-provider conversations with text segments, Unicode and 429/502 cases.
+
+The release executable (SHA-256 `ae58c04a7d85768b3c6406234d7b62fe2b26f4fa595a4bc0642c5bc59b596318`) passed `python3 -B checks/guest.py target/release/antigem-mock <local-linux-kernel>` in 29.00 s inside a separate IP namespace with a network syscall trace. The QEMU TCG guest booted a local x86_64 Linux kernel (`c593ddde107a98e63c55b28da0b291ac036654f90fe7727171c4ca491eeb9dd2`) with no NIC, host share or disk. The sample file `770d04c4c384f37ae44a87ad2784893da1548ce504b65047c38b8518b8fbe6a0` matched host inspection, rule bytes, re-sealing and both replay digests `9ca04763c02b260455c60f5b15350f716628ee3e46aaedbf214f7f2ab8eec552`, with zero IP attempts.
+
+**Limits** — The second host was a separately booted virtual machine. Only the logical text profile is portable. Automated redaction remains heuristic, owner review is required and checksums cannot prove authorship.
+
+**Recovery** — Purge capture and clear each review desk. Keep the original recording private, restore missing dependencies from trusted copies, review and reseal to a new filename. Never activate rejected data.
+
 <a id="plan-001"></a>
 
 ## PLAN-001 · 2026-12-29 · Planning baseline

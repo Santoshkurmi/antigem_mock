@@ -82,8 +82,8 @@ After [M25](../phases/04-studio.md#m25). Make transport and logical events indiv
 
 After [M26](../phases/04-studio.md#m26). Turn a single safe interaction into a regression.
 
-- [ ] **M27.1** Capture local synthetic interactions by explicit policy. Import user-provided recordings offline. Filter headers, query values, bodies, files and derived expressions before persistence. Show a redaction preview and block export of unresolved sensitive data.
-- [ ] **M27.2** Define a versioned archive with manifest, source attribution, declared capabilities, checksums, rules, artifacts, dependency pins and expected results. Reject absolute paths, symlinks, expansion bombs, invalid hashes, unsupported versions and executable content by default.
-- [ ] **M27.3** Provide trace-to-rule extraction, replace volatile IDs consistently, compare responses, choose a replay fidelity, branch from a step and minimize a failing sequence. Permit read-only inspection when replay requirements are absent.
-- [ ] **M27.T** Round-trip a sanitized pack on a second offline host, force a digest mismatch, missing artifact, stale version and secret sentinel. Confirm imported data cannot enable live traffic or local effects.
-- [ ] **M27.E** Publish a small synthetic sample pack and migration recipe. Quarantine failed imports and leave active state unchanged.
+- [x] **M27.1** Capture local synthetic interactions by explicit policy. Import user-provided recordings offline. Filter headers, query values, bodies, files and derived expressions before persistence. Show a redaction preview and block export of unresolved sensitive data.
+- [x] **M27.2** Define a versioned archive with manifest, source attribution, declared capabilities, checksums, rules, artifacts, dependency pins and expected results. Reject absolute paths, symlinks, expansion bombs, invalid hashes, unsupported versions and executable content by default.
+- [x] **M27.3** Provide trace-to-rule extraction, replace volatile IDs consistently, compare responses, choose a replay fidelity, branch from a step and minimize a failing sequence. Permit read-only inspection when replay requirements are absent.
+- [x] **M27.T** Round-trip a sanitized pack on a second offline host, force a digest mismatch, missing artifact, stale version and secret sentinel. Confirm imported data cannot enable live traffic or local effects.
+- [x] **M27.E** Publish a small synthetic sample pack and migration recipe. Quarantine failed imports and leave active state unchanged.

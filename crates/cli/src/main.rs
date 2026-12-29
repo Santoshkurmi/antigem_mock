@@ -1,6 +1,7 @@
 #[cfg(feature = "server")]
 mod fault_peer;
 mod generate;
+mod packs;
 #[cfg(feature = "server")]
 mod server;
 mod timeline;
@@ -70,6 +71,9 @@ fn run() -> Result<ExitCode> {
     if args.first().is_some_and(|s| s == "serve") {
         return server::run(&args[1..]).map(|_| ExitCode::SUCCESS);
     }
+    if args.first().is_some_and(|k| k == "pack") {
+        return packs::run(&args[1..]);
+    }
     if args.first().is_some_and(|k| k == "generate") {
         return generate::run(&args[1..]);
     }
@@ -105,6 +109,7 @@ fn run() -> Result<ExitCode> {
     if matches!(args.first().map(String::as_str), Some("-h" | "--help")) {
         println!("{}", generate::HELP);
         println!("{}", timeline::HELP);
+        println!("{}", packs::HELP);
         println!("antigem-mock graph FILE [--step|--all]");
         println!("antigem-mock <validate|replay> <SCRIPT.json|SCRIPT.yaml> [--metrics]");
         println!(

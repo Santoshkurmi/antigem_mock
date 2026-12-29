@@ -36,6 +36,14 @@ Read the printed local addresses and follow the [server guide](docs/server.md) t
 
 [Gemini](docs/gemini.md) supports GenerateContent, countTokens, multiple candidates, blocked prompts, cache fixtures and typed Interactions.
 
+### Share a failing conversation
+
+[Review a recording, extract rules and minimize a failure](docs/packs.md) in **Replay packs**. Try the [synthetic three-turn pack](examples/conversation.pack.json) without starting a server.
+
+```sh
+cargo run --offline --locked --release -- pack run examples/conversation.pack.json
+```
+
 ### Build a workflow
 
 [Connect a two-actor join or a bounded repair loop](docs/workflows.md). Use the visual canvas or keyboard outline, supply synthetic tool results, pause at a breakpoint and compare a fork.

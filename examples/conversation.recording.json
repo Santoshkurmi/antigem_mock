@@ -1,0 +1,68 @@
+{
+  "schema": "antigem.recording/v1",
+  "id": "support",
+  "attribution": "AntiGem-synthetic-MIT",
+  "artifacts": [
+    {
+      "name": "order.txt",
+      "kind": "text",
+      "content": "Synthetic order number A-12.\n"
+    }
+  ],
+  "turns": [
+    {
+      "id": "request-a",
+      "provider": "openai",
+      "model": "demo-a",
+      "request": {
+        "messages": [
+          {
+            "role": "user",
+            "content": "Check my sample order"
+          }
+        ]
+      },
+      "response": {
+        "id": "answer-a",
+        "choices": [
+          {
+            "message": {
+              "content": "I found order A-12."
+            }
+          }
+        ]
+      },
+      "elapsed_ms": 45,
+      "files": [
+        "order.txt"
+      ]
+    },
+    {
+      "id": "request-b",
+      "previous": "answer-a",
+      "provider": "openai",
+      "model": "demo-a",
+      "prompt": "Has it shipped?",
+      "parts": [
+        "The order is ",
+        "ready for pickup."
+      ],
+      "elapsed_ms": 231
+    },
+    {
+      "id": "request-c",
+      "provider": "anthropic",
+      "model": "demo-b",
+      "prompt": "Summarize the test.",
+      "response": {
+        "content": [
+          {
+            "type": "text",
+            "text": "One local order was checked."
+          }
+        ]
+      },
+      "elapsed_ms": 65
+    }
+  ]
+}
