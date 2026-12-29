@@ -185,6 +185,18 @@ Linux x86_64, Rust 1.97.0. `bash checks/offline.sh` passed 22 minimal and 23 ful
 
 **Recovery** — Supply an exact user object if bounded generation fails, use plain text, or restore the previous rule version.
 
+<a id="run-m14"></a>
+
+## RUN-M14 · 2026-12-29 · Match nested request conditions with safe capture and comparison
+
+**Accepted** — Implemented [conditional routing](docs/matching.md) with typed selectors, bounded paths, regex, NFC, keyed captures, labels, comparison summaries, short-circuit counts and lint checks.
+
+Linux x86_64. `bash checks/offline.sh` passed 25 minimal and 26 full Rust tests, CLI, build, dependency, formatting, static and protocol checks. [Raw guard checks](checks/matching.py) passed on 22 scoped connections. Compared omitted temperature against explicit null and confirmed different winners. Tested nested negative conditions, zero versus false, Unicode, missing values, wildcard cardinality, excess expansion, case handling, rejected selectors, capture isolation and priority edits. Unsafe reloads kept the prior revision. `bash checks/sdk.sh MODULE_DIRECTORY` passed the three pinned SDK regressions over 89 scoped connections. Chromium and D04 passed. Traces showed zero outside attempts and no provider spending.
+
+**Limits** — Deliberate JSONPath subset, case options for text only, hints are not permissions. Inspectors omit captured data.
+
+**Recovery** — Remove the unsafe predicate or revert to the last reviewed scenario under a new revision.
+
 <a id="plan-001"></a>
 
 ## PLAN-001 · 2026-12-29 · Planning baseline

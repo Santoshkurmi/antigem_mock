@@ -61,36 +61,54 @@ fn run() -> Result<ExitCode> {
     }
     if matches!(args.first().map(String::as_str), Some("-h" | "--help")) {
         println!("antigem-mock <validate|replay> <SCRIPT.json|SCRIPT.yaml> [--metrics]");
-        println!("antigem-mock validate RULES\nantigem-mock explain RULES --request REQUEST");
+        println!(
+            "antigem-mock validate RULES\nantigem-mock explain RULES --request REQUEST [--versus SECOND]"
+        );
         #[cfg(feature = "server")]
         println!("{}", server::HELP);
         return Ok(ExitCode::SUCCESS);
     }
-    if let [op, path, flag, request] = args.as_slice()
+    if let [op, path, flag, request, extra @ ..] = args.as_slice()
         && op == "explain"
         && flag == "--request"
     {
         let scenario = load_scenario(path)?;
-        let (bytes, format) = read_input(request)?;
-        let turn = Turn::chat(
-            decode(&bytes, format)?,
-            Profile {
-                images: true,
-                tools: true,
-                reasoning: true,
-                stream: true,
-                max_output: u32::MAX,
+        let evaluate = |file: &str| -> Result<mock_core::rules::Decision> {
+            let (bytes, format) = read_input(file)?;
+            let turn = Turn::chat(
+                decode(&bytes, format)?,
+                Profile {
+                    images: true,
+                    tools: true,
+                    reasoning: true,
+                    stream: true,
+                    max_output: u32::MAX,
+                    ..Default::default()
+                },
+                Mode::Strict,
+            )
+            .map_err(|e| Diagnostic(e.code))?;
+            let hints = mock_core::matching::Hints {
+                account: Some("default".into()),
+                route: Some("chat".into()),
                 ..Default::default()
-            },
-            Mode::Strict,
-        )
-        .map_err(|e| Diagnostic(e.code))?;
-        let choice = scenario.decide("openai", &turn, &mut Position::default(), false);
+            };
+            Ok(scenario.scoped("openai", &turn, &mut Position::default(), false, &hints))
+        };
+        let left = evaluate(request)?;
+        let result = match extra {
+            [] => serde_json::json!(left),
+            [key, other] if key == "--versus" => {
+                let right = evaluate(other)?;
+                serde_json::json!({"different_winner":left.winner!=right.winner,"left":left,"right":right})
+            }
+            _ => return Err(Diagnostic("usage")),
+        };
         println!(
             "{}",
-            serde_json::to_string_pretty(&choice).map_err(|_| Diagnostic("explain_encoding"))?
+            serde_json::to_string_pretty(&result).map_err(|_| Diagnostic("explain_encoding"))?
         );
-        return Ok(ExitCode::from(u8::from(choice.plan.is_none())));
+        return Ok(ExitCode::from(u8::from(left.plan.is_none())));
     }
     let [command, path] = args.as_slice() else {
         return Err(Diagnostic("usage"));
@@ -102,7 +120,10 @@ fn run() -> Result<ExitCode> {
     let mut sink = JsonLines(io::stdout().lock());
     let value = decode(&bytes, format)?;
     let plan = if value["schema"] == "antigem.rules/v1" && command == "validate" {
-        Scenario::compile(value)?;
+        let checked = Scenario::compile(value)?;
+        for warning in checked.lint {
+            eprintln!("lint: {warning}")
+        }
         sink.line("valid")?;
         return Ok(ExitCode::SUCCESS);
     } else {

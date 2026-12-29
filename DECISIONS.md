@@ -38,6 +38,8 @@
 
 **M06 · 29 December 2026.** The small inspector uses SolidJS 1.9.21, TypeScript 7.1.2, Vite 8.4.6 and the Solid Vite plugin 2.11.17. Pin the v1 Solid line for the selected plugin. The optional studio feature includes only three audited assets and uses owner bearer authorization in memory, exact same-origin requests and a restrictive content policy. Use headless Chromium via playwright-core for local tests. Review the expanded studio authentication and graph tooling again at M21.
 
+**M14 · 29 December 2026.** Keep predicates declarative with a reviewed path subset. Use regex-lite with explicit compile and input limits and unicode-normalization for opt-in NFC. The updated locked inventory includes tinyvec and Unicode notice requirements. Do not evaluate arbitrary scripts or accept transport credentials as matchable values.
+
 ## Decisions still needed
 
 | When | Question | Evidence to gather |

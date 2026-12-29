@@ -205,9 +205,33 @@ async fn handle(
         return control(parts, &bytes, state);
     }
     // A revocation or expiration may have raced a slow body.
-    let Some(grant) = state.keys.lock().unwrap().lookup(&key) else {
+    let Some(mut grant) = state.keys.lock().unwrap().lookup(&key) else {
         return reject(401, "invalid_credentials");
     };
+    let hint = |name: &str| {
+        parts
+            .headers
+            .get(name)?
+            .to_str()
+            .ok()
+            .filter(|s| super::catalog::valid_name(s))
+            .map(str::to_owned)
+    };
+    grant.hints.language = hint("x-mock-language");
+    grant.hints.client = hint("x-mock-client");
+    grant.hints.route = Some(
+        match path {
+            "/openai/v1/explain" | "/openai/v1/simulate" | "/openai/v1/chat/completions" => "chat",
+            "/openai/v1/responses" | "/openresponses/v1/responses" => "responses",
+            "/anthropic/v1/messages"
+            | "/anthropic-gateway/v1/messages"
+            | "/anthropic/v1/messages/count_tokens" => "messages",
+            "/gemini/v1beta/interactions" => "interactions",
+            _ if provider == Some(Provider::Gemini) => "generate_content",
+            _ => "other",
+        }
+        .into(),
+    );
     if provider == Some(Provider::Gemini) && path != "/gemini/v1beta/check" {
         if !state.google_api.permits(path) {
             return reject(404, "disabled_version");
@@ -344,7 +368,7 @@ fn control(parts: &Parts, body: &[u8], state: &State) -> Reply {
             match state.keys.lock().unwrap().issue(opts, pinned) {
                 Ok((token, id)) => json_reply(201, json!({"id":id,"test":token})),
                 Err(e) => error(
-                    if matches!(e.0, "invalid_ttl" | "invalid_model_scope") {
+                    if matches!(e.0, "invalid_label" | "invalid_ttl" | "invalid_model_scope") {
                         400
                     } else {
                         503

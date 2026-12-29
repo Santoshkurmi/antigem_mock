@@ -36,6 +36,8 @@ Read the printed local addresses and follow the [server guide](docs/server.md) t
 
 [Validate and explain a rule](docs/rules.md) or start the server with `--scenario examples/retry.yaml`. That sequence returns a rate limit, then structured data. The diagnostic endpoints can preview a choice or advance it once.
 
+[Compare conditional matches](docs/matching.md) using nested guards, history, model, request parameters and safe client hints.
+
 ### Inspect a request
 
 Send a synthetic Chat Completions body to [the local inspector](docs/inspection.md). It explains field defaults and validation errors and lets an owner compare redacted request metadata. No tool is executed.

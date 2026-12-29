@@ -178,6 +178,7 @@ async fn serve(config: Config) -> Result<()> {
         Options {
             ttl_seconds: 86400,
             provider: None,
+            label: Some("default".into()),
             models: None,
             pin_catalog: false,
         },

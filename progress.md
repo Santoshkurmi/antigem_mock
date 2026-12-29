@@ -4,14 +4,14 @@
 
 ## Resume here
 
-**29 December 2026 · M13 accepted.** Next is [M14](phases/03-behavior.md#m14). Implement nested guards and bounded selectors with safe explanations and captured values. See [the latest evidence](evidence.md#run-m13).
+**29 December 2026 · M14 accepted.** Next is [M15](phases/03-behavior.md#m15). Implement deterministic typed templates and local data sources with budgets and explicit previews. See [the latest evidence](evidence.md#run-m14).
 
 | Measure | Completed | Total |
 | --- | ---: | ---: |
-| Accepted phases | 14 | 53 |
-| Numbered work items | 42 | 159 |
-| Phase test gates | 14 | 53 |
-| Exit reviews | 14 | 53 |
+| Accepted phases | 15 | 53 |
+| Numbered work items | 45 | 159 |
+| Phase test gates | 15 | 53 |
+| Exit reviews | 15 | 53 |
 | SDK-verified discovery profiles | 3 | 3 in first preview |
 
 ## Phase ledger
@@ -22,7 +22,7 @@ Each milestone links to the authoritative checkboxes. Counts refer to accepted p
 | --- | --- | --- | --- |
 | [1 · Foundation](phases/01-foundation.md) | M00, M01, M02, M03, M04, M05, M06 | 7/7 | Accepted |
 | [2 · Provider fidelity](phases/02-providers.md) | M07, M08, M09, M10, M11, M12, M13 | 7/7 | Accepted |
-| [3 · Programmable behavior](phases/03-behavior.md) | M14, M15, M15A, M16, M17, M18, M18A, M19, M20 | 0/9 | Planned |
+| [3 · Programmable behavior](phases/03-behavior.md) | M14, M15, M15A, M16, M17, M18, M18A, M19, M20 | 1/9 | Active |
 | [4 · Interactive studio](phases/04-studio.md) | M21, M22, M23, M24, M25, M26, M27 | 0/7 | Planned |
 | [5 · Agents and environments](phases/05-agents.md) | M28, M29, M30, M31, M32, M33, M34, M35 | 0/8 | Planned |
 | [6 · Extended ecosystem](phases/06-ecosystem.md) | M36, M37, M38, M39, M40, M41, M42, M43 | 0/8 | Planned |
@@ -31,6 +31,14 @@ Each milestone links to the authoritative checkboxes. Counts refer to accepted p
 The three lettered phases each have the same weight as a numbered phase. Count one phase only after its numbered work, required checks, exit review, evidence update and local commit succeed. Keep commit pending visible if a local commit fails. Use Git history to recover the final hash. Keep the test and exit columns separate from work counts.
 
 ## Handoff history
+
+### 2026-12-29 · M14 · Match nested request conditions with safe capture and comparison
+
+- **Completed** — M14.1–M14.3, M14.T and M14.E. Implemented [conditional routing](docs/matching.md) with typed selectors, bounded paths, regex, NFC, keyed captures, labels, comparison summaries, short-circuit counts and lint checks. 15/53 accepted, 45/159 work items.
+- **Checks and limits** — [RUN-M14](evidence.md#run-m14). Deliberate JSONPath subset, case options for text only, hints are not permissions. Inspectors omit captured data.
+- **Recovery** — Remove the unsafe predicate or revert to the last reviewed scenario under a new revision.
+- **Commit subject** — `M14: Match nested request conditions with safe capture and comparison`. Verify the pushed commit from Git history.
+- **Next** — M15. Implement deterministic typed templates and local data sources with budgets and explicit previews.
 
 ### 2026-12-29 · M13 · Generate schema-constrained output and reconcile usage
 

@@ -1,0 +1,43 @@
+schema: antigem.rules/v1
+id: routing
+revision: 1
+on_miss: demo
+rules:
+  - id: local-welcome
+    priority: 40
+    when:
+      all:
+        - {field: account, eq: default}
+        - {field: route, eq: chat}
+        - {field: model, in: [demo-a, demo-b]}
+        - not: {field: stream, eq: true}
+        - any:
+            - {field: native.temperature, present: false}
+            - {field: native.temperature, between: [0, 0.4]}
+        - {field: 'messages[*].role', select: any, eq: user}
+        - {field: last_user.text, regex: '^hello\b', case: lower, capture: greeting}
+    actions:
+      - text: "Matched the low-temperature greeting."
+      - finish: stop
+  - id: temperature-cleared
+    priority: 30
+    when: {field: native.temperature, type: "null"}
+    actions:
+      - text: "Temperature was explicitly cleared."
+      - finish: stop
+  - id: regional
+    priority: 60
+    when:
+      all:
+        - {field: account, eq: tester}
+        - {field: language, eq: ne}
+        - {field: headers.x-mock-client, eq: editor}
+    actions:
+      - text: "नमस्ते"
+      - finish: stop
+  - id: other
+    priority: 0
+    catch_all: true
+    actions:
+      - text: "Other request."
+      - finish: stop

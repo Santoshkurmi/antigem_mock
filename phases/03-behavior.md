@@ -10,11 +10,11 @@
 
 After [M13](../phases/02-providers.md#m13). Select the right reply from the actual request, including cases a simple text matcher misses.
 
-- [ ] **M14.1** Implement all, any, not, grouping, equality, ranges, membership, presence, exact type, bounded regex and safe JSONPath selectors. Support message role, index, attachments, tool definitions, raw field, normalized parameter, route, account label and history conditions.
-- [ ] **M14.2** Add keyed captures, negative assertions, explicit case, language hint and Unicode normalization options. Define empty selection and missing versus null behavior. Limit expression depth, data visits, regex resources and captures.
-- [ ] **M14.3** Explain evaluation with safe paths, typed comparison summaries, priority, skipped rules and tie diagnostics. Lint obvious unreachable rules, overlapping fallbacks and sensitive selectors. Include dry-run input comparisons.
-- [ ] **M14.T** Test nested negation, absent temperature, false stream, literal substring versus enum, multiple matches, hidden header, oversized pattern, wildcard expansion and priority changes under reload.
-- [ ] **M14.E** Show why two near-identical requests take different branches. Disable an unsafe expression and preserve the old rule set.
+- [x] **M14.1** Implement all, any, not, grouping, equality, ranges, membership, presence, exact type, bounded regex and safe JSONPath selectors. Support message role, index, attachments, tool definitions, raw field, normalized parameter, route, account label and history conditions.
+- [x] **M14.2** Add keyed captures, negative assertions, explicit case, language hint and Unicode normalization options. Define empty selection and missing versus null behavior. Limit expression depth, data visits, regex resources and captures.
+- [x] **M14.3** Explain evaluation with safe paths, typed comparison summaries, priority, skipped rules and tie diagnostics. Lint obvious unreachable rules, overlapping fallbacks and sensitive selectors. Include dry-run input comparisons.
+- [x] **M14.T** Test nested negation, absent temperature, false stream, literal substring versus enum, multiple matches, hidden header, oversized pattern, wildcard expansion and priority changes under reload.
+- [x] **M14.E** Show why two near-identical requests take different branches. Disable an unsafe expression and preserve the old rule set.
 
 <a id="m15"></a>
 

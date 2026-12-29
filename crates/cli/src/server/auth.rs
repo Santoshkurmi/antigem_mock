@@ -45,6 +45,7 @@ impl Provider {
 
 #[derive(Clone)]
 pub struct Grant {
+    pub hints: mock_core::matching::Hints,
     pub id: u64,
     pub provider: Option<Provider>,
     pub expires: Instant,
@@ -60,6 +61,7 @@ impl Grant {
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Options {
+    pub label: Option<String>,
     pub ttl_seconds: u32,
     pub models: Option<Vec<String>>,
     #[serde(default)]
@@ -89,6 +91,9 @@ impl Keys {
             return Err(Diagnostic("invalid_ttl"));
         }
         let now = Instant::now();
+        if opts.label.as_ref().is_some_and(|s| !valid_name(s)) {
+            return Err(Diagnostic("invalid_label"));
+        }
         self.expire();
         if self.active.len() >= 128 {
             return Err(Diagnostic("key_limit"));
@@ -108,6 +113,10 @@ impl Keys {
             Grant {
                 id,
                 provider: opts.provider,
+                hints: mock_core::matching::Hints {
+                    account: opts.label,
+                    ..Default::default()
+                },
                 models: opts.models.map(|m| Arc::new(m.into_iter().collect())),
                 pinned,
                 expires: now + Duration::from_secs(opts.ttl_seconds.into()),

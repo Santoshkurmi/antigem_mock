@@ -1,4 +1,5 @@
 //! One evaluation selects a reply plan. The caller serializes mutations per run.
+use crate::matching::{Bindings, Context, Detail, Guard, Hints};
 use crate::{Diagnostic, Format, MAX_ACTIONS, MAX_OUTPUT, Result, decode, input::Turn};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -28,7 +29,7 @@ struct Rule {
     wire: crate::dialects::Wire,
     id: String,
     priority: i32,
-    when: Option<Guard>,
+    when: Option<Value>,
     #[serde(default)]
     catch_all: bool,
     actions: Option<Vec<Step>>,
@@ -45,49 +46,6 @@ enum Exhaustion {
     RepeatLast,
     Cycle,
 }
-#[derive(Deserialize)]
-#[serde(deny_unknown_fields)]
-struct Guard {
-    all: Vec<Condition>,
-}
-
-#[derive(Clone, Copy, Debug, Deserialize, Serialize)]
-pub enum Field {
-    #[serde(rename = "provider")]
-    Provider,
-    #[serde(rename = "model")]
-    Model,
-    #[serde(rename = "last_user.text")]
-    LastUser,
-    #[serde(rename = "result.status")]
-    ResultStatus,
-}
-
-#[derive(Deserialize)]
-#[serde(deny_unknown_fields)]
-struct Condition {
-    field: Field,
-    eq: Option<String>,
-    contains: Option<String>,
-}
-impl Condition {
-    fn check(&self, provider: &str, model: &str, text: Option<&str>, result: Option<&str>) -> bool {
-        let value = match self.field {
-            Field::Provider => Some(provider),
-            Field::Model => Some(model),
-            Field::LastUser => text,
-            Field::ResultStatus => result,
-        };
-        value.is_some_and(|v| {
-            self.eq.as_deref() == Some(v)
-                || self
-                    .contains
-                    .as_ref()
-                    .is_some_and(|pattern| v.contains(pattern))
-        })
-    }
-}
-
 #[derive(Deserialize)]
 #[serde(rename_all = "snake_case")]
 enum Step {
@@ -194,6 +152,7 @@ pub struct Scenario {
     pub id: String,
     pub revision: u64,
     entries: Vec<Entry>,
+    pub lint: Vec<String>,
 }
 
 #[derive(Default, Clone)]
@@ -204,7 +163,9 @@ pub struct Reason {
     pub id: String,
     pub priority: i32,
     pub result: &'static str,
-    pub failed_field: Option<Field>,
+    pub failed_field: Option<String>,
+    pub checks: Vec<Detail>,
+    pub skipped: usize,
 }
 
 #[derive(Debug, Serialize)]
@@ -218,6 +179,9 @@ pub struct Decision {
     pub plan: Option<ResponsePlan>,
     #[serde(skip)]
     pub wire: crate::dialects::Wire,
+    #[serde(skip)]
+    pub bindings: Bindings,
+    pub captures: Vec<String>,
 }
 
 impl Scenario {
@@ -237,26 +201,34 @@ impl Scenario {
         let mut ids = BTreeSet::new();
         let mut fallback = false;
         let mut entries = vec![];
+        let mut seen = BTreeMap::new();
+        let mut terms = 0usize;
+        let mut lint = vec![];
         for r in file.rules {
             if !label(&r.id) || !ids.insert(r.id.clone()) {
                 return Err(Diagnostic("invalid_rule_id"));
             }
-            match &r.when {
-                Some(guard) if !r.catch_all && (1..=16).contains(&guard.all.len()) => {
-                    for c in &guard.all {
-                        match (&c.eq, &c.contains) {
-                            (Some(s), None) if s.len() <= 4096 => {}
-                            (None, Some(s))
-                                if !s.is_empty()
-                                    && s.len() <= 4096
-                                    && matches!(c.field, Field::LastUser) => {}
-                            _ => return Err(Diagnostic("invalid_condition")),
-                        }
+            let guard = match &r.when {
+                Some(source) if !r.catch_all => {
+                    let key = source.to_string();
+                    if let Some((prior, priority)) = seen.get(&key) {
+                        let issue = if *priority == r.priority {
+                            "overlapping_tie"
+                        } else {
+                            "shadowed"
+                        };
+                        lint.push(format!("{issue} {prior} {}", r.id));
+                    } else {
+                        seen.insert(key, (r.id.clone(), r.priority));
                     }
+                    Some(Guard::compile(source)?)
                 }
-                None if r.catch_all && file.on_miss == OnMiss::Demo && !fallback => fallback = true,
+                None if r.catch_all && file.on_miss == OnMiss::Demo && !fallback => {
+                    fallback = true;
+                    None
+                }
                 _ => return Err(Diagnostic("unsafe_guard")),
-            }
+            };
             let (variants, sequence) = match (r.actions, r.sequence) {
                 (Some(a), None) if r.exhaustion == Exhaustion::Fail => (vec![plan(a)?], false),
                 (None, Some(s)) if (1..=128).contains(&s.len()) => {
@@ -264,12 +236,16 @@ impl Scenario {
                 }
                 _ => return Err(Diagnostic("invalid_sequence")),
             };
+            terms += guard.as_ref().map_or(0, Guard::terms);
+            if terms > 1024 {
+                return Err(Diagnostic("guard_limit"));
+            }
             r.wire.validate()?;
             entries.push(Entry {
                 wire: r.wire,
                 id: r.id,
                 priority: r.priority,
-                guard: r.when,
+                guard,
                 variants,
                 exhaustion: r.exhaustion,
                 sequence,
@@ -282,6 +258,7 @@ impl Scenario {
             id: file.id,
             revision: file.revision,
             entries,
+            lint,
         })
     }
 
@@ -294,8 +271,18 @@ impl Scenario {
         position: &mut Position,
         consume: bool,
     ) -> Decision {
-        let text = turn.last_user_text();
-        let result = turn.result_status();
+        self.scoped(provider, turn, position, consume, &Hints::default())
+    }
+    pub fn scoped(
+        &self,
+        provider: &str,
+        turn: &Turn,
+        position: &mut Position,
+        consume: bool,
+        hints: &Hints,
+    ) -> Decision {
+        let mut context = Context::new(provider, turn, hints);
+        let mut captures = BTreeMap::new();
         let mut choice = Decision {
             revision: self.revision,
             winner: None,
@@ -303,23 +290,37 @@ impl Scenario {
             slot: None,
             candidates: vec![],
             plan: None,
+            bindings: Bindings::default(),
+            captures: vec![],
             wire: Default::default(),
         };
         let mut matched = vec![];
         let mut fallback = None;
         for (index, entry) in self.entries.iter().enumerate() {
-            let failed = entry.guard.as_ref().and_then(|g| {
-                g.all
-                    .iter()
-                    .find(|c| !c.check(provider, &turn.model, text.as_deref(), result))
-                    .map(|c| c.field)
-            });
-            let result = if failed.is_some() {
+            let mut bindings = Bindings::default();
+            let mut checks = vec![];
+            let accepted = match &entry.guard {
+                None => true,
+                Some(g) => match g.evaluate(&mut context, &mut bindings, &mut checks) {
+                    Ok(hit) => hit,
+                    Err(e) => {
+                        choice.reason = Some(e.0);
+                        return choice;
+                    }
+                },
+            };
+            let failed = if accepted {
+                None
+            } else {
+                checks.last().map(|d| d.field.clone())
+            };
+            let result = if !accepted {
                 "mismatch"
             } else if entry.guard.is_none() {
                 fallback = Some(index);
                 "fallback_unused"
             } else {
+                captures.insert(index, bindings);
                 matched.push(index);
                 "lower_priority"
             };
@@ -328,6 +329,8 @@ impl Scenario {
                 priority: entry.priority,
                 result,
                 failed_field: failed,
+                skipped: entry.guard.as_ref().map_or(0, Guard::terms) - checks.len(),
+                checks,
             });
         }
         let best = matched.iter().map(|i| self.entries[*i].priority).max();
@@ -350,6 +353,8 @@ impl Scenario {
             choice.candidates[i].result = "exhausted";
             return choice;
         };
+        choice.bindings = captures.remove(&i).unwrap_or_default();
+        choice.captures = choice.bindings.names();
         choice.winner = Some(entry.id.clone());
         choice.candidates[i].result = "selected";
         choice.slot = entry.sequence.then_some(slot);

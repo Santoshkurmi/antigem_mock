@@ -27,7 +27,7 @@ impl Active {
     pub fn status(&self) -> Value {
         self.scenario
             .as_ref()
-            .map(|s| json!({"id":s.id,"revision":s.revision}))
+            .map(|s| json!({"id":s.id,"revision":s.revision,"lint":s.lint}))
             .unwrap_or_else(|| json!({"revision":0}))
     }
     fn revision(&self) -> u64 {
@@ -44,10 +44,10 @@ impl Active {
         let s = self.scenario.as_ref()?;
         if consume {
             let pos = self.positions.entry(grant.id).or_default();
-            Some(s.decide(provider, turn, pos, true))
+            Some(s.scoped(provider, turn, pos, true, &grant.hints))
         } else {
             let mut pos = self.positions.get(&grant.id).cloned().unwrap_or_default();
-            Some(s.decide(provider, turn, &mut pos, false))
+            Some(s.scoped(provider, turn, &mut pos, false, &grant.hints))
         }
     }
 }
