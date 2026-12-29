@@ -45,13 +45,15 @@ pub(super) async fn dispatch(
     host: String,
 ) -> std::io::Result<Reply> {
     let (mut parts, body) = request.into_parts();
+    let receipt = super::ledger::Receipt::default();
+    parts.extensions.insert(receipt.clone());
     let lease = super::sessions::Lease::default();
     parts.extensions.insert(lease.clone());
     let delay = Arc::new(std::sync::atomic::AtomicU64::new(0));
     parts.extensions.insert(delay.clone());
     state.metrics.accepted.fetch_add(1, Ordering::Relaxed);
     let response = handle(&parts, body, &state, channel, &host).await;
-    let response = lease.wrap(response, &state.clock).await;
+    let response = lease.wrap(receipt.wrap(response), &state.clock).await;
     let ms = delay.load(Ordering::Relaxed);
     if ms > 0 {
         state.clock.delay(ms).await;
@@ -165,6 +167,50 @@ async fn handle(
     {
         return asset;
     }
+    if channel == Channel::Data
+        && (path.starts_with("/oauth/") || path == "/.well-known/oauth-authorization-server")
+    {
+        if parts.uri.query().is_some()
+            || [
+                "authorization",
+                "x-api-key",
+                "x-goog-api-key",
+                "cookie",
+                "content-encoding",
+            ]
+            .iter()
+            .any(|k| parts.headers.contains_key(*k))
+        {
+            return error(400, "invalid_oauth_request");
+        }
+        if method == "POST" {
+            let mut media = parts.headers.get_all(header::CONTENT_TYPE).iter();
+            if !media
+                .next()
+                .and_then(|v| v.to_str().ok())
+                .and_then(|v| v.split(';').next())
+                .is_some_and(|v| {
+                    v.trim()
+                        .eq_ignore_ascii_case("application/x-www-form-urlencoded")
+                })
+                || media.next().is_some()
+            {
+                return error(415, "form_required");
+            }
+        }
+        let bytes = match read(parts, body, 8192).await {
+            Ok(data) => data,
+            Err(r) => return r,
+        };
+        if method != "POST" && !bytes.is_empty() {
+            return error(400, "unexpected_body");
+        }
+        return state
+            .oauth
+            .lock()
+            .unwrap()
+            .handle(state, path, host, method, &bytes);
+    }
     let provider = Provider::from_path(path);
     let reject = |status, code| match (channel, provider) {
         (Channel::Data, Some(p)) => json_reply(status, discovery::problem(p, status, code)),
@@ -185,7 +231,7 @@ async fn handle(
         let Some(grant) = grant else {
             return reject(401, "invalid_credentials");
         };
-        if grant.provider.is_some() && grant.provider != provider {
+        if grant.provider.is_some() && grant.provider != provider || !grant.permits(parts) {
             return reject(403, "scope_denied");
         }
     }
@@ -196,6 +242,7 @@ async fn handle(
         && !path.starts_with("/control/v1/catalog/")
         && path != "/control/v1/scenario"
         && path != "/control/v1/faults"
+        && path != "/control/v1/ledger"
     {
         8192
     } else {
@@ -317,6 +364,14 @@ async fn handle(
         .into(),
     );
     if let Some(p) = provider {
+        grant.receipt = parts
+            .extensions
+            .get::<super::ledger::Receipt>()
+            .cloned()
+            .unwrap_or_default();
+        if let Some(reply) = grant.receipt.begin(state, &grant, p, parts, &bytes) {
+            return reply;
+        }
         match super::faults::select(parts, &bytes, p, &grant, state) {
             Ok(Some(incident)) => {
                 if let Some(reply) = incident.early() {
@@ -403,6 +458,13 @@ fn provider_reply(
 fn control(parts: &Parts, body: &[u8], state: &State) -> Reply {
     let path = parts.uri.path();
     match (parts.method.as_str(), path) {
+        ("GET", "/control/v1/oauth") => json_reply(200, state.oauth.lock().unwrap().status()),
+        ("POST", "/control/v1/oauth") => state.oauth.lock().unwrap().owner(state, body),
+        ("GET", "/control/v1/keys") => json_reply(200, state.keys.lock().unwrap().inventory()),
+        ("GET", "/control/v1/ledger") => {
+            json_reply(200, state.ledger.lock().unwrap().view(state.clock.now()))
+        }
+        ("POST", "/control/v1/ledger") => super::ledger::change(state, body),
         ("GET", "/control/v1/faults") => json_reply(200, state.faults.lock().unwrap().status()),
         ("POST", "/control/v1/faults") => state.faults.lock().unwrap().change(body),
         ("GET", "/control/v1/clock") => json_reply(200, state.clock.status()),
@@ -440,7 +502,7 @@ fn control(parts: &Parts, body: &[u8], state: &State) -> Reply {
         ("GET", "/control/v1/capabilities") => json_reply(
             200,
             json!({"instance":state.id,"offline":true,"studio":cfg!(feature="studio"),"streaming":!state.no_stream,
-            "features":["faults","virtual_clock","test_keys","health","metrics","shutdown","model_discovery","catalog_revisions","request_inspection","scenario_rules","chat_completions","responses","openresponses","messages","generate_content","gemini_interactions"],"query_keys":state.allow_query}),
+            "features":["mock_oauth","virtual_billing","faults","virtual_clock","test_keys","health","metrics","shutdown","model_discovery","catalog_revisions","request_inspection","scenario_rules","chat_completions","responses","openresponses","messages","generate_content","gemini_interactions"],"query_keys":state.allow_query}),
         ),
         ("GET", "/control/v1/catalog") => {
             json_reply(200, state.registry.lock().unwrap().current.export())
@@ -526,6 +588,7 @@ fn control(parts: &Parts, body: &[u8], state: &State) -> Reply {
                 state.tools.lock().unwrap().revoke(id);
                 state.sessions.lock().unwrap().revoke(id);
                 state.faults.lock().unwrap().revoke(id);
+                state.ledger.lock().unwrap().retain(|k| k != id);
                 json_reply(200, json!({"revoked":id}))
             } else {
                 error(404, "unknown_key")

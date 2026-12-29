@@ -48,6 +48,8 @@
 
 **M19 · 29 December 2026.** Apply [indexed selection](docs/probability.md) and [virtual provider time](docs/timeline.md) to versioned fault policies. Give each campaign a separate draw domain so faults do not shift normal reply choices. Preserve the [driver's](docs/conversations.md) single-caller clock for fast protocol tests. Restrict raw protocol failures to a separate, one-shot loopback process. Normal clients cannot activate that process. Keep acknowledgment receipts independent of policy clearing to fence duplicate actions. [Fault matrix](docs/faults.md#fault-and-transport-matrix).
 
+**M20 · 29 December 2026.** Use [integer virtual credits](docs/accounts.md) with explicit prices and opt-in durable holds. Cache metadata is per test grant, even when two keys share a wallet. Keep [OAuth fixtures](docs/oauth.md) in process memory and separate the owner decision route from public test-client exchanges. No real issuer, external callback or payment service is involved.
+
 ## Decisions still needed
 
 | When | Question | Evidence to gather |

@@ -42,6 +42,7 @@ impl Peer {
         for who in actors {
             let pair = state.keys.lock().unwrap().issue(
                 host::Options {
+                    scopes: None,
                     ttl_seconds: 86400,
                     label: Some(who.clone()),
                     provider: None,

@@ -35,7 +35,7 @@ Expect key ID 1 and provider `openai`. The check endpoint tests authentication. 
 
 ## Data and owner routes
 
-Both listeners return the instance identity at `GET /health`. Other data routes require exactly one test credential. Scope is checked before processing and again after a body read. A wrong, expired or revoked token returns 401. A provider scope mismatch returns 403.
+Both listeners return the instance identity at `GET /health`. Provider data routes require exactly one test credential. The optional [synthetic issuer](oauth.md) has a separate form-based exchange. Scope is checked before processing and again after a body read. A wrong, expired or revoked token returns 401. A provider scope mismatch returns 403.
 
 | Data GET | Credential |
 | --- | --- |
@@ -49,12 +49,15 @@ Query credentials may leak through a client URL or log. Use header mode whenever
 | --- | --- |
 | GET `/control/v1/capabilities` | Active instance, offline flag, enabled features and query-key policy |
 | GET `/control/v1/metrics` | Request, rejection and connection timeout counts. No prompts, paths, headers or credentials. |
+| GET `/control/v1/keys` | Active key IDs and scopes without secrets |
+| GET or POST `/control/v1/ledger` | [Virtual accounts](accounts.md), quota groups, usage and reconciliation |
+| GET or POST `/control/v1/oauth` | [Issuer fixtures](oauth.md), synthetic clients and device decisions |
 | POST `/control/v1/keys` | Send `{"ttl_seconds":60,"provider":"openai"}`. Result 201 includes the new test token and numeric ID. Omit provider for all three namespaces. |
 | DELETE `/control/v1/keys/{id}` | Revoke one test key, including the initial key. Unknown ID returns 404. |
 | POST `/control/v1/shutdown` | Send an empty JSON object, expect 202 and closure of both listeners. |
 
 Use `Content-Type: application/json` on POST. A key expires after 1–86,400 seconds by monotonic time. The bootstrap test key lasts 24 hours. The owner key lasts only for this instance. Up to 128 live test keys are kept in memory.
 
-**Limits.** HTTP/1, one request per connection, 32 data and four independent control connection slots, one OS listen backlog per socket. 64 header fields and 16 KiB of parsed request head. Four seconds for headers, three seconds for the body and a default 60 seconds for the entire connection. The data connection deadline can be changed with `--connection-timeout SECONDS` (1–3,600). See [large generation](generators.md) for independent output limits. Data, [scenario](rules.md) and [catalog](catalog.md) request bodies 1 MiB, other control bodies 8 KiB. Compressed bodies, trailers, upgrades, duplicate credentials and nonlocal origins are rejected. Limits may close a connection before an oversized upload completes. The operating system and HTTP library may terminate malformed or stalled requests without a JSON response.
+**Limits.** HTTP/1, one request per connection, 32 data and four independent control connection slots, one OS listen backlog per socket. 64 header fields and 16 KiB of parsed request head. Four seconds for headers, three seconds for the body and a default 60 seconds for the entire connection. The data connection deadline can be changed with `--connection-timeout SECONDS` (1–3,600). See [large generation](generators.md) for independent output limits. Provider data, [scenario](rules.md), [catalog](catalog.md), fault policy and ledger request bodies are limited to 1 MiB. Other control bodies and issuer forms use 8 KiB. Compressed bodies, trailers, upgrades, duplicate credentials and nonlocal origins are rejected. Limits may close a connection before an oversized upload completes. The operating system and HTTP library may terminate malformed or stalled requests without a JSON response.
 
 **Scope.** A same-user process may read the credential file. Keep untrusted clients and test workers isolated. These controls are for one developer's workstation. They do not authorize exposing this service to a shared network.

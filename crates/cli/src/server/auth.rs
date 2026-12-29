@@ -43,8 +43,21 @@ impl Provider {
     }
 }
 
+#[derive(Clone, Copy, Debug, Deserialize, Serialize, PartialOrd, Ord, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum Scope {
+    Models,
+    Generate,
+    Debug,
+    Store,
+    Jobs,
+}
 #[derive(Clone)]
 pub struct Grant {
+    pub revoked: Arc<tokio::sync::Notify>,
+    pub scopes: Option<BTreeSet<Scope>>,
+    pub until: Option<u64>,
+    pub receipt: super::ledger::Receipt,
     pub incident: Option<Arc<super::faults::Incident>>,
     pub delay: Arc<std::sync::atomic::AtomicU64>,
     pub expected: Option<u64>,
@@ -59,6 +72,37 @@ pub struct Grant {
     pub pinned: Option<Arc<Catalog>>,
 }
 impl Grant {
+    pub fn permits(&self, parts: &Parts) -> bool {
+        let Some(scopes) = &self.scopes else {
+            return true;
+        };
+        let path = parts.uri.path();
+        if matches!(
+            path,
+            "/openai/v1/check" | "/anthropic/v1/check" | "/gemini/v1beta/check"
+        ) {
+            return true;
+        }
+        let scope = if matches!(
+            path,
+            "/openai/v1/simulate" | "/openai/v1/explain" | "/openai/v1/inspect"
+        ) {
+            Scope::Debug
+        } else if parts.method == "GET" && (path.ends_with("/models") || path.contains("/models/"))
+        {
+            Scope::Models
+        } else if path.contains("/jobs") || path.contains("/batches") {
+            Scope::Jobs
+        } else if parts.method == "POST" && !path.contains("/cachedContents") {
+            Scope::Generate
+        } else {
+            Scope::Store
+        };
+        scopes.contains(&scope)
+    }
+    fn live(&self, clock: &super::clock::Clock) -> bool {
+        self.expires > Instant::now() && self.until.is_none_or(|t| clock.now() < t)
+    }
     pub fn allows(&self, id: &str) -> bool {
         self.models.as_ref().is_none_or(|m| m.contains(id))
     }
@@ -67,6 +111,7 @@ impl Grant {
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Options {
+    pub scopes: Option<BTreeSet<Scope>>,
     pub label: Option<String>,
     pub ttl_seconds: u32,
     pub models: Option<Vec<String>>,
@@ -75,22 +120,23 @@ pub struct Options {
     pub provider: Option<Provider>,
 }
 pub struct Keys {
+    clock: super::clock::Clock,
     owner: String,
     next: u64,
     active: HashMap<String, Grant>,
 }
 
 impl Keys {
-    pub fn new(owner: String) -> Self {
+    pub fn new(owner: String, clock: super::clock::Clock) -> Self {
         Self {
+            clock,
             owner,
             next: 1,
             active: HashMap::new(),
         }
     }
     pub fn expire(&mut self) {
-        let now = Instant::now();
-        self.active.retain(|_, g| g.expires > now);
+        self.active.retain(|_, g| g.live(&self.clock));
     }
     pub fn issue(&mut self, opts: Options, pinned: Option<Arc<Catalog>>) -> Result<(String, u64)> {
         if !(1..=86400).contains(&opts.ttl_seconds) {
@@ -117,6 +163,10 @@ impl Keys {
         self.active.insert(
             token.clone(),
             Grant {
+                revoked: Default::default(),
+                scopes: opts.scopes,
+                until: None,
+                receipt: Default::default(),
                 incident: None,
                 delay: Arc::default(),
                 expected: None,
@@ -136,15 +186,38 @@ impl Keys {
         );
         Ok((token, id))
     }
+    pub fn set_virtual_expiry(&mut self, key: &str, until: u64) {
+        if let Some(g) = self.active.get_mut(key) {
+            g.until = Some(until)
+        }
+    }
+    pub fn inventory(&self) -> serde_json::Value {
+        let mut list = self
+            .active
+            .values()
+            .filter(|g| g.live(&self.clock))
+            .collect::<Vec<_>>();
+        list.sort_by_key(|g| g.id);
+        serde_json::json!({"keys":list.into_iter().map(|g|serde_json::json!({"id":g.id,
+           "provider":g.provider,"label":g.hints.account,"scopes":g.scopes,"models":g.models.as_deref(),"until_ms":g.until,
+           "ttl_seconds":g.expires.saturating_duration_since(Instant::now()).as_secs()})).collect::<Vec<_>>()})
+    }
     pub fn revoke(&mut self, id: u64) -> bool {
         let old = self.active.len();
-        self.active.retain(|_, g| g.id != id);
+        self.active.retain(|_, g| {
+            if g.id == id {
+                g.revoked.notify_waiters();
+                false
+            } else {
+                true
+            }
+        });
         old != self.active.len()
     }
     pub fn is_live(&self, id: u64) -> bool {
         self.active
             .values()
-            .any(|g| g.id == id && g.expires > Instant::now())
+            .any(|g| g.id == id && g.live(&self.clock))
     }
     pub fn owner(&self, key: &str) -> bool {
         self.owner == key
@@ -152,7 +225,7 @@ impl Keys {
     pub fn lookup(&self, key: &str) -> Option<Grant> {
         self.active
             .get(key)
-            .filter(|g| g.expires > Instant::now())
+            .filter(|g| g.live(&self.clock))
             .cloned()
     }
 }

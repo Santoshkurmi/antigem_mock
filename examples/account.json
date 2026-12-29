@@ -1,0 +1,45 @@
+{
+  "action": "account",
+  "expected": 0,
+  "name": "qa",
+  "key_id": 1,
+  "policy": {
+    "limits": {
+      "budget": 1000,
+      "refill": {
+        "every_ms": 20000,
+        "credits": 50
+      },
+      "window_ms": 10000,
+      "requests": 50,
+      "tokens": 2000,
+      "streams": 1
+    },
+    "usage": {
+      "kind": "fixed",
+      "input": 12,
+      "output": 3,
+      "reserve_output": 7
+    },
+    "cache": {
+      "prefix_messages": 1,
+      "ttl_ms": 5000
+    },
+    "prices": {
+      "openai/demo-a": {
+        "input": 2,
+        "output": 5,
+        "cache_read": 1,
+        "cache_write": 3
+      },
+      "openai/demo-b": {
+        "input": 2,
+        "output": 5,
+        "cache_read": 1,
+        "cache_write": 3
+      }
+    },
+    "on_cancel": "partial",
+    "on_failure": "input"
+  }
+}

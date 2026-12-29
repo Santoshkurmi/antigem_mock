@@ -118,7 +118,7 @@ fn provider_name(p: Provider) -> &'static str {
         Provider::Anthropic => "anthropic",
     }
 }
-fn enabled(parts: &Parts) -> bool {
+pub(super) fn enabled(parts: &Parts) -> bool {
     let path = parts.uri.path();
     parts.method == "POST"
         && (matches!(

@@ -135,6 +135,13 @@ pub fn choose_for(
         .and_then(|source| super::sessions::select(state, source, provider, turn, grant, consume))
         .or_else(|| active.select(provider, turn, grant, consume));
     if consume
+        && let Some(mock_core::rules::ResponsePlan::Message {
+            usage: Some(usage), ..
+        }) = selected.as_ref().and_then(|d| d.plan.as_ref())
+    {
+        grant.receipt.fixture([usage.input, usage.output]);
+    }
+    if consume
         && let Some(draw) = selected
             .as_ref()
             .and_then(|decision| decision.draw.as_ref())

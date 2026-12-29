@@ -301,6 +301,18 @@ Linux x86_64. `bash checks/offline.sh` passed 46 minimal and 47 full Rust cases,
 
 **Recovery** — Clear the owner policy against its current revision. Retain and inspect outstanding operation receipts. Reapply a previously reviewed policy with a fresh version or end the isolated instance.
 
+<a id="run-m20"></a>
+
+## RUN-M20 · 2026-12-29 · Enforce scoped quotas and reconcile virtual account charges
+
+**Accepted** — Added [virtual budgets, prompt cache and recovery](docs/accounts.md), [mock OAuth](docs/oauth.md), key scopes, issuance and expiry controls, job holds and [an account fixture](examples/account.json). The [design register](DECISIONS.md) distinguishes billing from provider usage.
+
+Linux x86_64. `bash checks/offline.sh` passed 49 minimal and 50 full Rust tests, the dependency and bundle reviews, prior CLI and HTTP coverage, and the new [account checks](checks/accounts.py) over 252 scoped connections. The [integer ledger tests](crates/core/tests/billing.rs) exercised exact limits, rejected price gaps and checked atomic group reservations across refill and window changes. Two callers raced for four remaining credits. One was admitted. A one-byte change missed the cache and another key on the same wallet also missed. Invalidation, independent reset, failure, cancellation, retry, child, job and lost-ack charges were observed separately. The owner example ran unchanged and verified 71 held, 51 charged and 20 released on creation, then 47, 27 and 20 on a hit. Both OAuth flows, approval, denial, slow polling, refresh rotation, reuse rejection, live expiry and revocation while paused passed. A forced process stop left a fenced reservation, followed by explicit reattachment and reconciliation. The store refused a competing writer and a newer version. `bash checks/sdk.sh MODULE_DIRECTORY` passed with 119 scoped connections. `bash checks/studio.sh` passed on Chromium 156.0.8078.4. `bash checks/large.sh` repeated L01–L04 including both 1 GiB delivery paths, 7,600 KiB largest untraced sample, 12 settled descriptors and 103 scoped connections. `bash checks/conversations.sh` repeated L05–L07 with identical M18A digest, 8.821 seconds untraced for 10,000 turns, and 11,200 scoped connections across the audit. Zero outside attempts and zero real spend.
+
+**Limits** — These profiles are local synthetic exchanges. Ledger usage uses integer fixtures or a versioned body-byte estimate. Real tokenizers, payments and external identity providers are outside this test. Prefix entries and credentials expire with the process.
+
+**Recovery** — Inspect pending reservations and reconcile against independent receipts before reattaching a key. Restore a private backup if the store is damaged. Invalidate a prefix or reset an individual wallet after settling its holds.
+
 <a id="plan-001"></a>
 
 ## PLAN-001 · 2026-12-29 · Planning baseline

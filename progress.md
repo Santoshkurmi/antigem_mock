@@ -4,14 +4,14 @@
 
 ## Resume here
 
-**29 December 2026 · M19 accepted.** Next is [M20](phases/03-behavior.md#m20). Implement scoped local OAuth fixtures, quotas, cache partitions and a durable virtual usage ledger. See [the latest evidence](evidence.md#run-m19).
+**29 December 2026 · M20 accepted.** Next is [M21](phases/04-studio.md#m21). Expand the SolidJS and TypeScript inspector into the dashboard with resumable redacted events, role separation, bounded navigation and accessibility coverage. See [the latest evidence](evidence.md#run-m20).
 
 | Measure | Completed | Total |
 | --- | ---: | ---: |
-| Accepted phases | 22 | 53 |
-| Numbered work items | 66 | 159 |
-| Phase test gates | 22 | 53 |
-| Exit reviews | 22 | 53 |
+| Accepted phases | 23 | 53 |
+| Numbered work items | 69 | 159 |
+| Phase test gates | 23 | 53 |
+| Exit reviews | 23 | 53 |
 | SDK-verified discovery profiles | 3 | 3 in first preview |
 
 ## Phase ledger
@@ -22,7 +22,7 @@ Each milestone links to the authoritative checkboxes. Counts refer to accepted p
 | --- | --- | --- | --- |
 | [1 · Foundation](phases/01-foundation.md) | M00, M01, M02, M03, M04, M05, M06 | 7/7 | Accepted |
 | [2 · Provider fidelity](phases/02-providers.md) | M07, M08, M09, M10, M11, M12, M13 | 7/7 | Accepted |
-| [3 · Programmable behavior](phases/03-behavior.md) | M14, M15, M15A, M16, M17, M18, M18A, M19, M20 | 8/9 | Active |
+| [3 · Programmable behavior](phases/03-behavior.md) | M14, M15, M15A, M16, M17, M18, M18A, M19, M20 | 9/9 | Accepted |
 | [4 · Interactive studio](phases/04-studio.md) | M21, M22, M23, M24, M25, M26, M27 | 0/7 | Planned |
 | [5 · Agents and environments](phases/05-agents.md) | M28, M29, M30, M31, M32, M33, M34, M35 | 0/8 | Planned |
 | [6 · Extended ecosystem](phases/06-ecosystem.md) | M36, M37, M38, M39, M40, M41, M42, M43 | 0/8 | Planned |
@@ -31,6 +31,14 @@ Each milestone links to the authoritative checkboxes. Counts refer to accepted p
 The three lettered phases each have the same weight as a numbered phase. Count one phase only after its numbered work, required checks, exit review, evidence update and local commit succeed. Keep commit pending visible if a local commit fails. Use Git history to recover the final hash. Keep the test and exit columns separate from work counts.
 
 ## Handoff history
+
+### 2026-12-29 · M20 · Enforce scoped quotas and reconcile virtual account charges
+
+- **Completed** — M20.1–M20.3, M20.T and M20.E. Added [virtual budgets, prompt cache and recovery](docs/accounts.md), [mock OAuth](docs/oauth.md), key scopes, issuance and expiry controls, job holds and [an account fixture](examples/account.json). The [design register](DECISIONS.md) distinguishes billing from provider usage. 23/53 accepted, 69/159 work items.
+- **Checks and limits** — [RUN-M20](evidence.md#run-m20). These profiles are local synthetic exchanges. Ledger usage uses integer fixtures or a versioned body-byte estimate. Real tokenizers, payments and external identity providers are outside this test. Prefix entries and credentials expire with the process.
+- **Recovery** — Inspect pending reservations and reconcile against independent receipts before reattaching a key. Restore a private backup if the store is damaged. Invalidate a prefix or reset an individual wallet after settling its holds.
+- **Commit subject** — `M20: Enforce scoped quotas and reconcile virtual account charges`. Verify the pushed commit from Git history.
+- **Next** — M21. Expand the SolidJS and TypeScript inspector into the dashboard with resumable redacted events, role separation, bounded navigation and accessibility coverage.
 
 ### 2026-12-29 · M19 · Inject scoped failures, retry windows and lost acknowledgments
 

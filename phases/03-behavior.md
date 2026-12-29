@@ -106,8 +106,8 @@ After [M18A](../phases/03-behavior.md#m18a). Exercise retry and cancellation pol
 
 After [M19](../phases/03-behavior.md#m19). Test how clients behave under account and capacity constraints.
 
-- [ ] **M20.1** Add per-key and shared quotas, scopes, expiry, refresh fixtures, revocation, requests and tokens per window, simultaneous stream limits, refill and budget caps. Support selectable mock OAuth flows with a loopback issuer and synthetic identities only.
-- [ ] **M20.2** Implement fixed and versioned estimated usage, cache-prefix rules, expiry, reads, writes, model and tenant partitioning, explicit invalidation and cached versus fresh pricing. Distinguish usage emitted to the client from simulator ledger entries.
-- [ ] **M20.3** Reserve and settle virtual cost using exact units, release unused reservations and account for failure, cancellation, retries, background jobs and agent children. Configure when a simulated provider charges. Never infer a price for missing data.
-- [ ] **M20.T** Race the last credit, expire a token during a stream, advance beyond refill, change one prefix byte, test a shared child budget and isolate identical prompts under different keys. Reconcile reservations after restart.
-- [ ] **M20.E** Show a transaction history with no actual billing and no cross-key cache hit. Reset this test ledger without touching other accounts.
+- [x] **M20.1** Add per-key and shared quotas, scopes, expiry, refresh fixtures, revocation, requests and tokens per window, simultaneous stream limits, refill and budget caps. Support selectable mock OAuth flows with a loopback issuer and synthetic identities only.
+- [x] **M20.2** Implement fixed and versioned estimated usage, cache-prefix rules, expiry, reads, writes, model and tenant partitioning, explicit invalidation and cached versus fresh pricing. Distinguish usage emitted to the client from simulator ledger entries.
+- [x] **M20.3** Reserve and settle virtual cost using exact units, release unused reservations and account for failure, cancellation, retries, background jobs and agent children. Configure when a simulated provider charges. Never infer a price for missing data.
+- [x] **M20.T** Race the last credit, expire a token during a stream, advance beyond refill, change one prefix byte, test a shared child budget and isolate identical prompts under different keys. Reconcile reservations after restart.
+- [x] **M20.E** Show a transaction history with no actual billing and no cross-key cache hit. Reset this test ledger without touching other accounts.

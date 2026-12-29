@@ -24,6 +24,8 @@ cargo run --offline --locked --release -- serve --scenario examples/preview.yaml
 
 Read the printed local addresses and follow the [server guide](docs/server.md) to test a key or issue a restricted one. The controller and data service use separate ports. Use only synthetic test credentials. [OpenAI, Anthropic and Gemini model discovery](docs/catalog.md) is available with scoped pagination and a revisioned catalog.
 
+[Simulate login and expiry](docs/oauth.md) or [share a virtual budget](docs/accounts.md) across several test clients. Inspect cache hits, credit reservations and interrupted charges without spending real money.
+
 ### Try other API formats
 
 [Responses and Open Responses](docs/responses.md) support JSON and typed stream events. The native profile adds optional in-memory storage, expiration, deletion and branches from a prior answer.

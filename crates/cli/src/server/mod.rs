@@ -8,8 +8,10 @@ mod faults;
 mod gemini;
 mod inspect;
 mod large;
+mod ledger;
 mod messages;
 mod native;
+mod oauth;
 mod output;
 mod private;
 mod reasoning;
@@ -38,7 +40,7 @@ use std::{
 };
 use tokio::{net::TcpListener, sync::Notify, task::JoinSet, time::timeout};
 
-pub const HELP: &str = "antigem-mock serve [--port N] [--control-port N] [--credentials NEW_FILE] [--allow-query-key] [--catalog SNAPSHOT.json] [--scenario RULES] [--faults POLICY] [--state PRIVATE_DB] [--no-stream] [--response-ttl SECONDS] [--connection-timeout SECONDS] [--gemini-api v1|v1beta|both]";
+pub const HELP: &str = "antigem-mock serve [--port N] [--control-port N] [--credentials NEW_FILE] [--allow-query-key] [--catalog SNAPSHOT.json] [--scenario RULES] [--faults POLICY] [--state PRIVATE_DB] [--ledger PRIVATE_DB] [--no-stream] [--response-ttl SECONDS] [--connection-timeout SECONDS] [--gemini-api v1|v1beta|both]";
 
 #[derive(Default)]
 struct Config {
@@ -49,6 +51,7 @@ struct Config {
     scenario: Option<String>,
     faults: Option<String>,
     state: Option<PathBuf>,
+    ledger: Option<PathBuf>,
     response_ttl: Option<u32>,
     connection_timeout: Option<u64>,
     gemini_api: Option<gemini::Api>,
@@ -71,6 +74,7 @@ impl Config {
                     config.control_port = iter.next().ok_or(bad)?.parse().map_err(|_| bad)?
                 }
                 "--faults" => config.faults = Some(iter.next().ok_or(bad)?.clone()),
+                "--ledger" => config.ledger = Some(iter.next().ok_or(bad)?.into()),
                 "--state" => config.state = Some(iter.next().ok_or(bad)?.into()),
                 "--scenario" => config.scenario = Some(iter.next().ok_or(bad)?.clone()),
                 "--catalog" => config.catalog = Some(iter.next().ok_or(bad)?.into()),
@@ -117,6 +121,8 @@ struct Metrics {
 }
 struct State {
     faults: Mutex<faults::Lab>,
+    ledger: Arc<Mutex<ledger::Ledger>>,
+    oauth: Mutex<oauth::Issuer>,
     observed: Option<Mutex<Vec<String>>>,
     clock: clock::Clock,
     id: String,
@@ -173,9 +179,10 @@ fn initialize(
     clock: clock::Clock,
 ) -> Result<(Arc<State>, serde_json::Value)> {
     let owner_key = random_id("mock-owner-")?;
-    let mut keys = Keys::new(owner_key.clone());
+    let mut keys = Keys::new(owner_key.clone(), clock.clone());
     let (test_key, key_id) = keys.issue(
         Options {
+            scopes: None,
             ttl_seconds: 86400,
             provider: None,
             label: Some("default".into()),
@@ -188,6 +195,8 @@ fn initialize(
     let state = Arc::new(State {
         faults: Mutex::new(faults::Lab::open(config.faults.as_deref())?),
         observed: None,
+        oauth: Mutex::default(),
+        ledger: Arc::new(Mutex::new(ledger::Ledger::open(config.ledger.as_deref())?)),
         clock,
         id: id.clone(),
         keys: Arc::new(Mutex::new(keys)),
@@ -281,6 +290,7 @@ async fn serve(config: Config) -> Result<()> {
                 state.keys.lock().unwrap().expire();
                 {
                     let keys=state.keys.lock().unwrap();
+                    state.ledger.lock().unwrap().retain(|id|keys.is_live(id));
                     state.faults.lock().unwrap().retain(|id|keys.is_live(id));
                 }
                 state.responses.lock().unwrap().remove_expired();
