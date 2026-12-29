@@ -1,3 +1,5 @@
+#[cfg(feature = "server")]
+mod fault_peer;
 mod generate;
 #[cfg(feature = "server")]
 mod server;
@@ -61,6 +63,10 @@ fn run() -> Result<ExitCode> {
         return server::drive::run(&args);
     }
     #[cfg(feature = "server")]
+    if args.first().is_some_and(|s| s == "fault-peer") {
+        return fault_peer::run(&args[1..]).map(|_| ExitCode::SUCCESS);
+    }
+    #[cfg(feature = "server")]
     if args.first().is_some_and(|s| s == "serve") {
         return server::run(&args[1..]).map(|_| ExitCode::SUCCESS);
     }
@@ -85,7 +91,12 @@ fn run() -> Result<ExitCode> {
             "antigem-mock validate RULES\nantigem-mock preview RULES --request REQUEST\nantigem-mock explain RULES --request REQUEST [--versus SECOND]"
         );
         #[cfg(feature = "server")]
-        println!("{}\n{}", server::HELP, server::drive::HELP);
+        println!(
+            "{}\n{}\n{}",
+            server::HELP,
+            server::drive::HELP,
+            fault_peer::HELP
+        );
         return Ok(ExitCode::SUCCESS);
     }
     if let [op, path, flag, request, extra @ ..] = args.as_slice()
@@ -140,6 +151,13 @@ fn run() -> Result<ExitCode> {
     let (bytes, format) = read_input(path)?;
     let mut sink = JsonLines(io::stdout().lock());
     let value = decode(&bytes, format)?;
+    if value["schema"] == "antigem.faults/v1" && command == "validate" {
+        let policy: mock_core::faults::Policy =
+            serde_json::from_value(value).map_err(|_| Diagnostic("invalid_policy"))?;
+        policy.compile()?;
+        sink.line("valid")?;
+        return Ok(ExitCode::SUCCESS);
+    }
     if value["schema"] == "antigem.timeline/v1" && command == "validate" {
         mock_core::timeline::Archive::record(value)?;
         sink.line("valid")?;

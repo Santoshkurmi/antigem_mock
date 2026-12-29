@@ -24,6 +24,7 @@ pub fn problem(provider: Provider, status: u16, code: &str) -> Value {
         403 => ("permission_error", "PERMISSION_DENIED"),
         404 => ("not_found_error", "NOT_FOUND"),
         529 => ("overloaded_error", "UNAVAILABLE"),
+        503 => ("api_error", "UNAVAILABLE"),
         429 => ("rate_limit_error", "RESOURCE_EXHAUSTED"),
         504 => ("timeout_error", "DEADLINE_EXCEEDED"),
         500.. => ("api_error", "INTERNAL"),

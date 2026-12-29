@@ -114,6 +114,7 @@ impl Request<'_> {
             finish,
             usage,
             observation: Trace {
+                incident: self.grant.incident.clone(),
                 clock: self.state.clock.clone(),
                 id,
                 schedule: decision.wire.schedule,
@@ -158,6 +159,7 @@ pub struct Answer {
 }
 
 pub struct Trace {
+    pub(super) incident: Option<Arc<super::faults::Incident>>,
     pub(super) clock: super::clock::Clock,
     pub id: u64,
     pub(super) schedule: Schedule,
@@ -172,6 +174,7 @@ pub struct Trace {
 impl Trace {
     pub fn new(id: u64, state: &State, start: Instant, schedule: Schedule) -> Self {
         Self {
+            incident: None,
             clock: state.clock.clone(),
             id,
             start,

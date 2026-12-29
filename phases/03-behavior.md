@@ -94,11 +94,11 @@ After [M18](../phases/03-behavior.md#m18). Run the [conversation workloads](../d
 
 After [M18A](../phases/03-behavior.md#m18a). Exercise retry and cancellation policies at named boundaries.
 
-- [ ] **M19.1** Define a versioned catalog of auth, invalid input, throttling, overload, timeout, DNS, TLS, redirect, loss, reset, delayed body, invalid encoding and post-success faults. Classify each as provider, stream, transport or harness only.
-- [ ] **M19.2** Compose occurrence, probability and state triggers with precedence, duration, recovery and affected accounts. Generate native error envelopes, retry hints and request IDs. Limit deliberate invalid framing to isolated test peers.
-- [ ] **M19.3** Implement local synthetic transport peers for eligible cases. Require explicit harness capabilities for pre-connection faults. Verify idempotency tracking, delivery ambiguity, cooldown, cancellation, backpressure and retry budgets.
-- [ ] **M19.T** Run fail twice → succeed, throttle with retry delay, refusal without retry, lost acknowledgment after a committed action, timeout during a tool call and a stream error after success headers. Observe the client and exclude outside connections.
-- [ ] **M19.E** Publish a fault-by-transport matrix with unsupported cells. Clear the active fault policy and return to the last validated profile.
+- [x] **M19.1** Define a versioned catalog of auth, invalid input, throttling, overload, timeout, DNS, TLS, redirect, loss, reset, delayed body, invalid encoding and post-success faults. Classify each as provider, stream, transport or harness only.
+- [x] **M19.2** Compose occurrence, probability and state triggers with precedence, duration, recovery and affected accounts. Generate native error envelopes, retry hints and request IDs. Limit deliberate invalid framing to isolated test peers.
+- [x] **M19.3** Implement local synthetic transport peers for eligible cases. Require explicit harness capabilities for pre-connection faults. Verify idempotency tracking, delivery ambiguity, cooldown, cancellation, backpressure and retry budgets.
+- [x] **M19.T** Run fail twice → succeed, throttle with retry delay, refusal without retry, lost acknowledgment after a committed action, timeout during a tool call and a stream error after success headers. Observe the client and exclude outside connections.
+- [x] **M19.E** Publish a fault-by-transport matrix with unsupported cells. Clear the active fault policy and return to the last validated profile.
 
 <a id="m20"></a>
 

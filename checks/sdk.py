@@ -230,6 +230,52 @@ def structured(s):
     print("SDK structured replies and refusal passed")
 
 
+def campaign(s):
+    import time
+    from server import call
+    path="/control/v1/faults"
+    def control():
+        return call(s.control,path,s.owner)
+    def set_fault(kind=None,**fields):
+        current=control()["revision"]
+        policy=None
+        if kind:
+            policy={"schema":"antigem.faults/v1","revision":current+1,"rules":[
+                {"id":"test","kind":kind,"priority":1,**fields}]}
+        call(s.control,path,s.owner,"POST",{"expected":current,"policy":policy})
+    def send(outcome="answer"):
+        return client.chat.completions.create(model="demo-a",messages=[{"role":"user","content":"Hello"}],
+                extra_headers={"x-mock-force":outcome})
+    with openai.OpenAI(api_key=s.keys["test"],base_url=s.data+"/openai/v1",max_retries=2,timeout=4) as client:
+        set_fault("throttle",retry_after_ms=80,limit=2)
+        start=time.monotonic()
+        assert send().choices[0].message.content=="The scripted reply."
+        assert time.monotonic()-start>=.15
+        assert len(control()["history"])==2
+        set_fault("overload",retry_after_ms=25)
+        try:send()
+        except openai.InternalServerError as err:
+            assert err.status_code==503 and err.request_id==control()["history"][-1]["request_id"]
+        else:raise AssertionError("retry budget was ignored")
+        assert len(control()["history"])==5
+        set_fault("throttle",retry_after_ms=30,retryable=False)
+        try:send()
+        except openai.RateLimitError:pass
+        else:raise AssertionError("missing nonretryable quota")
+        assert len(control()["history"])==6
+        set_fault()
+        assert send("refusal").choices[0].message.refusal=="Fixture refused."
+        records=call(s.control,"/control/v1/requests",s.owner)["records"]
+        assert len(records)==2 and records[-1]["decision"]["draw"]["ordinal"]==1
+    with anthropic.Anthropic(api_key=s.keys["test"],base_url=s.data+"/anthropic",max_retries=0) as client:
+        set_fault("overload")
+        try:client.messages.create(model="demo-a",max_tokens=2,messages=[{"role":"user","content":"Hello"}])
+        except anthropic.APIStatusError as exc:
+            assert exc.status_code==529 and exc.request_id==control()["history"][-1]["request_id"]
+        else:raise AssertionError("missing overload")
+    print("SDK retry hints, two failures before success, retry budgets, no retry on refusal and Claude overload passed")
+
+
 if __name__ == "__main__":
     for package, pin in (("openai","3.76.1"), ("anthropic","2.25.0"), ("google-genai","3.12.0")):
         assert version(package) == pin
@@ -252,4 +298,7 @@ if __name__ == "__main__":
         peer.shutdown()
     with Server(str(Path(sys.argv[1]).resolve()),"--scenario",str(Path("examples/structured.yaml").resolve())) as peer:
         structured(peer)
+        peer.shutdown()
+    with Server(str(Path(sys.argv[1]).resolve()),"--scenario",str(Path("examples/probability.yaml").resolve())) as peer:
+        campaign(peer)
         peer.shutdown()

@@ -4,6 +4,7 @@ mod chat;
 mod clock;
 mod discovery;
 pub(crate) mod drive;
+mod faults;
 mod gemini;
 mod inspect;
 mod large;
@@ -37,7 +38,7 @@ use std::{
 };
 use tokio::{net::TcpListener, sync::Notify, task::JoinSet, time::timeout};
 
-pub const HELP: &str = "antigem-mock serve [--port N] [--control-port N] [--credentials NEW_FILE] [--allow-query-key] [--catalog SNAPSHOT.json] [--scenario RULES] [--state PRIVATE_DB] [--no-stream] [--response-ttl SECONDS] [--connection-timeout SECONDS] [--gemini-api v1|v1beta|both]";
+pub const HELP: &str = "antigem-mock serve [--port N] [--control-port N] [--credentials NEW_FILE] [--allow-query-key] [--catalog SNAPSHOT.json] [--scenario RULES] [--faults POLICY] [--state PRIVATE_DB] [--no-stream] [--response-ttl SECONDS] [--connection-timeout SECONDS] [--gemini-api v1|v1beta|both]";
 
 #[derive(Default)]
 struct Config {
@@ -46,6 +47,7 @@ struct Config {
     credentials: Option<PathBuf>,
     catalog: Option<PathBuf>,
     scenario: Option<String>,
+    faults: Option<String>,
     state: Option<PathBuf>,
     response_ttl: Option<u32>,
     connection_timeout: Option<u64>,
@@ -68,6 +70,7 @@ impl Config {
                 "--control-port" => {
                     config.control_port = iter.next().ok_or(bad)?.parse().map_err(|_| bad)?
                 }
+                "--faults" => config.faults = Some(iter.next().ok_or(bad)?.clone()),
                 "--state" => config.state = Some(iter.next().ok_or(bad)?.into()),
                 "--scenario" => config.scenario = Some(iter.next().ok_or(bad)?.clone()),
                 "--catalog" => config.catalog = Some(iter.next().ok_or(bad)?.into()),
@@ -113,6 +116,7 @@ struct Metrics {
     written: Arc<AtomicU64>,
 }
 struct State {
+    faults: Mutex<faults::Lab>,
     observed: Option<Mutex<Vec<String>>>,
     clock: clock::Clock,
     id: String,
@@ -182,6 +186,7 @@ fn initialize(
     )?;
     let secrets = json!({"owner":owner_key,"test":test_key,"id":key_id,"instance":id});
     let state = Arc::new(State {
+        faults: Mutex::new(faults::Lab::open(config.faults.as_deref())?),
         observed: None,
         clock,
         id: id.clone(),
@@ -274,6 +279,10 @@ async fn serve(config: Config) -> Result<()> {
             _=&mut term=>break,
             _=housekeeping.tick()=>{
                 state.keys.lock().unwrap().expire();
+                {
+                    let keys=state.keys.lock().unwrap();
+                    state.faults.lock().unwrap().retain(|id|keys.is_live(id));
+                }
                 state.responses.lock().unwrap().remove_expired();
                 state.google.lock().unwrap().expire();
                 state.reasoning.lock().unwrap().expire();

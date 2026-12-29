@@ -66,7 +66,7 @@ pub struct Headers {
 }
 
 pub fn response(
-    records: Vec<(Kind, Bytes)>,
+    mut records: Vec<(Kind, Bytes)>,
     deadline: Option<Instant>,
     mut trace: Trace,
     mut outcome: &'static str,
@@ -74,6 +74,19 @@ pub fn response(
     mut commit: Option<Commit>,
 ) -> Reply {
     let sse = mime == "text/event-stream";
+    if let Some(incident) = &trace.incident {
+        match incident.stream(&mut records, &mut trace.schedule, sse) {
+            Ok(true) => {
+                outcome = "interrupted";
+                commit = None;
+            }
+            Ok(false) => {}
+            Err(e) => {
+                trace.reject(400);
+                return error(400, e.0);
+            }
+        }
+    }
     let plan = trace
         .schedule
         .compile(&records.iter().map(|(k, _)| *k).collect::<Vec<_>>(), sse);

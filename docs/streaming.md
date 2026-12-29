@@ -49,7 +49,7 @@ wire:
 
 Effects are `duplicate`, `swap`, `drop`, `unknown`, `malformed`, `invalid_json`, `abort_after`, `cut_bytes` and `partial_arguments`. Supply bytes only with cut_bytes. The cut must be strictly within the selected record. Use the [Messages fault](messages.md#fixture-controls) for a valid JSON delta carrying incomplete tool input. Reordered or damaged responses do not create saved continuations. Terminating a transfer early leaves a small 5–20 ms flush opportunity before signaling the HTTP error.
 
-Only dedicated fixtures opt into corruption. The server never emits arbitrary HTTP framing from a scenario. The isolated raw test peer writes a short fixed-length body to verify client handling of a length mismatch. It cannot be selected by a server client. A TCP reset, DNS failure or packet-level delivery is outside this test. When a transport lacks an exact boundary, leave that capability unavailable.
+Only dedicated fixtures opt into corruption. The server never emits arbitrary HTTP framing from a scenario. The isolated raw test peer writes a short fixed-length body to verify client handling of a length mismatch. It cannot be selected by a server client. See [fault campaigns and isolated peers](faults.md) for the TCP reset, fixed DNS error, TLS alert and retry profiles. When a transport lacks an exact boundary, leave that capability unavailable.
 
 ## Observe
 

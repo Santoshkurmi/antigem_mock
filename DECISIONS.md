@@ -46,6 +46,8 @@
 
 **M16 · 29 December 2026.** Use one in-flight reservation per key, run and actor for stateful scenarios. Persist opted-in session data with system SQLite via rusqlite and an exclusive private file lock. Old grants never reattach automatically. The independent observer owns effect verification. [Recovery contract](docs/sessions.md#optional-recovery-file).
 
+**M19 · 29 December 2026.** Apply [indexed selection](docs/probability.md) and [virtual provider time](docs/timeline.md) to versioned fault policies. Give each campaign a separate draw domain so faults do not shift normal reply choices. Preserve the [driver's](docs/conversations.md) single-caller clock for fast protocol tests. Restrict raw protocol failures to a separate, one-shot loopback process. Normal clients cannot activate that process. Keep acknowledgment receipts independent of policy clearing to fence duplicate actions. [Fault matrix](docs/faults.md#fault-and-transport-matrix).
+
 ## Decisions still needed
 
 | When | Question | Evidence to gather |

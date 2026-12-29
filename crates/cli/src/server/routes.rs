@@ -71,6 +71,9 @@ pub(super) async fn dispatch(
             return Err(std::io::Error::from(std::io::ErrorKind::ConnectionAborted));
         }
     }
+    if let Some(key) = response.extensions().get::<super::faults::Key>().cloned() {
+        return super::faults::lose_ack(&state, key, response).await;
+    }
     Ok(response)
 }
 
@@ -192,6 +195,7 @@ async fn handle(
     let maximum = if channel == Channel::Owner
         && !path.starts_with("/control/v1/catalog/")
         && path != "/control/v1/scenario"
+        && path != "/control/v1/faults"
     {
         8192
     } else {
@@ -312,14 +316,44 @@ async fn handle(
         }
         .into(),
     );
+    if let Some(p) = provider {
+        match super::faults::select(parts, &bytes, p, &grant, state) {
+            Ok(Some(incident)) => {
+                if let Some(reply) = incident.early() {
+                    return reply;
+                }
+                grant.incident = Some(Arc::new(incident))
+            }
+            Ok(None) => {}
+            Err(r) => return *r,
+        }
+    }
+    let reply = provider_reply(parts, bytes, provider, &grant, state);
+    match grant.incident {
+        Some(incident) => incident.after(state, reply),
+        None => reply,
+    }
+}
+fn provider_reply(
+    parts: &Parts,
+    bytes: Bytes,
+    provider: Option<Provider>,
+    grant: &super::auth::Grant,
+    state: &State,
+) -> Reply {
+    let method = parts.method.as_str();
+    let path = parts.uri.path();
     if provider == Some(Provider::Gemini) && path != "/gemini/v1beta/check" {
         if !state.google_api.permits(path) {
-            return reject(404, "disabled_version");
+            return json_reply(
+                404,
+                discovery::problem(Provider::Gemini, 404, "disabled_version"),
+            );
         }
         if method != "GET"
             || !(path.starts_with("/gemini/v1beta/models") || path.starts_with("/gemini/v1/models"))
         {
-            return super::gemini::handle(parts, &bytes, &grant, state);
+            return super::gemini::handle(parts, &bytes, grant, state);
         }
     }
     if let Some(p) = provider
@@ -330,9 +364,9 @@ async fn handle(
             .pinned
             .clone()
             .unwrap_or_else(|| state.registry.lock().unwrap().current.clone());
-        let mut response = match discovery::lookup(parts, p, &catalog, &grant, state) {
+        let mut response = match discovery::lookup(parts, p, &catalog, grant, state) {
             Ok(value) => json_reply(200, value),
-            Err((status, code)) => reject(status, code),
+            Err((status, code)) => json_reply(status, discovery::problem(p, status, code)),
         };
         response
             .headers_mut()
@@ -346,19 +380,19 @@ async fn handle(
             | "/anthropic-gateway/v1/messages"
     ) && method == "POST"
     {
-        return super::messages::handle(parts, &bytes, &grant, state);
+        return super::messages::handle(parts, &bytes, grant, state);
     }
     if path.starts_with("/openai/v1/responses") || path.starts_with("/openresponses/v1/responses") {
-        return super::responses::handle(parts, &bytes, &grant, state);
+        return super::responses::handle(parts, &bytes, grant, state);
     }
     match (method, path) {
         ("POST", "/openai/v1/explain" | "/openai/v1/simulate") => {
-            super::scenario::evaluate(parts, &bytes, &grant, state)
+            super::scenario::evaluate(parts, &bytes, grant, state)
         }
         ("POST", "/openai/v1/chat/completions" | "/openai/v1/generate") => {
-            super::chat::complete(parts, &bytes, &grant, state)
+            super::chat::complete(parts, &bytes, grant, state)
         }
-        ("POST", "/openai/v1/inspect") => super::inspect::inspect(parts, &bytes, &grant, state),
+        ("POST", "/openai/v1/inspect") => super::inspect::inspect(parts, &bytes, grant, state),
         ("GET", "/openai/v1/check" | "/anthropic/v1/check" | "/gemini/v1beta/check") => {
             json_reply(200, json!({"key_id":grant.id,"provider":provider}))
         }
@@ -369,6 +403,8 @@ async fn handle(
 fn control(parts: &Parts, body: &[u8], state: &State) -> Reply {
     let path = parts.uri.path();
     match (parts.method.as_str(), path) {
+        ("GET", "/control/v1/faults") => json_reply(200, state.faults.lock().unwrap().status()),
+        ("POST", "/control/v1/faults") => state.faults.lock().unwrap().change(body),
         ("GET", "/control/v1/clock") => json_reply(200, state.clock.status()),
         ("POST", "/control/v1/clock") => state.clock.command(body),
         ("GET", "/control/v1/generators") => {
@@ -404,7 +440,7 @@ fn control(parts: &Parts, body: &[u8], state: &State) -> Reply {
         ("GET", "/control/v1/capabilities") => json_reply(
             200,
             json!({"instance":state.id,"offline":true,"studio":cfg!(feature="studio"),"streaming":!state.no_stream,
-            "features":["virtual_clock","test_keys","health","metrics","shutdown","model_discovery","catalog_revisions","request_inspection","scenario_rules","chat_completions","responses","openresponses","messages","generate_content","gemini_interactions"],"query_keys":state.allow_query}),
+            "features":["faults","virtual_clock","test_keys","health","metrics","shutdown","model_discovery","catalog_revisions","request_inspection","scenario_rules","chat_completions","responses","openresponses","messages","generate_content","gemini_interactions"],"query_keys":state.allow_query}),
         ),
         ("GET", "/control/v1/catalog") => {
             json_reply(200, state.registry.lock().unwrap().current.export())
@@ -489,6 +525,7 @@ fn control(parts: &Parts, body: &[u8], state: &State) -> Reply {
                 state.reasoning.lock().unwrap().revoke(id);
                 state.tools.lock().unwrap().revoke(id);
                 state.sessions.lock().unwrap().revoke(id);
+                state.faults.lock().unwrap().revoke(id);
                 json_reply(200, json!({"revoked":id}))
             } else {
                 error(404, "unknown_key")

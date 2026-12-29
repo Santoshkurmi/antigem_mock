@@ -124,6 +124,7 @@ pub fn complete(parts: &Parts, body: &[u8], grant: &Grant, state: &State) -> Rep
     view["normalize_us"] = (start.elapsed().as_micros() as u64).into();
     let id = state.inspector.lock().unwrap().remember(view);
     let mut observation = Trace::new(id, state, start, schedule);
+    observation.incident = grant.incident.clone();
     let mut reply = if let Some(error) = failure {
         observation.mark("rejected");
         error

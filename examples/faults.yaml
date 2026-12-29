@@ -1,0 +1,26 @@
+schema: antigem.faults/v1
+revision: 1
+seed: 137
+rules:
+  - id: first-pair
+    priority: 80
+    provider: openai
+    route: chat
+    account: default
+    kind: throttle
+    limit: 2
+    retry_after_ms: 75
+  - id: zone
+    priority: 50
+    account: recovering
+    start_ms: 0
+    duration_ms: 30000
+    chance_ppm: 300000
+    cooldown_ms: 500
+    kind: overload
+    retry_after_ms: 1000
+  - id: lost
+    priority: 90
+    operation: commit-once
+    route: chat
+    kind: post_success

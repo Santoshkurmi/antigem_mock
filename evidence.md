@@ -287,6 +287,20 @@ The [L05–L07 checks](checks/conversations.py) ran via `bash checks/conversatio
 
 **Recovery** — Drain with Ctrl+C. Inspect the last durable turn using `transcript`, preserve the journal and use a retained checkpoint in a new fork. Resolve unknown delivery explicitly. Reuse a pending synthetic tool receipt only after matching its fingerprint.
 
+<a id="run-m19"></a>
+
+## RUN-M19 · 2026-12-29 · Inject scoped failures, retry windows and lost acknowledgments
+
+**Accepted** — Added an [owner-controlled fault catalog](docs/faults.md), [example campaign](examples/faults.yaml), scoped deterministic triggers, stream errors and stalled tools, a fenced acknowledgment register and separate one-shot harness peers. See the [transport decision](DECISIONS.md).
+
+Linux x86_64. `bash checks/offline.sh` passed 46 minimal and 47 full Rust cases, D04 and cumulative local checks. `python3 -B checks/faults.py target/release/antigem-mock` in isolated loopback initially passed 155 connections and passed 559 after adding the scoped trigger, startup refusal, rotation and redaction cases. An early check found the wrong Gemini 503 status and the shared mapping was corrected. The [negative controls](checks/faults.py) covered missing capabilities, stale policies, ineligible campaigns, raw TCP reset, incomplete length, invalid UTF-8, a fixed DNS name error, TLS alert, delayed headers versus body, canceled partial tool calls and four native stream errors after HTTP success. An operation raced during reservation, lost its acknowledgment and rejected the duplicate and different input without advancing a second time. A second account remained independent. Clearing the campaign restored the underlying response.
+
+`bash checks/sdk.sh MODULE_DIRECTORY` exercised 119 scoped connections, including the pinned OpenAI Python client's two throttles and successful retry, retry delay, exhausted budget, no retry after refusal and explicit no-retry hint, plus the Anthropic overload ID. `bash checks/studio.sh` passed on Chromium 156.0.8078.4. `bash checks/large.sh` passed L01–L04 with 103 scoped connections, including slow readers, cancellation and both 1 GiB delivery paths. `bash checks/conversations.sh` passed L05–L07, 10,000 turns in 9.666 seconds untraced and identical M18A digest on both passes. The audit counted 11,198 connections. No outside network attempts or actual spend.
+
+**Limits** — The acknowledgment register is process-local and covers plain Chat. The harness simulates one fixed local peer at a time. DNS uses a direct test question and TLS uses a fixed alert. No host-wide network disruption, client-side packet timing guarantee or real effects.
+
+**Recovery** — Clear the owner policy against its current revision. Retain and inspect outstanding operation receipts. Reapply a previously reviewed policy with a fresh version or end the isolated instance.
+
 <a id="plan-001"></a>
 
 ## PLAN-001 · 2026-12-29 · Planning baseline

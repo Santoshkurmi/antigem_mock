@@ -82,7 +82,7 @@ pub struct Identity<'a> {
     pub hints: &'a Hints,
 }
 
-fn random(key: &[u8], name: &str, index: u64, bound: u64) -> u64 {
+pub(crate) fn random(key: &[u8], name: &str, index: u64, bound: u64) -> u64 {
     let threshold = bound.wrapping_neg() % bound;
     let mut round = 0u32;
     loop {

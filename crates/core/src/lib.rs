@@ -4,6 +4,7 @@ mod contract;
 pub mod conversation;
 mod decode;
 pub mod dialects;
+pub mod faults;
 pub mod generation;
 pub mod input;
 pub mod matching;

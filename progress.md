@@ -4,14 +4,14 @@
 
 ## Resume here
 
-**29 December 2026 · M18A accepted.** Next is [M19](phases/03-behavior.md#m19). Implement a versioned fault catalog and scoped triggers with controlled local transport peers and observable retry budgets. See [the latest evidence](evidence.md#run-m18a).
+**29 December 2026 · M19 accepted.** Next is [M20](phases/03-behavior.md#m20). Implement scoped local OAuth fixtures, quotas, cache partitions and a durable virtual usage ledger. See [the latest evidence](evidence.md#run-m19).
 
 | Measure | Completed | Total |
 | --- | ---: | ---: |
-| Accepted phases | 21 | 53 |
-| Numbered work items | 63 | 159 |
-| Phase test gates | 21 | 53 |
-| Exit reviews | 21 | 53 |
+| Accepted phases | 22 | 53 |
+| Numbered work items | 66 | 159 |
+| Phase test gates | 22 | 53 |
+| Exit reviews | 22 | 53 |
 | SDK-verified discovery profiles | 3 | 3 in first preview |
 
 ## Phase ledger
@@ -22,7 +22,7 @@ Each milestone links to the authoritative checkboxes. Counts refer to accepted p
 | --- | --- | --- | --- |
 | [1 · Foundation](phases/01-foundation.md) | M00, M01, M02, M03, M04, M05, M06 | 7/7 | Accepted |
 | [2 · Provider fidelity](phases/02-providers.md) | M07, M08, M09, M10, M11, M12, M13 | 7/7 | Accepted |
-| [3 · Programmable behavior](phases/03-behavior.md) | M14, M15, M15A, M16, M17, M18, M18A, M19, M20 | 7/9 | Active |
+| [3 · Programmable behavior](phases/03-behavior.md) | M14, M15, M15A, M16, M17, M18, M18A, M19, M20 | 8/9 | Active |
 | [4 · Interactive studio](phases/04-studio.md) | M21, M22, M23, M24, M25, M26, M27 | 0/7 | Planned |
 | [5 · Agents and environments](phases/05-agents.md) | M28, M29, M30, M31, M32, M33, M34, M35 | 0/8 | Planned |
 | [6 · Extended ecosystem](phases/06-ecosystem.md) | M36, M37, M38, M39, M40, M41, M42, M43 | 0/8 | Planned |
@@ -31,6 +31,14 @@ Each milestone links to the authoritative checkboxes. Counts refer to accepted p
 The three lettered phases each have the same weight as a numbered phase. Count one phase only after its numbered work, required checks, exit review, evidence update and local commit succeed. Keep commit pending visible if a local commit fails. Use Git history to recover the final hash. Keep the test and exit columns separate from work counts.
 
 ## Handoff history
+
+### 2026-12-29 · M19 · Inject scoped failures, retry windows and lost acknowledgments
+
+- **Completed** — M19.1–M19.3, M19.T and M19.E. Added an [owner-controlled fault catalog](docs/faults.md), [example campaign](examples/faults.yaml), scoped deterministic triggers, stream errors and stalled tools, a fenced acknowledgment register and separate one-shot harness peers. See the [transport decision](DECISIONS.md). 22/53 accepted, 66/159 work items.
+- **Checks and limits** — [RUN-M19](evidence.md#run-m19). The acknowledgment register is process-local and covers plain Chat. The harness simulates one fixed local peer at a time. DNS uses a direct test question and TLS uses a fixed alert. No host-wide network disruption, client-side packet timing guarantee or real effects.
+- **Recovery** — Clear the owner policy against its current revision. Retain and inspect outstanding operation receipts. Reapply a previously reviewed policy with a fresh version or end the isolated instance.
+- **Commit subject** — `M19: Inject scoped failures, retry windows and lost acknowledgments`. Verify the pushed commit from Git history.
+- **Next** — M20. Implement scoped local OAuth fixtures, quotas, cache partitions and a durable virtual usage ledger.
 
 ### 2026-12-29 · M18A · Drive long chats with isolated history, probes and durable checkpoints
 

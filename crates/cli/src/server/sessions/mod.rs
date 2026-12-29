@@ -188,6 +188,9 @@ impl Ledger {
             }
         }
     }
+    pub(super) fn state_for(&self, key: u64, run: &str, actor: &str) -> Option<String> {
+        self.find(key, run, actor).map(|s| s.run.state.clone())
+    }
     fn find(&self, key: u64, run: &str, actor: &str) -> Option<&Slot> {
         self.runs.values().find(|s| {
             !s.run.checkpoint

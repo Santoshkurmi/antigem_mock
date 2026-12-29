@@ -44,6 +44,8 @@ Read the printed local addresses and follow the [server guide](docs/server.md) t
 
 [Pause the server clock or replay a race](docs/timeline.md) with named barriers, deadline ties, exact committed bytes and checkpoint forks.
 
+[Inject faults and measure recovery](docs/faults.md) with native rate limits, delayed bodies, broken tool arguments, cooldowns and lost acknowledgments.
+
 ### Inspect a request
 
 Send a synthetic Chat Completions body to [the local inspector](docs/inspection.md). It explains field defaults and validation errors and lets an owner compare redacted request metadata. No tool is executed.
