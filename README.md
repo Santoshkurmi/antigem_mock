@@ -89,7 +89,14 @@ A second use case needs no tools at all. Configure two account keys with differe
 - **One enormous reply.** The [1 GiB recipe](examples/one-gib.yaml) uses numbered fixed-width lines. A counting reader can locate missing, repeated or truncated sections.
 - **A very long chat.** The [10,000-turn recipe](examples/long-run.yaml) alternates short messages with nested, varied reports. Change the history policy to exercise truncation, summaries and continuation.
 
-Both long-run files are design examples. [The workload plan](docs/long-runs.md) defines how to test cancellation, restart, resource use and context retention.
+[Run the loop examples](docs/generators.md). The Rust CLI and local server generate large replies today. The multi-turn driver is a later phase.
+
+```sh
+target/release/antigem-mock generate examples/loops.yaml outline
+target/release/antigem-mock generate examples/one-gib.yaml ledger --measure
+```
+
+The second command counts and hashes the output without printing the payload. [The workload plan](docs/long-runs.md) defines how to test cancellation, restart, resource use and context retention.
 
 ## Find the right document
 

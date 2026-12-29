@@ -19,3 +19,4 @@ serde_json.workspace = true
 yaml-rust2 = { version = "0.13.2", default-features = false, optional = true }
 regex-lite = "0.1.9"
 unicode-normalization = "0.1.26"
+sha2 = "0.10.9"

@@ -217,11 +217,15 @@ async fn handle(
             .filter(|s| super::catalog::valid_name(s))
             .map(str::to_owned)
     };
+    grant.cancel = parts.extensions.get::<Arc<tokio::sync::Notify>>().cloned();
     grant.hints.language = hint("x-mock-language");
     grant.hints.client = hint("x-mock-client");
     grant.hints.route = Some(
         match path {
-            "/openai/v1/explain" | "/openai/v1/simulate" | "/openai/v1/chat/completions" => "chat",
+            "/openai/v1/generate"
+            | "/openai/v1/explain"
+            | "/openai/v1/simulate"
+            | "/openai/v1/chat/completions" => "chat",
             "/openai/v1/responses" | "/openresponses/v1/responses" => "responses",
             "/anthropic/v1/messages"
             | "/anthropic-gateway/v1/messages"
@@ -275,7 +279,7 @@ async fn handle(
         ("POST", "/openai/v1/explain" | "/openai/v1/simulate") => {
             super::scenario::evaluate(parts, &bytes, &grant, state)
         }
-        ("POST", "/openai/v1/chat/completions") => {
+        ("POST", "/openai/v1/chat/completions" | "/openai/v1/generate") => {
             super::chat::complete(parts, &bytes, &grant, state)
         }
         ("POST", "/openai/v1/inspect") => super::inspect::inspect(parts, &bytes, &grant, state),
@@ -289,6 +293,21 @@ async fn handle(
 fn control(parts: &Parts, body: &[u8], state: &State) -> Reply {
     let path = parts.uri.path();
     match (parts.method.as_str(), path) {
+        ("GET", "/control/v1/generators") => {
+            json_reply(200, state.generators.lock().unwrap().list())
+        }
+        ("POST", "/control/v1/generators") => {
+            #[derive(serde::Deserialize)]
+            #[serde(deny_unknown_fields)]
+            struct Operation {
+                id: u64,
+                command: String,
+            }
+            let Ok(op) = parse::<Operation>(body, Format::Json) else {
+                return error(400, "invalid_generator_command");
+            };
+            state.generators.lock().unwrap().command(op.id, &op.command)
+        }
         ("GET", "/control/v1/scenario") => json_reply(200, state.scenario.lock().unwrap().status()),
         ("POST", "/control/v1/scenario") => super::scenario::replace(body, state),
         ("POST", "/control/v1/inspect/synthetic") => super::inspect::synthetic(body, state),

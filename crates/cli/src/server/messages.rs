@@ -239,6 +239,16 @@ fn serve(req: &Request, head: &Parts, gateway: bool, count: bool) -> Result<Repl
         Ok(a) => a,
         Err(reply) => return Ok(*reply),
     };
+    if let Some(program) = result.generator.take() {
+        return Ok(super::large::serve(
+            req.state,
+            req.grant,
+            program,
+            &turn,
+            result.observation,
+            super::large::Format::Messages,
+        ));
+    }
     let thinking = &turn.native["thinking"];
     if !thinking.is_null()
         && !matches!(

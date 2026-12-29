@@ -63,6 +63,18 @@ try {
   await page.emulateMedia({colorScheme:"dark",reducedMotion:"reduce"})
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth))
   await screenshot("mobile")
+  const sample={schema:"antigem.rules/v1",id:"large",revision:2,on_miss:"fail",
+    generators:{tiny:{kind:"utf8_text",repeat:{index:"n",times:24,body:[{text:"x"}]}}},
+    rules:[{id:"chunk",priority:1,when:{field:"model",eq:"demo-a"},actions:[{generate:"tiny"},{finish:"stop"}]}]}
+  const {owner}=JSON.parse(await readFile(credentials,"utf8"))
+  assert.equal((await fetch(control+"/control/v1/scenario",{method:"POST",
+    headers:{Authorization:"Bearer "+owner,"content-type":"application/json"},
+    body:JSON.stringify({expected:1,scenario:sample})})).status,200)
+  assert.equal(await send("probe",true),200)
+  await button("All").click()
+  await page.getByText("Final SHA-256",{exact:true}).waitFor()
+  assert.equal(await page.getByText("24",{exact:true}).count(),1)
+  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth))
   await button("Lock").click()
   await button("Connect").waitFor()
   assert.equal(await items.count(),0)

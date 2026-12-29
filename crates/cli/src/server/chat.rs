@@ -25,6 +25,7 @@ fn problem(status: u16, code: &str) -> Reply {
 }
 
 pub fn complete(parts: &Parts, body: &[u8], grant: &Grant, state: &State) -> Reply {
+    let parts_path = parts.uri.path();
     let start = Instant::now();
     let catalog = grant
         .pinned
@@ -32,6 +33,9 @@ pub fn complete(parts: &Parts, body: &[u8], grant: &Grant, state: &State) -> Rep
         .unwrap_or_else(|| state.registry.lock().unwrap().current.clone());
     let mut view = json!({"method":"POST","route":"openai.chat","revision":catalog.revision,"key_id":grant.id,
         "policy":"strict","request_bytes":body.len(),"delivery":"pending"});
+    if parts.uri.path() == "/openai/v1/generate" {
+        view["route"] = "/v1/generate".into()
+    }
     let mut selected = None;
     let mut exchange = None;
     let mut schedule = Schedule::default();
@@ -82,7 +86,7 @@ pub fn complete(parts: &Parts, body: &[u8], grant: &Grant, state: &State) -> Rep
                         failure = Some(problem(409, code))
                     }
                     view["decision"] = json!(decision);
-                    exchange = Some((turn, decision.wire, schema));
+                    exchange = Some((turn, decision.wire, schema, decision.generator));
                 } else {
                     failure = Some(problem(409, "scenario_missing"))
                 }
@@ -129,7 +133,26 @@ pub fn complete(parts: &Parts, body: &[u8], grant: &Grant, state: &State) -> Rep
         mut usage,
     }) = selected
     {
-        let (turn, wire, schema) = exchange.expect("matching turn");
+        let (turn, wire, schema, generator) = exchange.expect("matching turn");
+        let ndjson = parts_path == "/openai/v1/generate";
+        if let Some(program) = generator {
+            return super::large::serve(
+                state,
+                grant,
+                program,
+                &turn,
+                observation,
+                if ndjson {
+                    super::large::Format::Ndjson
+                } else {
+                    super::large::Format::Chat
+                },
+            );
+        }
+        if ndjson {
+            observation.reject(400);
+            return problem(400, "generator_required");
+        }
         let req = super::native::Request {
             state,
             body,

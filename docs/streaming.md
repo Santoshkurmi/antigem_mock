@@ -25,7 +25,7 @@ Use `wire.schedule` on a rule. All durations are nonnegative integer millisecond
 | split_utf8 | true | Split the first multibyte character inside a record after its leading byte. A correct incremental decoder must reconstruct it. |
 | before_headers_close | false | Terminate the connection without a response. Mutually exclusive with an event fault. |
 
-The scheduler caps normal planned duration at 55 seconds including headers. The host connection ceiling is 60 seconds. A client stall or deadline may terminate sooner. Basic native fixtures retain at most 2,048 rendered records and 8 MiB of encoded record data per response, with at most 8,192 schedule entries. Pending body slices share their source buffers. There is no background writer queue. The current cap is for ordinary authored responses. The large generator has a separate [M15A contract](long-runs.md).
+The scheduler caps normal planned duration at 55 seconds including headers. The default connection ceiling is 60 seconds. A client stall or deadline may terminate sooner. Basic native fixtures retain at most 2,048 rendered records and 8 MiB of encoded record data per response, with at most 8,192 schedule entries. Pending body slices share their source buffers. There is no background writer queue. The current cap is for ordinary authored responses. The large generator has a separate [M15A contract](long-runs.md).
 
 ## Pick a boundary
 
@@ -53,4 +53,4 @@ Only dedicated fixtures opt into corruption. The server never emits arbitrary HT
 
 ## Observe
 
-GET `/control/v1/metrics` before and after one request on a quiet instance. Subtract `stream_body_bytes_offered` for body bytes given to Hyper. Subtract `data_http_bytes_written` for all data-listener HTTP bytes accepted by the socket, including headers, chunk framing and other connections. Do not equate either with successful application processing. The Linux test requests a 32 KiB socket send buffer and measures backpressure with a stalled 600,000-byte response alongside four active readers. Measure host-specific results directly. Canceling a client drops the timer, cursor, pending data and any unsent commit hook.
+GET `/control/v1/metrics` before and after one request on a quiet instance. Subtract `stream_body_bytes_offered` for body bytes given to Hyper. Subtract `data_http_bytes_written` for all data-listener HTTP bytes accepted by the socket, including headers, chunk framing and other connections. Do not equate either with successful application processing. Since M15A the Linux test requests a 128 KiB socket send buffer and measures backpressure with a stalled 600,000-byte response alongside four active readers. Measure host-specific results directly. Canceling a client drops the timer, cursor, pending data and any unsent commit hook.

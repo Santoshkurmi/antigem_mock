@@ -107,6 +107,7 @@ impl Request<'_> {
         let inspector = self.state.inspector.clone();
         let id = inspector.lock().unwrap().remember(log);
         let mut answer = Answer {
+            generator: decision.generator,
             calls: vec![],
             wire: decision.wire.clone(),
             parts,
@@ -146,6 +147,7 @@ impl Request<'_> {
     }
 }
 pub struct Answer {
+    pub generator: Option<Arc<mock_core::generation::Program>>,
     pub calls: Vec<super::tools::Call>,
     pub wire: mock_core::dialects::Wire,
     pub parts: Vec<String>,
@@ -178,6 +180,9 @@ impl Trace {
             sent: 0,
             finished: false,
         }
+    }
+    pub(super) fn progress(&self, data: Value) {
+        self.inspector.lock().unwrap().progress(self.id, data);
     }
     pub(super) fn reject(&mut self, status: u16) {
         self.inspector.lock().unwrap().status(self.id, status);

@@ -4,6 +4,7 @@ mod chat;
 mod discovery;
 mod gemini;
 mod inspect;
+mod large;
 mod messages;
 mod native;
 mod output;
@@ -33,7 +34,7 @@ use std::{
 };
 use tokio::{net::TcpListener, sync::Notify, task::JoinSet, time::timeout};
 
-pub const HELP: &str = "antigem-mock serve [--port N] [--control-port N] [--credentials NEW_FILE] [--allow-query-key] [--catalog SNAPSHOT.json] [--scenario RULES] [--no-stream] [--response-ttl SECONDS] [--gemini-api v1|v1beta|both]";
+pub const HELP: &str = "antigem-mock serve [--port N] [--control-port N] [--credentials NEW_FILE] [--allow-query-key] [--catalog SNAPSHOT.json] [--scenario RULES] [--no-stream] [--response-ttl SECONDS] [--connection-timeout SECONDS] [--gemini-api v1|v1beta|both]";
 
 #[derive(Default)]
 struct Config {
@@ -43,6 +44,7 @@ struct Config {
     catalog: Option<PathBuf>,
     scenario: Option<String>,
     response_ttl: Option<u32>,
+    connection_timeout: Option<u64>,
     gemini_api: Option<gemini::Api>,
     allow_query: bool,
     no_stream: bool,
@@ -72,6 +74,13 @@ impl Config {
                         Some("both") => gemini::Api::Both,
                         _ => return Err(bad),
                     })
+                }
+                "--connection-timeout" => {
+                    let n = iter.next().ok_or(bad)?.parse().map_err(|_| bad)?;
+                    if !(1..=3600).contains(&n) {
+                        return Err(bad);
+                    }
+                    config.connection_timeout = Some(n)
                 }
                 "--response-ttl" => {
                     let n = iter.next().ok_or(bad)?.parse().map_err(|_| bad)?;
@@ -104,6 +113,7 @@ struct State {
     reasoning: Arc<Mutex<reasoning::Handles>>,
     tools: Arc<Mutex<tools::Book>>,
     inspector: Arc<Mutex<inspect::Inspector>>,
+    generators: Mutex<large::Active>,
     scenario: Mutex<scenario::Active>,
     responses: Arc<Mutex<responses::Archive>>,
     google: Arc<Mutex<gemini::Memory>>,
@@ -114,6 +124,7 @@ struct State {
     no_stream: bool,
     stopping: AtomicBool,
     stop: Notify,
+    connection_timeout: u64,
 }
 impl State {
     fn shutdown(&self) {
@@ -192,6 +203,7 @@ async fn serve(config: Config) -> Result<()> {
         reasoning: Arc::default(),
         tools: Arc::default(),
         inspector: Arc::default(),
+        generators: Mutex::default(),
         scenario: Mutex::new(scenario),
         google: Arc::new(Mutex::new(gemini::Memory::new(
             config.response_ttl.unwrap_or(900),
@@ -206,6 +218,7 @@ async fn serve(config: Config) -> Result<()> {
         no_stream: config.no_stream,
         stopping: AtomicBool::new(false),
         stop: Notify::new(),
+        connection_timeout: config.connection_timeout.unwrap_or(60),
     });
     let _file = private::Handoff::create(&path, secrets.to_string().as_bytes())?;
     let ready = json!({"ready":true,"instance":id,"credentials":path,
@@ -275,7 +288,11 @@ async fn connection(
     channel: Channel,
     host: String,
 ) {
-    let service = service_fn(|req| routes::dispatch(req, state.clone(), channel, host.clone()));
+    let cancel = Arc::new(Notify::new());
+    let service = service_fn(|mut req: hyper::Request<hyper::body::Incoming>| {
+        req.extensions_mut().insert(cancel.clone());
+        routes::dispatch(req, state.clone(), channel, host.clone())
+    });
     let mut builder = http1::Builder::new();
     builder
         .timer(TokioTimer::new())
@@ -287,11 +304,19 @@ async fn connection(
     // adjust this request, so verify pressure with an independent slow peer.
     if channel == Channel::Data
         && socket2::SockRef::from(&socket)
-            .set_send_buffer_size(32768)
+            .set_send_buffer_size(131072)
             .is_err()
     {
         return;
     }
+    if socket.set_nodelay(true).is_err() {
+        return;
+    }
+    let wall = if channel == Channel::Data {
+        state.connection_timeout
+    } else {
+        60
+    };
     let measured = transport::Meter {
         socket,
         accepted: if channel == Channel::Data {
@@ -301,7 +326,10 @@ async fn connection(
         },
     };
     let conn = builder.serve_connection(TokioIo::new(measured), service);
-    if timeout(Duration::from_secs(60), conn).await.is_err() {
-        state.metrics.timed_out.fetch_add(1, Ordering::Relaxed);
+    tokio::select! {
+        _=cancel.notified()=>{},
+        result=timeout(Duration::from_secs(wall),conn)=>{
+            if result.is_err(){state.metrics.timed_out.fetch_add(1,Ordering::Relaxed);}
+        }
     }
 }

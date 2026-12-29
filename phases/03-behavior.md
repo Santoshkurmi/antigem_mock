@@ -34,11 +34,11 @@ After [M14](../phases/03-behavior.md#m14). Let a rule build new responses from b
 
 After [M15](../phases/03-behavior.md#m15). Generate gigabytes on demand from a small recipe. Follow the [long-output contract](../docs/long-runs.md).
 
-- [ ] **M15A.1** Compile repeat, range, for-each, while, until, break, continue and nested loops to resumable iterators. Give each block an index, local scope and limits. Reject unbounded recursion and zero-progress cycles. Preview expanded counts with checked arithmetic.
-- [ ] **M15A.2** Use deterministic fixtures for variation until M17 adds weighted choices. Build incremental text, Markdown, source, table, CSV, JSON and JSON-line writers with counters, rotating samples, grammar choices, Unicode, code fences and named markers. Support exact payload bytes, item counts, approximate tokens and exact tokens with a pinned tokenizer where feasible. Preserve valid structure or reject impossible targets.
-- [ ] **M15A.3** Generate through bounded pull-based buffers into JSON, SSE, NDJSON and artifact sinks. Apply backpressure and cancel at every loop boundary. Separate model output limits from transport overhead. Expose progress, digest and a regeneration cursor without retaining the whole output.
-- [ ] **M15A.T** Run L01–L04 with nested loops, strict cap precedence, a large valid JSON document, split UTF-8, zero iterations, impossible sizes, early cancellation and slow consumption. Compare output and digest across chunk sizes and verify a memory plateau.
-- [ ] **M15A.E** Publish the units, peak working set and maximum verified payload by route. Kill the producer on cancellation or budget exhaustion and remove incomplete artifacts unless explicitly retained.
+- [x] **M15A.1** Compile repeat, range, for-each, while, until, break, continue and nested loops to resumable iterators. Give each block an index, local scope and limits. Reject unbounded recursion and zero-progress cycles. Preview expanded counts with checked arithmetic.
+- [x] **M15A.2** Use deterministic fixtures for variation until M17 adds weighted choices. Build incremental text, Markdown, source, table, CSV, JSON and JSON-line writers with counters, rotating samples, grammar choices, Unicode, code fences and named markers. Support exact payload bytes, item counts, approximate tokens and exact tokens with a pinned tokenizer where feasible. Preserve valid structure or reject impossible targets.
+- [x] **M15A.3** Generate through bounded pull-based buffers into JSON, SSE, NDJSON and artifact sinks. Apply backpressure and cancel at every loop boundary. Separate model output limits from transport overhead. Expose progress, digest and a regeneration cursor without retaining the whole output.
+- [x] **M15A.T** Run L01–L04 with nested loops, strict cap precedence, a large valid JSON document, split UTF-8, zero iterations, impossible sizes, early cancellation and slow consumption. Compare output and digest across chunk sizes and verify a memory plateau.
+- [x] **M15A.E** Publish the units, peak working set and maximum verified payload by route. Kill the producer on cancellation or budget exhaustion and remove incomplete artifacts unless explicitly retained.
 
 <a id="m16"></a>
 

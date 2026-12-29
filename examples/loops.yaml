@@ -1,0 +1,75 @@
+schema: antigem.rules/v1
+id: trip-notes
+revision: 1
+seed: 12
+on_miss: fail
+limits:
+  payload_bytes_per_reply: 1048576
+  loop_steps_per_reply: 20000
+  nesting: 4
+generators:
+  cities:
+    kind: csv
+    for_each:
+      index: station
+      zip:
+        name: [Kathmandu, Pokhara]
+        elevation: [1400, 822]
+      body:
+        - row: ["${station.index}", "${station.name}", "${station.elevation}"]
+  table:
+    kind: json
+    range:
+      index: n
+      start: 1
+      end: 21
+      step: 1
+      body:
+        - continue: {index: n, multiple_of: 3}
+        - record: {id: {$index: n}, label: "नीलो ${n} 🌲"}
+  outline:
+    kind: markdown
+    emit: {target_chunk_bytes: 80, tick_ms: 75}
+    repeat:
+      times: 3
+      index: chapter
+      body:
+        - marker: {name: chapter, text: "## Chapter ${chapter}\n"}
+        - while:
+            index: row
+            start: 1
+            step: 1
+            limit: 10
+            condition: {index: row, lt: 7}
+            body:
+              - text: "- ${chapter}.${row} "
+              - rotate: ["Hill\n", "Forest\n", "Stream\n"]
+        - text: "\n"
+  source:
+    kind: source
+    fence: rust
+    until:
+      index: i
+      start: 0
+      step: 1
+      limit: 4
+      condition: {index: i, gte: 3}
+      body:
+        - text: "let n${i} = ${i};\n"
+rules:
+  - id: cities
+    priority: 5
+    when: {field: last_user.text, eq: Cities}
+    actions: [{generate: cities}, {finish: stop}]
+  - id: table
+    priority: 5
+    when: {field: last_user.text, eq: Table}
+    actions: [{generate: table}, {finish: stop}]
+  - id: outline
+    priority: 5
+    when: {field: last_user.text, eq: Hello}
+    actions: [{generate: outline}, {finish: stop}]
+  - id: source
+    priority: 5
+    when: {field: last_user.text, eq: Source}
+    actions: [{generate: source}, {finish: stop}]

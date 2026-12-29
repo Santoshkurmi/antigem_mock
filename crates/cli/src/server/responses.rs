@@ -299,6 +299,9 @@ fn create(req: &Request, open: bool) -> Result<Reply> {
         Ok(a) => a,
         Err(reply) => return Ok(*reply),
     };
+    if result.generator.is_some() {
+        return Err(UNSUPPORTED);
+    }
     use mock_core::dialects::Visibility;
     let cfg = &turn.native["reasoning"];
     let spec = super::reasoning::configure(req, &turn, &mut result, cfg, &Value::Null)?;

@@ -2,6 +2,7 @@
 mod contract;
 mod decode;
 pub mod dialects;
+pub mod generation;
 pub mod input;
 pub mod matching;
 pub mod rules;

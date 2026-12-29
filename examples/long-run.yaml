@@ -1,4 +1,4 @@
-schema: draft-1
+schema: antigem.rules/v1
 id: field-notes
 revision: 1
 seed: 137
@@ -15,6 +15,7 @@ limits:
 generators:
   notes:
     kind: utf8_text
+    exact_items: 180000
     repeat:
       times: 10000
       index: chapter

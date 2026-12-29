@@ -16,6 +16,18 @@ enum OnMiss {
 #[serde(deny_unknown_fields)]
 struct File {
     #[serde(default)]
+    generators: BTreeMap<String, Value>,
+    #[serde(default)]
+    limits: crate::generation::Limits,
+    #[serde(default)]
+    seed: u64,
+    #[serde(default, rename = "expect")]
+    _expect: Option<Value>,
+    #[serde(default, rename = "driver")]
+    _driver: Option<Value>,
+    #[serde(default, rename = "scope")]
+    _scope: Option<String>,
+    #[serde(default)]
     templates: crate::template::Library,
     schema: String,
     id: String,
@@ -51,6 +63,7 @@ enum Exhaustion {
 #[derive(Deserialize)]
 #[serde(rename_all = "snake_case")]
 enum Step {
+    Generate(String),
     Template(Value),
     Text(String),
     Json(Value),
@@ -95,10 +108,18 @@ pub enum ResponsePlan {
 }
 
 struct Variant {
+    generator: Option<String>,
     literal: ResponsePlan,
     expression: Option<Value>,
 }
 fn variant(mut steps: Vec<Step>, library: &crate::template::Library) -> Result<Variant> {
+    let generator = if let [Step::Generate(name), Step::Finish(Finish::Stop)] = steps.as_slice() {
+        let id = name.clone();
+        steps[0] = Step::Text(String::new());
+        Some(id)
+    } else {
+        None
+    };
     let expression = if matches!(steps.first(), Some(Step::Template(_))) {
         let Step::Template(expr) = std::mem::replace(&mut steps[0], Step::Text(String::new()))
         else {
@@ -116,6 +137,7 @@ fn variant(mut steps: Vec<Step>, library: &crate::template::Library) -> Result<V
         None
     };
     Ok(Variant {
+        generator,
         literal: plan(steps)?,
         expression,
     })
@@ -179,6 +201,7 @@ struct Entry {
 }
 
 pub struct Scenario {
+    pub generators: BTreeMap<String, std::sync::Arc<crate::generation::Program>>,
     templates: crate::template::Library,
     pub id: String,
     pub revision: u64,
@@ -201,6 +224,10 @@ pub struct Reason {
 
 #[derive(Debug, Serialize)]
 pub struct Decision {
+    #[serde(skip)]
+    pub generator: Option<std::sync::Arc<crate::generation::Program>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub expansion: Option<Value>,
     pub revision: u64,
     pub winner: Option<String>,
     pub reason: Option<&'static str>,
@@ -230,6 +257,20 @@ impl Scenario {
             return Err(Diagnostic("invalid_scenario"));
         }
         file.templates.validate()?;
+        let mut generators = BTreeMap::new();
+        for (id, definition) in file.generators {
+            if !label(&id) || generators.len() >= 64 {
+                return Err(Diagnostic("generator_limit"));
+            }
+            generators.insert(
+                id,
+                std::sync::Arc::new(crate::generation::Program::compile(
+                    definition,
+                    file.limits.clone(),
+                    file.seed,
+                )?),
+            );
+        }
         let mut ids = BTreeSet::new();
         let mut fallback = false;
         let mut entries = vec![];
@@ -273,6 +314,15 @@ impl Scenario {
                 ),
                 _ => return Err(Diagnostic("invalid_sequence")),
             };
+            for v in &variants {
+                if let Some(id) = &v.generator
+                    && (!generators.contains_key(id)
+                        || !r.wire.calls.is_empty()
+                        || r.wire.reasoning.is_some())
+                {
+                    return Err(Diagnostic("invalid_generator_reference"));
+                }
+            }
             terms += guard.as_ref().map_or(0, Guard::terms);
             if terms > 1024 {
                 return Err(Diagnostic("guard_limit"));
@@ -293,6 +343,7 @@ impl Scenario {
         }
         Ok(Self {
             templates: file.templates,
+            generators,
             id: file.id,
             revision: file.revision,
             entries,
@@ -322,6 +373,8 @@ impl Scenario {
         let mut context = Context::new(provider, turn, hints);
         let mut captures = BTreeMap::new();
         let mut choice = Decision {
+            generator: None,
+            expansion: None,
             revision: self.revision,
             winner: None,
             reason: None,
@@ -397,6 +450,11 @@ impl Scenario {
         choice.candidates[i].result = "selected";
         choice.slot = entry.sequence.then_some(slot);
         choice.wire = entry.wire.clone();
+        if let Some(name) = &reply.generator {
+            let program = self.generators[name].clone();
+            choice.expansion = Some(program.preview());
+            choice.generator = Some(program)
+        }
         let mut value = reply.literal.clone();
         if let (Some(expr), ResponsePlan::Message { parts, .. }) = (&reply.expression, &mut value) {
             match self.templates.render(expr, &choice.bindings, slot) {

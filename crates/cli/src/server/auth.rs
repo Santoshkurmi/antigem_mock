@@ -45,6 +45,7 @@ impl Provider {
 
 #[derive(Clone)]
 pub struct Grant {
+    pub cancel: Option<Arc<tokio::sync::Notify>>,
     pub hints: mock_core::matching::Hints,
     pub id: u64,
     pub provider: Option<Provider>,
@@ -111,6 +112,7 @@ impl Keys {
         self.active.insert(
             token.clone(),
             Grant {
+                cancel: None,
                 id,
                 provider: opts.provider,
                 hints: mock_core::matching::Hints {

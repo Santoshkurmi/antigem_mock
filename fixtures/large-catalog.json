@@ -1,0 +1,26 @@
+{
+  "schema": "antigem.catalog/v1",
+  "models": [
+    {
+      "provider": "openai",
+      "id": "long-text",
+      "context": 600000000,
+      "output": 536870912,
+      "stream": true
+    },
+    {
+      "provider": "anthropic",
+      "id": "long-text",
+      "context": 600000000,
+      "output": 536870912,
+      "stream": true
+    },
+    {
+      "provider": "gemini",
+      "id": "long-text",
+      "context": 600000000,
+      "output": 536870912,
+      "stream": true
+    }
+  ]
+}

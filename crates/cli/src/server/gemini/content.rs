@@ -241,6 +241,19 @@ pub(super) fn serve(req: &Request, model: &str, op: &str, sse: bool, beta: bool)
         Ok(a) => a,
         Err(reply) => return Ok(*reply),
     };
+    if let Some(program) = answer.generator.take() {
+        if n != 1 {
+            return Err(UNSUPPORTED);
+        }
+        return Ok(crate::server::large::serve(
+            req.state,
+            req.grant,
+            program,
+            &turn,
+            answer.observation,
+            crate::server::large::Format::Gemini(sse),
+        ));
+    }
     let cfg = &turn.native["generationConfig"]["thinkingConfig"];
     let spec =
         crate::server::reasoning::configure(req, &turn, &mut answer, cfg, &cfg["thinkingBudget"])?;

@@ -1,3 +1,4 @@
+mod generate;
 #[cfg(feature = "server")]
 mod server;
 
@@ -55,11 +56,15 @@ fn run() -> Result<ExitCode> {
     if args.first().is_some_and(|s| s == "serve") {
         return server::run(&args[1..]).map(|_| ExitCode::SUCCESS);
     }
+    if args.first().is_some_and(|k| k == "generate") {
+        return generate::run(&args[1..]);
+    }
     let metrics = args.last().is_some_and(|x| x == "--metrics");
     if metrics {
         args.pop();
     }
     if matches!(args.first().map(String::as_str), Some("-h" | "--help")) {
+        println!("{}", generate::HELP);
         println!("antigem-mock <validate|replay> <SCRIPT.json|SCRIPT.yaml> [--metrics]");
         println!(
             "antigem-mock validate RULES\nantigem-mock preview RULES --request REQUEST\nantigem-mock explain RULES --request REQUEST [--versus SECOND]"

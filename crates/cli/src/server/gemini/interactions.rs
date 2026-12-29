@@ -184,6 +184,9 @@ pub(super) fn serve(req: &Request, head: &Parts) -> Result<Reply> {
         Err(r) => return Ok(*r),
     };
     use mock_core::dialects::Visibility;
+    if result.generator.is_some() {
+        return Err(UNSUPPORTED);
+    }
     let cfg = &turn.native["generation_config"]["thinking_config"];
     let spec =
         crate::server::reasoning::configure(req, &turn, &mut result, cfg, &cfg["thinking_budget"])?;

@@ -42,6 +42,8 @@
 
 **M15 · 29 December 2026.** Use the in-tree [v1 expression evaluator](docs/templates.md). Input, depth, visit, iteration and byte ceilings bound evaluation. All operators are explicit. No runtime compilation or general scripting library is needed. Keep capture values out of explanations and provide a separate explicit preview.
 
+**M15A · 29 December 2026.** Use bounded Rust iterators for large replies, independent payload and HTTP counters and a pinned whitespace tokenizer for exact synthetic counts. Add sha2 for streaming artifact digests. Raise the requested data send buffer from 32 KiB to 128 KiB after testing the 64 KiB chunk workload. Preserve the normal deadline and expose a separate operator timeout. [Runner instructions](docs/generators.md) and [measurements](evidence.md#run-m15a).
+
 ## Decisions still needed
 
 | When | Question | Evidence to gather |

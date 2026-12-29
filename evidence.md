@@ -209,6 +209,34 @@ Linux x86_64. `bash checks/offline.sh` passed 28 minimal and 29 full Rust tests,
 
 **Recovery** — Disable templates in a reviewed revision, retain static responses and revert to a known literal fixture.
 
+<a id="run-m15a"></a>
+
+## RUN-M15A · 2026-12-29 · Stream large generated replies with resumable bounded loops
+
+**Accepted** — Added [generator controls](docs/generators.md), local CLI checkpoints and artifact mode, live cancellation and inspector progress. Four [small recipes](examples/loops.yaml) cover zipped CSV, typed JSON, Markdown and nested code loops.
+
+Linux x86_64, release build. `bash checks/offline.sh`, `bash checks/sdk.sh MODULE_DIRECTORY` and `bash checks/studio.sh` passed 33 minimal and 34 full Rust tests, short L variants, existing raw and SDK checks, lint, D04 and Chromium including the new output digest display. All four small recipe measurements passed. `bash checks/large.sh` passed the full L01–L04 sequence untraced and under independent syscall tracing with 103 scoped connections, zero outside attempts and zero provider spending. No generated payload was committed.
+
+| Untraced run, decoded payload | Seconds | Sampled RSS KiB | Linux VmHWM KiB | RSS at completion KiB |
+| --- | ---: | ---: | ---: | ---: |
+| Fresh Chat SSE, 1 GiB numbered ledger | 3.568 | 4840 | 4840 | 4840 |
+| Same-instance ladder, Chat SSE 1 MiB | 0.009 | 5328 | 5448 | 5448 |
+| Chat SSE 64 MiB | 0.293 | 5292 | 5476 | 5476 |
+| Chat SSE 1 GiB | 3.617 | 5308 | 5504 | 5504 |
+| NDJSON 1 GiB varied, 64 KiB chunks | 5.438 | 5580 | 5532 | 5528 |
+| NDJSON 1 GiB varied, 16 KiB chunks | 5.552 | 5336 | 5556 | 5556 |
+
+RSS samples and VmHWM are distinct Linux counters. Their maximum was 5,580 KiB versus the 65,536 KiB gate. Settled growth was under 8 MiB and high-water growth under 16 MiB. After cooldown the server returned to 12 descriptors. Timings describe this host and client only. Two preliminary high-variation attempts timed out with the original smaller send buffer, including a 300 s retry. Switched the counting reader to incremental block reads and increased the bounded write buffer. The full runs above passed without reducing target sizes. Repeated the stalled consumer test.
+
+- L01 checked 0, 1, 4,095, 4,096, 4,097, 1 MiB and 64 MiB bytes, combining characters, pressure and artifact cleanup. The Chat, Messages and Gemini plain JSON and Unicode streams used a 448-byte sample, including the beta array. CLI chunk replay preserved bytes, a changed cursor failed and an existing artifact survived. Exact whitespace counting is independent of the estimated model boundary.
+- L02 incrementally parsed 100,000 JSON objects at two chunk sizes, SHA-256 `7fa1dd0df2ad5797b5709ce35064f465f277894526751401ffd018daacfd096e`. Verified 10,000 headings, 80,000 rows, 10,000 markers and 280,000 loop steps. Field report digest `94d1e68567319004a2679fb000796bc4e8838afd361c5a54717df5650e000b19`.
+- L03 verified 1,073,741,824 bytes by CLI and Chat SSE against the original [planning digest](#plan-001). Both varied NDJSON sizes yielded `898a2a6eb7aeb0436e9eba746253f68da4cd1aa0421e59ddf754946bb7347d8b`.
+- L04 checked first, middle, final, paused and stalled termination with an independent observer disconnect, no abandoned output and an active-job limit. Longest measured wait for the empty active registry was 0.001 s untraced and 0.002 s traced against 3 s.
+
+**Limits** — 1 GiB evidence applies only to CLI counting, Chat SSE and local NDJSON. Native streamed Responses and Interactions and arbitrary vendor tokenizers are outside the large path. No throughput guarantee for another machine.
+
+**Recovery** — Stop the active generator or abort the client. Use verified CLI prefix regeneration or discard an incomplete response. A force-killed process may leave an artifact requiring inspection.
+
 <a id="plan-001"></a>
 
 ## PLAN-001 · 2026-12-29 · Planning baseline

@@ -2,13 +2,13 @@
 
 [Roadmap](../ROADMAP.md) · [Rules](scenarios.md) · [Example recipe](../examples/long-run.yaml) · [Verification](verification.md)
 
-**Design targets** · [M15A](../phases/03-behavior.md#m15a) generates one large reply. [M18A](../phases/03-behavior.md#m18a) drives many exchanges. [M45A](../phases/07-delivery.md#m45a) measures sustained behavior. The three gates answer different questions. No sizes or performance figures on this page are measured results.
+**Design and qualification** · [M15A](../phases/03-behavior.md#m15a) generates one large reply. [M18A](../phases/03-behavior.md#m18a) drives many exchanges. [M45A](../phases/07-delivery.md#m45a) measures sustained behavior. The three gates answer different questions. See the [running commands](generators.md) and [M15A measurements](../evidence.md#run-m15a) for L01–L04. Later workloads are goals until independently verified.
 
 ## A recipe someone could actually write
 
-Choose **New → Long response**. Set a chapter count, drag a smaller loop into each chapter, choose three weighted labels, place a numbered marker at the end and set delivery to 1 KiB every 5 ms. The preview shows the first and last chapters, an estimated range of sizes and time, and the winning limit. Now attach that generator to a message match or run it every thousandth turn.
+The proposed visual flow in M24 starts with **New → Long response**. Set a chapter count, drag a smaller loop into each chapter, choose three weighted labels, place a numbered marker at the end and set delivery to 1 KiB every 5 ms. The preview shows the first and last chapters, an estimated range of sizes and time, and the winning limit. Now attach that generator to a message match or run it every thousandth turn.
 
-The [draft example](../examples/long-run.yaml) does precisely this. One report contains 10,000 headings, 80,000 varied rows and 10,000 closing markers. A 10,000-turn run includes 10 reports and 9,990 short replies. The recipe is small enough to review in a diff. A bad client that trims the end can be detected by the missing `[END-10000]` marker. A missing middle row requires a count and digest as well.
+The [field report](../examples/long-run.yaml) implements the reply generator. Its driver section is reserved for M18A. One report contains 10,000 headings, 80,000 varied rows and 10,000 closing markers. A 10,000-turn run includes 10 reports and 9,990 short replies. The recipe is small enough to review in a diff. A bad client that trims the end can be detected by the missing `[END-10000]` marker. A missing middle row requires a count and digest as well.
 
 ### One very long reply
 

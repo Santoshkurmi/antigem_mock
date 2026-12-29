@@ -22,6 +22,8 @@ header {background:var(--panel);border-bottom:1px solid var(--border)}
 h1 {font-size:31px;line-height:1.2;letter-spacing:-1.15px;font-weight:680}
 h2 {font-size:17px;letter-spacing:-.45px;font-weight:650}
 h3 {font-size:14px}
+.block code+h3 {margin-top:22px}
+.block dl+p {margin:16px 0 4px}
 h1+p,h3+p {margin-top:6px}
 .tools {gap:20px}
 i {display:inline-block;width:8px;height:8px;background:#1eb58e;box-shadow:0 0 0 4px var(--good);border-radius:50%;margin:0 10px 0 3px}

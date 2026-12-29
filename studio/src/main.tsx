@@ -7,6 +7,7 @@ type RecordView = {
   id:number; status:number; route?:string; revision?:number; key_id?:number
   method?:string; request_bytes?:number; normalize_us?:number
   delivery?:string; frames?:number; elapsed_ms?:number; omitted?:string
+  progress?:{bytes:number;items:number;wire_body_bytes:number;steps:number;approx_tokens:number;sha256:string;complete:boolean}
   fields?:{stream:boolean; message_count:number; tools:number}
   issue?:{code:string; path?:string}
   decision?:{winner?:string; reason?:string; candidates:Candidate[]; slot?:number}
@@ -49,6 +50,17 @@ function Details(p:{r:RecordView}) {
       </dl>
     </div>
     <div class="block">
+      <Show when={p.r.progress}>{g=><>
+        <h3>Generated output</h3>
+        <dl>
+          <dt>Decoded bytes</dt><dd>{num(g().bytes)}</dd>
+          <dt>Wire body bytes</dt><dd>{num(g().wire_body_bytes)}</dd>
+          <dt>Loop steps</dt><dd>{num(g().steps)}</dd>
+          <dt>Estimated tokens</dt><dd>{num(g().approx_tokens)}</dd>
+        </dl>
+        <p>{g().complete ? "Final SHA-256" : "Prefix SHA-256"}</p>
+        <code>{g().sha256}</code>
+      </>}</Show>
       <h3>Rule evaluation</h3>
       <Show when={p.r.issue}><p class="warning">{p.r.issue?.code} {p.r.issue?.path}</p></Show>
       <Show when={p.r.decision} fallback={<p>No rule evaluated.</p>}>

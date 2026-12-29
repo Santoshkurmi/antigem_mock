@@ -4,7 +4,7 @@
 
 ## Examples
 
-The hello rule is executable from M05. The other files are design drafts for later phases. Each describes a different point on the roadmap.
+The hello rule and large generators are executable. The stateful workflow and turn driver are tracked separately. Each describes a different point on the roadmap.
 
 | File | User goal | Key checks |
 | --- | --- | --- |
