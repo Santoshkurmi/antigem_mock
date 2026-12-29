@@ -20,7 +20,10 @@ use std::{
 };
 use tokio::time::timeout;
 
-pub(super) type Reply = Response<Full<Bytes>>;
+pub(super) type Reply = Response<http_body_util::combinators::BoxBody<Bytes, std::io::Error>>;
+pub(super) fn full(data: Bytes) -> http_body_util::combinators::BoxBody<Bytes, std::io::Error> {
+    Full::new(data).map_err(|never| match never {}).boxed()
+}
 
 pub(super) fn json_reply(status: u16, value: Value) -> Reply {
     Response::builder()
@@ -28,7 +31,7 @@ pub(super) fn json_reply(status: u16, value: Value) -> Reply {
         .header(header::CONTENT_TYPE, "application/json")
         .header(header::CACHE_CONTROL, "no-store")
         .header("x-content-type-options", "nosniff")
-        .body(Full::new(Bytes::from(value.to_string())))
+        .body(full(Bytes::from(value.to_string())))
         .expect("fixed headers")
 }
 
@@ -131,6 +134,14 @@ async fn handle(
     if method == "GET" && path == "/health" && parts.uri.query().is_none() {
         return json_reply(200, json!({"ready":true,"instance":state.id}));
     }
+    #[cfg(feature = "studio")]
+    if channel == Channel::Owner
+        && method == "GET"
+        && parts.uri.query().is_none()
+        && let Some(asset) = super::studio::asset(path)
+    {
+        return asset;
+    }
     let provider = Provider::from_path(path);
     let reject = |status, code| match (channel, provider) {
         (Channel::Data, Some(p)) => json_reply(status, discovery::problem(p, status, code)),
@@ -156,7 +167,7 @@ async fn handle(
         }
     }
     if method == "POST" && !json_type(parts) {
-        return error(415, "json_required");
+        return reject(415, "json_required");
     }
     let maximum = if channel == Channel::Owner
         && !path.starts_with("/control/v1/catalog/")
@@ -168,7 +179,7 @@ async fn handle(
     };
     let bytes = match read(parts, body, maximum).await {
         Ok(data) => data,
-        Err(r) if path == "/openai/v1/inspect" => {
+        Err(r) if matches!(path, "/openai/v1/inspect" | "/openai/v1/chat/completions") => {
             return reject(r.status().as_u16(), "invalid_upload");
         }
         Err(r) => return r,
@@ -207,6 +218,9 @@ async fn handle(
         ("POST", "/openai/v1/explain" | "/openai/v1/simulate") => {
             super::scenario::evaluate(parts, &bytes, &grant, state)
         }
+        ("POST", "/openai/v1/chat/completions") => {
+            super::chat::complete(parts, &bytes, &grant, state)
+        }
         ("POST", "/openai/v1/inspect") => super::inspect::inspect(parts, &bytes, &grant, state),
         ("GET", "/openai/v1/check" | "/anthropic/v1/check" | "/gemini/v1beta/check") => {
             json_reply(200, json!({"key_id":grant.id,"provider":provider}))
@@ -233,8 +247,8 @@ fn control(parts: &Parts, body: &[u8], state: &State) -> Reply {
         }
         ("GET", "/control/v1/capabilities") => json_reply(
             200,
-            json!({"instance":state.id,"offline":true,
-            "features":["test_keys","health","metrics","shutdown","model_discovery","catalog_revisions","request_inspection","scenario_rules"],"query_keys":state.allow_query}),
+            json!({"instance":state.id,"offline":true,"studio":cfg!(feature="studio"),"streaming":!state.no_stream,
+            "features":["test_keys","health","metrics","shutdown","model_discovery","catalog_revisions","request_inspection","scenario_rules","chat_completions"],"query_keys":state.allow_query}),
         ),
         ("GET", "/control/v1/catalog") => {
             json_reply(200, state.registry.lock().unwrap().current.export())

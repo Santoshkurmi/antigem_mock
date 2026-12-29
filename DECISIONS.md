@@ -36,6 +36,8 @@
 
 **M02 · 29 December 2026.** Use Tokio with Hyper HTTP/1 directly for this small service. A connection-level header timer, separate bounded accept loops and low-level stream tests are needed even on the first route. Defer Axum until more complex routing justifies another layer. No HTTP client dependency is enabled. Configure with monotonic TTLs, independent operator authority, generated test identities and a private Unix file as described in [the server guide](docs/server.md). Retain the headless replay in a build without server support.
 
+**M06 · 29 December 2026.** The small inspector uses SolidJS 1.9.21, TypeScript 7.1.2, Vite 8.4.6 and the Solid Vite plugin 2.11.17. Pin the v1 Solid line for the selected plugin. The optional studio feature includes only three audited assets and uses owner bearer authorization in memory, exact same-origin requests and a restrictive content policy. Use headless Chromium via playwright-core for local tests. Review the expanded studio authentication and graph tooling again at M21.
+
 ## Decisions still needed
 
 | When | Question | Evidence to gather |

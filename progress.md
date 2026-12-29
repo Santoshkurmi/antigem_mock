@@ -4,14 +4,14 @@
 
 ## Resume here
 
-**29 December 2026 · M05 accepted.** Next is [M06](phases/01-foundation.md#m06). Serve OpenAI-compatible JSON and SSE with a small SolidJS inspector. See [the latest evidence](evidence.md#run-m05).
+**29 December 2026 · M06 accepted.** Next is [M07](phases/02-providers.md#m07). Implement Responses item identity, continuation and independently tested native events. See [the latest evidence](evidence.md#run-m06).
 
 | Measure | Completed | Total |
 | --- | ---: | ---: |
-| Accepted phases | 6 | 53 |
-| Numbered work items | 18 | 159 |
-| Phase test gates | 6 | 53 |
-| Exit reviews | 6 | 53 |
+| Accepted phases | 7 | 53 |
+| Numbered work items | 21 | 159 |
+| Phase test gates | 7 | 53 |
+| Exit reviews | 7 | 53 |
 | SDK-verified discovery profiles | 3 | 3 in first preview |
 
 ## Phase ledger
@@ -20,7 +20,7 @@ Each milestone links to the authoritative checkboxes. Counts refer to accepted p
 
 | Milestone | Ordered phases | Accepted | State |
 | --- | --- | --- | --- |
-| [1 · Foundation](phases/01-foundation.md) | M00, M01, M02, M03, M04, M05, M06 | 6/7 | Active |
+| [1 · Foundation](phases/01-foundation.md) | M00, M01, M02, M03, M04, M05, M06 | 7/7 | Accepted |
 | [2 · Provider fidelity](phases/02-providers.md) | M07, M08, M09, M10, M11, M12, M13 | 0/7 | Planned |
 | [3 · Programmable behavior](phases/03-behavior.md) | M14, M15, M15A, M16, M17, M18, M18A, M19, M20 | 0/9 | Planned |
 | [4 · Interactive studio](phases/04-studio.md) | M21, M22, M23, M24, M25, M26, M27 | 0/7 | Planned |
@@ -31,6 +31,14 @@ Each milestone links to the authoritative checkboxes. Counts refer to accepted p
 The three lettered phases each have the same weight as a numbered phase. Count one phase only after its numbered work, required checks, exit review, evidence update and local commit succeed. Keep commit pending visible if a local commit fails. Use Git history to recover the final hash. Keep the test and exit columns separate from work counts.
 
 ## Handoff history
+
+### 2026-12-29 · M06 · Serve Chat Completions and embed the SolidJS inspector
+
+- **Completed** — M06.1–M06.3, M06.T and M06.E. Delivered the [first preview](docs/preview.md) with one-choice JSON and paced SSE, optional usage, native errors, retry fixtures and a local control-port inspector. Built from SolidJS and TypeScript using pnpm. 7/53 accepted, 21/159 work items.
+- **Checks and limits** — [RUN-M06](evidence.md#run-m06). Only the named synthetic profiles and SDK versions were exercised. Stream completion means producer completion. Browser isolation and page request observation are separate from server syscall evidence. No vendor acceptance or package distribution.
+- **Recovery** — Disable the studio feature, pass --no-stream for JSON only, or restore a prior scenario file.
+- **Commit subject** — `M06: Serve Chat Completions and embed the SolidJS inspector`. Verify the pushed commit from Git history.
+- **Next** — M07. Implement Responses item identity, continuation and independently tested native events.
 
 ### 2026-12-29 · M05 · Select editable response plans with isolated sequences
 

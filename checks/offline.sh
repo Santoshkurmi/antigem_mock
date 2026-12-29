@@ -26,6 +26,7 @@ ip link set lo up
 [[ $(ip -o link | wc -l) == 1 ]]
 export RUST_BACKTRACE=0
 cargo fmt --all --check
+CI=1 npm_config_offline=true pnpm --dir studio run build
 python3 -B checks/review.py
 python3 -B checks/dependencies.py
 if CARGO_HOME="$TMPDIR/empty" cargo metadata --format-version 1 --offline --locked > /dev/null 2>"$TMPDIR/missing"; then
@@ -57,6 +58,8 @@ for mode in --no-default-features --all-features; do
     check_network
     if [[ $mode == --all-features ]]; then
         trace_network python3 -B checks/server.py "$exe"
+        python3 -B checks/network.py "$TMPDIR/trace" --loopback
+        trace_network python3 -B checks/chat.py "$exe"
         python3 -B checks/network.py "$TMPDIR/trace" --loopback
         trace_network python3 -B checks/rules.py "$exe"
         python3 -B checks/network.py "$TMPDIR/trace" --loopback

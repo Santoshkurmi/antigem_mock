@@ -25,7 +25,7 @@ pub(super) struct Inspector {
     items: VecDeque<(u64, Vec<u8>)>,
 }
 impl Inspector {
-    fn remember(&mut self, mut view: Value) -> u64 {
+    pub(super) fn remember(&mut self, mut view: Value) -> u64 {
         self.next += 1;
         let id = self.next;
         view["id"] = id.into();
@@ -33,13 +33,26 @@ impl Inspector {
             self.items.pop_front();
         }
         let mut bytes = view.to_string().into_bytes();
-        if bytes.len() > RECORD_BYTES {
+        if bytes.len() > RECORD_BYTES - 128 {
             bytes = json!({"id":id,"omitted":"record_limit"})
                 .to_string()
                 .into_bytes()
         }
         self.items.push_back((id, bytes));
         id
+    }
+    pub(super) fn delivery(&mut self, id: u64, outcome: &str, frames: u64, ms: u64) {
+        let Some((_, bytes)) = self.items.iter_mut().find(|(i, _)| *i == id) else {
+            return;
+        };
+        let mut data: Value = serde_json::from_slice(bytes).expect("stored projection");
+        data["delivery"] = json!(outcome);
+        data["frames"] = json!(frames);
+        data["elapsed_ms"] = json!(ms);
+        let changed = data.to_string().into_bytes();
+        if changed.len() <= RECORD_BYTES {
+            *bytes = changed
+        }
     }
     pub fn list(&self) -> Value {
         let records: Vec<Value> = self

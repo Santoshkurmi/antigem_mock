@@ -82,8 +82,8 @@ After [M04](../phases/01-foundation.md#m04). Make the first examples editable wi
 
 After [M05](../phases/01-foundation.md#m05). Deliver the first developer preview. Run the real client against a synthetic peer.
 
-- [ ] **M06.1** Serve Chat Completions JSON and SSE with stable IDs, model, role, text, choice indexes, finish reasons, optional usage and completion markers. Return native key, input and model errors. Advertise later capabilities as unavailable.
-- [ ] **M06.2** Add a small SolidJS and TypeScript local inspector built with pnpm showing request metadata, redacted matching reasons and stream completion. Supply one command for launch and explicit SDK base URL instructions with a fake key. Include a terminal-only workflow.
-- [ ] **M06.3** Pin at least one official SDK plus an independent raw client. Establish request and response fixtures, cancellation handling, retry counts, streaming timing and server shutdown. Specify how to isolate a real application before pointing it at the server.
-- [ ] **M06.T** Verify the D04 dependency and bundle gate. Run discovery → plain reply → streamed reply → wrong key → unknown model → deliberate truncation → reconnect. Verify a Unicode split, usage, no duplicate terminal, isolation and zero external attempts on a clean offline host.
-- [ ] **M06.E** Record the first client/version matrix and limitations. A failed UI can be disabled independently. Keep a JSON-only route if streaming regresses and withdraw its claim.
+- [x] **M06.1** Serve Chat Completions JSON and SSE with stable IDs, model, role, text, choice indexes, finish reasons, optional usage and completion markers. Return native key, input and model errors. Advertise later capabilities as unavailable.
+- [x] **M06.2** Add a small SolidJS and TypeScript local inspector built with pnpm showing request metadata, redacted matching reasons and stream completion. Supply one command for launch and explicit SDK base URL instructions with a fake key. Include a terminal-only workflow.
+- [x] **M06.3** Pin at least one official SDK plus an independent raw client. Establish request and response fixtures, cancellation handling, retry counts, streaming timing and server shutdown. Specify how to isolate a real application before pointing it at the server.
+- [x] **M06.T** Verify the D04 dependency and bundle gate. Run discovery → plain reply → streamed reply → wrong key → unknown model → deliberate truncation → reconnect. Verify a Unicode split, usage, no duplicate terminal, isolation and zero external attempts on a clean offline host.
+- [x] **M06.E** Record the first client/version matrix and limitations. A failed UI can be disabled independently. Keep a JSON-only route if streaming regresses and withdraw its claim.

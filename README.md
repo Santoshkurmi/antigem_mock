@@ -1,15 +1,25 @@
 # AntiGem API Mock
 
-**Local service and offline replay** · [Roadmap](ROADMAP.md) · [Current handoff](progress.md) · [Design decisions](DECISIONS.md) · [Evidence](evidence.md)
+**Chat Completions developer preview** · [Roadmap](ROADMAP.md) · [Current handoff](progress.md) · [Design decisions](DECISIONS.md) · [Evidence](evidence.md)
 
 Test a real AI client against a local, programmable provider. Decide what it says, how it streams, which tool it requests and what happens if the connection breaks halfway through.
 
-The first user is a developer testing a coding agent. The broader audience includes anyone building an SDK, chat interface, gateway, evaluation suite or agent workflow. The proposed Rust server runs independently of AntiGem Agent. The web studio will use **SolidJS and TypeScript**.
+The first user is a developer testing a coding agent. The broader audience includes anyone building an SDK, chat interface, gateway, evaluation suite or agent workflow. The Rust server runs independently of AntiGem Agent. The web inspector uses **SolidJS and TypeScript**.
 
-## Start the local server
+## Try it with the inspector
+
+Follow the [one-time setup](docs/preview.md#start) and launch the preview on Linux.
 
 ```sh
-cargo run --offline --locked --release -- serve
+pnpm --dir studio start
+```
+
+Open the printed control URL and select the local credential file. Run `python3 -B examples/client.py` in another terminal to stream a synthetic reply. [Try the SDK, 429 and broken-stream examples](docs/preview.md#using-a-client).
+
+## Start the local server without a browser
+
+```sh
+cargo run --offline --locked --release -- serve --scenario examples/preview.yaml
 ```
 
 Read the printed local addresses and follow the [server guide](docs/server.md) to test a key or issue a restricted one. The controller and data service use separate ports. Use only synthetic test credentials. [OpenAI, Anthropic and Gemini model discovery](docs/catalog.md) is available with scoped pagination and a revisioned catalog.
@@ -59,7 +69,7 @@ A second use case needs no tools at all. Configure two account keys with differe
 - **One enormous reply.** The [1 GiB recipe](examples/one-gib.yaml) uses numbered fixed-width lines. A counting reader can locate missing, repeated or truncated sections.
 - **A very long chat.** The [10,000-turn recipe](examples/long-run.yaml) alternates short messages with nested, varied reports. Change the history policy to exercise truncation, summaries and continuation.
 
-Both are design examples. [The workload plan](docs/long-runs.md) defines how to test cancellation, restart, resource use and context retention.
+Both long-run files are design examples. [The workload plan](docs/long-runs.md) defines how to test cancellation, restart, resource use and context retention.
 
 ## Find the right document
 

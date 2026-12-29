@@ -13,6 +13,7 @@ workspace = true
 default = ["yaml", "server"]
 server = ["dep:tokio", "dep:hyper", "dep:hyper-util", "dep:http-body-util", "dep:getrandom", "dep:serde", "dep:form_urlencoded"]
 yaml = ["mock-core/yaml"]
+studio = ["server"]
 
 [dependencies]
 mock-core.workspace = true

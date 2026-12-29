@@ -26,9 +26,43 @@ def discovery(s):
     print("SDK discovery and details passed")
 
 
+def chat(s):
+    import httpx2
+    def send(text, **options):
+        return client.chat.completions.create(model="demo-a", messages=[{"role":"user","content":text}], **options)
+    with openai.OpenAI(api_key=s.keys["test"], base_url=s.data+"/openai/v1", max_retries=0, timeout=5) as client:
+        plain=send("Hello")
+        assert plain.choices[0].message.content=="Hello, local client! 🌲"
+        assert plain.usage.total_tokens==7
+        with send("Hello",stream=True,stream_options={"include_usage":True}) as stream:
+            chunks=list(stream)
+        assert "".join(x.choices[0].delta.content or "" for x in chunks if x.choices)==plain.choices[0].message.content
+        assert chunks[-1].usage.total_tokens==7 and len(chunks)==5
+        try:
+            with send("Interrupt",stream=True) as stream:
+                list(stream)
+        except (httpx2.RemoteProtocolError,openai.APIError):
+            pass
+        else:
+            raise AssertionError("SDK accepted interrupted body")
+        assert send("Hello").choices[0].finish_reason=="stop"
+        try:
+            send("Throttle")
+        except openai.RateLimitError as e:
+            assert e.response.headers["retry-after"]=="1"
+        else:
+            raise AssertionError("missing rate limit")
+        assert send("Throttle").choices[0].message.content=="Retry accepted."
+        from server import call
+        records=call(s.control,"/control/v1/requests",s.owner)["records"]
+        assert len(records)==6
+    print("SDK chat, SSE, interrupted stream, recovery and exactly two rate-limit attempts passed")
+
+
 if __name__ == "__main__":
     for package, pin in (("openai","3.76.1"), ("anthropic","2.25.0"), ("google-genai","3.12.0")):
         assert version(package) == pin
-    with Server(str(Path(sys.argv[1]).resolve())) as peer:
+    with Server(str(Path(sys.argv[1]).resolve()),"--scenario",str(Path("examples/preview.yaml").resolve())) as peer:
         discovery(peer)
+        chat(peer)
         peer.shutdown()

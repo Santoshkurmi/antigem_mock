@@ -87,6 +87,20 @@ Linux x86_64. `bash checks/offline.sh` passed 15 minimal and 16 full Rust tests,
 
 **Recovery** — Restore the prior rule content under a higher revision or restart with the approved file.
 
+<a id="run-m06"></a>
+
+## RUN-M06 · 2026-12-29 · Serve Chat Completions and embed the SolidJS inspector
+
+**Accepted** — Delivered the [first preview](docs/preview.md) with one-choice JSON and paced SSE, optional usage, native errors, retry fixtures and a local control-port inspector. Built from SolidJS and TypeScript using pnpm.
+
+Linux x86_64, Rust 1.97.0. `bash checks/offline.sh --clean` passed 15 minimal and 16 full Rust tests, format, Clippy, dependency audit, validation, raw HTTP and CLI regressions. Minimal and full release sizes were 707,624 and 1,853,112 bytes. Observed 78 lifecycle, 23 raw chat, 37 rules, 88 inspection and 95 discovery connections. The independent HTTP reader verified discovery, JSON, paced chunks (75 ms minimum to completion for the sample), split Unicode, fixed usage, one terminal, wrong key and model, unsupported tools, incomplete transfer, reconnect, cancellation, disabled streaming and shutdown. Trace checks showed zero outside attempts.
+
+`bash checks/sdk.sh MODULE_DIRECTORY` passed the [pinned SDK matrix](docs/preview.md#local-support-matrix) on 21 scoped connections. With automatic retries off, six chat requests included one throttle and one explicit retry. `pnpm --dir studio run build` passed strict TypeScript and D04 manifest, dependency and emitted bundle checks. 28,047 bytes of local assets. `CHROMIUM=LOCAL_EXECUTABLE bash checks/studio.sh` passed on Chromium 156.0.8078.4 in an isolated namespace. Verified invalid login, file login, lock, no browser storage, pause, filters, keyboard, mobile viewport, hostile content and same-origin application requests. Inspected light and dark screenshots. Also ran the documented single launch and terminal client in isolation. No actual provider traffic or spend.
+
+**Limits** — Only the named synthetic profiles and SDK versions were exercised. Stream completion means producer completion. Browser isolation and page request observation are separate from server syscall evidence. No vendor acceptance or package distribution.
+
+**Recovery** — Disable the studio feature, pass --no-stream for JSON only, or restore a prior scenario file.
+
 <a id="plan-001"></a>
 
 ## PLAN-001 · 2026-12-29 · Planning baseline

@@ -1,0 +1,40 @@
+schema: antigem.rules/v1
+id: preview
+revision: 1
+on_miss: demo
+rules:
+  - id: hello
+    priority: 10
+    when:
+      all:
+        - {field: last_user.text, eq: Hello}
+    actions:
+      - {text: "Hello, "}
+      - {text: "local client! 🌲"}
+      - usage: {input: 3, output: 4}
+      - finish: stop
+  - id: interrupted
+    priority: 20
+    when:
+      all:
+        - {field: last_user.text, eq: Interrupt}
+    actions:
+      - {text: "Partial answer"}
+      - finish: interrupted
+  - id: throttle
+    priority: 30
+    when:
+      all:
+        - {field: last_user.text, eq: Throttle}
+    sequence:
+      - - error: {status: 429, code: rate_limit_exceeded, retry_after_seconds: 1}
+      - - text: "Retry accepted."
+        - finish: stop
+    exhaustion: cycle
+  - id: example
+    priority: 0
+    catch_all: true
+    actions:
+      - {text: "This is a local fixture. "}
+      - {text: "Try Hello, Interrupt or Throttle."}
+      - finish: stop

@@ -112,7 +112,8 @@ def check(exe):
         assert a.info["instance"] != b.info["instance"]
         route = "/openai/v1/check"
         control = "/control/v1/capabilities"
-        assert call(a.control, control, a.owner)["offline"]
+        caps=call(a.control, control, a.owner)
+        assert caps["offline"] and "chat_completions" in caps["features"]
         assert call(a.data, route, a.test)["key_id"] == 1
         for headers in [None, b.test, a.owner, bearer("PRIVATE_MARKER"), dict(a.test, **{"x-api-key": "x"})]:
             call(a.data, route, headers, expected=401)

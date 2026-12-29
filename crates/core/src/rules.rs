@@ -103,6 +103,7 @@ pub struct Usage {
 #[derive(Deserialize, Serialize, Debug, Clone, Copy)]
 #[serde(rename_all = "snake_case")]
 pub enum Finish {
+    Interrupted,
     Stop,
     Length,
 }

@@ -28,6 +28,7 @@ why = subprocess.run([exe,"explain",rules,"--request", fixtures / "hello-request
 assert json.loads(why.stdout)["winner"]=="greet" and b"Hello" not in why.stdout
 help_result = subprocess.run([exe, "--help"], capture_output=True, check=True)
 assert b"replay" in help_result.stdout
+assert (b"serve" in help_result.stdout) == (mode=="--all-features")
 assert run("validate", source, 0).stdout == b"valid\n"
 expected = (fixtures / "expected.jsonl").read_bytes()
 for _ in range(2):

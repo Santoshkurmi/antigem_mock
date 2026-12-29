@@ -1,10 +1,13 @@
 mod auth;
 mod catalog;
+mod chat;
 mod discovery;
 mod inspect;
 mod private;
 mod routes;
 mod scenario;
+#[cfg(feature = "studio")]
+mod studio;
 
 use auth::{Channel, Keys, Options, random_id};
 use hyper::{server::conn::http1, service::service_fn};
@@ -22,7 +25,7 @@ use std::{
 };
 use tokio::{net::TcpListener, sync::Notify, task::JoinSet, time::timeout};
 
-pub const HELP: &str = "antigem-mock serve [--port N] [--control-port N] [--credentials NEW_FILE] [--allow-query-key] [--catalog SNAPSHOT.json] [--scenario RULES]";
+pub const HELP: &str = "antigem-mock serve [--port N] [--control-port N] [--credentials NEW_FILE] [--allow-query-key] [--catalog SNAPSHOT.json] [--scenario RULES] [--no-stream]";
 
 #[derive(Default)]
 struct Config {
@@ -32,6 +35,7 @@ struct Config {
     catalog: Option<PathBuf>,
     scenario: Option<String>,
     allow_query: bool,
+    no_stream: bool,
 }
 impl Config {
     fn parse(args: &[String]) -> Result<Self> {
@@ -51,6 +55,7 @@ impl Config {
                 "--scenario" => config.scenario = Some(iter.next().ok_or(bad)?.clone()),
                 "--catalog" => config.catalog = Some(iter.next().ok_or(bad)?.into()),
                 "--credentials" => config.credentials = Some(iter.next().ok_or(bad)?.into()),
+                "--no-stream" => config.no_stream = true,
                 "--allow-query-key" => config.allow_query = true,
                 _ => return Err(bad),
             }
@@ -69,11 +74,12 @@ struct State {
     id: String,
     keys: Mutex<Keys>,
     registry: Mutex<catalog::Registry>,
-    inspector: Mutex<inspect::Inspector>,
+    inspector: Arc<Mutex<inspect::Inspector>>,
     scenario: Mutex<scenario::Active>,
     pages: Mutex<discovery::Pages>,
     metrics: Metrics,
     allow_query: bool,
+    no_stream: bool,
     stopping: AtomicBool,
     stop: Notify,
 }
@@ -150,11 +156,12 @@ async fn serve(config: Config) -> Result<()> {
         id: id.clone(),
         keys: Mutex::new(keys),
         registry: Mutex::new(registry),
-        inspector: Mutex::default(),
+        inspector: Arc::default(),
         scenario: Mutex::new(scenario),
         pages: Mutex::default(),
         metrics: Metrics::default(),
         allow_query: config.allow_query,
+        no_stream: config.no_stream,
         stopping: AtomicBool::new(false),
         stop: Notify::new(),
     });
