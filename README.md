@@ -42,6 +42,8 @@ Open [Manual queue](docs/manual.md) to intercept a request, choose a suggested r
 
 ### Write a custom response
 
+[Build a rule or nested loop visually](docs/authoring.md) in **Scenarios**. Probe a condition, sample a distribution, inspect three regions of a large output and review the draft before activation.
+
 [Validate and explain a rule](docs/rules.md) or start the server with `--scenario examples/retry.yaml`. That sequence returns a rate limit, then structured data. The diagnostic endpoints can preview a choice or advance it once.
 
 [Compare conditional matches](docs/matching.md) using nested guards, history, model, request parameters and safe client hints.

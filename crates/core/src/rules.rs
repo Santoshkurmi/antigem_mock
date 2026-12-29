@@ -15,6 +15,8 @@ enum OnMiss {
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct File {
+    #[serde(default)]
+    extensions: BTreeMap<String, Value>,
     session: Option<crate::session::Flow>,
     #[serde(default)]
     generators: BTreeMap<String, Value>,
@@ -207,6 +209,7 @@ struct Entry {
 }
 
 pub struct Scenario {
+    source: Value,
     pub driver: Option<crate::conversation::Driver>,
     pub expect: crate::conversation::Expect,
     pub limits: crate::generation::Limits,
@@ -259,6 +262,36 @@ pub struct Decision {
 }
 
 impl Scenario {
+    pub fn source(&self) -> &Value {
+        &self.source
+    }
+    pub fn distribution(&self, rule: &str, hints: &Hints) -> Result<Value> {
+        let Some(entry) = self.entries.iter().find(|e| e.id == rule) else {
+            return Err(Diagnostic("unknown_rule"));
+        };
+        let Some(selection) = &entry.selection else {
+            return Ok(Value::Null);
+        };
+        let key = crate::choice::Identity {
+            scenario: &self.id,
+            seed: hints.seed.unwrap_or(self.seed),
+            rule,
+            hints,
+        };
+        let mut counts = vec![0usize; entry.variants.len()];
+        let mut attempts = 0usize;
+        for visit in 0..256 {
+            match selection.draw_validated(key, visit) {
+                Ok((i, _)) => {
+                    counts[i] += 1;
+                    attempts += 1
+                }
+                Err(e) if matches!(e.0, "exhausted" | "tape_exhausted") => break,
+                Err(e) => return Err(e),
+            }
+        }
+        Ok(serde_json::json!({"draws":attempts,"counts":counts}))
+    }
     pub fn load(input: &[u8], format: Format) -> Result<Self> {
         Self::compile(decode(input, format)?)
     }
@@ -266,13 +299,21 @@ impl Scenario {
         use sha2::{Digest, Sha256};
         let fingerprint = format!("{:x}", Sha256::digest(input.to_string()));
         let file: File =
-            serde_json::from_value(input).map_err(|_| Diagnostic("invalid_scenario"))?;
+            serde_json::from_value(input.clone()).map_err(|_| Diagnostic("invalid_scenario"))?;
         if file.schema != "antigem.rules/v1"
             || file.revision == 0
             || !label(&file.id)
             || !(1..=256).contains(&file.rules.len())
         {
             return Err(Diagnostic("invalid_scenario"));
+        }
+        if file.extensions.len() > 32
+            || file
+                .extensions
+                .keys()
+                .any(|n| !n.starts_with("x-") || !crate::session::name(n))
+        {
+            return Err(Diagnostic("invalid_extension_name"));
         }
         file.templates.validate()?;
         let mut expect = crate::conversation::Expect::default();
@@ -404,6 +445,7 @@ impl Scenario {
             session.validate(&ids)?
         }
         Ok(Self {
+            source: input,
             fingerprint,
             limits: file.limits,
             driver: file.driver,

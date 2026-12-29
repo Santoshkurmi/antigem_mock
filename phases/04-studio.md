@@ -46,11 +46,11 @@ After [M22](../phases/04-studio.md#m22). Allow a person to act as the provider o
 
 After [M23](../phases/04-studio.md#m23). Expose the [scenario contract](../docs/scenarios.md) visually.
 
-- [ ] **M24.1** Build condition groups, typed field picker, message history browser, safe JSON path preview, captures, reusable templates, default action, weighted alternatives, state guards and distribution preview. Highlight rule order and unreachable cases.
-- [ ] **M24.2** Provide loop controls with units, predicted sizes, nested expansion warnings, generation speed, context-window profiles and sampled previews at start, middle and end. Prevent accidental full expansion on the UI thread.
-- [ ] **M24.3** Synchronize form, JSON and YAML using one versioned document. Preserve unknown supported extension fields or request read-only fallback. Show per-field diagnostics, undo, redo, draft diff and non-mutating evaluation against sample calls.
-- [ ] **M24.T** Round-trip all four [design examples](../docs/scenarios.md#examples), compare document semantics with synthetic tool observers for features awaiting M29, test a zero-weight branch, invalid path, huge preview, undo, reload conflict and deterministic dry-run.
-- [ ] **M24.E** An author can explain and fix a missed match. Preserve the last valid revision and offer raw editing for unsupported visual nodes.
+- [x] **M24.1** Build condition groups, typed field picker, message history browser, safe JSON path preview, captures, reusable templates, default action, weighted alternatives, state guards and distribution preview. Highlight rule order and unreachable cases.
+- [x] **M24.2** Provide loop controls with units, predicted sizes, nested expansion warnings, generation speed, context-window profiles and sampled previews at start, middle and end. Prevent accidental full expansion on the UI thread.
+- [x] **M24.3** Synchronize form, JSON and YAML using one versioned document. Preserve unknown supported extension fields or request read-only fallback. Show per-field diagnostics, undo, redo, draft diff and non-mutating evaluation against sample calls.
+- [x] **M24.T** Round-trip all four [design examples](../docs/scenarios.md#examples), compare document semantics with synthetic tool observers for features awaiting M29, test a zero-weight branch, invalid path, huge preview, undo, reload conflict and deterministic dry-run.
+- [x] **M24.E** An author can explain and fix a missed match. Preserve the last valid revision and offer raw editing for unsupported visual nodes.
 
 <a id="m25"></a>
 

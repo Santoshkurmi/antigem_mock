@@ -351,6 +351,20 @@ Linux x86_64. The [queue exercise](checks/manual.py) verified two operators raci
 
 **Recovery** — Release before delivery, explicitly interrupt an active stream or wait for the hard timeout. Return to automatic routing for subsequent requests. Reconcile uncertain client effects separately and discard reviewed recordings from the owner view.
 
+<a id="run-m24"></a>
+
+## RUN-M24 · 2026-12-30 · Build a visual rule editor with safe large-output previews
+
+**Accepted** — Implemented [visual scenario authoring](docs/authoring.md), guarded paths and captures, template snippets, weighted alternatives, nested generation controls, three-region sampling, protected extensions, draft history, diff, JSON and YAML transfer, and a read-only browser fallback for unsafe integers. The [decision register](DECISIONS.md) records the lazy SolidJS module and per-module budget.
+
+Linux x86_64. `bash checks/offline.sh` passed 51 minimal and 53 full Rust cases and the cumulative protocol tests. [Editor tests](checks/editor.py) checked the four design examples plus templates and probability, JSON and YAML fingerprint stability, snapshot preservation, selected and missing fields, a disabled zero-weight branch, duplicate rejection, dry-run isolation and actual synthetic lost-confirmation observer behavior. Reran `python3 -B checks/editor.py target/release/antigem-mock` including an exact CLI comparison and shadowed-rule warning, 60 controlled connections. The indexed 1 GiB recipe needed 3,072 sample bytes. The variable report scan matched the existing full digest. The browser initially revealed a squeezed preset picker on narrow screens. Its responsive layout was corrected.
+
+`bash checks/sdk.sh MODULE_DIRECTORY` passed 169 scoped requests. `OBSERVE=1 CHROMIUM=LOCAL_EXECUTABLE bash checks/studio.sh` passed on Chromium 156.0.8078.4. [Browser assertions](studio/author.mjs) verified an on-demand module request, fixing a missed match, undo, redo, invalid source, navigation, rebase, real activation, zero probability and bounded previews. The D04 audit found 143,837 initial bytes and 181,392 total with one deferred module. `bash checks/large.sh` and `bash checks/conversations.sh` passed L01–L07 with 103 and 11,202 scoped network connections. The 10,000-turn semantic digest stayed unchanged. No outside attempts, external assets or provider spend.
+
+**Limits** — YAML comments are outside the round-trip contract. Advanced actions stay editable in source. Direct indexing covers independent fixed-width lines. Other generators may need a bounded worker scan. Sampled success alone cannot establish full delivery.
+
+**Recovery** — Discard invalid source, use undo or reopen the saved revision. Resolve concurrent edits against the active server document before review. Preserve a local export before locking or reloading.
+
 <a id="plan-001"></a>
 
 ## PLAN-001 · 2026-12-29 · Planning baseline

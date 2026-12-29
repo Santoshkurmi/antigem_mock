@@ -1,4 +1,4 @@
-import {For, Match, Show, Switch, createResource, createSignal, onCleanup, type JSX} from "solid-js"
+import {For, Match, Show, Switch, Suspense,lazy, createResource, createSignal, onCleanup, type JSX} from "solid-js"
 import {Api, Clock, Ledger, Row, Run, Workspace, copy, errorText, every, label, number} from "./api"
 import {Icon, type Glyph} from "./icons"
 import {Empty, Stats, Badge} from "./requests"
@@ -6,6 +6,7 @@ import {Models,Providers} from "./profiles"
 import {KeyEditor} from "./identities"
 import {Manual} from "./manual"
 
+const Author=lazy(()=>import("./author"))
 export type Section="Manual queue"|"Overview"|"Requests"|"Projects"|"Sessions"|"Providers"|"Models"|"Test keys"|"Scenarios"|"Agents"|"Runs"|"Settings"
 export const navigation:[Section,Glyph][][]=[
   [["Overview","overview"],["Requests","requests"],["Manual queue","edit"],["Sessions","sessions"],["Runs","runs"]],
@@ -188,7 +189,8 @@ export function Sections(p:Context&{page:Section}){
       <Match when={p.page==="Settings"}><div class="two"><Privacy {...p}/><ClockControl {...p}/><Viewers {...p}/></div></Match>
       <Match when={p.page==="Sessions"||p.page==="Agents"}><Conversations {...p} agents={p.page==="Agents"}/></Match>
       <Match when={p.page==="Runs"}><Runs {...p}/></Match>
-      <Match when={p.page==="Projects"||p.page==="Scenarios"}><Project {...p}/></Match>
+      <Match when={p.page==="Scenarios"}><Suspense fallback={<p>Loading editor…</p>}><Author {...p}/></Suspense></Match>
+      <Match when={p.page==="Projects"}><Project {...p}/></Match>
       <Match when={p.page==="Providers"}><Providers {...p}/></Match>
       <Match when={p.page==="Models"}><Models {...p}/></Match>
       <Match when={p.page==="Test keys"}><KeyEditor {...p}/></Match>

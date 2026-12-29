@@ -4,7 +4,7 @@
 
 ## Examples
 
-The hello rule and large generators are executable. The lost-confirmation workflow also runs with a [synthetic observer](sessions.md). The long-turn driver is tracked separately. Each describes a different point on the roadmap.
+The hello rule and large generators are executable. The lost-confirmation workflow also runs with a [synthetic observer](sessions.md). The [long-turn driver](conversations.md) and [visual editor](authoring.md) also run locally. Each describes a different point on the roadmap.
 
 | File | User goal | Key checks |
 | --- | --- | --- |

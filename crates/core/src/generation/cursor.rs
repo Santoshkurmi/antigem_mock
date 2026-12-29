@@ -378,3 +378,89 @@ impl Cursor {
             "sha256":self.digest(),"complete":self.verified,"failed":self.failed})
     }
 }
+
+impl Program {
+    /// Sample three regions with bounded working storage. Independent fixed
+    /// lines and static strings permit indexed access. Stateful generators
+    /// scan a cursor, without ever collecting the expanded payload.
+    pub fn samples(self: &Arc<Self>, stop: impl Fn() -> bool) -> Result<Value> {
+        let mut cursor = self.start(self.limits.payload_bytes_per_reply)?;
+        let mut regions = Vec::new();
+        let mut read = 0u64;
+        if self.fence.is_none()
+            && self.kind != Kind::Json
+            && self.root.times > 0
+            && self.root.ops.len() == 1
+            && let Some(total) = self.root.exact
+            && matches!(&self.root.ops[0],Op::Line(line) if line.fill!="varied-ascii")
+        {
+            for row in [0, self.root.times / 2, self.root.times - 1] {
+                cursor.stack[0].iteration = row;
+                let line = cursor.render(self.root.ops[0].clone(), row)?;
+                let len = line.len();
+                read += len as u64;
+                let text = if len > 1024 {
+                    format!(
+                        "{}…{}",
+                        &line[..line.floor_char_boundary(480)],
+                        &line[line.ceil_char_boundary(len - 480)..]
+                    )
+                } else {
+                    line
+                };
+                regions.push(json!({"offset":row*(total/self.root.times),"text":text,"row":row+1,"elided":len>1024}))
+            }
+            return Ok(
+                json!({"method":"indexed_lines","regions":regions,"bytes":total,"read":read}),
+            );
+        }
+        let total = match self.exact {
+            Some(n) => n,
+            None => {
+                while cursor.chunk(PIECE)?.is_some() {
+                    if stop() {
+                        return Err(Diagnostic("sample_timeout"));
+                    }
+                }
+                let n = cursor.bytes;
+                read += n;
+                cursor = self.start(self.limits.payload_bytes_per_reply)?;
+                n
+            }
+        };
+        let offsets = [
+            0,
+            (total / 2).saturating_sub(256),
+            total.saturating_sub(512),
+        ];
+        let mut pieces = [String::new(), String::new(), String::new()];
+        let mut starts = offsets;
+        while let Some(fragment) = cursor.chunk(PIECE)? {
+            if stop() {
+                return Err(Diagnostic("sample_timeout"));
+            }
+            let end = cursor.bytes;
+            let begin = end - fragment.len() as u64;
+            for (i, &offset) in offsets.iter().enumerate() {
+                if end <= offset || begin >= offset + 512 {
+                    continue;
+                }
+                let a = fragment.ceil_char_boundary(offset.saturating_sub(begin) as usize);
+                let b = fragment
+                    .floor_char_boundary(((offset + 512 - begin) as usize).min(fragment.len()));
+                if a < b {
+                    if pieces[i].is_empty() {
+                        starts[i] = begin + a as u64
+                    }
+                    pieces[i].push_str(&fragment[a..b])
+                }
+            }
+        }
+        for (i, piece) in pieces.into_iter().enumerate() {
+            regions.push(json!({"offset":starts[i],"text":piece,"elided":false}))
+        }
+        Ok(
+            json!({"method":"cursor_scan","regions":regions,"bytes":total,"read":read+cursor.bytes,"digest":cursor.digest()}),
+        )
+    }
+}

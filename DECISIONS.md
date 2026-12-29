@@ -52,6 +52,8 @@
 
 **M21 · 29 December 2026.** Serve the [studio](docs/dashboard.md) from the numeric loopback control origin with same-origin HTTP, explicit bearer credentials kept in memory and no query or cookie credentials. Distinguish owner and expiring viewer authority. Limit live subscriptions to two so ordinary management requests can proceed. Keep the safe summary export independent of any opted-in synthetic text. Use SolidJS signals and a bounded list with no additional frontend runtime.
 
+**M24 · 30 December 2026.** Use the Rust parser, compiler and cursor for [authoring](docs/authoring.md). Keep safe YAML formatting round-trip checked. Embed lazy SolidJS views to keep the initial inspector under the existing 160 KiB threshold. Apply the same bound to each deferred module, audit every emitted asset for D04 and review the total at 768 KiB. No frontend compiler or assets are required by the headless runtime. A browser test verifies that the authoring module loads only when requested.
+
 ## Decisions still needed
 
 | When | Question | Evidence to gather |

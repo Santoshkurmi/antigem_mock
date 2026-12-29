@@ -15,6 +15,6 @@ export default defineConfig({
   build: {
     modulePreload: false,
     cssCodeSplit: false,
-    rollupOptions: {output: {entryFileNames: "studio.js", assetFileNames: "studio.[ext]"}}
+    rollupOptions: {output: {entryFileNames: "studio.js", chunkFileNames: "view-[name].js", assetFileNames: "studio.[ext]"}}
   }
 })

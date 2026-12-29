@@ -252,6 +252,7 @@ async fn handle(
         && path != "/control/v1/ledger"
         && path != "/control/v1/profiles/preview"
         && path != "/control/v1/manual"
+        && path != "/control/v1/editor"
     {
         8192
     } else {
@@ -289,6 +290,9 @@ async fn handle(
         }
         if path == "/control/v1/manual" && method == "POST" {
             return super::manual::command(state, &bytes).await;
+        }
+        if path == "/control/v1/editor" && method == "POST" {
+            return super::editor::edit(state, &bytes).await;
         }
         return control(parts, &bytes, state);
     }
@@ -548,6 +552,7 @@ fn control(parts: &Parts, body: &[u8], state: &State) -> Reply {
         }
         ("GET", "/control/v1/sessions") => json_reply(200, state.sessions.lock().unwrap().list()),
         ("POST", "/control/v1/sessions") => super::sessions::command(state, body),
+        ("GET", "/control/v1/scenario/source") => super::editor::source(state),
         ("GET", "/control/v1/scenario") => json_reply(200, state.scenario.lock().unwrap().status()),
         ("POST", "/control/v1/scenario") => super::scenario::replace(body, state),
         ("POST", "/control/v1/inspect/synthetic") => super::inspect::synthetic(body, state),

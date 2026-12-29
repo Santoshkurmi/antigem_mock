@@ -583,3 +583,36 @@ impl Term {
         Ok(matched)
     }
 }
+
+impl Context {
+    /// A bounded path probe for owner-supplied samples. Never inspect stored
+    /// request bodies or accept selectors outside the production grammar.
+    pub fn preview(&self, field: &str) -> Result<Value> {
+        let mut rows = vec![&self.root];
+        for segment in path(field)? {
+            let mut next = vec![];
+            for row in rows {
+                match &segment {
+                    Segment::Key(k) => next.extend(row.get(k)),
+                    Segment::Index(i) => next.extend(row.get(*i)),
+                    Segment::All => {
+                        if let Some(a) = row.as_array() {
+                            next.extend(a)
+                        }
+                    }
+                }
+                if next.len() > 256 {
+                    return Err(Diagnostic("selection_limit"));
+                }
+            }
+            rows = next;
+        }
+        Ok(
+            json!({"count":rows.len(),"values":rows.iter().take(16).map(|v|{
+            if v.is_object()||v.is_array(){return json!({"entries":v.as_object().map(|m|m.len()).or_else(||v.as_array().map(|l|l.len()))})}
+            if let Some(t)=v.as_str()&&(t.len()>512||t.contains("mock-owner-")||t.contains("mock-test-")||t.contains("mock-viewer-")||t.contains("mock-decision-")){return json!({"omitted":true})}
+            (*v).clone()
+        }).collect::<Vec<_>>()}),
+        )
+    }
+}

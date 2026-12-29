@@ -4,6 +4,7 @@ mod chat;
 mod clock;
 mod discovery;
 pub(crate) mod drive;
+mod editor;
 mod faults;
 mod gemini;
 mod inspect;
@@ -123,6 +124,7 @@ struct Metrics {
     written: Arc<AtomicU64>,
 }
 struct State {
+    editors: Arc<tokio::sync::Semaphore>,
     manual: Arc<Mutex<manual::Desk>>,
     stage: Option<manual::Stage>,
     live: Arc<Mutex<live::Live>>,
@@ -202,6 +204,7 @@ fn initialize(
     let state = Arc::new(State {
         faults: Mutex::new(faults::Lab::open(config.faults.as_deref())?),
         observed: None,
+        editors: Arc::new(tokio::sync::Semaphore::new(2)),
         manual: Arc::default(),
         stage: None,
         live: Arc::default(),

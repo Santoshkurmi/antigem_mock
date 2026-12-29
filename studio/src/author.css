@@ -1,0 +1,29 @@
+.author .card .inset,.author .formbody,.author .stack,.predicate,.repeat{grid-template-columns:minmax(0,1fr)}
+.author .split{grid-template-columns:minmax(255px,.7fr) minmax(0,1.55fr)}
+.author .tabs{padding:0;white-space:nowrap}
+.author .tabs button{padding-bottom:6px}
+.author .choices .choice{display:flex}
+.author .rule-name{max-width:12rem}
+.author pre{font-size:12px;line-height:1.65}
+.author label{overflow-wrap:anywhere}
+.author .entry button{white-space:nowrap}
+.author .formbody .warning{overflow-wrap:anywhere}
+.predicate,.repeat{border:1px solid var(--line);background:var(--wash);border-radius:9px;padding:12px;gap:12px}
+.predicate .predicate,.repeat .repeat{background:var(--paper);border-left:3px solid var(--accent)}
+.predicate .predicate .predicate,.repeat .repeat .repeat{padding:8px;border-right:0;padding-right:0}
+.predicate .pair select{max-width:195px}
+.predicate .bare{justify-self:start}
+.predicate textarea,.code-input{font:12px/1.6 var(--mono);resize:vertical;tab-size:2}
+.code-input{padding:15px;background:var(--wash);min-height:120px}
+.distribution{display:flex;gap:3px;height:10px;border-radius:6px;overflow:hidden;background:var(--wash)}
+.distribution span{background:var(--accent)}.distribution span:nth-child(2n){background:var(--green)}.distribution span:nth-child(3n){background:#dc9648}
+.author .run>.bare{justify-self:start}
+.author .banner code{max-width:100%;overflow-wrap:anywhere}
+.author .choice .mark{font-size:12px;min-width:34px;width:auto;padding:3px}
+@media(max-width:790px){.author .split{grid-template-columns:minmax(0,1fr)}.author .tabs{gap:13px}.author .tabs button{font-size:11px}.author .tabs+.entry{flex:1}}
+
+.author .entry button,.author .rail button{flex:none}
+.author .rail>.entry{flex:0 1 340px}
+.author .entry select{flex:1}
+@media(max-width:790px){.author .rail>.entry{flex:1 0 100%}.author .rail>.tabs{max-width:100%}}
+@media(max-width:380px){.author .rail .cluster{gap:5px}.author .rail button{padding-inline:7px}.author .rail .tabs button{padding-inline:1px}}

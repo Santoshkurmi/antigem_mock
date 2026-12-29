@@ -10,7 +10,7 @@ Use the [pinned Rust environment](replay.md#run-a-turn) on Linux x86_64. For the
 pnpm --dir studio start
 ```
 
-That command compiles the SolidJS/TypeScript inspector, verifies the bundle, embeds the three assets in Rust and starts the local service with the preview rules. For a terminal-only build, run `cargo run --offline --locked --release -- serve --scenario examples/preview.yaml`. Use `--no-stream` to disable streaming independently. An explicit scenario is required to answer requests. Without one, the model API returns a scenario_missing error until the owner activates rules.
+That command compiles the SolidJS/TypeScript inspector, verifies the bundle, embeds the local entry, stylesheet and lazy modules in Rust and starts the local service with the preview rules. For a terminal-only build, run `cargo run --offline --locked --release -- serve --scenario examples/preview.yaml`. Use `--no-stream` to disable streaming independently. An explicit scenario is required to answer requests. Without one, the model API returns a scenario_missing error until the owner activates rules.
 
 Open the printed **control** URL, choose the private credential file from the readiness line or enter its owner key. Only the owner token goes to the local control listener. Nothing is persisted in browser storage. Pause stops refreshing this view. Lock forgets its key and clears its history view. The latest 64 requests remain in server memory. Closing the tab does not stop the server.
 
