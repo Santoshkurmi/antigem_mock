@@ -71,6 +71,10 @@ impl Inspector {
             *bytes = changed
         }
     }
+    pub fn record(&self, id: u64) -> Option<Value> {
+        let (_, s) = self.items.iter().rev().find(|(i, _)| *i == id)?;
+        serde_json::from_slice(s).ok()
+    }
     pub fn list(&self) -> Value {
         let records: Vec<Value> = self
             .items
@@ -80,11 +84,7 @@ impl Inspector {
         json!({"records":records,"capacity":WINDOW,"evicted":self.next-self.items.len() as u64})
     }
     pub fn diff(&self, left: u64, right: u64) -> Option<Value> {
-        let get = |id| -> Option<Value> {
-            let (_, s) = self.items.iter().find(|(i, _)| *i == id)?;
-            serde_json::from_slice(s).ok()
-        };
-        let (a, b) = (get(left)?, get(right)?);
+        let (a, b) = (self.record(left)?, self.record(right)?);
         let mut diff = serde_json::Map::new();
         for k in [
             "method", "route", "origin", "accept", "policy", "revision", "status", "fields",

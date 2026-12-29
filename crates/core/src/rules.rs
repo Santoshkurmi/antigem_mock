@@ -25,7 +25,7 @@ struct File {
     #[serde(default, rename = "expect")]
     _expect: Option<Value>,
     #[serde(default, rename = "driver")]
-    _driver: Option<Value>,
+    driver: Option<crate::conversation::Driver>,
     #[serde(default, rename = "scope")]
     _scope: Option<String>,
     #[serde(default)]
@@ -207,6 +207,9 @@ struct Entry {
 }
 
 pub struct Scenario {
+    pub driver: Option<crate::conversation::Driver>,
+    pub expect: crate::conversation::Expect,
+    pub limits: crate::generation::Limits,
     pub seed: u64,
     pub session: Option<crate::session::Flow>,
     pub fingerprint: String,
@@ -272,6 +275,22 @@ impl Scenario {
             return Err(Diagnostic("invalid_scenario"));
         }
         file.templates.validate()?;
+        let mut expect = crate::conversation::Expect::default();
+        if let Some(driver) = &file.driver {
+            driver.validate(file.limits.turns)?;
+            if let Some(value) = file._expect {
+                expect =
+                    serde_json::from_value(value).map_err(|_| Diagnostic("invalid_expectation"))?;
+                if expect.external_calls != 0 {
+                    return Err(Diagnostic("external_calls_disabled"));
+                }
+            }
+            if file.limits.virtual_ms > 365 * 86_400_000
+                || file.limits.private_spool_bytes > crate::generation::HARD_BYTES
+            {
+                return Err(Diagnostic("driver_limit"));
+            }
+        }
         let mut generators = BTreeMap::new();
         for (id, definition) in file.generators {
             if !label(&id) || generators.len() >= 64 {
@@ -386,6 +405,9 @@ impl Scenario {
         }
         Ok(Self {
             fingerprint,
+            limits: file.limits,
+            driver: file.driver,
+            expect,
             seed: file.seed,
             session: file.session,
             templates: file.templates,

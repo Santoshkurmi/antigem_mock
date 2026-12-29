@@ -3,6 +3,7 @@ mod catalog;
 mod chat;
 mod clock;
 mod discovery;
+pub(crate) mod drive;
 mod gemini;
 mod inspect;
 mod large;
@@ -112,6 +113,7 @@ struct Metrics {
     written: Arc<AtomicU64>,
 }
 struct State {
+    observed: Option<Mutex<Vec<String>>>,
     clock: clock::Clock,
     id: String,
     keys: Arc<Mutex<Keys>>,
@@ -159,6 +161,56 @@ async fn bind(port: u16) -> Result<TcpListener> {
         .map_err(|_| Diagnostic("bind_failed"))
 }
 
+fn initialize(
+    config: &Config,
+    id: String,
+    scenario: scenario::Active,
+    registry: catalog::Registry,
+    clock: clock::Clock,
+) -> Result<(Arc<State>, serde_json::Value)> {
+    let owner_key = random_id("mock-owner-")?;
+    let mut keys = Keys::new(owner_key.clone());
+    let (test_key, key_id) = keys.issue(
+        Options {
+            ttl_seconds: 86400,
+            provider: None,
+            label: Some("default".into()),
+            models: None,
+            pin_catalog: false,
+        },
+        None,
+    )?;
+    let secrets = json!({"owner":owner_key,"test":test_key,"id":key_id,"instance":id});
+    let state = Arc::new(State {
+        observed: None,
+        clock,
+        id: id.clone(),
+        keys: Arc::new(Mutex::new(keys)),
+        registry: Mutex::new(registry),
+        reasoning: Arc::default(),
+        tools: Arc::default(),
+        inspector: Arc::default(),
+        generators: Mutex::default(),
+        scenario: Mutex::new(scenario),
+        sessions: Arc::new(Mutex::new(sessions::Ledger::open(config.state.as_deref())?)),
+        google: Arc::new(Mutex::new(gemini::Memory::new(
+            config.response_ttl.unwrap_or(900),
+        ))),
+        google_api: config.gemini_api.unwrap_or(gemini::Api::Both),
+        responses: Arc::new(Mutex::new(responses::Archive::new(
+            config.response_ttl.unwrap_or(900),
+        ))),
+        pages: Mutex::default(),
+        metrics: Metrics::default(),
+        allow_query: config.allow_query,
+        no_stream: config.no_stream,
+        stopping: AtomicBool::new(false),
+        stop: Notify::new(),
+        connection_timeout: config.connection_timeout.unwrap_or(60),
+    });
+    Ok((state, secrets))
+}
+
 async fn serve(config: Config) -> Result<()> {
     use std::io::Write;
     #[cfg(unix)]
@@ -189,46 +241,15 @@ async fn serve(config: Config) -> Result<()> {
     let id = random_id("instance-")?;
     let path = config
         .credentials
+        .clone()
         .unwrap_or_else(|| std::env::temp_dir().join(format!("antigem-{id}.json")));
-    let owner_key = random_id("mock-owner-")?;
-    let mut keys = Keys::new(owner_key.clone());
-    let (test_key, key_id) = keys.issue(
-        Options {
-            ttl_seconds: 86400,
-            provider: None,
-            label: Some("default".into()),
-            models: None,
-            pin_catalog: false,
-        },
-        None,
+    let (state, secrets) = initialize(
+        &config,
+        id.clone(),
+        scenario,
+        registry,
+        clock::Clock::default(),
     )?;
-    let secrets = json!({"owner":owner_key,"test":test_key,"id":key_id,"instance":id});
-    let state = Arc::new(State {
-        clock: clock::Clock::default(),
-        id: id.clone(),
-        keys: Arc::new(Mutex::new(keys)),
-        registry: Mutex::new(registry),
-        reasoning: Arc::default(),
-        tools: Arc::default(),
-        inspector: Arc::default(),
-        generators: Mutex::default(),
-        scenario: Mutex::new(scenario),
-        sessions: Arc::new(Mutex::new(sessions::Ledger::open(config.state.as_deref())?)),
-        google: Arc::new(Mutex::new(gemini::Memory::new(
-            config.response_ttl.unwrap_or(900),
-        ))),
-        google_api: config.gemini_api.unwrap_or(gemini::Api::Both),
-        responses: Arc::new(Mutex::new(responses::Archive::new(
-            config.response_ttl.unwrap_or(900),
-        ))),
-        pages: Mutex::default(),
-        metrics: Metrics::default(),
-        allow_query: config.allow_query,
-        no_stream: config.no_stream,
-        stopping: AtomicBool::new(false),
-        stop: Notify::new(),
-        connection_timeout: config.connection_timeout.unwrap_or(60),
-    });
     let _file = private::Handoff::create(&path, secrets.to_string().as_bytes())?;
     let ready = json!({"ready":true,"instance":id,"credentials":path,
         "data":format!("http://{data_host}"),"control":format!("http://{owner_host}"),

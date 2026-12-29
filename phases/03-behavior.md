@@ -82,11 +82,11 @@ After [M17](../phases/03-behavior.md#m17). Make timing bugs reproducible even wh
 
 After [M18](../phases/03-behavior.md#m18). Run the [conversation workloads](../docs/long-runs.md#conversations) against a protocol client before adding full agent actors.
 
-- [ ] **M18A.1** Build a turn driver with generated role scripts, templates, repeated exchanges, periodic facts, corrections, tool loops, scripted user choices, branching, think time and stop conditions. Separate driver-supplied history from what a real app forwards.
-- [ ] **M18A.2** Model full-history, rolling-window, summary, retrieval and provider-reference continuations. Insert uniquely identifiable facts, update or delete them and probe inclusion, stale recall and tenant leaks. Count original, forwarded, dropped, summarized and cached units separately.
-- [ ] **M18A.3** Page transcripts, bound active state, rotate diagnostic data and checkpoint turn, rule, pending call, generator position, seed streams, schedule and content digests. Support fast-forward to a checkpoint, fork and resume with explicit version checks. Never silently replay a committed tool.
-- [ ] **M18A.T** Run L05–L07 including exact context boundaries, stop on a repeating tool cycle, canceled turn, forced restart, stale summary and conflicting correction. Verify isolation and matching final digests after resume.
-- [ ] **M18A.E** Report context inclusion separately from apparent recall. Restore the last consistent checkpoint, identify unknown deliveries and reject missing dependencies or a changed recipe.
+- [x] **M18A.1** Build a turn driver with generated role scripts, templates, repeated exchanges, periodic facts, corrections, tool loops, scripted user choices, branching, think time and stop conditions. Separate driver-supplied history from what a real app forwards.
+- [x] **M18A.2** Model full-history, rolling-window, summary, retrieval and provider-reference continuations. Insert uniquely identifiable facts, update or delete them and probe inclusion, stale recall and tenant leaks. Count original, forwarded, dropped, summarized and cached units separately.
+- [x] **M18A.3** Page transcripts, bound active state, rotate diagnostic data and checkpoint turn, rule, pending call, generator position, seed streams, schedule and content digests. Support fast-forward to a checkpoint, fork and resume with explicit version checks. Never silently replay a committed tool.
+- [x] **M18A.T** Run L05–L07 including exact context boundaries, stop on a repeating tool cycle, canceled turn, forced restart, stale summary and conflicting correction. Verify isolation and matching final digests after resume.
+- [x] **M18A.E** Report context inclusion separately from apparent recall. Restore the last consistent checkpoint, identify unknown deliveries and reject missing dependencies or a changed recipe.
 
 <a id="m19"></a>
 

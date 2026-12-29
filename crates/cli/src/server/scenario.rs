@@ -33,6 +33,15 @@ impl Active {
             .map(|s| json!({"id":s.id,"revision":s.revision,"lint":s.lint}))
             .unwrap_or_else(|| json!({"revision":0}))
     }
+    pub(super) fn position(&self, key: u64, actor: &str) -> Position {
+        self.positions
+            .get(&(key, None, Some(actor.into())))
+            .cloned()
+            .unwrap_or_default()
+    }
+    pub(super) fn restore_position(&mut self, key: u64, actor: &str, pos: Position) {
+        self.positions.insert((key, None, Some(actor.into())), pos);
+    }
     fn revision(&self) -> u64 {
         self.scenario.as_ref().map_or(0, |s| s.revision)
     }
@@ -104,6 +113,20 @@ pub fn choose_for(
 ) -> Option<Decision> {
     let mut active = state.scenario.lock().unwrap();
     if consume {
+        if let Some(observer) = &state.observed {
+            *observer.lock().unwrap() = turn
+                .messages
+                .iter()
+                .flat_map(|m| m.parts.iter())
+                .filter_map(|part| {
+                    if let mock_core::input::Part::Text(t) = part {
+                        Some(t.clone())
+                    } else {
+                        None
+                    }
+                })
+                .collect()
+        }
         let keys = state.keys.lock().unwrap();
         active.positions.retain(|id, _| keys.is_live(id.0));
     }

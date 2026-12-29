@@ -1,6 +1,7 @@
 //! Socket-free contracts and deterministic execution for AntiGem API Mock.
 pub mod choice;
 mod contract;
+pub mod conversation;
 mod decode;
 pub mod dialects;
 pub mod generation;

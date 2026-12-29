@@ -18,6 +18,7 @@ use std::{
 const NOT_FOUND: Error = Error(404, "reference_not_found");
 const BUDGET: usize = 8 * 1024 * 1024;
 
+#[derive(Clone, Copy)]
 pub enum Api {
     Stable,
     Beta,

@@ -200,7 +200,10 @@ impl Registry {
         } else {
             bytes.extend_from_slice(include_bytes!("../../../../fixtures/catalog.json"))
         }
-        let snapshot = parse(&bytes, Format::Json)?;
+        Self::from_bytes(&bytes)
+    }
+    pub(super) fn from_bytes(bytes: &[u8]) -> Result<Self> {
+        let snapshot = parse(bytes, Format::Json)?;
         let current = Arc::new(Catalog::build(Arc::new(snapshot), 1)?);
         Ok(Self {
             current,

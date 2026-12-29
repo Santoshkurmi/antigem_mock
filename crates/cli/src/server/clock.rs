@@ -22,6 +22,7 @@ struct Inner {
     changed: Notify,
 }
 struct State {
+    automatic: bool,
     offset: u64,
     live: Option<Instant>,
     revision: u64,
@@ -32,6 +33,7 @@ struct State {
 impl Default for State {
     fn default() -> Self {
         Self {
+            automatic: false,
             offset: 0,
             live: Some(Instant::now()),
             revision: 0,
@@ -124,6 +126,17 @@ impl Drop for Registration {
     }
 }
 impl Clock {
+    // Only the isolated, single-client protocol driver can fast-forward waits.
+    pub(super) fn simulated(start: u64) -> Self {
+        let clock = Self::default();
+        {
+            let mut s = clock.0.state.lock().unwrap();
+            s.live = None;
+            s.offset = start;
+            s.automatic = true;
+        }
+        clock
+    }
     fn unregister(&self, id: u64) {
         self.0.state.lock().unwrap().pending.remove(&id);
     }
@@ -164,6 +177,10 @@ impl Clock {
         let _guard = {
             let mut s = self.0.state.lock().unwrap();
             if until <= s.now() {
+                return;
+            }
+            if s.automatic {
+                s.offset = until;
                 return;
             }
             s.next += 1;

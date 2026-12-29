@@ -1,0 +1,64 @@
+schema: antigem.rules/v1
+id: correction
+revision: 1
+seed: 137
+on_miss: demo
+limits: {turns: 802}
+rules:
+  - id: obsolete
+    priority: 100
+    when:
+      all:
+        - {field: last_user.text, eq: "Current order?"}
+        - {field: "messages[*].text", select: any, contains: "[fact:order=A101]"}
+    actions: [{text: "A101"}, {finish: stop}]
+  - id: corrected
+    priority: 80
+    when:
+      all:
+        - {field: last_user.text, eq: "Current order?"}
+        - {field: "messages[*].text", select: any, contains: "[fact:order=A402]"}
+    actions: [{text: "A402"}, {finish: stop}]
+  - id: deleted
+    priority: 70
+    when:
+      all:
+        - {field: last_user.text, eq: "Current order?"}
+        - {field: "messages[*].text", select: any, contains: "[deleted:order]"}
+    actions: [{text: "Deleted."}, {finish: stop}]
+  - id: noted
+    priority: 0
+    catch_all: true
+    actions: [{text: "Noted."}, {finish: stop}]
+driver:
+  model: demo-a
+  instructions: "Use only current test facts."
+  think_ms: 100
+  history: {strategy: summary, maximum_messages: 12, refresh_every: 40}
+  repeat:
+    times: 802
+    index: turn
+    user: {every: 10, then: "Status ${turn}", otherwise: "Update ${turn}"}
+  steps:
+    - at: 1
+      fact: {key: order, value: A101, expected_revision: 0}
+    - at: 401
+      fact: {key: order, value: A402, expected_revision: 1}
+    - at: 800
+      user: "Current order?"
+      probe: order
+      expect_included: true
+      expect_reply: A402
+    - at: 801
+      fact: {key: order, value: null, expected_revision: 2}
+    - at: 802
+      user: "Current order?"
+      probe: order
+      expect_included: true
+      expect_reply: "Deleted."
+  checkpoint: {every_turns: 100, keep: 3}
+  stop_on: [assertion_failure, repeated_pending_call, operator_stop]
+expect:
+  completed_turns: 802
+  rule_hits: {noted: 800, corrected: 1, deleted: 1}
+  external_calls: 0

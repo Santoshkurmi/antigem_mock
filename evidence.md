@@ -273,6 +273,20 @@ Linux x86_64. `bash checks/offline.sh` passed 40 minimal and 41 full Rust tests,
 
 **Recovery** — Resume the provider clock or restart the instance. Keep an unmodified sealed archive, reject incomplete or incompatible logs and fork a validated prefix to a new private file.
 
+<a id="run-m18a"></a>
+
+## RUN-M18A · 2026-12-29 · Drive long chats with isolated history, probes and durable checkpoints
+
+**Accepted** — Added a [Rust protocol driver](docs/conversations.md), five history policies, role and choice scripts, fact probes, private transcript pages, recoverable streamed prefixes and synthetic tool receipts. Includes [ten thousand turns](examples/long-run.yaml), [correction and deletion](examples/memory.yaml) and [a tool journey](examples/tool-driver.json).
+
+Linux x86_64, SQLite and Rust versions as in M16. `bash checks/offline.sh --clean` rebuilt from a fresh target. Passed 44 minimal and 45 full Rust cases, including [periodic facts](crates/core/tests/conversation.rs), CLI validation, D04, all raw protocol checks through M18 and short L05–L07. Audited the locked dependency inventory after enabling the Hyper client feature. Both new transitive packages use MIT. `cargo build --offline --locked --release --all-features` produced the binary used by `bash checks/sdk.sh MODULE_DIRECTORY` and `bash checks/studio.sh`, both passed with 89 SDK connections and Chromium 156.0.8078.4. Full `bash checks/large.sh` L01–L04 passed, including 1 GiB streams, 7,064 KiB largest untraced sample, 12 settled descriptors and 103 audited connections.
+
+The [L05–L07 checks](checks/conversations.py) ran via `bash checks/conversations.sh` using the seed-137 field report (SHA-256 of the YAML file `6f07698ce0906c518a3f0c2920bcacfce33c4b195711c212288123861ec88bbd`). The final untraced pass completed 10,000 exchanges in 9.620 seconds, 406,750 simulated milliseconds, 32,324,853 logical output bytes, 11,100 KiB sampled process high-water mark, 15 descriptors and an 8,249,344-byte SQLite main file. The predeclared test limits were 180 seconds, under 80 MiB of memory, 32 descriptors and under 64 MiB of storage. The independent reader walked every receipt in pages and verified 9,990 short replies, ten reports, 100,000 headers, 800,000 rows, 100,000 markers, the 63-message peak and every timestamp. Verified a fork from 9,800, context limit ±1 and exact, dual accounts, updates and deletion, canned recall without inclusion, compaction, stale summaries, incorrect revisions, missing and damaged checkpoints, reference restart, cancellation, operator drain, repeated tool calls, and process termination after reservation, mid-stream and after a synthetic effect. The observer recorded one committed tool. The traced pass and the fork reproduced `00373b7ec9a917174fc3465393df2b0ae6607082a53983ac147be0212aed6c6d`. The full audit counted 11,199 scoped connections across all cases. `python3 -B checks/rotation.py target/release/antigem-mock` in isolated loopback rotated 16 of 16,400 receipts across four accounts, then reproduced the final digest from turn 16,350. Its independent trace counted 16,450 connections. No outside attempts or live spend.
+
+**Limits** — These are direct protocol-client observations against an ephemeral local Chat or Responses listener. The driver uses synthetic tool results, no real project writes, a bounded text prefix and an estimated context unit. Its clock advances through configured waits. No live provider, third-party app or sustained L08 claim.
+
+**Recovery** — Drain with Ctrl+C. Inspect the last durable turn using `transcript`, preserve the journal and use a retained checkpoint in a new fork. Resolve unknown delivery explicitly. Reuse a pending synthetic tool receipt only after matching its fingerprint.
+
 <a id="plan-001"></a>
 
 ## PLAN-001 · 2026-12-29 · Planning baseline

@@ -60,11 +60,13 @@ syn	3.0.12	MIT OR Apache-2.0
 tinyvec	1.13.3	Zlib OR Apache-2.0 OR MIT
 tokio	1.55.1	MIT
 tokio-macros	2.7.2	MIT
+try-lock	0.2.5	MIT
 typenum	1.20.1	MIT OR Apache-2.0
 unicode-ident	1.0.27	(MIT OR Apache-2.0) AND Unicode-3.0
 unicode-normalization	0.1.26	(MIT OR Apache-2.0) AND Unicode-3.0
 vcpkg	0.2.15	MIT/Apache-2.0
 version_check	0.9.5	MIT/Apache-2.0
+want	0.3.1	MIT
 wasi	0.11.1+wasi-snapshot-preview1	Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT
 wasm-bindgen	0.2.131	MIT OR Apache-2.0
 wasm-bindgen-macro	0.2.131	MIT OR Apache-2.0

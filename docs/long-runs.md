@@ -8,7 +8,7 @@
 
 The proposed visual flow in M24 starts with **New → Long response**. Set a chapter count, drag a smaller loop into each chapter, choose three weighted labels, place a numbered marker at the end and set delivery to 1 KiB every 5 ms. The preview shows the first and last chapters, an estimated range of sizes and time, and the winning limit. Now attach that generator to a message match or run it every thousandth turn.
 
-The [field report](../examples/long-run.yaml) implements the reply generator. Its driver section is reserved for M18A. One report contains 10,000 headings, 80,000 varied rows and 10,000 closing markers. A 10,000-turn run includes 10 reports and 9,990 short replies. The recipe is small enough to review in a diff. A bad client that trims the end can be detected by the missing `[END-10000]` marker. A missing middle row requires a count and digest as well.
+The [field report](../examples/long-run.yaml) implements the reply generator. Run its [conversation driver](conversations.md) to alternate ordinary requests with long generated reports. One report contains 10,000 headings, 80,000 varied rows and 10,000 closing markers. A 10,000-turn run includes 10 reports and 9,990 short replies. The recipe is small enough to review in a diff. A bad client that trims the end can be detected by the missing `[END-10000]` marker. A missing middle row requires a count and digest as well.
 
 ### One very long reply
 
@@ -56,7 +56,7 @@ A checkpoint holds the scenario and generator versions, ordinal stack, next acti
 
 ## Conversations
 
-The driver plays the caller and submits successive requests. The server never invents a user request to advance a single HTTP call. For real applications the driver uses an explicit test adapter and observes what the app forwards. For protocol benchmarks it constructs a chosen history directly. Record which layer was exercised.
+[Run and inspect the example](conversations.md). The driver plays the caller and submits successive requests. The server never invents a user request to advance a single HTTP call. For real applications the driver uses an explicit test adapter and observes what the app forwards. For protocol benchmarks it constructs a chosen history directly. Record which layer was exercised.
 
 | Strategy | What to test |
 | --- | --- |

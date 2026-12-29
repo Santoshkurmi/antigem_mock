@@ -4,14 +4,14 @@
 
 ## Resume here
 
-**29 December 2026 · M18 accepted.** Next is [M18A](phases/03-behavior.md#m18a). Drive long conversations against an actual protocol listener with bounded history, fact probes and recoverable checkpoints. Run L05–L07. See [the latest evidence](evidence.md#run-m18).
+**29 December 2026 · M18A accepted.** Next is [M19](phases/03-behavior.md#m19). Implement a versioned fault catalog and scoped triggers with controlled local transport peers and observable retry budgets. See [the latest evidence](evidence.md#run-m18a).
 
 | Measure | Completed | Total |
 | --- | ---: | ---: |
-| Accepted phases | 20 | 53 |
-| Numbered work items | 60 | 159 |
-| Phase test gates | 20 | 53 |
-| Exit reviews | 20 | 53 |
+| Accepted phases | 21 | 53 |
+| Numbered work items | 63 | 159 |
+| Phase test gates | 21 | 53 |
+| Exit reviews | 21 | 53 |
 | SDK-verified discovery profiles | 3 | 3 in first preview |
 
 ## Phase ledger
@@ -22,7 +22,7 @@ Each milestone links to the authoritative checkboxes. Counts refer to accepted p
 | --- | --- | --- | --- |
 | [1 · Foundation](phases/01-foundation.md) | M00, M01, M02, M03, M04, M05, M06 | 7/7 | Accepted |
 | [2 · Provider fidelity](phases/02-providers.md) | M07, M08, M09, M10, M11, M12, M13 | 7/7 | Accepted |
-| [3 · Programmable behavior](phases/03-behavior.md) | M14, M15, M15A, M16, M17, M18, M18A, M19, M20 | 6/9 | Active |
+| [3 · Programmable behavior](phases/03-behavior.md) | M14, M15, M15A, M16, M17, M18, M18A, M19, M20 | 7/9 | Active |
 | [4 · Interactive studio](phases/04-studio.md) | M21, M22, M23, M24, M25, M26, M27 | 0/7 | Planned |
 | [5 · Agents and environments](phases/05-agents.md) | M28, M29, M30, M31, M32, M33, M34, M35 | 0/8 | Planned |
 | [6 · Extended ecosystem](phases/06-ecosystem.md) | M36, M37, M38, M39, M40, M41, M42, M43 | 0/8 | Planned |
@@ -31,6 +31,14 @@ Each milestone links to the authoritative checkboxes. Counts refer to accepted p
 The three lettered phases each have the same weight as a numbered phase. Count one phase only after its numbered work, required checks, exit review, evidence update and local commit succeed. Keep commit pending visible if a local commit fails. Use Git history to recover the final hash. Keep the test and exit columns separate from work counts.
 
 ## Handoff history
+
+### 2026-12-29 · M18A · Drive long chats with isolated history, probes and durable checkpoints
+
+- **Completed** — M18A.1–M18A.3, M18A.T and M18A.E. Added a [Rust protocol driver](docs/conversations.md), five history policies, role and choice scripts, fact probes, private transcript pages, recoverable streamed prefixes and synthetic tool receipts. Includes [ten thousand turns](examples/long-run.yaml), [correction and deletion](examples/memory.yaml) and [a tool journey](examples/tool-driver.json). 21/53 accepted, 63/159 work items.
+- **Checks and limits** — [RUN-M18A](evidence.md#run-m18a). These are direct protocol-client observations against an ephemeral local Chat or Responses listener. The driver uses synthetic tool results, no real project writes, a bounded text prefix and an estimated context unit. Its clock advances through configured waits. No live provider, third-party app or sustained L08 claim.
+- **Recovery** — Drain with Ctrl+C. Inspect the last durable turn using `transcript`, preserve the journal and use a retained checkpoint in a new fork. Resolve unknown delivery explicitly. Reuse a pending synthetic tool receipt only after matching its fingerprint.
+- **Commit subject** — `M18A: Drive long chats with isolated history, probes and durable checkpoints`. Verify the pushed commit from Git history.
+- **Next** — M19. Implement a versioned fault catalog and scoped triggers with controlled local transport peers and observable retry budgets.
 
 ### 2026-12-29 · M18 · Control virtual time and replay causal decision archives
 

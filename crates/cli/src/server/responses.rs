@@ -55,6 +55,34 @@ impl Archive {
             .position(|r| r.id == id && r.owner == key)
             .ok_or(NOT_FOUND)
     }
+    pub(super) fn snapshot(&mut self, key: u64, id: &str) -> Option<Value> {
+        let i = self.index(id, key).ok()?;
+        let r = &self.records[i];
+        let input: Value = serde_json::from_slice(&r.input).ok()?;
+        let response: Value = serde_json::from_slice(&r.response).ok()?;
+        Some(json!({"input":input,"response":response}))
+    }
+    pub(super) fn restore(&mut self, key: u64, id: &str, data: &Value) -> bool {
+        if data["response"]["id"] != id || !data["input"].is_array() {
+            return false;
+        }
+        let input = data["input"].to_string().into_bytes();
+        let response = data["response"].to_string().into_bytes();
+        let bytes = input.len() + response.len();
+        if bytes > CAPACITY {
+            return false;
+        }
+        self.save(Saved {
+            owner: key,
+            id: id.into(),
+            session: None,
+            expires: Instant::now() + self.ttl,
+            input,
+            response,
+            bytes,
+        });
+        self.index(id, key).is_ok()
+    }
     fn save(&mut self, mut record: Saved) {
         self.remove_expired();
         let mut used: usize = self.records.iter().map(|r| r.bytes).sum();

@@ -54,6 +54,13 @@ fn run() -> Result<ExitCode> {
         .map(|v| v.into_string().map_err(|_| Diagnostic("invalid_arg")))
         .collect::<Result<Vec<_>>>()?;
     #[cfg(feature = "server")]
+    if args
+        .first()
+        .is_some_and(|s| matches!(s.as_str(), "run" | "transcript"))
+    {
+        return server::drive::run(&args);
+    }
+    #[cfg(feature = "server")]
     if args.first().is_some_and(|s| s == "serve") {
         return server::run(&args[1..]).map(|_| ExitCode::SUCCESS);
     }
@@ -78,7 +85,7 @@ fn run() -> Result<ExitCode> {
             "antigem-mock validate RULES\nantigem-mock preview RULES --request REQUEST\nantigem-mock explain RULES --request REQUEST [--versus SECOND]"
         );
         #[cfg(feature = "server")]
-        println!("{}", server::HELP);
+        println!("{}\n{}", server::HELP, server::drive::HELP);
         return Ok(ExitCode::SUCCESS);
     }
     if let [op, path, flag, request, extra @ ..] = args.as_slice()

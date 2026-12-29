@@ -1,0 +1,140 @@
+{
+  "schema": "antigem.rules/v1",
+  "id": "tool-journey",
+  "revision": 1,
+  "seed": 11,
+  "on_miss": "demo",
+  "limits": {
+    "turns": 4
+  },
+  "rules": [
+    {
+      "id": "record",
+      "priority": 40,
+      "when": {
+        "field": "result.text",
+        "eq": "accepted"
+      },
+      "actions": [
+        {
+          "text": "Effect recorded."
+        },
+        {
+          "finish": "stop"
+        }
+      ]
+    },
+    {
+      "id": "call",
+      "priority": 20,
+      "when": {
+        "field": "last_user.text",
+        "eq": "Mark the test item"
+      },
+      "wire": {
+        "calls": [
+          {
+            "name": "mark_item",
+            "arguments": {
+              "id": "synthetic-a"
+            }
+          }
+        ]
+      },
+      "actions": [
+        {
+          "text": "One marker."
+        },
+        {
+          "finish": "stop"
+        }
+      ]
+    },
+    {
+      "id": "branch",
+      "priority": 10,
+      "when": {
+        "field": "last_user.text",
+        "eq": "Confirm"
+      },
+      "actions": [
+        {
+          "text": "Confirmed."
+        },
+        {
+          "finish": "stop"
+        }
+      ]
+    },
+    {
+      "id": "note",
+      "priority": 0,
+      "catch_all": true,
+      "actions": [
+        {
+          "text": "Next."
+        },
+        {
+          "finish": "stop"
+        }
+      ]
+    }
+  ],
+  "driver": {
+    "model": "demo-b",
+    "history": {
+      "strategy": "rolling",
+      "maximum_messages": 10
+    },
+    "repeat": {
+      "times": 4,
+      "index": "turn",
+      "user": {
+        "every": 3,
+        "then": "Mark the test item",
+        "otherwise": "Step ${turn}"
+      }
+    },
+    "checkpoint": {
+      "every_turns": 1,
+      "keep": 3
+    },
+    "tools": {
+      "mark_item": "accepted"
+    },
+    "steps": [
+      {
+        "at": 1,
+        "messages": [
+          {
+            "role": "developer",
+            "content": "Fixture ${actor}."
+          }
+        ]
+      },
+      {
+        "at": 2,
+        "choices": [
+          "Take the short path",
+          "Take a longer path"
+        ]
+      },
+      {
+        "at": 4,
+        "if_last": "Effect recorded.",
+        "user": "Confirm",
+        "expect_reply": "Confirmed."
+      }
+    ]
+  },
+  "expect": {
+    "completed_turns": 4,
+    "rule_hits": {
+      "note": 2,
+      "call": 1,
+      "record": 1,
+      "branch": 1
+    },
+    "external_calls": 0
+  }
+}

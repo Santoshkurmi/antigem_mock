@@ -44,11 +44,17 @@ rules:
       - {finish: stop}
   - id: short-turn
     priority: 10
-    when: {field: last_user.text, starts_with: "Observation "}
+    when:
+      all:
+        - {field: last_user.text, starts_with: "Observation "}
+        - {field: event, gte: 1, capture: turn}
     actions:
-      - {text: "Logged observation ${turn}."}
+      - {template: {$text: "Logged observation ${capture.turn}."}}
       - {finish: stop}
 driver:
+  model: long-text
+  stream_every: 1000
+  think_ms: 25
   history: {strategy: rolling, maximum_messages: 64}
   repeat:
     times: 10000
