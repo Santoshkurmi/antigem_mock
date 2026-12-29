@@ -3,6 +3,7 @@ mod catalog;
 mod chat;
 mod discovery;
 mod inspect;
+mod messages;
 mod native;
 mod private;
 mod responses;

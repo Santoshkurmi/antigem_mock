@@ -23,6 +23,7 @@ pub fn problem(provider: Provider, status: u16, code: &str) -> Value {
         401 => ("authentication_error", "UNAUTHENTICATED"),
         403 => ("permission_error", "PERMISSION_DENIED"),
         404 => ("not_found_error", "NOT_FOUND"),
+        529 => ("overloaded_error", "UNAVAILABLE"),
         429 => ("rate_limit_error", "RESOURCE_EXHAUSTED"),
         500.. => ("api_error", "INTERNAL"),
         _ => ("invalid_request_error", "INVALID_ARGUMENT"),

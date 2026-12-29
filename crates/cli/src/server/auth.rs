@@ -36,7 +36,7 @@ impl Provider {
     pub fn from_path(path: &str) -> Option<Self> {
         match path.split('/').nth(1)? {
             "openai" | "openresponses" => Some(Self::Openai),
-            "anthropic" => Some(Self::Anthropic),
+            "anthropic" | "anthropic-gateway" => Some(Self::Anthropic),
             "gemini" => Some(Self::Gemini),
             _ => None,
         }

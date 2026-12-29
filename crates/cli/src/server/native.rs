@@ -111,6 +111,7 @@ impl Request<'_> {
         let inspector = self.state.inspector.clone();
         let id = inspector.lock().unwrap().remember(log);
         Ok(Answer {
+            wire: decision.wire,
             parts,
             finish,
             usage,
@@ -125,6 +126,7 @@ impl Request<'_> {
     }
 }
 pub struct Answer {
+    pub wire: mock_core::dialects::Wire,
     pub parts: Vec<String>,
     pub usage: Option<Usage>,
     pub finish: Finish,

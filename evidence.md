@@ -113,6 +113,18 @@ Linux x86_64. `bash checks/offline.sh` passed 15 minimal and 16 full Rust tests,
 
 **Recovery** — Start with --response-ttl 0 and send explicit history to disable stored continuation.
 
+<a id="run-m08"></a>
+
+## RUN-M08 · 2026-12-29 · Stream versioned Anthropic Messages and tool block fixtures
+
+**Accepted** — Added [Messages](docs/messages.md) native and gateway paths, synthetic token counts, cumulative usage, content blocks, server search results, pause, refusal and malformed event controls.
+
+Linux x86_64. `bash checks/offline.sh` passed 15 minimal and 16 full Rust tests, formatting, Clippy, inventory, both builds, SolidJS assets and independent loopback regressions. The new reader exercised 29 connections. Checked missing, invalid, legacy and current version headers, gateway credentials and beta refusal. Verified ordered mixed blocks, declared tool enforcement, tool result identity, hosted search, partial arguments, duplicate indexes, unexpected event, bad order, overload before and after headers and abrupt close. Switched the test reader from line iteration to whole-transfer completion checks because EOF alone masked a missing HTTP terminator. `bash checks/sdk.sh MODULE_DIRECTORY` passed 40 scoped connections with anthropic 2.25.0 token count and message streams plus OpenAI and Gemini regressions. Confirmed cache and usage parity, future-event visibility in the raw iterator, SDK errors for overload and interruption, and completed tool input. Chromium preview smoke passed via `bash checks/studio.sh`. Zero outside attempts observed in the HTTP and SDK suites. No real spend.
+
+**Limits** — Synthetic subset, two versions on the common paths. Resumable beta is explicitly unsupported. No actual hosted tool ran.
+
+**Recovery** — Select the supported stable header and remove an invalid wire override. Revert the scenario with a fresh revision.
+
 <a id="plan-001"></a>
 
 ## PLAN-001 · 2026-12-29 · Planning baseline

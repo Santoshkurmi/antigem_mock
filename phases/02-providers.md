@@ -22,11 +22,11 @@ After [M06](../phases/01-foundation.md#m06). Preserve ordered output items and r
 
 After [M07](../phases/02-providers.md#m07). Make a real Messages client read content blocks and detect their boundaries.
 
-- [ ] **M08.1** Model version and beta headers, system content, roles, max tokens, supported blocks, usage and errors. Distinguish native, gateway and disabled beta variants.
-- [ ] **M08.2** Generate message start, indexed block start, deltas, stop, message delta and stop, interspersed pings and in-stream errors. Preserve partial input and provider stop reasons including pause or refusal where supported.
-- [ ] **M08.3** Provide token-count fixtures and synthetic cache fields. Map tool use, result content and server tool blocks distinctly. Record version-specific continuation rules and beta resumability constraints.
-- [ ] **M08.T** Use an SDK stream consumer with mixed blocks, ping, future event, missing header, wrong order, duplicate index, overload after HTTP success and premature close. Compare assembled text and reported usage.
-- [ ] **M08.E** Publish supported block types and versions. Reject unsupported beta paths explicitly and keep the last conforming profile selectable.
+- [x] **M08.1** Model version and beta headers, system content, roles, max tokens, supported blocks, usage and errors. Distinguish native, gateway and disabled beta variants.
+- [x] **M08.2** Generate message start, indexed block start, deltas, stop, message delta and stop, interspersed pings and in-stream errors. Preserve partial input and provider stop reasons including pause or refusal where supported.
+- [x] **M08.3** Provide token-count fixtures and synthetic cache fields. Map tool use, result content and server tool blocks distinctly. Record version-specific continuation rules and beta resumability constraints.
+- [x] **M08.T** Use an SDK stream consumer with mixed blocks, ping, future event, missing header, wrong order, duplicate index, overload after HTTP success and premature close. Compare assembled text and reported usage.
+- [x] **M08.E** Publish supported block types and versions. Reject unsupported beta paths explicitly and keep the last conforming profile selectable.
 
 <a id="m09"></a>
 

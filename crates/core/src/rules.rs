@@ -24,6 +24,8 @@ struct File {
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Rule {
+    #[serde(default)]
+    wire: crate::dialects::Wire,
     id: String,
     priority: i32,
     when: Option<Guard>,
@@ -176,6 +178,7 @@ fn label(name: &str) -> bool {
 }
 
 struct Entry {
+    wire: crate::dialects::Wire,
     id: String,
     priority: i32,
     guard: Option<Guard>,
@@ -210,6 +213,8 @@ pub struct Decision {
     pub candidates: Vec<Reason>,
     #[serde(skip)]
     pub plan: Option<ResponsePlan>,
+    #[serde(skip)]
+    pub wire: crate::dialects::Wire,
 }
 
 impl Scenario {
@@ -256,7 +261,9 @@ impl Scenario {
                 }
                 _ => return Err(Diagnostic("invalid_sequence")),
             };
+            r.wire.validate()?;
             entries.push(Entry {
+                wire: r.wire,
                 id: r.id,
                 priority: r.priority,
                 guard: r.when,
@@ -292,6 +299,7 @@ impl Scenario {
             slot: None,
             candidates: vec![],
             plan: None,
+            wire: Default::default(),
         };
         let mut matched = vec![];
         let mut fallback = None;
@@ -341,6 +349,7 @@ impl Scenario {
         choice.winner = Some(entry.id.clone());
         choice.candidates[i].result = "selected";
         choice.slot = entry.sequence.then_some(slot);
+        choice.wire = entry.wire.clone();
         choice.plan = Some(reply.clone());
         if entry.sequence && consume {
             let len = entry.variants.len();

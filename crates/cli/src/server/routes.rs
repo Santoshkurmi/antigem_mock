@@ -214,6 +214,15 @@ async fn handle(
             .insert("x-mock-revision", catalog.revision.into());
         return response;
     }
+    if matches!(
+        path,
+        "/anthropic/v1/messages"
+            | "/anthropic/v1/messages/count_tokens"
+            | "/anthropic-gateway/v1/messages"
+    ) && method == "POST"
+    {
+        return super::messages::handle(parts, &bytes, &grant, state);
+    }
     if path.starts_with("/openai/v1/responses") || path.starts_with("/openresponses/v1/responses") {
         return super::responses::handle(parts, &bytes, &grant, state);
     }
@@ -251,7 +260,7 @@ fn control(parts: &Parts, body: &[u8], state: &State) -> Reply {
         ("GET", "/control/v1/capabilities") => json_reply(
             200,
             json!({"instance":state.id,"offline":true,"studio":cfg!(feature="studio"),"streaming":!state.no_stream,
-            "features":["test_keys","health","metrics","shutdown","model_discovery","catalog_revisions","request_inspection","scenario_rules","chat_completions","responses","openresponses"],"query_keys":state.allow_query}),
+            "features":["test_keys","health","metrics","shutdown","model_discovery","catalog_revisions","request_inspection","scenario_rules","chat_completions","responses","openresponses","messages"],"query_keys":state.allow_query}),
         ),
         ("GET", "/control/v1/catalog") => {
             json_reply(200, state.registry.lock().unwrap().current.export())

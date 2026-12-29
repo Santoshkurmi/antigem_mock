@@ -1,0 +1,440 @@
+{
+  "schema": "antigem.rules/v1",
+  "id": "messages",
+  "revision": 1,
+  "on_miss": "demo",
+  "rules": [
+    {
+      "id": "mixed",
+      "priority": 10,
+      "when": {
+        "all": [
+          {
+            "field": "provider",
+            "eq": "anthropic"
+          },
+          {
+            "field": "last_user.text",
+            "eq": "mixed"
+          }
+        ]
+      },
+      "actions": [
+        {
+          "text": "Local "
+        },
+        {
+          "text": "answer 🌲"
+        },
+        {
+          "usage": {
+            "input": 8,
+            "output": 3
+          }
+        },
+        {
+          "finish": "stop"
+        }
+      ],
+      "wire": {
+        "anthropic": {
+          "additional_blocks": [
+            {
+              "type": "text",
+              "text": "Next"
+            },
+            {
+              "type": "tool_use",
+              "id": "toolu_read",
+              "name": "read_note",
+              "input": {
+                "id": 12
+              }
+            }
+          ],
+          "ping": true,
+          "cache_read": 4,
+          "cache_write": 2,
+          "input_tokens": 17
+        }
+      }
+    },
+    {
+      "id": "hosted",
+      "priority": 10,
+      "when": {
+        "all": [
+          {
+            "field": "provider",
+            "eq": "anthropic"
+          },
+          {
+            "field": "last_user.text",
+            "eq": "hosted"
+          }
+        ]
+      },
+      "actions": [
+        {
+          "text": "Local "
+        },
+        {
+          "text": "answer 🌲"
+        },
+        {
+          "usage": {
+            "input": 8,
+            "output": 3
+          }
+        },
+        {
+          "finish": "stop"
+        }
+      ],
+      "wire": {
+        "anthropic": {
+          "additional_blocks": [
+            {
+              "type": "server_tool_use",
+              "id": "srvtoolu_find",
+              "name": "web_search",
+              "input": {
+                "query": "fixture"
+              }
+            },
+            {
+              "type": "web_search_tool_result",
+              "tool_use_id": "srvtoolu_find",
+              "content": []
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "pause",
+      "priority": 10,
+      "when": {
+        "all": [
+          {
+            "field": "provider",
+            "eq": "anthropic"
+          },
+          {
+            "field": "last_user.text",
+            "eq": "pause"
+          }
+        ]
+      },
+      "actions": [
+        {
+          "text": "Local "
+        },
+        {
+          "text": "answer 🌲"
+        },
+        {
+          "usage": {
+            "input": 8,
+            "output": 3
+          }
+        },
+        {
+          "finish": "stop"
+        }
+      ],
+      "wire": {
+        "anthropic": {
+          "stop_reason": "pause_turn"
+        }
+      }
+    },
+    {
+      "id": "decline",
+      "priority": 10,
+      "when": {
+        "all": [
+          {
+            "field": "provider",
+            "eq": "anthropic"
+          },
+          {
+            "field": "last_user.text",
+            "eq": "decline"
+          }
+        ]
+      },
+      "actions": [
+        {
+          "text": "Local "
+        },
+        {
+          "text": "answer 🌲"
+        },
+        {
+          "usage": {
+            "input": 8,
+            "output": 3
+          }
+        },
+        {
+          "finish": "stop"
+        }
+      ],
+      "wire": {
+        "anthropic": {
+          "stop_reason": "refusal"
+        }
+      }
+    },
+    {
+      "id": "partial",
+      "priority": 10,
+      "when": {
+        "all": [
+          {
+            "field": "provider",
+            "eq": "anthropic"
+          },
+          {
+            "field": "last_user.text",
+            "eq": "partial"
+          }
+        ]
+      },
+      "actions": [
+        {
+          "text": "Local "
+        },
+        {
+          "text": "answer 🌲"
+        },
+        {
+          "usage": {
+            "input": 8,
+            "output": 3
+          }
+        },
+        {
+          "finish": "stop"
+        }
+      ],
+      "wire": {
+        "anthropic": {
+          "fault": "partial_input",
+          "additional_blocks": [
+            {
+              "type": "tool_use",
+              "id": "toolu_read",
+              "name": "read_note",
+              "input": {
+                "id": 12
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "close",
+      "priority": 10,
+      "when": {
+        "all": [
+          {
+            "field": "provider",
+            "eq": "anthropic"
+          },
+          {
+            "field": "last_user.text",
+            "eq": "close"
+          }
+        ]
+      },
+      "actions": [
+        {
+          "text": "Local "
+        },
+        {
+          "text": "answer 🌲"
+        },
+        {
+          "usage": {
+            "input": 8,
+            "output": 3
+          }
+        },
+        {
+          "finish": "interrupted"
+        }
+      ],
+      "wire": {
+        "anthropic": {}
+      }
+    },
+    {
+      "id": "future_event",
+      "priority": 10,
+      "when": {
+        "all": [
+          {
+            "field": "provider",
+            "eq": "anthropic"
+          },
+          {
+            "field": "last_user.text",
+            "eq": "future_event"
+          }
+        ]
+      },
+      "actions": [
+        {
+          "text": "Local "
+        },
+        {
+          "text": "answer 🌲"
+        },
+        {
+          "usage": {
+            "input": 8,
+            "output": 3
+          }
+        },
+        {
+          "finish": "stop"
+        }
+      ],
+      "wire": {
+        "anthropic": {
+          "fault": "future_event"
+        }
+      }
+    },
+    {
+      "id": "duplicate_index",
+      "priority": 10,
+      "when": {
+        "all": [
+          {
+            "field": "provider",
+            "eq": "anthropic"
+          },
+          {
+            "field": "last_user.text",
+            "eq": "duplicate_index"
+          }
+        ]
+      },
+      "actions": [
+        {
+          "text": "Local "
+        },
+        {
+          "text": "answer 🌲"
+        },
+        {
+          "usage": {
+            "input": 8,
+            "output": 3
+          }
+        },
+        {
+          "finish": "stop"
+        }
+      ],
+      "wire": {
+        "anthropic": {
+          "fault": "duplicate_index"
+        }
+      }
+    },
+    {
+      "id": "wrong_order",
+      "priority": 10,
+      "when": {
+        "all": [
+          {
+            "field": "provider",
+            "eq": "anthropic"
+          },
+          {
+            "field": "last_user.text",
+            "eq": "wrong_order"
+          }
+        ]
+      },
+      "actions": [
+        {
+          "text": "Local "
+        },
+        {
+          "text": "answer 🌲"
+        },
+        {
+          "usage": {
+            "input": 8,
+            "output": 3
+          }
+        },
+        {
+          "finish": "stop"
+        }
+      ],
+      "wire": {
+        "anthropic": {
+          "fault": "wrong_order"
+        }
+      }
+    },
+    {
+      "id": "overload",
+      "priority": 10,
+      "when": {
+        "all": [
+          {
+            "field": "provider",
+            "eq": "anthropic"
+          },
+          {
+            "field": "last_user.text",
+            "eq": "overload"
+          }
+        ]
+      },
+      "actions": [
+        {
+          "text": "Local "
+        },
+        {
+          "text": "answer 🌲"
+        },
+        {
+          "usage": {
+            "input": 8,
+            "output": 3
+          }
+        },
+        {
+          "finish": "stop"
+        }
+      ],
+      "wire": {
+        "anthropic": {
+          "fault": "overload"
+        }
+      }
+    },
+    {
+      "id": "other",
+      "priority": 0,
+      "catch_all": true,
+      "actions": [
+        {
+          "text": "Local fixture"
+        },
+        {
+          "finish": "stop"
+        }
+      ]
+    }
+  ]
+}

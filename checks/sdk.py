@@ -79,6 +79,41 @@ def responses(s):
     print("SDK Responses create, retrieve, streaming continuation and deletion passed")
 
 
+def messages(s):
+    import httpx2
+    key=s.keys["test"]
+    with anthropic.Anthropic(api_key=key,base_url=s.data+"/anthropic",max_retries=0,timeout=5) as c:
+        def args(name):
+            return dict(model="demo-a",max_tokens=100,system="fixture",
+                        messages=[{"role":"user","content":name}],
+                        tools=[{"name":"read_note","input_schema":{"type":"object"}}])
+        mixed=args("mixed")
+        assert c.messages.count_tokens(**{k:v for k,v in mixed.items() if k!="max_tokens"}).input_tokens==17
+        plain=c.messages.create(**mixed)
+        with c.messages.stream(**mixed) as stream:
+            final=stream.get_final_message()
+        for m in [plain,final]:
+            assert m.content[0].text=="Local answer 🌲" and m.content[1].text=="Next"
+            assert m.content[2].input=={"id":12} and m.stop_reason=="tool_use"
+            assert (m.usage.input_tokens,m.usage.output_tokens)==(17,3)
+            assert (m.usage.cache_read_input_tokens,m.usage.cache_creation_input_tokens)==(4,2)
+        for fault in ["future_event","wrong_order","duplicate_index"]:
+            with c.messages.create(**args(fault),stream=True) as stream:
+                events=[e.type for e in stream]
+                if fault=="future_event":assert "future_event" in events
+                elif fault=="wrong_order":assert events[0]=="content_block_stop"
+                else:assert events.count("content_block_start")==2
+        for name in ["overload","partial","close"]:
+            caught=False
+            try:
+                with c.messages.stream(**args(name)) as stream:
+                    stream.get_final_message()
+            except (anthropic.APIError,httpx2.RemoteProtocolError):
+                caught=True
+            assert caught,name
+    print("SDK Messages count, mixed blocks, tool assembly, usage, unknown and fault frames passed")
+
+
 if __name__ == "__main__":
     for package, pin in (("openai","3.76.1"), ("anthropic","2.25.0"), ("google-genai","3.12.0")):
         assert version(package) == pin
@@ -86,4 +121,7 @@ if __name__ == "__main__":
         discovery(peer)
         chat(peer)
         responses(peer)
+        peer.shutdown()
+    with Server(str(Path(sys.argv[1]).resolve()),"--scenario",str(Path("examples/messages.json").resolve())) as peer:
+        messages(peer)
         peer.shutdown()

@@ -4,14 +4,14 @@
 
 ## Resume here
 
-**29 December 2026 · M07 accepted.** Next is [M08](phases/02-providers.md#m08). Add versioned Anthropic JSON, event streams and token fixtures. See [the latest evidence](evidence.md#run-m07).
+**29 December 2026 · M08 accepted.** Next is [M09](phases/02-providers.md#m09). Implement native Gemini content and stateful interactions separately. See [the latest evidence](evidence.md#run-m08).
 
 | Measure | Completed | Total |
 | --- | ---: | ---: |
-| Accepted phases | 8 | 53 |
-| Numbered work items | 24 | 159 |
-| Phase test gates | 8 | 53 |
-| Exit reviews | 8 | 53 |
+| Accepted phases | 9 | 53 |
+| Numbered work items | 27 | 159 |
+| Phase test gates | 9 | 53 |
+| Exit reviews | 9 | 53 |
 | SDK-verified discovery profiles | 3 | 3 in first preview |
 
 ## Phase ledger
@@ -21,7 +21,7 @@ Each milestone links to the authoritative checkboxes. Counts refer to accepted p
 | Milestone | Ordered phases | Accepted | State |
 | --- | --- | --- | --- |
 | [1 · Foundation](phases/01-foundation.md) | M00, M01, M02, M03, M04, M05, M06 | 7/7 | Accepted |
-| [2 · Provider fidelity](phases/02-providers.md) | M07, M08, M09, M10, M11, M12, M13 | 1/7 | Active |
+| [2 · Provider fidelity](phases/02-providers.md) | M07, M08, M09, M10, M11, M12, M13 | 2/7 | Active |
 | [3 · Programmable behavior](phases/03-behavior.md) | M14, M15, M15A, M16, M17, M18, M18A, M19, M20 | 0/9 | Planned |
 | [4 · Interactive studio](phases/04-studio.md) | M21, M22, M23, M24, M25, M26, M27 | 0/7 | Planned |
 | [5 · Agents and environments](phases/05-agents.md) | M28, M29, M30, M31, M32, M33, M34, M35 | 0/8 | Planned |
@@ -31,6 +31,14 @@ Each milestone links to the authoritative checkboxes. Counts refer to accepted p
 The three lettered phases each have the same weight as a numbered phase. Count one phase only after its numbered work, required checks, exit review, evidence update and local commit succeed. Keep commit pending visible if a local commit fails. Use Git history to recover the final hash. Keep the test and exit columns separate from work counts.
 
 ## Handoff history
+
+### 2026-12-29 · M08 · Stream versioned Anthropic Messages and tool block fixtures
+
+- **Completed** — M08.1–M08.3, M08.T and M08.E. Added [Messages](docs/messages.md) native and gateway paths, synthetic token counts, cumulative usage, content blocks, server search results, pause, refusal and malformed event controls. 9/53 accepted, 27/159 work items.
+- **Checks and limits** — [RUN-M08](evidence.md#run-m08). Synthetic subset, two versions on the common paths. Resumable beta is explicitly unsupported. No actual hosted tool ran.
+- **Recovery** — Select the supported stable header and remove an invalid wire override. Revert the scenario with a fresh revision.
+- **Commit subject** — `M08: Stream versioned Anthropic Messages and tool block fixtures`. Verify the pushed commit from Git history.
+- **Next** — M09. Implement native Gemini content and stateful interactions separately.
 
 ### 2026-12-29 · M07 · Add Responses streams and opt-in scoped continuation
 
