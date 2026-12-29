@@ -10,11 +10,11 @@
 
 After [M06](../phases/01-foundation.md#m06). Preserve ordered output items and response identity across turns.
 
-- [ ] **M07.1** Implement string and typed input, instructions, output items, created and in-progress events, item and part deltas, completed, incomplete and failed responses. Maintain sequence numbers and separate item IDs from call IDs.
-- [ ] **M07.2** Add optional run-local storage, get, delete and prior-response chaining. Enforce ownership, expiry, explicit no-store behavior, cancellation, missing references and branching from one parent. Document context assembly under each profile.
-- [ ] **M07.3** Track the Open Responses specification separately. Build a capability diff for common and vendor-only fields, with native extension preservation and a distinct unsupported-operation error. Reserve background jobs for M40.
-- [ ] **M07.T** Pair raw fixtures with a pinned SDK. Exercise chained and stateless turns, two branches, deleted, expired, cross-account and malformed IDs, incomplete item and missing final event.
-- [ ] **M07.E** Check item-to-event parity including response identity. Disable stored continuation on failure and retain explicit-input operation with a declared limitation.
+- [x] **M07.1** Implement string and typed input, instructions, output items, created and in-progress events, item and part deltas, completed, incomplete and failed responses. Maintain sequence numbers and separate item IDs from call IDs.
+- [x] **M07.2** Add optional run-local storage, get, delete and prior-response chaining. Enforce ownership, expiry, explicit no-store behavior, cancellation, missing references and branching from one parent. Document context assembly under each profile.
+- [x] **M07.3** Track the Open Responses specification separately. Build a capability diff for common and vendor-only fields, with native extension preservation and a distinct unsupported-operation error. Reserve background jobs for M40.
+- [x] **M07.T** Pair raw fixtures with a pinned SDK. Exercise chained and stateless turns, two branches, deleted, expired, cross-account and malformed IDs, incomplete item and missing final event.
+- [x] **M07.E** Check item-to-event parity including response identity. Disable stored continuation on failure and retain explicit-input operation with a declared limitation.
 
 <a id="m08"></a>
 

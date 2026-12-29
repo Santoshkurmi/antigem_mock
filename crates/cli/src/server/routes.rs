@@ -214,6 +214,9 @@ async fn handle(
             .insert("x-mock-revision", catalog.revision.into());
         return response;
     }
+    if path.starts_with("/openai/v1/responses") || path.starts_with("/openresponses/v1/responses") {
+        return super::responses::handle(parts, &bytes, &grant, state);
+    }
     match (method, path) {
         ("POST", "/openai/v1/explain" | "/openai/v1/simulate") => {
             super::scenario::evaluate(parts, &bytes, &grant, state)
@@ -248,7 +251,7 @@ fn control(parts: &Parts, body: &[u8], state: &State) -> Reply {
         ("GET", "/control/v1/capabilities") => json_reply(
             200,
             json!({"instance":state.id,"offline":true,"studio":cfg!(feature="studio"),"streaming":!state.no_stream,
-            "features":["test_keys","health","metrics","shutdown","model_discovery","catalog_revisions","request_inspection","scenario_rules","chat_completions"],"query_keys":state.allow_query}),
+            "features":["test_keys","health","metrics","shutdown","model_discovery","catalog_revisions","request_inspection","scenario_rules","chat_completions","responses","openresponses"],"query_keys":state.allow_query}),
         ),
         ("GET", "/control/v1/catalog") => {
             json_reply(200, state.registry.lock().unwrap().current.export())
@@ -327,6 +330,7 @@ fn control(parts: &Parts, body: &[u8], state: &State) -> Reply {
                 return error(400, "invalid_id");
             }
             if state.keys.lock().unwrap().revoke(id) {
+                state.responses.lock().unwrap().revoke(id);
                 json_reply(200, json!({"revoked":id}))
             } else {
                 error(404, "unknown_key")

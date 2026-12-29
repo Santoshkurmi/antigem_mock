@@ -59,10 +59,31 @@ def chat(s):
     print("SDK chat, SSE, interrupted stream, recovery and exactly two rate-limit attempts passed")
 
 
+def responses(s):
+    with openai.OpenAI(api_key=s.keys["test"],base_url=s.data+"/openai/v1",max_retries=0) as c:
+        root=c.responses.create(model="demo-a",input="Hello",store=True)
+        assert root.output_text=="Hello, local client! 🌲"
+        assert c.responses.retrieve(root.id).id==root.id
+        with c.responses.create(model="demo-a",input=[{"role":"user","content":"Hello"}],
+                                previous_response_id=root.id,stream=True) as stream:
+            events=list(stream)
+        assert len(events)==10 and events[-1].response.output_text==root.output_text
+        assert events[-1].response.previous_response_id==root.id
+        assert c.responses.delete(root.id) is None  # The pinned SDK discards the wire object.
+        try:
+            c.responses.retrieve(root.id)
+        except openai.NotFoundError:
+            pass
+        else:
+            raise AssertionError("deleted response accessible")
+    print("SDK Responses create, retrieve, streaming continuation and deletion passed")
+
+
 if __name__ == "__main__":
     for package, pin in (("openai","3.76.1"), ("anthropic","2.25.0"), ("google-genai","3.12.0")):
         assert version(package) == pin
     with Server(str(Path(sys.argv[1]).resolve()),"--scenario",str(Path("examples/preview.yaml").resolve())) as peer:
         discovery(peer)
         chat(peer)
+        responses(peer)
         peer.shutdown()

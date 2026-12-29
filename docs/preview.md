@@ -42,6 +42,7 @@ The SDK obtains the same fields as the [independent HTTP client](../checks/chat.
 | `Hello` | Two text parts and fixed usage of 3 input and 4 output tokens. |
 | `Interrupt` with stream true | A text delta, then an incomplete transfer without a stop or done record. Use a new request to reconnect. |
 | `Throttle` | Per-key alternating 429 with a one-second retry hint and 200 with a short reply. |
+| `Incomplete` or `Fail` | Length stop or a scripted failure. |
 | Other text | The explicitly enabled demo fallback. Use [hello.json](../examples/hello.json) for strict matching instead. |
 
 ## Local support matrix

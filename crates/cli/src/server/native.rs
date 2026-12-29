@@ -1,0 +1,272 @@
+//! Shared admission, diagnostics and backpressure for provider-native events.
+use super::{
+    State,
+    auth::{Grant, Provider},
+    catalog::{Lifecycle, Modality},
+    discovery,
+    inspect::Inspector,
+    routes::{Reply, json_reply},
+    scenario,
+};
+use http_body_util::BodyExt;
+use hyper::{
+    Response,
+    body::{Body, Bytes, Frame},
+};
+use mock_core::{
+    input::{Mode, Profile, Turn},
+    rules::{Finish, ResponsePlan, Usage},
+};
+use serde_json::{Value, json};
+use std::{
+    collections::VecDeque,
+    io,
+    pin::Pin,
+    sync::{Arc, Mutex},
+    task::{Context, Poll},
+    time::{Duration, Instant},
+};
+use tokio::time::Sleep;
+
+#[derive(Clone, Copy)]
+pub struct Error(pub u16, pub &'static str);
+pub type Result<T> = std::result::Result<T, Error>;
+pub const INVALID: Error = Error(400, "invalid_input");
+pub const UNSUPPORTED: Error = Error(400, "unsupported_operation");
+impl Error {
+    pub fn reply(self, p: Provider) -> Reply {
+        json_reply(self.0, discovery::problem(p, self.0, self.1))
+    }
+}
+
+pub struct Request<'a> {
+    pub state: &'a State,
+    pub grant: &'a Grant,
+    pub provider: Provider,
+    pub route: &'static str,
+    pub body: &'a [u8],
+}
+impl Request<'_> {
+    pub fn parse(&self) -> Result<Value> {
+        mock_core::decode(self.body, mock_core::Format::Json).map_err(|e| Error(400, e.0))
+    }
+    pub fn normalize(&self, native: Value, projection: Value) -> Result<Turn> {
+        let catalog = self
+            .grant
+            .pinned
+            .clone()
+            .unwrap_or_else(|| self.state.registry.lock().unwrap().current.clone());
+        let model = catalog
+            .resolve(self.provider, projection["model"].as_str().ok_or(INVALID)?)
+            .filter(|m| m.lifecycle != Lifecycle::Retired && self.grant.allows(&m.id))
+            .ok_or(Error(404, "model_not_found"))?;
+        let mut turn = Turn::chat(
+            projection,
+            Profile {
+                images: model.modalities.contains(&Modality::Image),
+                tools: model.tools,
+                reasoning: model.thinking,
+                stream: model.stream,
+                max_output: model.output,
+                temperature_milli: model.temperature_milli,
+            },
+            Mode::Strict,
+        )
+        .map_err(|e| Error(400, e.code))?;
+        if turn.stream && self.state.no_stream {
+            return Err(Error(400, "stream_disabled"));
+        }
+        turn.native = native;
+        Ok(turn)
+    }
+    pub fn plan(&self, turn: &Turn, provider: &str) -> std::result::Result<Answer, Box<Reply>> {
+        let mut decision = scenario::choose_for(provider, turn, self.grant, self.state, true)
+            .ok_or_else(|| Error(409, "scenario_missing").reply(self.provider))?;
+        let mut log = json!({"route":self.route,"method":"POST","key_id":self.grant.id,"request_bytes":self.body.len(),
+            "fields":turn.metadata(),"decision":decision,"delivery":"pending","status":200});
+        let (parts, finish, usage) = match decision.plan.take() {
+            Some(ResponsePlan::Message {
+                parts,
+                finish,
+                usage,
+            }) if turn.stream || !matches!(finish, Finish::Interrupted) => (parts, finish, usage),
+            other => {
+                let (err, retry) = match other {
+                    Some(ResponsePlan::Error(e)) => {
+                        (Error(e.status, "scripted_error"), e.retry_after_seconds)
+                    }
+                    Some(_) => (Error(400, "interruption_requires_stream"), None),
+                    None => (Error(409, decision.reason.unwrap_or("no_match")), None),
+                };
+                log["status"] = err.0.into();
+                log["delivery"] = "rejected".into();
+                self.state.inspector.lock().unwrap().remember(log);
+                let mut reply = err.reply(self.provider);
+                if let Some(retry) = retry {
+                    reply.headers_mut().insert("retry-after", retry.into());
+                }
+                return Err(Box::new(reply));
+            }
+        };
+        let inspector = self.state.inspector.clone();
+        let id = inspector.lock().unwrap().remember(log);
+        Ok(Answer {
+            parts,
+            finish,
+            usage,
+            observation: Trace {
+                id,
+                inspector,
+                start: Instant::now(),
+                sent: 0,
+                finished: false,
+            },
+        })
+    }
+}
+pub struct Answer {
+    pub parts: Vec<String>,
+    pub usage: Option<Usage>,
+    pub finish: Finish,
+    pub observation: Trace,
+}
+
+pub struct Trace {
+    pub id: u64,
+    inspector: Arc<Mutex<Inspector>>,
+    start: Instant,
+    sent: u64,
+    finished: bool,
+}
+impl Trace {
+    fn mark(&mut self, status: &str) {
+        self.finished = true;
+        self.inspector.lock().unwrap().delivery(
+            self.id,
+            status,
+            self.sent,
+            self.start.elapsed().as_millis() as u64,
+        )
+    }
+}
+impl Drop for Trace {
+    fn drop(&mut self) {
+        if !self.finished {
+            self.mark("canceled")
+        }
+    }
+}
+
+pub struct Events {
+    records: VecDeque<Bytes>,
+    bytes: usize,
+    overflow: bool,
+}
+impl Events {
+    pub fn new() -> Self {
+        Self {
+            records: VecDeque::new(),
+            bytes: 0,
+            overflow: false,
+        }
+    }
+    pub fn push(&mut self, bytes: Bytes) {
+        if self.overflow {
+            return;
+        }
+        self.bytes += bytes.len();
+        if self.bytes > 8 * 1024 * 1024 || self.records.len() >= 2048 {
+            self.overflow = true;
+            return;
+        }
+        self.records.push_back(bytes)
+    }
+    pub fn sse(&mut self, kind: &str, mut data: Value, sequence: bool) {
+        if sequence {
+            data["sequence_number"] = self.records.len().into();
+        }
+        data["type"] = kind.into();
+        self.push(Bytes::from(format!("event: {kind}\ndata: {data}\n\n")))
+    }
+    pub fn reply(
+        self,
+        mut trace: Trace,
+        outcome: &'static str,
+        mime: &'static str,
+        commit: Option<Commit>,
+    ) -> Reply {
+        if self.overflow || self.records.is_empty() {
+            trace.mark("rejected");
+            return super::routes::error(413, "event_limit");
+        }
+        let id = trace.id;
+        let stream = Stream {
+            items: self.records,
+            timer: None,
+            outcome,
+            trace,
+            commit,
+        };
+        Response::builder()
+            .status(200)
+            .header("content-type", mime)
+            .header("cache-control", "no-store")
+            .header("x-mock-request-id", id)
+            .body(stream.boxed())
+            .expect("fixed headers")
+    }
+}
+pub type Commit = Box<dyn FnOnce() + Send + Sync>;
+pub fn plain(mut trace: Trace, value: Value, outcome: &str, commit: Option<Commit>) -> Reply {
+    let mut reply = json_reply(200, value);
+    reply
+        .headers_mut()
+        .insert("x-mock-request-id", trace.id.into());
+    if let Some(commit) = commit {
+        commit()
+    }
+    trace.mark(outcome);
+    reply
+}
+
+struct Stream {
+    items: VecDeque<Bytes>,
+    timer: Option<Pin<Box<Sleep>>>,
+    outcome: &'static str,
+    trace: Trace,
+    commit: Option<Commit>,
+}
+impl Body for Stream {
+    type Data = Bytes;
+    type Error = io::Error;
+    fn poll_frame(
+        mut self: Pin<&mut Self>,
+        cx: &mut Context<'_>,
+    ) -> Poll<Option<io::Result<Frame<Bytes>>>> {
+        if self.trace.finished {
+            return Poll::Ready(None);
+        }
+        if let Some(timer) = &mut self.timer {
+            std::task::ready!(timer.as_mut().poll(cx));
+            self.timer = None;
+        }
+        let end = self.outcome;
+        let Some(bytes) = self.items.pop_front() else {
+            self.trace.mark("interrupted");
+            return Poll::Ready(Some(Err(io::Error::new(
+                io::ErrorKind::UnexpectedEof,
+                "scripted interruption",
+            ))));
+        };
+        self.trace.sent += 1;
+        if self.items.is_empty() && end != "interrupted" {
+            if let Some(commit) = self.commit.take() {
+                commit()
+            }
+            self.trace.mark(end)
+        } else {
+            self.timer = Some(Box::pin(tokio::time::sleep(Duration::from_millis(20))))
+        }
+        Poll::Ready(Some(Ok(Frame::data(bytes))))
+    }
+}

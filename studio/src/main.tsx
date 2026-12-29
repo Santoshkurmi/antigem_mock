@@ -24,10 +24,10 @@ function Gem(){
 }
 
 const status = (r:RecordView) => r.delivery ?? (r.status >= 400 ? "rejected" : r.omitted ? "omitted" : "inspected")
-const failed = (r:RecordView) => r.status >= 400 || ["interrupted","canceled","rejected"].includes(status(r))
+const failed = (r:RecordView) => r.status >= 400 || ["interrupted","canceled","rejected","failed","incomplete"].includes(status(r))
 const mode = (r:RecordView) => r.fields?.stream ? "Stream" : "JSON"
 const duration = (r:RecordView) => r.elapsed_ms !== undefined ? r.elapsed_ms+" ms" : r.normalize_us !== undefined ? r.normalize_us+" µs" : "—"
-const path = (r:RecordView) => r.route === "openai.chat" ? "/v1/chat/completions" : r.route === "openai.inspect" ? "/v1/inspect" : "—"
+const path = (r:RecordView) => r.route === "openai.chat" ? "/v1/chat/completions" : r.route === "openai.inspect" ? "/v1/inspect" : r.route ?? "—"
 const num = (n?:number) => n?.toLocaleString("en-US") ?? "—"
 
 function Details(p:{r:RecordView}) {

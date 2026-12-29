@@ -116,6 +116,15 @@ pub fn complete(parts: &Parts, body: &[u8], grant: &Grant, state: &State) -> Rep
         }
         failure = Some(response)
     }
+    if matches!(
+        &selected,
+        Some(ResponsePlan::Message {
+            finish: Finish::Failed,
+            ..
+        })
+    ) {
+        failure = Some(problem(500, "scripted_failure"))
+    }
     if !stream
         && matches!(
             &selected,

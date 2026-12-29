@@ -35,7 +35,7 @@ pub enum Provider {
 impl Provider {
     pub fn from_path(path: &str) -> Option<Self> {
         match path.split('/').nth(1)? {
-            "openai" => Some(Self::Openai),
+            "openai" | "openresponses" => Some(Self::Openai),
             "anthropic" => Some(Self::Anthropic),
             "gemini" => Some(Self::Gemini),
             _ => None,

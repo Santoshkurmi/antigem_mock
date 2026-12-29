@@ -1,6 +1,6 @@
 # AntiGem API Mock
 
-**Chat Completions developer preview** · [Roadmap](ROADMAP.md) · [Current handoff](progress.md) · [Design decisions](DECISIONS.md) · [Evidence](evidence.md)
+**Local developer preview** · [Roadmap](ROADMAP.md) · [Current handoff](progress.md) · [Design decisions](DECISIONS.md) · [Evidence](evidence.md)
 
 Test a real AI client against a local, programmable provider. Decide what it says, how it streams, which tool it requests and what happens if the connection breaks halfway through.
 
@@ -23,6 +23,10 @@ cargo run --offline --locked --release -- serve --scenario examples/preview.yaml
 ```
 
 Read the printed local addresses and follow the [server guide](docs/server.md) to test a key or issue a restricted one. The controller and data service use separate ports. Use only synthetic test credentials. [OpenAI, Anthropic and Gemini model discovery](docs/catalog.md) is available with scoped pagination and a revisioned catalog.
+
+### Try a second API format
+
+[Responses and Open Responses](docs/responses.md) support JSON and typed stream events. The native profile adds optional in-memory storage, expiration, deletion and branches from a prior answer.
 
 ### Write a custom response
 

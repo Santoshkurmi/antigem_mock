@@ -4,14 +4,14 @@
 
 ## Resume here
 
-**29 December 2026 · M06 accepted.** Next is [M07](phases/02-providers.md#m07). Implement Responses item identity, continuation and independently tested native events. See [the latest evidence](evidence.md#run-m06).
+**29 December 2026 · M07 accepted.** Next is [M08](phases/02-providers.md#m08). Add versioned Anthropic JSON, event streams and token fixtures. See [the latest evidence](evidence.md#run-m07).
 
 | Measure | Completed | Total |
 | --- | ---: | ---: |
-| Accepted phases | 7 | 53 |
-| Numbered work items | 21 | 159 |
-| Phase test gates | 7 | 53 |
-| Exit reviews | 7 | 53 |
+| Accepted phases | 8 | 53 |
+| Numbered work items | 24 | 159 |
+| Phase test gates | 8 | 53 |
+| Exit reviews | 8 | 53 |
 | SDK-verified discovery profiles | 3 | 3 in first preview |
 
 ## Phase ledger
@@ -21,7 +21,7 @@ Each milestone links to the authoritative checkboxes. Counts refer to accepted p
 | Milestone | Ordered phases | Accepted | State |
 | --- | --- | --- | --- |
 | [1 · Foundation](phases/01-foundation.md) | M00, M01, M02, M03, M04, M05, M06 | 7/7 | Accepted |
-| [2 · Provider fidelity](phases/02-providers.md) | M07, M08, M09, M10, M11, M12, M13 | 0/7 | Planned |
+| [2 · Provider fidelity](phases/02-providers.md) | M07, M08, M09, M10, M11, M12, M13 | 1/7 | Active |
 | [3 · Programmable behavior](phases/03-behavior.md) | M14, M15, M15A, M16, M17, M18, M18A, M19, M20 | 0/9 | Planned |
 | [4 · Interactive studio](phases/04-studio.md) | M21, M22, M23, M24, M25, M26, M27 | 0/7 | Planned |
 | [5 · Agents and environments](phases/05-agents.md) | M28, M29, M30, M31, M32, M33, M34, M35 | 0/8 | Planned |
@@ -31,6 +31,14 @@ Each milestone links to the authoritative checkboxes. Counts refer to accepted p
 The three lettered phases each have the same weight as a numbered phase. Count one phase only after its numbered work, required checks, exit review, evidence update and local commit succeed. Keep commit pending visible if a local commit fails. Use Git history to recover the final hash. Keep the test and exit columns separate from work counts.
 
 ## Handoff history
+
+### 2026-12-29 · M07 · Add Responses streams and opt-in scoped continuation
+
+- **Completed** — M07.1–M07.3, M07.T and M07.E. Implemented [two Responses profiles](docs/responses.md) with ordered item events, bounded storage, separate common profile, incomplete and failed outputs, cancellation and independent branches. 8/53 accepted, 24/159 work items.
+- **Checks and limits** — [RUN-M07](evidence.md#run-m07). One text item per result, no hosted or background operations. Storage is limited to test data in this process. The Open Responses profile is stateless.
+- **Recovery** — Start with --response-ttl 0 and send explicit history to disable stored continuation.
+- **Commit subject** — `M07: Add Responses streams and opt-in scoped continuation`. Verify the pushed commit from Git history.
+- **Next** — M08. Add versioned Anthropic JSON, event streams and token fixtures.
 
 ### 2026-12-29 · M06 · Serve Chat Completions and embed the SolidJS inspector
 

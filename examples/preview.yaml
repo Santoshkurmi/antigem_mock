@@ -31,6 +31,22 @@ rules:
       - - text: "Retry accepted."
         - finish: stop
     exhaustion: cycle
+  - id: partial
+    priority: 20
+    when:
+      all:
+        - {field: last_user.text, eq: Incomplete}
+    actions:
+      - text: Partial
+      - finish: length
+  - id: failed
+    priority: 20
+    when:
+      all:
+        - {field: last_user.text, eq: Fail}
+    actions:
+      - text: ""
+      - finish: failed
   - id: example
     priority: 0
     catch_all: true

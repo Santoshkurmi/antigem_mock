@@ -3,7 +3,9 @@ mod catalog;
 mod chat;
 mod discovery;
 mod inspect;
+mod native;
 mod private;
+mod responses;
 mod routes;
 mod scenario;
 #[cfg(feature = "studio")]
@@ -25,7 +27,7 @@ use std::{
 };
 use tokio::{net::TcpListener, sync::Notify, task::JoinSet, time::timeout};
 
-pub const HELP: &str = "antigem-mock serve [--port N] [--control-port N] [--credentials NEW_FILE] [--allow-query-key] [--catalog SNAPSHOT.json] [--scenario RULES] [--no-stream]";
+pub const HELP: &str = "antigem-mock serve [--port N] [--control-port N] [--credentials NEW_FILE] [--allow-query-key] [--catalog SNAPSHOT.json] [--scenario RULES] [--no-stream] [--response-ttl SECONDS]";
 
 #[derive(Default)]
 struct Config {
@@ -34,6 +36,7 @@ struct Config {
     credentials: Option<PathBuf>,
     catalog: Option<PathBuf>,
     scenario: Option<String>,
+    response_ttl: Option<u32>,
     allow_query: bool,
     no_stream: bool,
 }
@@ -55,6 +58,13 @@ impl Config {
                 "--scenario" => config.scenario = Some(iter.next().ok_or(bad)?.clone()),
                 "--catalog" => config.catalog = Some(iter.next().ok_or(bad)?.into()),
                 "--credentials" => config.credentials = Some(iter.next().ok_or(bad)?.into()),
+                "--response-ttl" => {
+                    let n = iter.next().ok_or(bad)?.parse().map_err(|_| bad)?;
+                    if n > 86400 {
+                        return Err(bad);
+                    }
+                    config.response_ttl = Some(n)
+                }
                 "--no-stream" => config.no_stream = true,
                 "--allow-query-key" => config.allow_query = true,
                 _ => return Err(bad),
@@ -72,10 +82,11 @@ struct Metrics {
 }
 struct State {
     id: String,
-    keys: Mutex<Keys>,
+    keys: Arc<Mutex<Keys>>,
     registry: Mutex<catalog::Registry>,
     inspector: Arc<Mutex<inspect::Inspector>>,
     scenario: Mutex<scenario::Active>,
+    responses: Arc<Mutex<responses::Archive>>,
     pages: Mutex<discovery::Pages>,
     metrics: Metrics,
     allow_query: bool,
@@ -154,10 +165,13 @@ async fn serve(config: Config) -> Result<()> {
     let secrets = json!({"owner":owner_key,"test":test_key,"id":key_id,"instance":id});
     let state = Arc::new(State {
         id: id.clone(),
-        keys: Mutex::new(keys),
+        keys: Arc::new(Mutex::new(keys)),
         registry: Mutex::new(registry),
         inspector: Arc::default(),
         scenario: Mutex::new(scenario),
+        responses: Arc::new(Mutex::new(responses::Archive::new(
+            config.response_ttl.unwrap_or(900),
+        ))),
         pages: Mutex::default(),
         metrics: Metrics::default(),
         allow_query: config.allow_query,
@@ -178,6 +192,7 @@ async fn serve(config: Config) -> Result<()> {
     let mut data_jobs = JoinSet::new();
     let mut owner_jobs = JoinSet::new();
     let mut failure = None;
+    let mut housekeeping = tokio::time::interval(Duration::from_secs(1));
     let interrupt = tokio::signal::ctrl_c();
     tokio::pin!(interrupt, term);
     loop {
@@ -186,6 +201,10 @@ async fn serve(config: Config) -> Result<()> {
             _=state.stop.notified()=>break,
             _=&mut interrupt=>break,
             _=&mut term=>break,
+            _=housekeeping.tick()=>{
+                state.keys.lock().unwrap().expire();
+                state.responses.lock().unwrap().remove_expired();
+            },
             Some(r)=owner_jobs.join_next(),if !owner_jobs.is_empty()=>if r.is_err(){failure=Some("handler_failed");break},
             Some(r)=data_jobs.join_next(),if !data_jobs.is_empty()=>if r.is_err(){failure=Some("handler_failed");break},
             result=owner.accept(),if owner_jobs.len()<4=>{

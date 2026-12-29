@@ -34,14 +34,20 @@ impl Active {
         self.scenario.as_ref().map_or(0, |s| s.revision)
     }
 
-    fn select(&mut self, turn: &Turn, grant: &Grant, consume: bool) -> Option<Decision> {
+    fn select(
+        &mut self,
+        provider: &str,
+        turn: &Turn,
+        grant: &Grant,
+        consume: bool,
+    ) -> Option<Decision> {
         let s = self.scenario.as_ref()?;
         if consume {
             let pos = self.positions.entry(grant.id).or_default();
-            Some(s.decide("openai", turn, pos, true))
+            Some(s.decide(provider, turn, pos, true))
         } else {
             let mut pos = self.positions.get(&grant.id).cloned().unwrap_or_default();
-            Some(s.decide("openai", turn, &mut pos, false))
+            Some(s.decide(provider, turn, &mut pos, false))
         }
     }
 }
@@ -72,12 +78,21 @@ pub(super) fn replace(body: &[u8], state: &State) -> Reply {
 }
 
 pub(super) fn choose(turn: &Turn, grant: &Grant, state: &State, consume: bool) -> Option<Decision> {
+    choose_for("openai", turn, grant, state, consume)
+}
+pub fn choose_for(
+    provider: &str,
+    turn: &Turn,
+    grant: &Grant,
+    state: &State,
+    consume: bool,
+) -> Option<Decision> {
     let mut active = state.scenario.lock().unwrap();
     if consume {
         let keys = state.keys.lock().unwrap();
         active.positions.retain(|id, _| keys.is_live(*id));
     }
-    active.select(turn, grant, consume)
+    active.select(provider, turn, grant, consume)
 }
 
 pub(super) fn evaluate(parts: &Parts, bytes: &[u8], grant: &Grant, state: &State) -> Reply {

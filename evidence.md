@@ -101,6 +101,18 @@ Linux x86_64, Rust 1.97.0. `bash checks/offline.sh --clean` passed 15 minimal an
 
 **Recovery** — Disable the studio feature, pass --no-stream for JSON only, or restore a prior scenario file.
 
+<a id="run-m07"></a>
+
+## RUN-M07 · 2026-12-29 · Add Responses streams and opt-in scoped continuation
+
+**Accepted** — Implemented [two Responses profiles](docs/responses.md) with ordered item events, bounded storage, separate common profile, incomplete and failed outputs, cancellation and independent branches.
+
+Linux x86_64. `bash checks/offline.sh` passed 15 minimal and 16 full Rust tests, release builds, CLI, lint, dependencies, studio build, isolation and prior service cases. [Raw Responses cases](checks/responses.py) observed 180 scoped connections. Verified literal and typed turns, two branches with distinct items, omitted and false storage, prior instruction isolation, wrong owner, TTL, malformed ID, delete, capacity eviction, disabled store, event parity, incomplete item, terminal failure, canceled and missing terminal. No marker retained in inspector. Earlier raw suites passed across 321 connections. `bash checks/sdk.sh MODULE_DIRECTORY` passed openai 3.76.1 create, retrieve, continuation, deletion and 404 plus earlier SDK cases on 26 scoped connections. The initial SDK assertion expected the wire deletion object. Corrected after confirming the client's None return type and independently verified the acknowledgment. `bash checks/studio.sh` passed Chromium checks. Zero outside attempts observed in server and SDK traces and zero provider spend.
+
+**Limits** — One text item per result, no hosted or background operations. Storage is limited to test data in this process. The Open Responses profile is stateless.
+
+**Recovery** — Start with --response-ttl 0 and send explicit history to disable stored continuation.
+
 <a id="plan-001"></a>
 
 ## PLAN-001 · 2026-12-29 · Planning baseline
