@@ -191,6 +191,12 @@ impl Keys {
             g.until = Some(until)
         }
     }
+    pub(super) fn by_id(&self, id: u64) -> Option<Grant> {
+        self.active
+            .values()
+            .find(|g| g.id == id && g.live(&self.clock))
+            .cloned()
+    }
     pub fn inventory(&self) -> serde_json::Value {
         let mut list = self
             .active
@@ -199,7 +205,7 @@ impl Keys {
             .collect::<Vec<_>>();
         list.sort_by_key(|g| g.id);
         serde_json::json!({"keys":list.into_iter().map(|g|serde_json::json!({"id":g.id,
-           "provider":g.provider,"label":g.hints.account,"scopes":g.scopes,"models":g.models.as_deref(),"until_ms":g.until,
+           "provider":g.provider,"label":g.hints.account,"scopes":g.scopes,"models":g.models.as_deref(),"until_ms":g.until,"pinned":g.pinned.as_ref().map(|c|c.revision),
            "ttl_seconds":g.expires.saturating_duration_since(Instant::now()).as_secs()})).collect::<Vec<_>>()})
     }
     pub fn revoke(&mut self, id: u64) -> bool {

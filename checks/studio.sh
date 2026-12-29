@@ -9,5 +9,6 @@ env -i PATH=/usr/bin:/bin HOME="$tmp" TMPDIR="$tmp" CHROMIUM="${CHROMIUM:?path t
       [[ $(ip -o link | wc -l) == 1 ]]
       timeout 90s node studio/test.mjs
       timeout 60s node studio/layout.mjs
+      timeout 90s node studio/profiles.mjs
       if [[ ${OBSERVE:-0} == 1 ]]; then timeout 180s node studio/observe.mjs; fi
     '

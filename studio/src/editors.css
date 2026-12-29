@@ -1,0 +1,42 @@
+/* Labelled, keyboard-accessible editors shared by profiles and scenarios. */
+.split{display:grid;grid-template-columns:minmax(275px,.85fr) minmax(386px,1.35fr);gap:18px;align-items:start}
+.editor,.formbody,.formgrid>*,.card .inset>*{min-width:0}
+.split .box h2,.choice b,.choice small{overflow-wrap:anywhere}
+.formgrid,.diff{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.diff{grid-template-columns:repeat(3,minmax(0,1fr))}
+.diff>div{background:var(--wash);padding:12px;border-radius:8px;max-height:200px;overflow:auto}
+.diff code{display:block;overflow-wrap:anywhere;margin-top:8px}
+.card label,.formgrid label{display:grid;gap:6px;font-weight:520;color:var(--muted);font-size:12px}
+.card label input,.card label textarea,.card label select{color:var(--ink);font-weight:420}
+.card label.check,.toggles label{display:inline-flex;align-items:center;gap:6px}
+.card label.check{width:fit-content}.check input,.toggles input{margin:0;flex:none}
+.card .tabs{padding:0}.formbody{gap:16px}
+.tight{gap:10px}
+.choices{display:grid;gap:7px;max-height:calc(100dvh - 330px);min-height:80px;overflow-y:auto;padding:3px;align-content:start;scrollbar-width:thin}
+button.choice{display:flex;gap:13px;justify-content:flex-start;min-width:0;width:100%;text-align:left;padding:13px 12px;border-radius:9px}
+.choice span:nth-child(2){display:grid;gap:4px;flex:1;min-width:0}
+.choice small{font-weight:430}
+.choice[aria-pressed=true],.choice[aria-pressed=true]:hover:enabled{background:var(--soft);border-color:var(--accent);color:var(--accent-ink)}
+.mark{display:inline-flex;width:33px;height:33px;flex:none;align-items:center;justify-content:center;border-radius:9px;background:var(--soft);color:var(--accent-ink);font-size:16px;font-weight:650}
+.mark.openai{background:#e0f5ee;color:#067258}
+.mark.anthropic{background:#fbeade;color:#97481f}
+.mark.gemini{background:#e2ecff;color:#325dc2}
+.profiles{grid-template-columns:minmax(270px,.8fr) minmax(360px,1.25fr)}
+.profiles pre{padding:17px;line-height:1.75;overflow-wrap:anywhere}
+.profiles .url,.card .pair h3{margin:0}
+.card .entry button{white-space:nowrap}
+.rail{flex-wrap:wrap;gap:14px}
+.formbody .banner{overflow-wrap:anywhere}
+@media(max-width:790px){
+  .split,.profiles{grid-template-columns:minmax(0,1fr)}
+  .choices{max-height:280px}.profiles .choice{padding:8px 10px}
+  .diff{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:490px){
+  .formgrid{gap:8px}.card .inset{padding:14px}.rail .cluster{gap:7px}
+  .card .tabs{gap:10px}.toggles{gap:14px}
+  .rail button{font-size:12px;padding-inline:9px}
+}
+
+fieldset.formbody{padding:0;border:0;margin:0;min-inline-size:0}
+fieldset.formbody:disabled{opacity:.67;cursor:progress}

@@ -6,11 +6,13 @@ export type Workspace = {role:Role;service:string;version:string;instance:string
 export type Provider = "openai" | "anthropic" | "gemini"
 export type Model = {provider:Provider;id:string;context:number;output:number;aliases?:string[];modalities:string[];lifecycle:string;tools:boolean;stream:boolean;thinking:boolean;temperature_milli?:number;input_micros_per_million?:number;output_micros_per_million?:number}
 export type Catalog = {revision:number;catalog:{schema:"antigem.catalog/v1";models:Model[]}}
-export type TestKey = {id:number;label?:string;scopes?:string[];models?:string[];provider?:Provider;ttl_seconds:number}
+export type TestKey = {id:number;until_ms?:number;pinned?:number;label?:string;scopes?:string[];models?:string[];provider?:Provider;ttl_seconds:number}
 export type Run = {id:string;key_id:number;actor:string;run:string;turn:number;state:string;last_rule?:string;version:number;revision:number;indeterminate:boolean;history:string[];detached:boolean;checkpoint:boolean;pending:boolean}
 export type Usage = {id:number;account:string;group?:string;model:string;work:string;attempt:number;cost:number;input:number;output:number;read:number;write:number;outcome:string}
 export type Wallet = {balance:number|null;held:number;spent:number;open_streams:number;requests:number;tokens:number}
-export type Ledger = {bindings:Record<number,string>;cache_entries:number;ledger:{accounts:Record<string,Wallet>;groups:Record<string,Wallet>;revision:number;transactions:Usage[];evicted:number;pending:Record<string,unknown>}}
+export type Rate = {input:number;output:number;cache_read?:number|null;cache_write?:number|null}
+export type RulePrice = {limits:{window_ms:number;requests?:number|null;tokens?:number|null;streams?:number|null;budget?:number|null;refill?:{every_ms:number;credits:number}|null};group?:string|null;prices:Record<string,Rate>;usage:{kind:"wire_v1"|"fixed";input?:number;output?:number;reserve_output?:number|null};cache?:{prefix_messages:number;ttl_ms:number}|null;on_cancel?:string;on_failure?:string}
+export type Ledger = {bindings:Record<number,string>;cache_entries:number;ledger:{policies:Record<string,RulePrice>;accounts:Record<string,Wallet>;groups:Record<string,Wallet>;revision:number;transactions:Usage[];evicted:number;pending:Record<string,unknown>}}
 export type Progress = {bytes:number;items:number;wire_body_bytes:number;steps:number;approx_tokens:number;sha256:string;complete:boolean}
 export type Fields = {stream?:boolean;message_count?:number;temperature?:number;max_output?:number;tools?:number;messages?:{role:string;text_bytes:number;calls:number;images:number}[];source?:Record<string,string>}
 export type Row = {
@@ -35,7 +37,7 @@ export type Views={
   ledger:Ledger
   clock:Clock
   captures:{enabled:boolean;count:number;remaining_ms?:number}
-  faults:{revision:number;policy?:{rules:{id:string;priority:number;kind:string}[]};history:{key_id:number;decision:{id:string;kind:string};time_ms:number}[]}
+  faults:{revision:number;policy?:{rules:{id:string;priority:number;kind:string;account?:string;[k:string]:unknown}[];schema:string;revision:number;seed:number};history:{key_id:number;decision:{id:string;kind:string};time_ms:number}[]}
   generators:{id:number;paused:boolean;progress:Progress}[]
   requests:{records:Row[];capacity:number;evicted:number}
 }
@@ -43,17 +45,18 @@ export class Failure extends Error {
   constructor(public status:number, code:string){super(code)}
 }
 export class Api {
+  drafts = new Map<string,unknown>()
   #secret:string
   #closed=new AbortController()
   constructor(secret:string,readonly denied:()=>void){this.#secret=secret}
-  dispose(){this.#secret="";this.#closed.abort()}
+  dispose(){this.#secret="";this.drafts.clear();this.#closed.abort()}
   private async fetch(path:string, method:string, body?:unknown, signal?:AbortSignal, cursor?:number){
     if(!this.#secret || !/^[a-z0-9_/-]+$/.test(path))throw new Failure(401,"Session locked")
     const headers:Record<string,string>={Authorization:"Bearer "+this.#secret}
     if(body!==undefined)headers["Content-Type"]="application/json"
     if(cursor!==undefined)headers["Last-Event-ID"]=String(cursor)
     const result=await fetch("/control/v1/"+path,{
-      method,headers,body:body===undefined?undefined:JSON.stringify(body),credentials:"omit",
+      method,headers,body:body===undefined?undefined:typeof body==="string"?body:JSON.stringify(body),credentials:"omit",
       cache:"no-store",redirect:"error",referrerPolicy:"no-referrer",
       signal:AbortSignal.any([this.#closed.signal,signal??AbortSignal.timeout(8000)])})
     if(!result.ok){

@@ -15,6 +15,7 @@ mod native;
 mod oauth;
 mod output;
 mod private;
+mod profiles;
 mod reasoning;
 mod responses;
 mod routes;

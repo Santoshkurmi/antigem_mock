@@ -4,14 +4,14 @@
 
 ## Resume here
 
-**29 December 2026 · M21 accepted.** Next is [M22](phases/04-studio.md#m22). Add provider and model forms, scoped key rotation, pricing and quota editors, identity preview, import review, conflict resolution and rollback. See [the latest evidence](evidence.md#run-m21).
+**29 December 2026 · M22 accepted.** Next is [M23](phases/04-studio.md#m23). Add the human response queue with claim leases, one-time decisions, editable streams, explicit failure paths and replayable synthetic output. See [the latest evidence](evidence.md#run-m22).
 
 | Measure | Completed | Total |
 | --- | ---: | ---: |
-| Accepted phases | 24 | 53 |
-| Numbered work items | 72 | 159 |
-| Phase test gates | 24 | 53 |
-| Exit reviews | 24 | 53 |
+| Accepted phases | 25 | 53 |
+| Numbered work items | 75 | 159 |
+| Phase test gates | 25 | 53 |
+| Exit reviews | 25 | 53 |
 | SDK-verified discovery profiles | 3 | 3 in first preview |
 
 ## Phase ledger
@@ -23,7 +23,7 @@ Each milestone links to the authoritative checkboxes. Counts refer to accepted p
 | [1 · Foundation](phases/01-foundation.md) | M00, M01, M02, M03, M04, M05, M06 | 7/7 | Accepted |
 | [2 · Provider fidelity](phases/02-providers.md) | M07, M08, M09, M10, M11, M12, M13 | 7/7 | Accepted |
 | [3 · Programmable behavior](phases/03-behavior.md) | M14, M15, M15A, M16, M17, M18, M18A, M19, M20 | 9/9 | Accepted |
-| [4 · Interactive studio](phases/04-studio.md) | M21, M22, M23, M24, M25, M26, M27 | 1/7 | Active |
+| [4 · Interactive studio](phases/04-studio.md) | M21, M22, M23, M24, M25, M26, M27 | 2/7 | Active |
 | [5 · Agents and environments](phases/05-agents.md) | M28, M29, M30, M31, M32, M33, M34, M35 | 0/8 | Planned |
 | [6 · Extended ecosystem](phases/06-ecosystem.md) | M36, M37, M38, M39, M40, M41, M42, M43 | 0/8 | Planned |
 | [7 · Verification and delivery](phases/07-delivery.md) | M44, M45, M45A, M46, M47, M48, M49 | 0/7 | Planned |
@@ -31,6 +31,14 @@ Each milestone links to the authoritative checkboxes. Counts refer to accepted p
 The three lettered phases each have the same weight as a numbered phase. Count one phase only after its numbered work, required checks, exit review, evidence update and local commit succeed. Keep commit pending visible if a local commit fails. Use Git history to recover the final hash. Keep the test and exit columns separate from work counts.
 
 ## Handoff history
+
+### 2026-12-29 · M22 · Edit provider profiles, models and scoped test accounts
+
+- **Completed** — M22.1–M22.3, M22.T and M22.E. Added [profile editors](docs/profiles.md) in SolidJS and TypeScript, native and compatible SDK connection examples, catalog reviews, three-way conflict handling, identity previews, transactional key rotation, wallet policy updates and label-specific failure controls. 25/53 accepted, 75/159 work items.
+- **Checks and limits** — [RUN-M22](evidence.md#run-m22). The SDK selector configures local client examples. Save a catalog snapshot to retain it after server restart. Identity previews exercise model visibility and a single-message rule selection. Separate real HTTP and SDK calls cover actual traffic. A key rotation invalidates active authorization. Catalog changes preserve active plans.
+- **Recovery** — Review both sides of a stale draft, keep selected changes or reload the active catalog. Confirm rollback to restore the preceding snapshot. Reissue a missing secret with a new ID.
+- **Commit subject** — `M22: Edit provider profiles, models and scoped test accounts`. Verify the pushed commit from Git history.
+- **Next** — M23. Add the human response queue with claim leases, one-time decisions, editable streams, explicit failure paths and replayable synthetic output.
 
 ### 2026-12-29 · M21 · Build the SolidJS studio with resumable request inspection
 

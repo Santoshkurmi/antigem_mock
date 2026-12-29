@@ -13,6 +13,8 @@ Launch the bundled studio with `pnpm --dir studio start`. Open the printed **con
 
 The service checks host, origin and bearer permission on the control listener. The browser refuses redirects, sends no cookies and uses a same-origin URL for every API operation. The bundled asset policy excludes remote connections and framing. Do not expose the listener outside a private test machine.
 
+Use [Providers, Models and Test keys](profiles.md) to choose a client format, define model capabilities, preview discovery and configure account limits.
+
 ## Read a request
 
 **Requests** follows the newest matching entry until you select a row. **Follow latest** restores that behavior. Search by endpoint, rule, request number, result or status. Chips restrict the list to streams or errors. Stream failures can carry HTTP 200 if the error occurred after headers. The error indicator includes those cases.

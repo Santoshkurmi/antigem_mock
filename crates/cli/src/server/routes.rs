@@ -250,6 +250,7 @@ async fn handle(
         && path != "/control/v1/scenario"
         && path != "/control/v1/faults"
         && path != "/control/v1/ledger"
+        && path != "/control/v1/profiles/preview"
     {
         8192
     } else {
@@ -508,6 +509,8 @@ fn control(parts: &Parts, body: &[u8], state: &State) -> Reply {
     match (parts.method.as_str(), path) {
         ("GET", "/control/v1/oauth") => json_reply(200, state.oauth.lock().unwrap().status()),
         ("POST", "/control/v1/oauth") => state.oauth.lock().unwrap().owner(state, body),
+        ("POST", "/control/v1/profiles/preview") => super::profiles::preview(state, body),
+        ("POST", "/control/v1/keys/rotate") => super::profiles::rotate(state, body),
         ("GET", "/control/v1/keys") => json_reply(200, state.keys.lock().unwrap().inventory()),
         ("GET", "/control/v1/ledger") => {
             json_reply(200, state.ledger.lock().unwrap().view(state.clock.now()))
@@ -634,13 +637,7 @@ fn control(parts: &Parts, body: &[u8], state: &State) -> Reply {
                 return error(400, "invalid_id");
             }
             if state.keys.lock().unwrap().revoke(id) {
-                state.responses.lock().unwrap().revoke(id);
-                state.google.lock().unwrap().revoke(id);
-                state.reasoning.lock().unwrap().revoke(id);
-                state.tools.lock().unwrap().revoke(id);
-                state.sessions.lock().unwrap().revoke(id);
-                state.faults.lock().unwrap().revoke(id);
-                state.ledger.lock().unwrap().retain(|k| k != id);
+                super::profiles::clear(state, id);
                 json_reply(200, json!({"revoked":id}))
             } else {
                 error(404, "unknown_key")

@@ -344,6 +344,29 @@ impl Book {
         self.policies.insert(id.into(), policy);
         Ok(())
     }
+    pub fn update(&mut self, id: &str, policy: Policy) -> Result<()> {
+        policy.validate()?;
+        if policy
+            .group
+            .as_ref()
+            .is_some_and(|g| !self.groups.contains_key(g))
+        {
+            return Err(BAD);
+        }
+        let w = self.accounts.get_mut(id).ok_or(BAD)?;
+        if w.outstanding != 0 {
+            return Err(Diagnostic("pending_reservations"));
+        }
+        let used = match (w.limits.budget, w.balance) {
+            (Some(cap), Some(left)) => cap.saturating_sub(left),
+            _ => w.spent,
+        };
+        w.balance = policy.limits.budget.map(|n| n.saturating_sub(used));
+        w.limits = policy.limits.clone();
+        w.last_refill = self.time;
+        self.policies.insert(id.into(), policy);
+        Ok(())
+    }
     pub fn reset(&mut self, id: &str) -> Result<()> {
         let original = self.accounts.get_mut(id).ok_or(BAD)?;
         if original.outstanding != 0 {

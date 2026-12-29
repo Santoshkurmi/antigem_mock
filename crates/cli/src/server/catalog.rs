@@ -93,7 +93,7 @@ pub struct Catalog {
 }
 
 impl Catalog {
-    fn build(snapshot: Arc<Snapshot>, revision: u64) -> Result<Self> {
+    pub(super) fn build(snapshot: Arc<Snapshot>, revision: u64) -> Result<Self> {
         if snapshot.models.len() > 2048 {
             return Err(Diagnostic("catalog_limit"));
         }

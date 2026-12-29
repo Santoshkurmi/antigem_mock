@@ -57,7 +57,7 @@ This matrix describes M06 evidence. See [the updated matrix](../research/compati
 | anthropic 2.25.0 | Model list, pagination and alias detail | See [Messages](messages.md) for later evidence. |
 | google-genai 3.12.0 | Model list, pagination and detail | See [Gemini](gemini.md) for the later version matrix. |
 | Independent Python HTTP reader | Chunk boundaries including a split UTF-8 character, stable ID, role, index, text, finish, usage, terminal count, error shapes, cancel and recovery | Application-level framing. No claim about packet segmentation. |
-| Chromium headless 156 | Owner login, lock, live updates, pause, filtering, keyboard selection, mobile width, dark mode and same-origin requests | A local inspector. Scenario authoring remains file and API based. |
+| Chromium headless 156 | Owner login, lock, live updates, pause, filtering, keyboard selection, mobile width, dark mode and same-origin requests | See the [current dashboard](dashboard.md) and [profile editors](profiles.md) for later controls. |
 
 POST `/openai/v1/chat/completions` accepts the [strict request subset](inspection.md). Fixture output is author-controlled. Limits and prices describe the test model, with no real tokenization or charge. Fixed usage is optional. A supplied count is sent on plain replies and as a separate final usage record when requested on streams. Synthetic creation time is zero. One text action makes one content delta. The default [schedule](streaming.md) spaces logical events 20 ms apart subject to client backpressure. The first multibyte character of a record is deliberately split across writes. Clients must decode incrementally.
 

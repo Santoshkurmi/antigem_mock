@@ -22,11 +22,11 @@ After [M20](../phases/03-behavior.md#m20). Expand the first inspector into the [
 
 After [M21](../phases/04-studio.md#m21). Let users create a working profile without hand-editing a document.
 
-- [ ] **M22.1** Build guided profile selection, native or compatible base URLs, version fields and model capability forms. Add bulk import with review, duplicate, compare, search, filter, disable and rollback. Show SDK snippets with test placeholders only.
-- [ ] **M22.2** Edit scopes, quota windows, pricing tables, overrides, account failures and key rotation. Mask generated credentials after initial handoff. Explain which policy wins at request time.
-- [ ] **M22.3** Preview discovery and a sample request as a selected test identity. Separate unsaved edits from an active revision. Use conditional updates and provide conflict comparison when two editors save.
-- [ ] **M22.T** Create a custom model, hide it from one account, rotate the other key, simulate quota exhaustion, import invalid pricing, resolve conflicting saves and roll back. Verify no key persists in history or snippets.
-- [ ] **M22.E** A saved profile must work over the actual local API. Restore the prior revision without moving in-flight turns.
+- [x] **M22.1** Build guided profile selection, native or compatible base URLs, version fields and model capability forms. Add bulk import with review, duplicate, compare, search, filter, disable and rollback. Show SDK snippets with test placeholders only.
+- [x] **M22.2** Edit scopes, quota windows, pricing tables, overrides, account failures and key rotation. Mask generated credentials after initial handoff. Explain which policy wins at request time.
+- [x] **M22.3** Preview discovery and a sample request as a selected test identity. Separate unsaved edits from an active revision. Use conditional updates and provide conflict comparison when two editors save.
+- [x] **M22.T** Create a custom model, hide it from one account, rotate the other key, simulate quota exhaustion, import invalid pricing, resolve conflicting saves and roll back. Verify no key persists in history or snippets.
+- [x] **M22.E** A saved profile must work over the actual local API. Restore the prior revision without moving in-flight turns.
 
 <a id="m23"></a>
 

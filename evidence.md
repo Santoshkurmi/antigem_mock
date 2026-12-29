@@ -327,6 +327,18 @@ The D04 gate built the 81,543-byte local bundle with strict TypeScript and audit
 
 **Recovery** — Use the compact inspector, lock the tab or revoke a viewer. Use the control snapshot and headless CLI if browser assets are unavailable. Restart the finite driver with a fresh viewer-file path if its initial observer wait expires.
 
+<a id="run-m22"></a>
+
+## RUN-M22 · 2026-12-29 · Edit provider profiles, models and scoped test accounts
+
+**Accepted** — Added [profile editors](docs/profiles.md) in SolidJS and TypeScript, native and compatible SDK connection examples, catalog reviews, three-way conflict handling, identity previews, transactional key rotation, wallet policy updates and label-specific failure controls.
+
+Linux x86_64. `bash checks/offline.sh` ran the locked Rust builds, D04 and all prior protocol checks. The [identity observer](checks/profiles.py) used 50 scoped connections and verified preview without traffic or billing, hidden and pinned models, stale revisions, account-preserving rotation and actual stream completion through disable and rollback. A first editor test saw 429 instead of 503 when a slow ledger reload overtook an unsaved request limit. A 400 ms intercepted refresh reproduced the failure. The form now stays unavailable through the complete write and reload. The [browser regression](studio/profiles.mjs) passed three consecutive focused reruns, including an explicit check of the saved quota, two simultaneous tabs, a custom model used over HTTP, a rejected negative price, a one-request cap, retained charges, the injected 503 and successful restoration. The final combined pass had 49 minimal and 51 full Rust cases. `bash checks/sdk.sh MODULE_DIRECTORY` verified the Python profiles across both Responses paths, both Messages routes at two versions and both Gemini versions, 127 scoped connections total. `OBSERVE=1 CHROMIUM=LOCAL_EXECUTABLE bash checks/studio.sh` passed on Chromium 156.0.8078.4 with D04 assets of 118,851 bytes, responsive layout, two-editor conflict, revoked credential and L03–L05 browser observations. `bash checks/large.sh` and `bash checks/conversations.sh` passed L01–L07 with 103 and 11,200 scoped connections and an unchanged full-run digest. No outside attempts or live spend.
+
+**Limits** — The SDK selector configures local client examples. Save a catalog snapshot to retain it after server restart. Identity previews exercise model visibility and a single-message rule selection. Separate real HTTP and SDK calls cover actual traffic. A key rotation invalidates active authorization. Catalog changes preserve active plans.
+
+**Recovery** — Review both sides of a stale draft, keep selected changes or reload the active catalog. Confirm rollback to restore the preceding snapshot. Reissue a missing secret with a new ID.
+
 <a id="plan-001"></a>
 
 ## PLAN-001 · 2026-12-29 · Planning baseline

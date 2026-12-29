@@ -39,7 +39,7 @@ pub fn problem(provider: Provider, status: u16, code: &str) -> Value {
     }
 }
 
-fn wire(model: &Model) -> Value {
+pub(super) fn wire(model: &Model) -> Value {
     // Equal synthetic release dates deliberately exercise the ID tie-breaker.
     match model.provider {
         Provider::Openai => json!({"id":model.id,"object":"model","created":0,"owned_by":"mock"}),

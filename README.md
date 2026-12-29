@@ -26,6 +26,8 @@ Read the printed local addresses and follow the [server guide](docs/server.md) t
 
 [Simulate login and expiry](docs/oauth.md) or [share a virtual budget](docs/accounts.md) across several test clients. Inspect cache hits, credit reservations and interrupted charges without spending real money.
 
+[Create a model, preview it as a test key and publish the profile](docs/profiles.md) directly from the studio. Review conflicts and roll back an active revision without interrupting a running stream.
+
 ### Try other API formats
 
 [Responses and Open Responses](docs/responses.md) support JSON and typed stream events. The native profile adds optional in-memory storage, expiration, deletion and branches from a prior answer.

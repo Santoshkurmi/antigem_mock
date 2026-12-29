@@ -48,6 +48,7 @@ POST to the ledger route with `expected` equal to the current ledger revision an
 | --- | --- | --- |
 | group | name, limits | Create a shared wallet before adding members |
 | account | name, policy, optional key_id | Create a wallet and optionally bind an existing grant |
+| update | account, policy | Apply a complete replacement to a settled account. Preserve existing counters and consumed balance. Invalidate the account cache. |
 | attach | account, key_id | Attach an unbound live key. Several keys can share a wallet. |
 | invalidate | account | Erase this account's prefixes and fence writes still in flight |
 | reset | account | Restore initial limits, erase its history and invalidate its cache. Refuse while any reservation is open. Shared and neighboring balances remain unchanged. |

@@ -49,6 +49,10 @@ enum Command {
         policy: Policy,
         key_id: Option<u64>,
     },
+    Update {
+        account: String,
+        policy: Policy,
+    },
     Attach {
         account: String,
         key_id: u64,
@@ -117,6 +121,12 @@ impl Ledger {
         self.bindings.retain(|id, _| live(*id));
         self.cache.retain(|p, _| live(p.key));
     }
+    pub(super) fn rotate(&mut self, old: u64, new: u64) {
+        if let Some(account) = self.bindings.remove(&old) {
+            self.bindings.insert(new, account);
+        }
+        self.cache.retain(|prefix, _| prefix.key != old);
+    }
     pub fn account_exists(&self, account: &str) -> bool {
         self.book.accounts.contains_key(account)
     }
@@ -160,6 +170,10 @@ impl Ledger {
                 if let Some(id) = key_id {
                     bind = Some((id, name))
                 }
+            }
+            Command::Update { account, policy } => {
+                next.update(&account, policy)?;
+                clear = Some(account)
             }
             Command::Attach { account, key_id } => bind = Some((key_id, account)),
             Command::Reset { account } => {

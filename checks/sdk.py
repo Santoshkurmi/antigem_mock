@@ -230,6 +230,23 @@ def structured(s):
     print("SDK structured replies and refusal passed")
 
 
+def profile_versions(s):
+    one=[{"role":"user","content":"Hello"}]
+    key=s.keys["test"]
+    for prefix in ["/openai/v1","/openresponses/v1"]:
+        with openai.OpenAI(api_key=key,base_url=s.data+prefix,max_retries=0) as client:
+            assert client.responses.create(model="demo-a",input="Hello").output_text=="Hello, local client! 🌲"
+    for prefix in ["/anthropic","/anthropic-gateway"]:
+        for v in ["2023-06-01","2026-10-21"]:
+            with anthropic.Anthropic(api_key=key,base_url=s.data+prefix,max_retries=0) as client:
+                r=client.messages.create(model="demo-a",max_tokens=128,messages=one,extra_headers={"anthropic-version":v})
+                assert r.content[0].text.startswith("Hello,")
+    for v in ["v1","v1beta"]:
+        with genai.Client(api_key=key,http_options={"base_url":s.data+"/gemini","api_version":v}) as c:
+            assert c.models.generate_content(model="demo-a",contents="Hello").text.startswith("Hello,")
+    print("SDK two Responses paths, four Messages/version pairs and two Gemini versions passed")
+
+
 def campaign(s):
     import time
     from server import call
@@ -285,6 +302,7 @@ if __name__ == "__main__":
         discovery(peer)
         chat(peer)
         responses(peer)
+        profile_versions(peer)
         peer.shutdown()
     with Server(str(Path(sys.argv[1]).resolve()),"--scenario",str(Path("examples/messages.json").resolve())) as peer:
         messages(peer)

@@ -1,7 +1,9 @@
 import {For, Match, Show, Switch, createResource, createSignal, onCleanup, type JSX} from "solid-js"
-import {Api, Clock, Ledger, Model, Row, Run, TestKey, Workspace, copy, errorText, every, label, number} from "./api"
+import {Api, Clock, Ledger, Row, Run, Workspace, copy, errorText, every, label, number} from "./api"
 import {Icon, type Glyph} from "./icons"
 import {Empty, Stats, Badge} from "./requests"
+import {Models,Providers} from "./profiles"
+import {KeyEditor} from "./identities"
 
 export type Section="Overview"|"Requests"|"Projects"|"Sessions"|"Providers"|"Models"|"Test keys"|"Scenarios"|"Agents"|"Runs"|"Settings"
 export const navigation:[Section,Glyph][][]=[
@@ -164,30 +166,6 @@ export function Accounts(p:{view:Ledger}){
     <div class="line"><b>{name}</b><dl><dt>Balance</dt><dd>{w.balance??"Unlimited"}</dd><dt>Spent</dt><dd>{w.spent}</dd><dt>Held</dt><dd>{w.held}</dd></dl></div>
   }</For>
 }
-function Inventory(p:Context&{page:Section}){
-  const [catalog]=createResource(()=>p.api.get("catalog"))
-  const [keys]=createResource(()=>p.api.get("keys"))
-  const [search,set]=createSignal("")
-  const models=()=>catalog()?.catalog.models??[]
-  const provider=(m:Model)=>m.provider+"/"+m.id
-  return <Panel title={p.page+" · catalog r"+p.workspace.catalog}>
-    <Switch>
-      <Match when={p.page==="Test keys"}>
-        <For each={keys()?.keys}>{(k:TestKey)=><div class="line pair"><b>#{k.id} {k.label??"Test key"}</b><span>{k.provider??"All providers"} · {k.scopes?.join(", ")??"All scopes"}</span></div>}</For>
-      </Match>
-      <Match when={p.page==="Providers"}>
-        <For each={["openai","anthropic","gemini"]}>{name=>{
-          const url=p.workspace.service+"/"+name+(name==="gemini"?"/v1beta":"/v1")
-          return <div class="line pair"><div><b>{name}</b> · {models().filter(m=>m.provider===name).length} models<p><code>{url}</code></p></div><Copy text={url}/></div>
-        }}</For>
-      </Match>
-      <Match when={p.page==="Models"}>
-        <input aria-label="Search models" placeholder="Search by provider or model" type="search" value={search()} onInput={e=>set(e.currentTarget.value)}/>
-        <For each={models().filter(m=>provider(m).includes(search())).slice(0,100)}>{m=><div class="line pair"><b>{provider(m)}</b><span>{number(m.context)} context · {m.stream?"Streaming":"JSON"}</span></div>}</For>
-      </Match>
-    </Switch>
-  </Panel>
-}
 function Project(p:Context&{page:Section}){
   const [faults]=createResource(()=>p.api.get("faults"))
   return <div class="two">
@@ -209,7 +187,9 @@ export function Sections(p:Context&{page:Section}){
       <Match when={p.page==="Sessions"||p.page==="Agents"}><Conversations {...p} agents={p.page==="Agents"}/></Match>
       <Match when={p.page==="Runs"}><Runs {...p}/></Match>
       <Match when={p.page==="Projects"||p.page==="Scenarios"}><Project {...p}/></Match>
-      <Match when={["Providers","Models","Test keys"].includes(p.page)}><Inventory {...p}/></Match>
+      <Match when={p.page==="Providers"}><Providers {...p}/></Match>
+      <Match when={p.page==="Models"}><Models {...p}/></Match>
+      <Match when={p.page==="Test keys"}><KeyEditor {...p}/></Match>
     </Switch>
   </div>
 }
