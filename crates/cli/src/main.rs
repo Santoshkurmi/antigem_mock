@@ -1,7 +1,11 @@
 #[cfg(feature = "server")]
 mod server;
 
-use mock_core::{Diagnostic, Event, Format, MAX_INPUT, Outcome, Plan, Result, Sink, VirtualClock};
+use mock_core::{
+    Diagnostic, Event, Format, MAX_INPUT, Outcome, Plan, Result, Sink, VirtualClock, decode,
+    input::{Mode, Profile, Turn},
+    rules::{Position, Scenario},
+};
 use std::{
     fs::File,
     io::{self, Read, Write},
@@ -22,6 +26,26 @@ impl<W: Write> Sink for JsonLines<W> {
     }
 }
 
+fn read_input(path: &str) -> Result<(Vec<u8>, Format)> {
+    let format = if path.ends_with(".yaml") || path.ends_with(".yml") {
+        Format::Yaml
+    } else {
+        Format::Json
+    };
+    let mut bytes = vec![];
+    File::open(path)
+        .map_err(|_| Diagnostic("input_io"))?
+        .take(MAX_INPUT as u64 + 1)
+        .read_to_end(&mut bytes)
+        .map_err(|_| Diagnostic("input_io"))?;
+    Ok((bytes, format))
+}
+
+fn load_scenario(path: &str) -> Result<Scenario> {
+    let (bytes, format) = read_input(path)?;
+    Scenario::load(&bytes, format)
+}
+
 fn run() -> Result<ExitCode> {
     let mut args = std::env::args_os()
         .skip(1)
@@ -37,9 +61,36 @@ fn run() -> Result<ExitCode> {
     }
     if matches!(args.first().map(String::as_str), Some("-h" | "--help")) {
         println!("antigem-mock <validate|replay> <SCRIPT.json|SCRIPT.yaml> [--metrics]");
+        println!("antigem-mock validate RULES\nantigem-mock explain RULES --request REQUEST");
         #[cfg(feature = "server")]
         println!("{}", server::HELP);
         return Ok(ExitCode::SUCCESS);
+    }
+    if let [op, path, flag, request] = args.as_slice()
+        && op == "explain"
+        && flag == "--request"
+    {
+        let scenario = load_scenario(path)?;
+        let (bytes, format) = read_input(request)?;
+        let turn = Turn::chat(
+            decode(&bytes, format)?,
+            Profile {
+                images: true,
+                tools: true,
+                reasoning: true,
+                stream: true,
+                max_output: u32::MAX,
+                ..Default::default()
+            },
+            Mode::Strict,
+        )
+        .map_err(|e| Diagnostic(e.code))?;
+        let choice = scenario.decide("openai", &turn, &mut Position::default(), false);
+        println!(
+            "{}",
+            serde_json::to_string_pretty(&choice).map_err(|_| Diagnostic("explain_encoding"))?
+        );
+        return Ok(ExitCode::from(u8::from(choice.plan.is_none())));
     }
     let [command, path] = args.as_slice() else {
         return Err(Diagnostic("usage"));
@@ -47,19 +98,17 @@ fn run() -> Result<ExitCode> {
     if !matches!(command.as_str(), "validate" | "replay") {
         return Err(Diagnostic("usage"));
     }
-    let format = if path.ends_with(".yaml") || path.ends_with(".yml") {
-        Format::Yaml
-    } else {
-        Format::Json
-    };
-    let mut bytes = Vec::new();
-    File::open(path)
-        .map_err(|_| Diagnostic("input_io"))?
-        .take(MAX_INPUT as u64 + 1)
-        .read_to_end(&mut bytes)
-        .map_err(|_| Diagnostic("input_io"))?;
-    let plan = Plan::from_bytes(&bytes, format)?;
+    let (bytes, format) = read_input(path)?;
     let mut sink = JsonLines(io::stdout().lock());
+    let value = decode(&bytes, format)?;
+    let plan = if value["schema"] == "antigem.rules/v1" && command == "validate" {
+        Scenario::compile(value)?;
+        sink.line("valid")?;
+        return Ok(ExitCode::SUCCESS);
+    } else {
+        let script = serde_json::from_value(value).map_err(|_| Diagnostic("invalid_contract"))?;
+        Plan::compile(script, mock_core::SUPPORTED)?
+    };
     if command == "validate" {
         sink.line("valid")?;
         return Ok(ExitCode::SUCCESS);

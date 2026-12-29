@@ -118,7 +118,7 @@ pub fn normalize(
     Turn::chat(value, profile, mode).map_err(|e| (400, e))
 }
 
-fn invalid(status: u16, issue: &Issue) -> Reply {
+pub(super) fn invalid(status: u16, issue: &Issue) -> Reply {
     let mut body = discovery::problem(Provider::Openai, status, issue.code);
     body["error"]["param"] = json!(issue.path);
     json_reply(status, body)

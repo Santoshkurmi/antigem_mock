@@ -2,6 +2,7 @@
 mod contract;
 mod decode;
 pub mod input;
+pub mod rules;
 mod run;
 #[cfg(feature = "yaml")]
 mod yaml;

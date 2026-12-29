@@ -1,0 +1,104 @@
+use super::{
+    State,
+    auth::Grant,
+    inspect,
+    routes::{Reply, error, json_reply},
+};
+use hyper::http::request::Parts;
+use mock_core::{
+    Format, decode,
+    input::{Mode, Turn},
+    rules::{Decision, Position, Scenario},
+};
+use serde_json::{Value, json};
+use std::collections::HashMap;
+
+pub(super) struct Active {
+    scenario: Option<Scenario>,
+    positions: HashMap<u64, Position>,
+}
+impl Active {
+    pub fn new(scenario: Option<Scenario>) -> Self {
+        Self {
+            scenario,
+            positions: HashMap::new(),
+        }
+    }
+    pub fn status(&self) -> Value {
+        self.scenario
+            .as_ref()
+            .map(|s| json!({"id":s.id,"revision":s.revision}))
+            .unwrap_or_else(|| json!({"revision":0}))
+    }
+    fn revision(&self) -> u64 {
+        self.scenario.as_ref().map_or(0, |s| s.revision)
+    }
+
+    fn select(&mut self, turn: &Turn, grant: &Grant, consume: bool) -> Option<Decision> {
+        let s = self.scenario.as_ref()?;
+        if consume {
+            let pos = self.positions.entry(grant.id).or_default();
+            Some(s.decide("openai", turn, pos, true))
+        } else {
+            let mut pos = self.positions.get(&grant.id).cloned().unwrap_or_default();
+            Some(s.decide("openai", turn, &mut pos, false))
+        }
+    }
+}
+
+pub(super) fn replace(body: &[u8], state: &State) -> Reply {
+    let Ok(Value::Object(mut map)) = decode(body, Format::Json) else {
+        return error(400, "invalid_change");
+    };
+    let Some(expected) = map.remove("expected").and_then(|v| v.as_u64()) else {
+        return error(400, "invalid_revision");
+    };
+    if map.len() != 1 {
+        return error(400, "invalid_change");
+    }
+    let Some(doc) = map.remove("scenario") else {
+        return error(400, "invalid_change");
+    };
+    let candidate = match Scenario::compile(doc) {
+        Ok(s) => s,
+        Err(e) => return error(400, e.0),
+    };
+    let mut active = state.scenario.lock().unwrap();
+    if active.revision() != expected || candidate.revision <= expected {
+        return error(409, "stale_revision");
+    }
+    *active = Active::new(Some(candidate));
+    json_reply(200, active.status())
+}
+
+pub(super) fn choose(turn: &Turn, grant: &Grant, state: &State, consume: bool) -> Option<Decision> {
+    let mut active = state.scenario.lock().unwrap();
+    if consume {
+        let keys = state.keys.lock().unwrap();
+        active.positions.retain(|id, _| keys.is_live(*id));
+    }
+    active.select(turn, grant, consume)
+}
+
+pub(super) fn evaluate(parts: &Parts, bytes: &[u8], grant: &Grant, state: &State) -> Reply {
+    if parts.uri.query().is_some() {
+        return error(400, "invalid_query");
+    }
+    let catalog = grant
+        .pinned
+        .clone()
+        .unwrap_or_else(|| state.registry.lock().unwrap().current.clone());
+    let turn = match inspect::normalize(bytes, &catalog, Some(grant), Mode::Strict) {
+        Ok(t) => t,
+        Err((s, e)) => return inspect::invalid(s, &e),
+    };
+    let consume = parts.uri.path() == "/openai/v1/simulate";
+    let Some(d) = choose(&turn, grant, state, consume) else {
+        return error(409, "scenario_missing");
+    };
+    let mut value = json!({"decision":d});
+    if consume {
+        value["plan"] = json!(d.plan)
+    }
+    json_reply(if d.reason.is_some() { 409 } else { 200 }, value)
+}

@@ -70,11 +70,11 @@ After [M03](../phases/01-foundation.md#m03). Preserve the original protocol whil
 
 After [M04](../phases/01-foundation.md#m04). Make the first examples editable without recompilation.
 
-- [ ] **M05.1** Implement provider, model and exact or literal last-message matching, explicit priority and catch-all. Explain the winning rule and rejected candidates. Reject ambiguous ties, exhausted required steps and accidental universal matches.
-- [ ] **M05.2** Plan static text, JSON, fixed usage, a bounded sequence and native error. Keep rendering separate from matching. Implement dry-run evaluation with no counter, draw or state mutation.
-- [ ] **M05.3** Add validate, explain and serve interfaces. Reload only a fully checked revision. Use a strict unmatched-request error in tests and an explicit fallback in demo mode. Supply a minimal [sample](../examples/hello.json).
-- [ ] **M05.T** Prove the sample matches, the wrong model misses, priority wins, ties fail, a failed edit leaves prior behavior intact and simultaneous requests consume distinct sequence slots.
-- [ ] **M05.E** Document matching and sequence exhaustion with exact examples. Disable the offending rule or pin the previous revision without silently answering a miss.
+- [x] **M05.1** Implement provider, model and exact or literal last-message matching, explicit priority and catch-all. Explain the winning rule and rejected candidates. Reject ambiguous ties, exhausted required steps and accidental universal matches.
+- [x] **M05.2** Plan static text, JSON, fixed usage, a bounded sequence and native error. Keep rendering separate from matching. Implement dry-run evaluation with no counter, draw or state mutation.
+- [x] **M05.3** Add validate, explain and serve interfaces. Reload only a fully checked revision. Use a strict unmatched-request error in tests and an explicit fallback in demo mode. Supply a minimal [sample](../examples/hello.json).
+- [x] **M05.T** Prove the sample matches, the wrong model misses, priority wins, ties fail, a failed edit leaves prior behavior intact and simultaneous requests consume distinct sequence slots.
+- [x] **M05.E** Document matching and sequence exhaustion with exact examples. Disable the offending rule or pin the previous revision without silently answering a miss.
 
 <a id="m06"></a>
 

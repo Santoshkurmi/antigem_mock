@@ -21,6 +21,11 @@ def run(op, path, status):
 
 
 source = fixtures / "turn.json"
+rules = root / "examples" / "hello.json"
+assert run("validate", rules, 0).stdout == b"valid\n"
+why = subprocess.run([exe,"explain",rules,"--request", fixtures / "hello-request.json"],
+                     capture_output=True,timeout=5,check=True)
+assert json.loads(why.stdout)["winner"]=="greet" and b"Hello" not in why.stdout
 help_result = subprocess.run([exe, "--help"], capture_output=True, check=True)
 assert b"replay" in help_result.stdout
 assert run("validate", source, 0).stdout == b"valid\n"

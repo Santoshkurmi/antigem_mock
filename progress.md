@@ -4,14 +4,14 @@
 
 ## Resume here
 
-**29 December 2026 · M04 accepted.** Next is [M05](phases/01-foundation.md#m05). Add editable response rules, dry-run matching and atomic reload. See [the latest evidence](evidence.md#run-m04).
+**29 December 2026 · M05 accepted.** Next is [M06](phases/01-foundation.md#m06). Serve OpenAI-compatible JSON and SSE with a small SolidJS inspector. See [the latest evidence](evidence.md#run-m05).
 
 | Measure | Completed | Total |
 | --- | ---: | ---: |
-| Accepted phases | 5 | 53 |
-| Numbered work items | 15 | 159 |
-| Phase test gates | 5 | 53 |
-| Exit reviews | 5 | 53 |
+| Accepted phases | 6 | 53 |
+| Numbered work items | 18 | 159 |
+| Phase test gates | 6 | 53 |
+| Exit reviews | 6 | 53 |
 | SDK-verified discovery profiles | 3 | 3 in first preview |
 
 ## Phase ledger
@@ -20,7 +20,7 @@ Each milestone links to the authoritative checkboxes. Counts refer to accepted p
 
 | Milestone | Ordered phases | Accepted | State |
 | --- | --- | --- | --- |
-| [1 · Foundation](phases/01-foundation.md) | M00, M01, M02, M03, M04, M05, M06 | 5/7 | Active |
+| [1 · Foundation](phases/01-foundation.md) | M00, M01, M02, M03, M04, M05, M06 | 6/7 | Active |
 | [2 · Provider fidelity](phases/02-providers.md) | M07, M08, M09, M10, M11, M12, M13 | 0/7 | Planned |
 | [3 · Programmable behavior](phases/03-behavior.md) | M14, M15, M15A, M16, M17, M18, M18A, M19, M20 | 0/9 | Planned |
 | [4 · Interactive studio](phases/04-studio.md) | M21, M22, M23, M24, M25, M26, M27 | 0/7 | Planned |
@@ -31,6 +31,14 @@ Each milestone links to the authoritative checkboxes. Counts refer to accepted p
 The three lettered phases each have the same weight as a numbered phase. Count one phase only after its numbered work, required checks, exit review, evidence update and local commit succeed. Keep commit pending visible if a local commit fails. Use Git history to recover the final hash. Keep the test and exit columns separate from work counts.
 
 ## Handoff history
+
+### 2026-12-29 · M05 · Select editable response plans with isolated sequences
+
+- **Completed** — M05.1–M05.3, M05.T and M05.E. Added the [rules format](docs/rules.md), validation and non-mutating explanations, explicit demo fallback, account-local sequences, response plans and atomic replacement. 6/53 accepted, 18/159 work items.
+- **Checks and limits** — [RUN-M05](evidence.md#run-m05). Static and sequential plans on the initial Chat format. The diagnostic result is not a native generation response. State lasts for this process and scenario revision.
+- **Recovery** — Restore the prior rule content under a higher revision or restart with the approved file.
+- **Commit subject** — `M05: Select editable response plans with isolated sequences`. Verify the pushed commit from Git history.
+- **Next** — M06. Serve OpenAI-compatible JSON and SSE with a small SolidJS inspector.
 
 ### 2026-12-29 · M04 · Normalize Chat inputs and retain redacted inspector metadata
 

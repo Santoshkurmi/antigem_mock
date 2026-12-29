@@ -1,0 +1,18 @@
+schema: antigem.rules/v1
+id: rate-limit-test
+revision: 1
+on_miss: fail
+rules:
+  - id: rate-limit
+    priority: 10
+    when:
+      all:
+        - {field: provider, eq: openai}
+        - {field: model, eq: demo-a}
+        - {field: last_user.text, contains: retry}
+    sequence:
+      - - error: {status: 429, code: rate_limit_exceeded, retry_after_seconds: 1}
+      - - json: {ok: true, attempt: 2}
+        - usage: {input: 5, output: 8}
+        - finish: stop
+    exhaustion: fail

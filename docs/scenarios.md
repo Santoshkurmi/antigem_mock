@@ -4,7 +4,7 @@
 
 ## Examples
 
-These are illustrative data files for design review. M01 defines the first schema. None of these files runs today. Each describes a different point on the roadmap.
+The hello rule is executable from M05. The other files are design drafts for later phases. Each describes a different point on the roadmap.
 
 | File | User goal | Key checks |
 | --- | --- | --- |

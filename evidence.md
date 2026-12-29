@@ -75,6 +75,18 @@ Linux x86_64, Rust 1.97.0. `bash checks/offline.sh` passed 11 Rust tests per fea
 
 **Recovery** — Use strict validation, stop the instance to clear its inspector, or run only offline replay.
 
+<a id="run-m05"></a>
+
+## RUN-M05 · 2026-12-29 · Select editable response plans with isolated sequences
+
+**Accepted** — Added the [rules format](docs/rules.md), validation and non-mutating explanations, explicit demo fallback, account-local sequences, response plans and atomic replacement.
+
+Linux x86_64. `bash checks/offline.sh` passed 15 minimal and 16 full Rust tests, two release builds per selection, formatting, Clippy, CLI and negative tests. Verified wrong-model miss, literal case, tie rejection, explicit fallback, reported slot, fixed JSON and usage, native error plan, 16 distinct concurrent reservations, isolation by key and retained cursor after a refused edit. The network observer recorded 78 lifecycle, 37 rules, 88 inspection and 95 discovery connections. The three SDK discovery regressions passed via `bash checks/sdk.sh MODULE_DIRECTORY` with 14 scoped connections. No outside attempts or real spend.
+
+**Limits** — Static and sequential plans on the initial Chat format. The diagnostic result is not a native generation response. State lasts for this process and scenario revision.
+
+**Recovery** — Restore the prior rule content under a higher revision or restart with the approved file.
+
 <a id="plan-001"></a>
 
 ## PLAN-001 · 2026-12-29 · Planning baseline

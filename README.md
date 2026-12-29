@@ -14,6 +14,10 @@ cargo run --offline --locked --release -- serve
 
 Read the printed local addresses and follow the [server guide](docs/server.md) to test a key or issue a restricted one. The controller and data service use separate ports. Use only synthetic test credentials. [OpenAI, Anthropic and Gemini model discovery](docs/catalog.md) is available with scoped pagination and a revisioned catalog.
 
+### Write a custom response
+
+[Validate and explain a rule](docs/rules.md) or start the server with `--scenario examples/retry.yaml`. That sequence returns a rate limit, then structured data. The diagnostic endpoints can preview a choice or advance it once.
+
 ### Inspect a request
 
 Send a synthetic Chat Completions body to [the local inspector](docs/inspection.md). It explains field defaults and validation errors and lets an owner compare redacted request metadata. No tool is executed.

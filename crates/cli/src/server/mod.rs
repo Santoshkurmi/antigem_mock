@@ -4,6 +4,7 @@ mod discovery;
 mod inspect;
 mod private;
 mod routes;
+mod scenario;
 
 use auth::{Channel, Keys, Options, random_id};
 use hyper::{server::conn::http1, service::service_fn};
@@ -21,7 +22,7 @@ use std::{
 };
 use tokio::{net::TcpListener, sync::Notify, task::JoinSet, time::timeout};
 
-pub const HELP: &str = "antigem-mock serve [--port N] [--control-port N] [--credentials NEW_FILE] [--allow-query-key] [--catalog SNAPSHOT.json]";
+pub const HELP: &str = "antigem-mock serve [--port N] [--control-port N] [--credentials NEW_FILE] [--allow-query-key] [--catalog SNAPSHOT.json] [--scenario RULES]";
 
 #[derive(Default)]
 struct Config {
@@ -29,6 +30,7 @@ struct Config {
     control_port: u16,
     credentials: Option<PathBuf>,
     catalog: Option<PathBuf>,
+    scenario: Option<String>,
     allow_query: bool,
 }
 impl Config {
@@ -46,6 +48,7 @@ impl Config {
                 "--control-port" => {
                     config.control_port = iter.next().ok_or(bad)?.parse().map_err(|_| bad)?
                 }
+                "--scenario" => config.scenario = Some(iter.next().ok_or(bad)?.clone()),
                 "--catalog" => config.catalog = Some(iter.next().ok_or(bad)?.into()),
                 "--credentials" => config.credentials = Some(iter.next().ok_or(bad)?.into()),
                 "--allow-query-key" => config.allow_query = true,
@@ -67,6 +70,7 @@ struct State {
     keys: Mutex<Keys>,
     registry: Mutex<catalog::Registry>,
     inspector: Mutex<inspect::Inspector>,
+    scenario: Mutex<scenario::Active>,
     pages: Mutex<discovery::Pages>,
     metrics: Metrics,
     allow_query: bool,
@@ -108,6 +112,13 @@ async fn serve(config: Config) -> Result<()> {
     let term = terminate.recv();
     #[cfg(not(unix))]
     let term = std::future::pending::<()>();
+    let scenario = scenario::Active::new(
+        config
+            .scenario
+            .as_deref()
+            .map(crate::load_scenario)
+            .transpose()?,
+    );
     let registry = catalog::Registry::load(config.catalog.as_deref())?;
     let data = bind(config.port).await?;
     let owner = bind(config.control_port).await?;
@@ -140,6 +151,7 @@ async fn serve(config: Config) -> Result<()> {
         keys: Mutex::new(keys),
         registry: Mutex::new(registry),
         inspector: Mutex::default(),
+        scenario: Mutex::new(scenario),
         pages: Mutex::default(),
         metrics: Metrics::default(),
         allow_query: config.allow_query,

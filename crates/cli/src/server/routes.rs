@@ -32,7 +32,7 @@ pub(super) fn json_reply(status: u16, value: Value) -> Reply {
         .expect("fixed headers")
 }
 
-fn error(status: u16, code: &str) -> Reply {
+pub(super) fn error(status: u16, code: &str) -> Reply {
     json_reply(status, json!({"error":{"code":code}}))
 }
 
@@ -158,7 +158,10 @@ async fn handle(
     if method == "POST" && !json_type(parts) {
         return error(415, "json_required");
     }
-    let maximum = if channel == Channel::Owner && !path.starts_with("/control/v1/catalog/") {
+    let maximum = if channel == Channel::Owner
+        && !path.starts_with("/control/v1/catalog/")
+        && path != "/control/v1/scenario"
+    {
         8192
     } else {
         mock_core::MAX_INPUT
@@ -201,6 +204,9 @@ async fn handle(
         return response;
     }
     match (method, path) {
+        ("POST", "/openai/v1/explain" | "/openai/v1/simulate") => {
+            super::scenario::evaluate(parts, &bytes, &grant, state)
+        }
         ("POST", "/openai/v1/inspect") => super::inspect::inspect(parts, &bytes, &grant, state),
         ("GET", "/openai/v1/check" | "/anthropic/v1/check" | "/gemini/v1beta/check") => {
             json_reply(200, json!({"key_id":grant.id,"provider":provider}))
@@ -212,6 +218,8 @@ async fn handle(
 fn control(parts: &Parts, body: &[u8], state: &State) -> Reply {
     let path = parts.uri.path();
     match (parts.method.as_str(), path) {
+        ("GET", "/control/v1/scenario") => json_reply(200, state.scenario.lock().unwrap().status()),
+        ("POST", "/control/v1/scenario") => super::scenario::replace(body, state),
         ("POST", "/control/v1/inspect/synthetic") => super::inspect::synthetic(body, state),
         ("GET", "/control/v1/requests") => json_reply(200, state.inspector.lock().unwrap().list()),
         ("POST", "/control/v1/requests/diff") => {
@@ -226,7 +234,7 @@ fn control(parts: &Parts, body: &[u8], state: &State) -> Reply {
         ("GET", "/control/v1/capabilities") => json_reply(
             200,
             json!({"instance":state.id,"offline":true,
-            "features":["test_keys","health","metrics","shutdown","model_discovery","catalog_revisions","request_inspection"],"query_keys":state.allow_query}),
+            "features":["test_keys","health","metrics","shutdown","model_discovery","catalog_revisions","request_inspection","scenario_rules"],"query_keys":state.allow_query}),
         ),
         ("GET", "/control/v1/catalog") => {
             json_reply(200, state.registry.lock().unwrap().current.export())

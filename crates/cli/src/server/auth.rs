@@ -120,6 +120,11 @@ impl Keys {
         self.active.retain(|_, g| g.id != id);
         old != self.active.len()
     }
+    pub fn is_live(&self, id: u64) -> bool {
+        self.active
+            .values()
+            .any(|g| g.id == id && g.expires > Instant::now())
+    }
     pub fn owner(&self, key: &str) -> bool {
         self.owner == key
     }
