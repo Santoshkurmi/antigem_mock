@@ -76,6 +76,14 @@ pub(super) async fn dispatch(
     if let Some(key) = response.extensions().get::<super::faults::Key>().cloned() {
         return super::faults::lose_ack(&state, key, response).await;
     }
+    if let Some(w) = parts.extensions.get::<super::transport::Writes>()
+        && let Some(id) = response
+            .headers()
+            .get("x-mock-request-id")
+            .and_then(|v| v.to_str().ok()?.parse().ok())
+    {
+        w.released(id)
+    }
     Ok(response)
 }
 
@@ -254,6 +262,7 @@ async fn handle(
         && path != "/control/v1/manual"
         && path != "/control/v1/editor"
         && path != "/control/v1/graph"
+        && path != "/control/v1/streams"
     {
         8192
     } else {
@@ -294,6 +303,9 @@ async fn handle(
         }
         if path == "/control/v1/editor" && method == "POST" {
             return super::editor::edit(state, &bytes).await;
+        }
+        if path == "/control/v1/streams" && method == "POST" {
+            return super::streams::command(state, &bytes).await;
         }
         return control(parts, &bytes, state);
     }

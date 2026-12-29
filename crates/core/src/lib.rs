@@ -15,6 +15,7 @@ mod run;
 pub mod schedule;
 pub mod schema;
 pub mod session;
+pub mod streaming;
 pub mod template;
 pub mod timeline;
 #[cfg(feature = "yaml")]

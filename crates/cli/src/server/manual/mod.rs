@@ -1,7 +1,7 @@
 //! A bounded queue with one owner capability per action. The data request
 //! owns its entry, so loss of the client tears down the held response.
 mod delivery;
-mod render;
+pub(super) mod render;
 use super::{
     State,
     auth::{Grant, Provider, random_id},

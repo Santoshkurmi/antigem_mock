@@ -1,0 +1,28 @@
+.streams,.streams .stack,.streams .card .inset,.streams .formbody{grid-template-columns:minmax(0,1fr)}
+.streams .rail{flex-wrap:wrap}.streams .cluster select{width:auto;max-width:145px}
+.streams fieldset{border:0;padding:0}.streams .formbody{min-width:0}
+.streams details summary{cursor:pointer;font-size:13px}.streams details>div{margin-top:12px}
+.sequencer{overflow:hidden}
+.time-scroll{overflow:auto;scrollbar-width:thin;border-block:1px solid var(--line)}
+.time-grid{min-width:100%;font-size:11px;color:var(--muted);background:var(--wash)}
+.time-row{height:29px;display:flex;align-items:stretch;border-top:1px solid var(--line)}
+.time-row:first-child{height:32px;position:sticky;top:0;z-index:5;background:var(--paper);border:0}
+.time-row:first-child b{text-transform:none}.time-row b{position:sticky;left:0;background:var(--paper);z-index:3;text-transform:capitalize;display:flex;align-items:center;min-width:106px;padding-left:17px;font-weight:570;border-right:1px solid var(--line)}
+.track,.ticks{flex:1;position:relative;background:repeating-linear-gradient(to right,transparent 0,transparent 94px,var(--line) 94px,var(--line) 95px);background-position:14px top}
+.ticks span{position:absolute;top:6px;background:var(--paper);padding-right:5px;white-space:nowrap;font-family:var(--mono);font-size:11px}
+button.pulse,.write-dot{position:absolute;top:6px;min-height:0;width:11px;height:16px;padding:0;border:0;border-radius:4px;background:var(--accent);box-shadow:none;cursor:ew-resize;touch-action:none}
+button.pulse[data-kind=reasoning]{background:#a15ed6}
+button.pulse[data-kind=usage],button.pulse[data-kind=headers]{background:#468ad8}
+button.pulse[data-kind=calls]{background:#de9336}
+button.pulse[data-kind=text]{background:var(--green)}
+button.pulse[data-kind=heartbeat]{background:#92b0c3;height:6px;top:11px}
+button.pulse[data-kind=stop],button.pulse[data-kind=close]{background:var(--muted)}
+button.pulse[data-kind=fault],button.pulse[data-kind=cancel]{background:var(--danger)}
+button.pulse:hover:enabled{background:var(--ink)}
+button.pulse.sent{opacity:.45;cursor:default}
+button.pulse[aria-pressed=true]{outline:2px solid var(--ink);outline-offset:2px;z-index:2}
+button.pulse:focus-visible{box-shadow:0 0 0 6px var(--soft)}
+.write-dot{width:5px;top:10px;height:9px;cursor:help;background:#dd8157}
+.streams .marks{padding:0 17px 12px}
+.streams .code-input{font:12px/1.7 var(--mono);resize:vertical;overflow-wrap:anywhere}
+@media(max-width:680px){.time-row b{min-width:86px;padding-left:11px}.streams button{font-size:12px;padding-inline:9px}.streams .cluster{gap:7px}}

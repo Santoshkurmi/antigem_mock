@@ -26,7 +26,63 @@ use tokio::{
     net::TcpStream,
 };
 
+/// One connection carries one request. Timestamps use time since accept.
+/// Retain bounded write counts, never HTTP fields or body bytes.
+#[derive(Clone)]
+pub struct Writes(Arc<std::sync::Mutex<WriteLog>>);
+struct WriteLog {
+    start: Instant,
+    id: Option<u64>,
+    released_us: Option<u64>,
+    total: u64,
+    count: u64,
+    samples: Vec<(u64, usize)>,
+    last_us: u64,
+}
+impl Writes {
+    pub fn new() -> Self {
+        Self(Arc::new(std::sync::Mutex::new(WriteLog {
+            start: Instant::now(),
+            id: None,
+            released_us: None,
+            total: 0,
+            count: 0,
+            samples: vec![],
+            last_us: 0,
+        })))
+    }
+    pub fn released(&self, id: u64) {
+        let mut w = self.0.lock().unwrap();
+        w.id = Some(id);
+        w.released_us = Some(w.start.elapsed().as_micros() as u64);
+    }
+    fn write(&self, n: usize) {
+        let mut w = self.0.lock().unwrap();
+        if w.id.is_none() {
+            return;
+        }
+        let t = w.start.elapsed().as_micros() as u64;
+        w.total += n as u64;
+        w.count += 1;
+        w.last_us = t;
+        if w.samples.len() < 48 {
+            w.samples.push((t, n))
+        }
+    }
+    pub fn finish(&self, s: &super::State) {
+        let w = self.0.lock().unwrap();
+        if let Some(id) = w.id {
+            s.inspector.lock().unwrap().note(
+                id,
+                "writes",
+                serde_json::json!({"released_us":w.released_us,
+                "last_us":w.last_us,"http_bytes":w.total,"count":w.count,"samples":w.samples}),
+            )
+        }
+    }
+}
 pub struct Meter {
+    pub writes: Option<Writes>,
     pub socket: TcpStream,
     pub accepted: Option<Arc<AtomicU64>>,
 }
@@ -48,6 +104,9 @@ impl AsyncWrite for Meter {
         let n = std::task::ready!(Pin::new(&mut self.socket).poll_write(cx, data))?;
         if let Some(counter) = &self.accepted {
             counter.fetch_add(n as u64, Ordering::Relaxed);
+        }
+        if let Some(writes) = &self.writes {
+            writes.write(n)
         }
         Poll::Ready(Ok(n))
     }

@@ -70,11 +70,11 @@ After [M24](../phases/04-studio.md#m24). Construct an agent workflow without cod
 
 After [M25](../phases/04-studio.md#m25). Make transport and logical events individually inspectable.
 
-- [ ] **M26.1** Render linked lanes for headers, reasoning, text, calls, usage, heartbeat, fault, cancellation and network writes. Show planned versus observed time, units and a bounded window with zoom, keyboard movement and accessible labels.
-- [ ] **M26.2** Provide drag, numeric delay, group, split, duplicate, drop, jitter, slow playback and disconnect controls. Keep validated mode separate from deliberate protocol violations. Lock sent events and label simulated transport limits.
-- [ ] **M26.3** Preview provider-native bytes, reconstructed client output and truncation points. Add cursor bookmarks, seek by marker, sample long output and compare two traces with stable IDs.
-- [ ] **M26.T** Check reordering, zero-delay ties, partial tool data, split Unicode, usage after stop, cancellation, long-sample rendering and edits during playback. Verify timeline export reproduces planned events.
-- [ ] **M26.E** A user can reproduce a damaged stream and restore a valid schedule. Disable byte editing for unsupported transports.
+- [x] **M26.1** Render linked lanes for headers, reasoning, text, calls, usage, heartbeat, fault, cancellation and network writes. Show planned versus observed time, units and a bounded window with zoom, keyboard movement and accessible labels.
+- [x] **M26.2** Provide drag, numeric delay, group, split, duplicate, drop, jitter, slow playback and disconnect controls. Keep validated mode separate from deliberate protocol violations. Lock sent events and label simulated transport limits.
+- [x] **M26.3** Preview provider-native bytes, reconstructed client output and truncation points. Add cursor bookmarks, seek by marker, sample long output and compare two traces with stable IDs.
+- [x] **M26.T** Check reordering, zero-delay ties, partial tool data, split Unicode, usage after stop, cancellation, long-sample rendering and edits during playback. Verify timeline export reproduces planned events.
+- [x] **M26.E** A user can reproduce a damaged stream and restore a valid schedule. Disable byte editing for unsupported transports.
 
 <a id="m27"></a>
 

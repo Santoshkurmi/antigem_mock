@@ -24,6 +24,7 @@ mod responses;
 mod routes;
 mod scenario;
 mod sessions;
+mod streams;
 #[cfg(feature = "studio")]
 mod studio;
 mod tools;
@@ -370,8 +371,12 @@ async fn connection(
         None
     };
     let cancel = Arc::new(Notify::new());
+    let writes = state.observed.is_none().then(transport::Writes::new);
     let service = service_fn(|mut req: hyper::Request<hyper::body::Incoming>| {
         req.extensions_mut().insert(cancel.clone());
+        if let Some(w) = &writes {
+            req.extensions_mut().insert(w.clone());
+        }
         routes::dispatch(req, state.clone(), channel, host.clone())
     });
     let mut builder = http1::Builder::new();
@@ -399,6 +404,7 @@ async fn connection(
         60
     };
     let measured = transport::Meter {
+        writes: writes.clone(),
         socket,
         accepted: if channel == Channel::Data {
             Some(state.metrics.written.clone())
@@ -412,5 +418,8 @@ async fn connection(
         result=timeout(Duration::from_secs(wall),conn)=>{
             if result.is_err(){state.metrics.timed_out.fetch_add(1,Ordering::Relaxed);}
         }
+    }
+    if let Some(w) = writes {
+        w.finish(&state)
     }
 }

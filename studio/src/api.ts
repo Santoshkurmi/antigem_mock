@@ -15,6 +15,7 @@ export type RulePrice = {limits:{window_ms:number;requests?:number|null;tokens?:
 export type Ledger = {bindings:Record<number,string>;cache_entries:number;ledger:{policies:Record<string,RulePrice>;accounts:Record<string,Wallet>;groups:Record<string,Wallet>;revision:number;transactions:Usage[];evicted:number;pending:Record<string,unknown>}}
 export type Progress = {bytes:number;items:number;wire_body_bytes:number;steps:number;approx_tokens:number;sha256:string;complete:boolean}
 export type Fields = {stream?:boolean;message_count?:number;temperature?:number;max_output?:number;tools?:number;messages?:{role:string;text_bytes:number;calls:number;images:number}[];source?:Record<string,string>}
+export type Writes={released_us:number;last_us:number;http_bytes:number;count:number;samples:[number,number][]}
 export type Row = {
   id:number; stamp?:number; status?:number; route?:string; revision?:number; key_id?:number
   method?:string; request_bytes?:number; normalize_us?:number;delivery?:string
@@ -23,7 +24,7 @@ export type Row = {
   decision?:{winner?:string;reason?:string;revision?:number;slot?:number;
     candidates?:{id:string;result:string;failed_field?:string;checks?:unknown[]}[]
     draw?:{chosen:string;ordinal:number;algorithm:string;source:string;delay_ms:number}}
-  details?:{transition?:{before:string;after:string;waiting:boolean;turn:number;version:number;unknown:boolean}
+  details?:{writes?:Writes;transition?:{before:string;after:string;waiting:boolean;turn:number;version:number;unknown:boolean}
     timeline?:{headers_ms:number;count:number;steps:{at_ms:number;event:string}[]}
     request?:{shape?:Record<string,unknown>;usage?:[number,number];work?:string;attempt:number;fault?:{id:string;kind:string;request_id:string}}}
 }
@@ -70,6 +71,7 @@ export class Api {
   async read<T>(path:string):Promise<T>{return (await this.fetch(path,"GET")).json()}
   async post<T=unknown>(path:string,value:unknown):Promise<T>{return (await this.fetch(path,"POST",value)).json()}
   async remove(path:string){return (await this.fetch(path,"DELETE")).json()}
+  async playStream(document:unknown,signal:AbortSignal){return this.fetch("streams","POST",{action:"play",document},signal)}
   async changes(cursor:number|undefined,signal:AbortSignal,publish:(page:ChangePage)=>void){
     const res=await this.fetch("events","GET",undefined,signal,cursor)
     if(!res.body||!res.headers.get("content-type")?.startsWith("text/event-stream"))throw new Error()

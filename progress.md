@@ -4,14 +4,14 @@
 
 ## Resume here
 
-**30 December 2026 · M25 accepted.** Next is [M26](phases/04-studio.md#m26). Add a streaming timeline with linked lanes, byte-level observations, controlled disruption, bookmarks, playback locks and reproducible export. See [the latest evidence](evidence.md#run-m25).
+**30 December 2026 · M26 accepted.** Next is [M27](phases/04-studio.md#m27). Add reviewed synthetic recording packs, filtered offline import, dependency checks, fidelity controls, minimization, quarantine and an isolated second-host round-trip. See [the latest evidence](evidence.md#run-m26).
 
 | Measure | Completed | Total |
 | --- | ---: | ---: |
-| Accepted phases | 28 | 53 |
-| Numbered work items | 84 | 159 |
-| Phase test gates | 28 | 53 |
-| Exit reviews | 28 | 53 |
+| Accepted phases | 29 | 53 |
+| Numbered work items | 87 | 159 |
+| Phase test gates | 29 | 53 |
+| Exit reviews | 29 | 53 |
 | SDK-verified discovery profiles | 3 | 3 in first preview |
 
 ## Phase ledger
@@ -23,7 +23,7 @@ Each milestone links to the authoritative checkboxes. Counts refer to accepted p
 | [1 · Foundation](phases/01-foundation.md) | M00, M01, M02, M03, M04, M05, M06 | 7/7 | Accepted |
 | [2 · Provider fidelity](phases/02-providers.md) | M07, M08, M09, M10, M11, M12, M13 | 7/7 | Accepted |
 | [3 · Programmable behavior](phases/03-behavior.md) | M14, M15, M15A, M16, M17, M18, M18A, M19, M20 | 9/9 | Accepted |
-| [4 · Interactive studio](phases/04-studio.md) | M21, M22, M23, M24, M25, M26, M27 | 5/7 | Active |
+| [4 · Interactive studio](phases/04-studio.md) | M21, M22, M23, M24, M25, M26, M27 | 6/7 | Active |
 | [5 · Agents and environments](phases/05-agents.md) | M28, M29, M30, M31, M32, M33, M34, M35 | 0/8 | Planned |
 | [6 · Extended ecosystem](phases/06-ecosystem.md) | M36, M37, M38, M39, M40, M41, M42, M43 | 0/8 | Planned |
 | [7 · Verification and delivery](phases/07-delivery.md) | M44, M45, M45A, M46, M47, M48, M49 | 0/7 | Planned |
@@ -31,6 +31,14 @@ Each milestone links to the authoritative checkboxes. Counts refer to accepted p
 The three lettered phases each have the same weight as a numbered phase. Count one phase only after its numbered work, required checks, exit review, evidence update and local commit succeed. Keep commit pending visible if a local commit fails. Use Git history to recover the final hash. Keep the test and exit columns separate from work counts.
 
 ## Handoff history
+
+### 2026-12-30 · M26 · Design, damage and verify native streaming timelines
+
+- **Completed** — M26.1–M26.3, M26.T and M26.E. Implemented the [stream timeline editor](docs/stream-editor.md), native event rendering, bounded lanes with keyboard and drag controls, explicit fault mode, bookmarks, prefix locks, a loopback comparison, socket write sampling and replayable application bytes. 29/53 accepted, 87/159 work items.
+- **Checks and limits** — [RUN-M26](evidence.md#run-m26). The HTTP fixture returns to its current owner socket. Socket write timestamps include HTTP transfer overhead. They cannot prove client consumption or packet timing. The preview restricts edits to supported transports and bounded event counts.
+- **Recovery** — Reset the playhead, restore the validated project and review its schedule before publishing to a rule. Keep the original project and a byte timeline for comparisons.
+- **Commit subject** — `M26: Design, damage and verify native streaming timelines`. Verify the pushed commit from Git history.
+- **Next** — M27. Add reviewed synthetic recording packs, filtered offline import, dependency checks, fidelity controls, minimization, quarantine and an isolated second-host round-trip.
 
 ### 2026-12-30 · M25 · Edit and replay typed workflow graphs with checkpoints and joins
 

@@ -28,7 +28,7 @@ Use [Workflows](workflows.md) for typed control graphs and checkpoint comparison
 | Decision | Candidate conditions, failed selectors and selected weighted branch |
 | Timeline | Planned offsets from the first body poll, header delay, produced frame count and final disposition. At most 48 scheduled records appear. |
 
-The total counts recorded requests over the service lifetime. The stream, error and latency metrics describe the retained window. The chart covers up to 32 recent outcomes. **Export** saves only the filtered list of IDs, routes, statuses, result labels, counts and elapsed times. Messages, unknown field names, credentials and tool arguments stay out of that file.
+[Stream timeline](stream-editor.md) links editable schedules to sampled network writes. The total counts recorded requests over the service lifetime. The stream, error and latency metrics describe the retained window. The chart covers up to 32 recent outcomes. **Export** saves only the filtered list of IDs, routes, statuses, result labels, counts and elapsed times. Messages, unknown field names, credentials and tool arguments stay out of that file.
 
 **Pause** disconnects the display without slowing the client. **Resume** reconnects from the last seen cursor. **Settings → Pause clock** changes simulated time for all connected test clients. Use **Runs** to pause or cancel a specific generator. **Sessions** shows scoped conversations and charges. **Agents** groups non-main actors and child work. The project and scenario screens reflect the active service instance and its fault policy.
 

@@ -135,6 +135,13 @@ function Events(p:{r:Row}){
       </ol>
       <Show when={t().count>t().steps?.length}><p>Showing the first {t().steps.length} of {number(t().count)} scheduled events.</p></Show>
     </>}</Show>
+    <Show when={p.r.details?.writes}>{w=><div class="line">
+      <h3>HTTP socket observations</h3>
+      <dl><dt>Headers released</dt><dd>{number(w().released_us)} µs</dd>
+      <dt>Last write</dt><dd>{number(w().last_us)} µs</dd>
+      <dt>HTTP bytes accepted</dt><dd>{number(w().http_bytes)} B</dd>
+      <dt>Socket writes</dt><dd>{number(w().count)}</dd></dl>
+    </div>}</Show>
     <div class="line pair"><Badge row={p.r}/><span>{duration(p.r)}</span></div>
   </div>
 }

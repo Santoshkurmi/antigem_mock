@@ -64,7 +64,7 @@ Open [Manual queue](docs/manual.md) to intercept a request, choose a suggested r
 
 Send a synthetic Chat Completions body to [the local inspector](docs/inspection.md). It explains field defaults and validation errors and lets an owner compare redacted request metadata. No tool is executed.
 
-[Configure stream timing and faults](docs/streaming.md) with bursts, heartbeat comments, named pauses, byte slicing, missing events or deliberate interruptions.
+[Open the stream timeline](docs/stream-editor.md) to drag events, inspect bytes, test a transfer and replay a damaged prefix. [Configure stream timing and faults](docs/streaming.md) with bursts, heartbeat comments, named pauses, byte slicing, missing events or deliberate interruptions.
 
 [Script synthetic summaries and thinking blocks](docs/reasoning.md) and test whether clients preserve opaque fields through a tool call.
 

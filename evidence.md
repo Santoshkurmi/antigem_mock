@@ -377,6 +377,18 @@ Linux x86_64. `bash checks/offline.sh` passed 55 minimal and 57 full Rust cases 
 
 **Recovery** — Use the outline to repair dangling links or undo the change. The server keeps the prior active graph on failure. Reimport an exported graph and restore a verified checkpoint. A changed prefix cannot be resumed.
 
+<a id="run-m26"></a>
+
+## RUN-M26 · 2026-12-30 · Design, damage and verify native streaming timelines
+
+**Accepted** — Implemented the [stream timeline editor](docs/stream-editor.md), native event rendering, bounded lanes with keyboard and drag controls, explicit fault mode, bookmarks, prefix locks, a loopback comparison, socket write sampling and replayable application bytes.
+
+Linux x86_64. `bash checks/offline.sh` ran 58 minimal and 60 full Rust tests and all previous raw checks. The [independent timeline client](checks/streams.py) used 58 scoped connections and compared byte counts, SHA-256, exported CLI playback, actual body bytes and measured HTTP writes. It covered Chat, Responses, Messages and Gemini, tied times, usage after stop, heartbeat, grouping, a cut inside UTF-8, partial tool arguments, swap, duplicate, drop, a deliberate disconnect, stale publication, valid restoration and unsupported JSON byte editing. [Core cases](crates/core/tests/streams.rs) also preserved an invalid UTF-8 prefix through a sealed archive. A narrow browser test exposed a stale event selection when replacing a long stream with one body. Project and playhead now change together. `bash checks/sdk.sh MODULE_DIRECTORY` passed 169 connections. `OBSERVE=1 CHROMIUM=LOCAL_EXECUTABLE bash checks/studio.sh` passed Chromium 156.0.8078.4, 15 screens at 13 widths and L03–L05 observer checks. The [timeline suite](studio/timeline.mjs) covered keyboard and drag changes, marker search, delivered-prefix locks, confirmed schedule activation, transfer cancellation, unsupported byte controls, a 48-event display window and offline replay. D04 accounted for 150,767 initial and 242,704 total bytes. `bash checks/large.sh` and `bash checks/conversations.sh` passed L01–L07 with 103 and 11,200 scoped connections. Zero external attempts or spend.
+
+**Limits** — The HTTP fixture returns to its current owner socket. Socket write timestamps include HTTP transfer overhead. They cannot prove client consumption or packet timing. The preview restricts edits to supported transports and bounded event counts.
+
+**Recovery** — Reset the playhead, restore the validated project and review its schedule before publishing to a rule. Keep the original project and a byte timeline for comparisons.
+
 <a id="plan-001"></a>
 
 ## PLAN-001 · 2026-12-29 · Planning baseline

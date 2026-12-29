@@ -1,5 +1,7 @@
 # Stream timing and interruptions
 
+[Use the visual editor](stream-editor.md) to review or apply a schedule from the owner studio.
+
 [Rules](rules.md) · [Editable timing example](../examples/slow-stream.yaml) · [Offline timing checks](../checks/timing.py)
 
 Run `target/release/antigem-mock serve --scenario examples/slow-stream.yaml`. Stream the user message `Hello` to inspect the initial delay, paragraph pause and heartbeat comments. Send `Interrupt` to receive a truncated second record. These rules target streaming requests. A non-streamed response does not use a stream schedule.

@@ -16,7 +16,7 @@ pub enum Kind {
     Other,
 }
 
-#[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "snake_case")]
 pub enum Fault {
     Duplicate,
@@ -30,7 +30,7 @@ pub enum Fault {
     PartialArguments,
 }
 
-#[derive(Clone, Copy, Debug, Deserialize)]
+#[derive(Clone, Copy, Debug, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Injection {
     pub at: Kind,
@@ -39,7 +39,7 @@ pub struct Injection {
     pub effect: Fault,
     pub bytes: Option<usize>,
 }
-#[derive(Clone, Copy, Debug, Deserialize)]
+#[derive(Clone, Copy, Debug, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Pause {
     pub before: Kind,
@@ -50,7 +50,7 @@ pub struct Pause {
 fn one() -> u16 {
     1
 }
-#[derive(Clone, Debug, Deserialize)]
+#[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(default, deny_unknown_fields)]
 pub struct Schedule {
     pub headers_ms: u32,
