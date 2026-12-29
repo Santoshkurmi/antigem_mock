@@ -1,0 +1,61 @@
+# AntiGem API Mock
+
+**Design stage** · [Roadmap](ROADMAP.md) · [Current handoff](progress.md) · [Design decisions](DECISIONS.md) · [Evidence](evidence.md)
+
+Test a real AI client against a local, programmable provider. Decide what it says, how it streams, which tool it requests and what happens if the connection breaks halfway through.
+
+The first user is a developer testing a coding agent. The broader audience includes anyone building an SDK, chat interface, gateway, evaluation suite or agent workflow. The proposed Rust server runs independently of AntiGem Agent. The web studio will use **SolidJS and TypeScript**.
+
+This repository currently contains the plan and design examples only. There is no server, install command, executable test suite or supported provider yet.
+
+## A bug worth reproducing
+
+A coding assistant asks to patch a file. The editor applies the change. The next model stream stops halfway through the confirmation. On reconnect, does the assistant apply the patch twice?
+
+1. Point the client at a local provider profile with a test key and a disposable workspace.
+2. Inspect its real request. Pick the tool the client advertised and stream the arguments in fragments.
+3. Wait for a matching tool result. Cut the confirmation stream after the first text event.
+4. Observe the next request, the permission decisions and the file diff. Assert one approved write and zero writes outside the project.
+5. Save the interaction, repeat with a second provider and replay the shortest failing case in CI.
+
+[Walk through the proposed scenario](docs/scenarios.md#lost-confirmation) · [See the editable example](examples/lost-confirmation.yaml)
+
+## Three ways to use the same simulation
+
+| Workflow | What you control | First useful checkpoint |
+| --- | --- | --- |
+| Point an app at a test server | Model list, test keys, prompt rules, response text, usage and streaming | [M06](phases/01-foundation.md#m06) |
+| Act as the model | Hold a request, compose text or a tool call, send one event at a time and save the result | [M23](phases/04-studio.md#m23) |
+| Test a whole task | Script users and agents, inject faults and verify tool effects and files | [M35](phases/05-agents.md#m35) |
+
+A second use case needs no tools at all. Configure two account keys with different model lists, throttle one account for five virtual seconds and check whether a model picker leaks another user's results. The same run should work from an editor, a browser dashboard or a headless test.
+
+## Stress a client without a huge fixture
+
+- **One enormous reply.** The [1 GiB recipe](examples/one-gib.yaml) uses numbered fixed-width lines. A counting reader can locate missing, repeated or truncated sections.
+- **A very long chat.** The [10,000-turn recipe](examples/long-run.yaml) alternates short messages with nested, varied reports. Change the history policy to exercise truncation, summaries and continuation.
+
+Both are design examples. [The workload plan](docs/long-runs.md) defines how to test cancellation, restart, resource use and context retention.
+
+## Find the right document
+
+| Question | Start here |
+| --- | --- |
+| What is in scope and when will it be useful? | [Seven milestones and 53 phases](ROADMAP.md) |
+| Which APIs, conventions and existing tools should we study? | [Protocol research](research/providers.md) · [Provider queue](research/providers.tsv) · [Prior art](research/prior-art.md) |
+| How do rules, state, tools, probability and replay interact? | [Scenario semantics and examples](docs/scenarios.md) |
+| How can a short recipe produce a huge reply or thousands of turns? | [Loops, generators and long-chat tests](docs/long-runs.md) |
+| How does the server fit together? | [Runtime and interfaces](docs/architecture.md) · [Isolation and privacy](docs/safety.md) |
+| How would a user configure it visually? | [Studio workflows](docs/studio.md) |
+| Can we test real files, subagents and retries? | [Agent test environments](docs/agents.md) |
+| What would count as a pass? | [Verification matrix](docs/verification.md) · [Evidence ledger](evidence.md) |
+| How should I pick up the next phase? | [Contributor instructions](AGENTS.md) · [Progress](progress.md) |
+
+## Operating boundaries
+
+- Start on numeric loopback using synthetic credentials. Offline runs have no provider fallback. A miss is visible.
+- Simulated model output can still cause **a real client** to execute a real tool. Use fake tools or an isolated client and disposable project for tests involving actions.
+- Keep native behavior visible. A provider preset, an SDK passing a local test and a live provider accepting a request are separate claims.
+- Preserve user control. Human decisions, probability draws, fault locations and state changes belong in a reproducible run. Private traffic stays out of public examples.
+
+The name, command spelling and schemas are working proposals. The frontend stack is settled in [D04](DECISIONS.md#owner-direction). Project licensing and release terms are open in [M00](phases/01-foundation.md#m00). The imported metadata has its own [source notice](research/models-dev-LICENSE.txt).

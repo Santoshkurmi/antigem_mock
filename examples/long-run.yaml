@@ -1,0 +1,65 @@
+schema: draft-1
+id: field-notes
+revision: 1
+seed: 137
+scope: conversation
+on_miss: fail
+limits:
+  payload_bytes_per_reply: 67108864
+  loop_steps_per_reply: 300000
+  nesting: 4
+  turns: 10000
+  concurrent_streams: 2
+  private_spool_bytes: 268435456
+  virtual_ms: 86400000
+generators:
+  notes:
+    kind: utf8_text
+    repeat:
+      times: 10000
+      index: chapter
+      body:
+        - text: "## Survey ${chapter}\n"
+        - repeat:
+            times: 8
+            index: row
+            body:
+              - choose:
+                  purpose: terrain
+                  options:
+                    - {weight: 6, text: "Hill"}
+                    - {weight: 3, text: "Lake"}
+                    - {weight: 1, text: "हिमाल"}
+              - text: " / ${chapter}.${row} — reading ${chapter} 🌲\n"
+        - text: "[END-${chapter}]\n"
+    on_limit: fail
+    emit: {target_chunk_bytes: 1024, tick_ms: 5, split: utf8}
+rules:
+  - id: report
+    priority: 100
+    when: {field: last_user.text, eq: "Generate the field report"}
+    actions:
+      - {generate: notes}
+      - {finish: stop}
+  - id: short-turn
+    priority: 10
+    when: {field: last_user.text, starts_with: "Observation "}
+    actions:
+      - {text: "Logged observation ${turn}."}
+      - {finish: stop}
+driver:
+  history: {strategy: rolling, maximum_messages: 64}
+  repeat:
+    times: 10000
+    index: turn
+    user:
+      every: 1000
+      then: "Generate the field report"
+      otherwise: "Observation ${turn}"
+  checkpoint: {every_turns: 100, keep: 3}
+  stop_on: [assertion_failure, repeated_pending_call, operator_stop]
+expect:
+  completed_turns: 10000
+  rule_hits: {report: 10, short-turn: 9990}
+  per_report: {chapter_headers: 10000, rows: 80000, last_marker: "[END-10000]"}
+  external_calls: 0

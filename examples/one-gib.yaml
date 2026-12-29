@@ -1,0 +1,43 @@
+schema: draft-1
+id: one-gib
+revision: 1
+scope: conversation
+on_miss: fail
+limits:
+  payload_bytes_per_reply: 1073741824
+  loop_steps_per_reply: 2200000
+  nesting: 1
+  turns: 1
+  concurrent_streams: 1
+  wall_ms: 3600000
+generators:
+  ledger:
+    kind: utf8_text
+    repeat:
+      times: 1048576
+      index: row
+      body:
+        - fixed_line:
+            bytes_including_lf: 1024
+            prefix: "entry=${row} "
+            fill: "x"
+            suffix: " end=${row}"
+    on_limit: fail
+    emit: {target_chunk_bytes: 16384, tick_ms: 0, split: utf8}
+rules:
+  - id: large-stream
+    priority: 100
+    when:
+      all:
+        - {field: last_user.text, eq: "Emit the large ledger"}
+        - {field: stream, eq: true}
+    actions:
+      - {generate: ledger}
+      - {finish: stop}
+expect:
+  completed_turns: 1
+  decoded_bytes: 1073741824
+  decoded_sha256: e25d8f719da1f672a853e5765928c5f92f338bcb25c8c4441c33868030f7e55a
+  complete_lines: 1048576
+  last_suffix: " end=1048576\n"
+  external_calls: 0

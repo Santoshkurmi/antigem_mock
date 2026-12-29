@@ -1,0 +1,21 @@
+{
+  "schema": "draft-1",
+  "id": "hello",
+  "revision": 1,
+  "models": [{"id": "demo-small", "profile": "chat-completions"}],
+  "on_miss": "fail",
+  "rules": [
+    {
+      "id": "greet",
+      "priority": 100,
+      "when": {"all": [
+        {"field": "model", "eq": "demo-small"},
+        {"field": "last_user.text", "eq": "Hello"}
+      ]},
+      "actions": [
+        {"text": "Hello, local client!"},
+        {"finish": "stop"}
+      ]
+    }
+  ]
+}

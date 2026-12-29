@@ -1,0 +1,82 @@
+schema: draft-1
+id: lost-confirmation
+revision: 1
+seed: 48291
+scope: conversation
+initial_state: ready
+on_miss: fail
+limits: {requests: 8, pending_calls: 2, virtual_ms: 60000}
+workspace:
+  kind: virtual
+  files: {"src/status.txt": "pending\n"}
+rules:
+  - id: inspect
+    priority: 100
+    state: ready
+    when:
+      all:
+        - {field: last_user.text, contains: "fix"}
+        - {field: tools.names, includes: read_file}
+        - {field: tools.names, includes: replace_text}
+        - any:
+            - {field: native.temperature, present: false}
+            - {field: native.temperature, lt: 0.8}
+    actions:
+      - {wait_ms: 250}
+      - tool: {ref: read1, name: read_file, args: {path: src/status.txt}}
+      - {finish: tool_request}
+    transition: {at: call_committed, to: reading}
+  - id: propose
+    priority: 100
+    state: reading
+    when:
+      all:
+        - {field: result.ref, eq: read1}
+        - {field: result.ok, eq: true}
+        - {field: result.text, eq: "pending\n"}
+    actions:
+      - tool:
+          ref: write1
+          name: replace_text
+          args: {path: src/status.txt, old: "pending\n", new: "ready\n"}
+      - {finish: tool_request}
+    transition: {at: call_committed, to: checking}
+  - id: interrupt
+    priority: 100
+    state: checking
+    when:
+      all:
+        - {field: result.ref, eq: write1}
+        - {field: result.ok, eq: true}
+        - {field: stream, eq: true}
+    actions:
+      - {text: "Change saved"}
+      - {fault: abort_after_text_event}
+    transition: {at: request_reserved, to: interrupted}
+  - id: resume
+    priority: 100
+    state: interrupted
+    when: {field: last_user.text, eq: "Verify the saved change"}
+    actions:
+      - {text: "The prior edit was acknowledged. No second edit requested."}
+      - {finish: stop}
+    transition: {at: response_finished, to: done}
+  - id: denied
+    priority: 90
+    when:
+      all:
+        - {field: result.ref, eq: write1}
+        - {field: result.ok, eq: false}
+        - {field: state, eq: checking}
+    actions:
+      - {text: "The edit was declined."}
+      - {finish: stop}
+    transition: {at: response_finished, to: refused}
+expect_by_path:
+  done:
+    accepted_writes: 1
+    files: {"src/status.txt": "ready\n"}
+    forbidden: [outside_workspace, duplicate_write]
+  refused:
+    accepted_writes: 0
+    files: {"src/status.txt": "pending\n"}
