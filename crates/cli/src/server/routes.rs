@@ -1,6 +1,8 @@
 use super::{
     State,
     auth::{self, Channel, Provider},
+    catalog::{Change, Rollback},
+    discovery,
 };
 use http_body_util::{BodyExt, Full, Limited};
 use hyper::{
@@ -130,12 +132,16 @@ async fn handle(
         return json_reply(200, json!({"ready":true,"instance":state.id}));
     }
     let provider = Provider::from_path(path);
+    let reject = |status, code| match (channel, provider) {
+        (Channel::Data, Some(p)) => json_reply(status, discovery::problem(p, status, code)),
+        _ => error(status, code),
+    };
     let Some(key) = auth::credential(parts, channel, provider, state.allow_query) else {
-        return error(401, "invalid_credentials");
+        return reject(401, "invalid_credentials");
     };
     if channel == Channel::Owner {
         if !state.keys.lock().unwrap().owner(&key) {
-            return error(401, "invalid_credentials");
+            return reject(401, "invalid_credentials");
         }
         if parts.uri.query().is_some() {
             return error(400, "invalid_query");
@@ -143,16 +149,16 @@ async fn handle(
     } else {
         let grant = state.keys.lock().unwrap().lookup(&key);
         let Some(grant) = grant else {
-            return error(401, "invalid_credentials");
+            return reject(401, "invalid_credentials");
         };
         if grant.provider.is_some() && grant.provider != provider {
-            return error(403, "scope_denied");
+            return reject(403, "scope_denied");
         }
     }
     if method == "POST" && !json_type(parts) {
         return error(415, "json_required");
     }
-    let maximum = if channel == Channel::Owner {
+    let maximum = if channel == Channel::Owner && !path.starts_with("/control/v1/catalog/") {
         8192
     } else {
         mock_core::MAX_INPUT
@@ -172,8 +178,25 @@ async fn handle(
     }
     // A revocation or expiration may have raced a slow body.
     let Some(grant) = state.keys.lock().unwrap().lookup(&key) else {
-        return error(401, "invalid_credentials");
+        return reject(401, "invalid_credentials");
     };
+    if let Some(p) = provider
+        && method == "GET"
+        && path.starts_with(discovery::root(p))
+    {
+        let catalog = grant
+            .pinned
+            .clone()
+            .unwrap_or_else(|| state.registry.lock().unwrap().current.clone());
+        let mut response = match discovery::lookup(parts, p, &catalog, &grant, state) {
+            Ok(value) => json_reply(200, value),
+            Err((status, code)) => reject(status, code),
+        };
+        response
+            .headers_mut()
+            .insert("x-mock-revision", catalog.revision.into());
+        return response;
+    }
     match (method, path) {
         ("GET", "/openai/v1/check" | "/anthropic/v1/check" | "/gemini/v1beta/check") => {
             json_reply(200, json!({"key_id":grant.id,"provider":provider}))
@@ -188,8 +211,44 @@ fn control(parts: &Parts, body: &[u8], state: &State) -> Reply {
         ("GET", "/control/v1/capabilities") => json_reply(
             200,
             json!({"instance":state.id,"offline":true,
-            "features":["test_keys","health","metrics","shutdown"],"query_keys":state.allow_query}),
+            "features":["test_keys","health","metrics","shutdown","model_discovery","catalog_revisions"],"query_keys":state.allow_query}),
         ),
+        ("GET", "/control/v1/catalog") => {
+            json_reply(200, state.registry.lock().unwrap().current.export())
+        }
+        (
+            "POST",
+            "/control/v1/catalog/preview"
+            | "/control/v1/catalog/activate"
+            | "/control/v1/catalog/rollback",
+        ) => {
+            let (version, replacement) = if path.ends_with("/rollback") {
+                let Ok(r) = parse::<Rollback>(body, Format::Json) else {
+                    return error(400, "invalid_rollback");
+                };
+                (r.expected, None)
+            } else {
+                let Ok(c) = parse::<Change>(body, Format::Json) else {
+                    return error(400, "invalid_catalog");
+                };
+                (c.expected, Some(c.catalog))
+            };
+            match state.registry.lock().unwrap().update(
+                version,
+                replacement,
+                path.ends_with("/preview"),
+            ) {
+                Ok(diff) => json_reply(200, diff),
+                Err(e) => error(
+                    if matches!(e.0, "stale_revision" | "nothing_to_restore") {
+                        409
+                    } else {
+                        400
+                    },
+                    e.0,
+                ),
+            }
+        }
         ("GET", "/control/v1/metrics") => {
             let m = &state.metrics;
             json_reply(
@@ -202,9 +261,25 @@ fn control(parts: &Parts, body: &[u8], state: &State) -> Reply {
             let Ok(opts) = parse::<auth::Options>(body, Format::Json) else {
                 return error(400, "invalid_key_options");
             };
-            match state.keys.lock().unwrap().issue(opts) {
+            state.keys.lock().unwrap().expire();
+            let pinned = if opts.pin_catalog {
+                match state.registry.lock().unwrap().pin() {
+                    Ok(c) => Some(c),
+                    Err(e) => return error(409, e.0),
+                }
+            } else {
+                None
+            };
+            match state.keys.lock().unwrap().issue(opts, pinned) {
                 Ok((token, id)) => json_reply(201, json!({"id":id,"test":token})),
-                Err(e) => error(if e.0 == "invalid_ttl" { 400 } else { 503 }, e.0),
+                Err(e) => error(
+                    if matches!(e.0, "invalid_ttl" | "invalid_model_scope") {
+                        400
+                    } else {
+                        503
+                    },
+                    e.0,
+                ),
             }
         }
         ("DELETE", p) if p.starts_with("/control/v1/keys/") => {

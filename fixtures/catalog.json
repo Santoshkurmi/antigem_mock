@@ -1,0 +1,11 @@
+{
+  "schema": "antigem.catalog/v1",
+  "models": [
+    {"provider": "openai", "id": "demo-a", "aliases": ["starter"], "context": 8192},
+    {"provider": "openai", "id": "demo-b", "context": 16384, "output": 2048},
+    {"provider": "anthropic", "id": "demo-a", "aliases": ["starter"], "context": 8192},
+    {"provider": "anthropic", "id": "demo-b", "context": 16384, "output": 2048},
+    {"provider": "gemini", "id": "demo-a", "aliases": ["starter"], "context": 8192},
+    {"provider": "gemini", "id": "demo-b", "context": 16384, "output": 2048}
+  ]
+}

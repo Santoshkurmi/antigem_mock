@@ -1,4 +1,6 @@
 mod auth;
+mod catalog;
+mod discovery;
 mod private;
 mod routes;
 
@@ -18,14 +20,14 @@ use std::{
 };
 use tokio::{net::TcpListener, sync::Notify, task::JoinSet, time::timeout};
 
-pub const HELP: &str =
-    "antigem-mock serve [--port N] [--control-port N] [--credentials NEW_FILE] [--allow-query-key]";
+pub const HELP: &str = "antigem-mock serve [--port N] [--control-port N] [--credentials NEW_FILE] [--allow-query-key] [--catalog SNAPSHOT.json]";
 
 #[derive(Default)]
 struct Config {
     port: u16,
     control_port: u16,
     credentials: Option<PathBuf>,
+    catalog: Option<PathBuf>,
     allow_query: bool,
 }
 impl Config {
@@ -43,6 +45,7 @@ impl Config {
                 "--control-port" => {
                     config.control_port = iter.next().ok_or(bad)?.parse().map_err(|_| bad)?
                 }
+                "--catalog" => config.catalog = Some(iter.next().ok_or(bad)?.into()),
                 "--credentials" => config.credentials = Some(iter.next().ok_or(bad)?.into()),
                 "--allow-query-key" => config.allow_query = true,
                 _ => return Err(bad),
@@ -61,6 +64,8 @@ struct Metrics {
 struct State {
     id: String,
     keys: Mutex<Keys>,
+    registry: Mutex<catalog::Registry>,
+    pages: Mutex<discovery::Pages>,
     metrics: Metrics,
     allow_query: bool,
     stopping: AtomicBool,
@@ -101,6 +106,7 @@ async fn serve(config: Config) -> Result<()> {
     let term = terminate.recv();
     #[cfg(not(unix))]
     let term = std::future::pending::<()>();
+    let registry = catalog::Registry::load(config.catalog.as_deref())?;
     let data = bind(config.port).await?;
     let owner = bind(config.control_port).await?;
     let data_host = data
@@ -117,14 +123,21 @@ async fn serve(config: Config) -> Result<()> {
         .unwrap_or_else(|| std::env::temp_dir().join(format!("antigem-{id}.json")));
     let owner_key = random_id("mock-owner-")?;
     let mut keys = Keys::new(owner_key.clone());
-    let (test_key, key_id) = keys.issue(Options {
-        ttl_seconds: 86400,
-        provider: None,
-    })?;
+    let (test_key, key_id) = keys.issue(
+        Options {
+            ttl_seconds: 86400,
+            provider: None,
+            models: None,
+            pin_catalog: false,
+        },
+        None,
+    )?;
     let secrets = json!({"owner":owner_key,"test":test_key,"id":key_id,"instance":id});
     let state = Arc::new(State {
         id: id.clone(),
         keys: Mutex::new(keys),
+        registry: Mutex::new(registry),
+        pages: Mutex::default(),
         metrics: Metrics::default(),
         allow_query: config.allow_query,
         stopping: AtomicBool::new(false),

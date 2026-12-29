@@ -46,11 +46,11 @@ After [M01](../phases/01-foundation.md#m01). Give an external client a local end
 
 After [M02](../phases/01-foundation.md#m02). Let a client discover precisely the models its test key can use.
 
-- [ ] **M03.1** Define versioned profiles for provider, endpoint family, model or deployment alias, context, feature support, modalities, defaults, test prices and overrides. Start with synthetic IDs and a manual model. Validate alias loops and path conflicts.
-- [ ] **M03.2** Implement native list and detail routes for OpenAI, Anthropic and Gemini with namespace or port separation. Cover cursor shape, filtering, permission, ordering, empty pages and unknown models. Avoid advertising unimplemented generation behavior as tested.
-- [ ] **M03.3** Load reviewed local catalog snapshots with explicit precedence, including user additions and removals. Validate a candidate atomically, pin a revision per run and provide diff, export and rollback with redacted identity data.
-- [ ] **M03.T** Use independent native discovery examples, two accounts with different results, missing model, invalid cursor, duplicates, revoked key during pagination, failed reload and a large synthetic catalog.
-- [ ] **M03.E** Demonstrate an isolated model picker and rollback to the prior revision without changing active sessions. Record which SDKs actually listed models.
+- [x] **M03.1** Define versioned profiles for provider, endpoint family, model or deployment alias, context, feature support, modalities, defaults, test prices and overrides. Start with synthetic IDs and a manual model. Validate alias loops and path conflicts.
+- [x] **M03.2** Implement native list and detail routes for OpenAI, Anthropic and Gemini with namespace or port separation. Cover cursor shape, filtering, permission, ordering, empty pages and unknown models. Avoid advertising unimplemented generation behavior as tested.
+- [x] **M03.3** Load reviewed local catalog snapshots with explicit precedence, including user additions and removals. Validate a candidate atomically, pin a revision per run and provide diff, export and rollback with redacted identity data.
+- [x] **M03.T** Use independent native discovery examples, two accounts with different results, missing model, invalid cursor, duplicates, revoked key during pagination, failed reload and a large synthetic catalog.
+- [x] **M03.E** Demonstrate an isolated model picker and rollback to the prior revision without changing active sessions. Record which SDKs actually listed models.
 
 <a id="m04"></a>
 

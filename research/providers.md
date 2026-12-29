@@ -2,7 +2,7 @@
 
 [Roadmap](../ROADMAP.md) · [Provider queue](providers.tsv) · [Existing simulators](prior-art.md) · [Evidence rules](../docs/verification.md)
 
-**M00 research baseline · 29 December 2026.** [First target contracts](first-target.md) · [Source pins](references.tsv). The seven endpoints in the first developer preview are scoped separately from future adapter work. No SDK or profile has passed a simulator test at this stage.
+**M00 research baseline · 29 December 2026.** [First target contracts](first-target.md) · [Source pins](references.tsv). The seven endpoints in the first developer preview are scoped separately from future adapter work. The [M03 discovery evidence](../evidence.md#run-m03) supersedes the initial research status for six operations. No generation claim follows from that result.
 
 ## Provenance and interpretation
 

@@ -49,6 +49,20 @@ The first oversized-body test wrote after the server rejected a declared size. S
 
 **Recovery** — Stop the process, discard its keys, or build without the server feature.
 
+<a id="run-m03"></a>
+
+## RUN-M03 · 2026-12-29 · Add native model discovery and atomic catalog revisions
+
+**Accepted** — Added native lists and details, scoped test-key model views, alias checks, catalog preview, export, activation and rollback. Immutable catalog pins let an existing run keep its view. [Local instructions](docs/catalog.md).
+
+Linux x86_64. The locked minimal and full selections passed `bash checks/offline.sh`, including eight Rust tests each, release builds, CLI, static analysis, independent isolation checks, service lifecycle (78 connections) and raw picker (95 connections). The picker verified hidden aliases, stale and cross-account cursors, revoked key between pages, duplicate and invalid input refusal, failed reload, pinned revision, rollback, and exactly 1,000 ordered synthetic models in batches of 37. Independent trace showed zero outside attempts.
+
+The separate `bash checks/sdk.sh MODULE_DIRECTORY` run with CPython 3.14.7 and test-only wheels passed list and detail calls in openai 3.76.1, anthropic 2.25.0 and google-genai 3.12.0. Anthropic and Gemini followed two pages. OpenAI retrieved a limited first page with extra_query. Confirmed 14 loopback connections including lifecycle checks, zero outside attempts and zero provider spend. No real keys involved.
+
+**Limits** — Discovery only, model metadata is synthetic. No generation, user account, cloud routing or live interoperability is implied.
+
+**Recovery** — Roll back with the expected revision or restart with a saved local snapshot. Revoke keys to withdraw pinned views.
+
 <a id="plan-001"></a>
 
 ## PLAN-001 · 2026-12-29 · Planning baseline

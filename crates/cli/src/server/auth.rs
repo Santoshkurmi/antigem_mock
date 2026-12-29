@@ -1,6 +1,8 @@
+use super::catalog::{Catalog, valid_name};
 use hyper::http::request::Parts;
 use mock_core::{Diagnostic, Result};
 use serde::{Deserialize, Serialize};
+use std::{collections::BTreeSet, sync::Arc};
 use std::{
     collections::HashMap,
     time::{Duration, Instant},
@@ -23,7 +25,7 @@ pub enum Channel {
     Owner,
 }
 
-#[derive(Debug, Clone, Copy, Deserialize, Serialize, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, Deserialize, Serialize, PartialEq, Eq, PartialOrd, Ord)]
 #[serde(rename_all = "lowercase")]
 pub enum Provider {
     Openai,
@@ -46,12 +48,22 @@ pub struct Grant {
     pub id: u64,
     pub provider: Option<Provider>,
     pub expires: Instant,
+    pub models: Option<Arc<BTreeSet<String>>>,
+    pub pinned: Option<Arc<Catalog>>,
+}
+impl Grant {
+    pub fn allows(&self, id: &str) -> bool {
+        self.models.as_ref().is_none_or(|m| m.contains(id))
+    }
 }
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Options {
     pub ttl_seconds: u32,
+    pub models: Option<Vec<String>>,
+    #[serde(default)]
+    pub pin_catalog: bool,
     pub provider: Option<Provider>,
 }
 pub struct Keys {
@@ -68,14 +80,25 @@ impl Keys {
             active: HashMap::new(),
         }
     }
-    pub fn issue(&mut self, opts: Options) -> Result<(String, u64)> {
+    pub fn expire(&mut self) {
+        let now = Instant::now();
+        self.active.retain(|_, g| g.expires > now);
+    }
+    pub fn issue(&mut self, opts: Options, pinned: Option<Arc<Catalog>>) -> Result<(String, u64)> {
         if !(1..=86400).contains(&opts.ttl_seconds) {
             return Err(Diagnostic("invalid_ttl"));
         }
         let now = Instant::now();
-        self.active.retain(|_, g| g.expires > now);
+        self.expire();
         if self.active.len() >= 128 {
             return Err(Diagnostic("key_limit"));
+        }
+        if opts
+            .models
+            .as_ref()
+            .is_some_and(|m| m.len() > 256 || m.iter().any(|s| !valid_name(s)))
+        {
+            return Err(Diagnostic("invalid_model_scope"));
         }
         let token = random_id("mock-test-")?;
         let id = self.next;
@@ -85,6 +108,8 @@ impl Keys {
             Grant {
                 id,
                 provider: opts.provider,
+                models: opts.models.map(|m| Arc::new(m.into_iter().collect())),
+                pinned,
                 expires: now + Duration::from_secs(opts.ttl_seconds.into()),
             },
         );

@@ -29,7 +29,7 @@ ambient	both	9	chat-completions	deferred	none	M36	preset-contract
 amd	both	13	chat-completions,speech,systemone	deferred	none	M36	preset-contract
 amd-tokenlab	both	8	chat-completions	deferred	none	M36	preset-contract
 anonrouter	both	3	chat-completions	deferred	none	M36	preset-contract
-anthropic	both	18	chat-completions,messages	discovery	none	M03	loopback
+anthropic	both	18	chat-completions,messages	discovery	sdk-list-detail	M03	generation
 anyapi	both	30	chat-completions	deferred	none	M36	preset-contract
 apiko	both	3	chat-completions,messages	deferred	none	M36	preset-contract
 arcee	both	10	chat-completions	deferred	none	M36	preset-contract
@@ -101,7 +101,7 @@ github-copilot	both	32	chat-completions,images,messages,responses	deferred	none	
 gitlab	both	29	chat-completions,messages,responses	deferred	none	M36	preset-contract
 gmicloud	both	17	chat-completions	deferred	none	M36	preset-contract
 gnani	both	1	chat-completions	deferred	none	M36	preset-contract
-google	both	25	bidi-generate-content,chat-completions,embed-content,embeddings,gemini-decisions,generate-content,images,interactions,live-interactions,speech,transcriptions,videos	discovery	none	M03	loopback
+google	both	25	bidi-generate-content,chat-completions,embed-content,embeddings,gemini-decisions,generate-content,images,interactions,live-interactions,speech,transcriptions,videos	discovery	sdk-list-detail	M03	generation
 google-vertex	both	50	bidi-generate-content,chat-completions,embed-content,gemini-decisions,generate-content,images,interactions,messages,ocr,predict,responses,speech,transcriptions,videos	deferred	none	M37	native-contract
 google-vertex-anthropic	v1	-	-	alias-review	none	M36	v2-identity
 graphn	both	7	chat-completions	deferred	none	M36	preset-contract
@@ -204,7 +204,7 @@ obscurify	both	15	chat-completions	deferred	none	M36	preset-contract
 oci	both	10	chat-completions,speech	deferred	none	M36	preset-contract
 ofox	both	107	chat-completions,embeddings,generate-content,images,messages,responses,videos	deferred	none	M36	preset-contract
 ollama-cloud	both	32	chat-completions,messages,responses,systemone	deferred	none	M36	preset-contract
-openai	both	45	chat-completions,decisions,embeddings,images,live,moderations,realtime,responses,speech,transcriptions	discovery	none	M03	loopback
+openai	both	45	chat-completions,decisions,embeddings,images,live,moderations,realtime,responses,speech,transcriptions	discovery	sdk-list-detail	M03	generation
 openai-chatgpt	v2	9	responses	excluded	none	M36	subscription-identity
 openai-codex	v2	9	images,responses	excluded	none	M36	subscription-identity
 opencode	both	166	chat-completions,embeddings,generate-content,images,interactions,live,messages,responses,speech,systemone,transcriptions,videos	deferred	none	M36	preset-contract
