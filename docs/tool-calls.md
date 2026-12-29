@@ -4,6 +4,8 @@
 
 Run `target/release/antigem-mock serve --scenario examples/tools.yaml`. Use `demo-b` for the four primary routes. `demo-a` keeps its original Chat Completions profile without tools. The rules ask the client for two fictional note reads. No actual note access is required. Do not offer real filesystem or command tools to an unconfined client.
 
+For an optional execution peer with discovery, approval and lost receipts, follow the [tool registry guide](toolbox.md). The provider-only example below requires no registry.
+
 ## Exercise one loop
 
 Send this body with the test bearer on `/openai/v1/chat/completions`.

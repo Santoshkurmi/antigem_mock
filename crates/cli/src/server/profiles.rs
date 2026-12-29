@@ -162,6 +162,7 @@ pub fn clear(s: &State, id: u64) {
     s.google.lock().unwrap().revoke(id);
     s.reasoning.lock().unwrap().revoke(id);
     s.tools.lock().unwrap().revoke(id);
+    s.toolbox.lock().unwrap().revoke(id, s.clock.now());
     s.sessions.lock().unwrap().revoke(id);
     s.faults.lock().unwrap().revoke(id);
     s.ledger.lock().unwrap().retain(|k| k != id);

@@ -28,6 +28,7 @@ mod sessions;
 mod streams;
 #[cfg(feature = "studio")]
 mod studio;
+mod toolbox;
 mod tools;
 mod transport;
 
@@ -144,6 +145,7 @@ struct State {
     registry: Mutex<catalog::Registry>,
     reasoning: Arc<Mutex<reasoning::Handles>>,
     tools: Arc<Mutex<tools::Book>>,
+    toolbox: Arc<Mutex<mock_core::toolbox::Registry>>,
     inspector: Arc<Mutex<inspect::Inspector>>,
     generators: Mutex<large::Active>,
     scenario: Mutex<scenario::Active>,
@@ -224,6 +226,7 @@ fn initialize(
         registry: Mutex::new(registry),
         reasoning: Arc::default(),
         tools: Arc::default(),
+        toolbox: Arc::default(),
         inspector: Arc::default(),
         generators: Mutex::default(),
         scenario: Mutex::new(scenario),
@@ -320,6 +323,7 @@ async fn serve(config: Config) -> Result<()> {
                 state.google.lock().unwrap().expire();
                 state.reasoning.lock().unwrap().expire();
                 state.tools.lock().unwrap().expire();
+                toolbox::settle(&state);
                 state.sessions.lock().unwrap().expire();
                 state.recordings.lock().unwrap().expire();
             },

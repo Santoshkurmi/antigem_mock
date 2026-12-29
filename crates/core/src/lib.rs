@@ -19,6 +19,7 @@ pub mod session;
 pub mod streaming;
 pub mod template;
 pub mod timeline;
+pub mod toolbox;
 #[cfg(feature = "yaml")]
 mod yaml;
 

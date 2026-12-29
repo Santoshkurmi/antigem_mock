@@ -6,7 +6,8 @@ use super::{
 };
 use mock_core::{
     dialects::Wire,
-    input::{Role, Turn},
+    input::{Part, Role, Turn},
+    toolbox::{Proposal, Scope},
 };
 use serde_json::{Value, json};
 use std::{
@@ -32,7 +33,12 @@ impl Call {
     }
 }
 
+struct Batch {
+    scope: Scope,
+    proposals: Vec<Proposal>,
+}
 struct Pending {
+    scope: Option<Scope>,
     run: Option<String>,
     key: u64,
     route: &'static str,
@@ -104,6 +110,36 @@ impl Book {
             }) {
                 return Err(Error(400, "tool_name_mismatch"));
             }
+        }
+        if let Some(scope) = &group.scope {
+            if super::toolbox::scope(req.grant).as_ref().ok() != Some(scope) {
+                return Err(Error(403, "tool_actor_mismatch"));
+            }
+            let mut returns = vec![];
+            for msg in turn
+                .messages
+                .iter()
+                .rev()
+                .take_while(|m| m.role == Role::Tool)
+            {
+                let [Part::Text(raw)] = msg.parts.as_slice() else {
+                    return Err(Error(400, "tool_receipt_text_required"));
+                };
+                let content = mock_core::decode(raw.as_bytes(), mock_core::Format::Json)
+                    .unwrap_or_else(|_| Value::String(raw.clone()));
+                returns.push((msg.result.clone().ok_or(INVALID)?, content, msg.failed));
+            }
+            req.state
+                .toolbox
+                .lock()
+                .unwrap()
+                .submit_results(
+                    scope,
+                    &returns,
+                    req.state.clock.now(),
+                    req.state.stage.is_none(),
+                )
+                .map_err(|e| Error(409, e.0))?;
         }
         if req.state.stage.is_some() {
             return Ok(());
@@ -240,12 +276,53 @@ impl Request<'_> {
             return Err(Error(400, "mixed_tool_fixture"));
         }
         policy(turn, &calls)?;
+        let batch = if let Some(offer) = self.grant.tool_offer
+            && !calls.is_empty()
+        {
+            if calls.len() != portable
+                || calls.iter().any(|c| c.invalid)
+                || self.state.stage.is_some()
+            {
+                return Err(UNSUPPORTED);
+            }
+            let scope = super::toolbox::scope(self.grant).map_err(|e| Error(400, e.0))?;
+            let mut registry = self.state.toolbox.lock().unwrap();
+            let mut proposals = vec![];
+            for call in &calls {
+                let tool = registry
+                    .inventory()
+                    .and_then(|i| i.get(&scope, &call.name))
+                    .map_err(|e| Error(400, e.0))?;
+                proposals.push(Proposal {
+                    call_id: call.id.clone(),
+                    tool: call.name.clone(),
+                    offer,
+                    revision: tool.revision,
+                    turn: u64::from(self.grant.hints.turn.max(1)),
+                    arguments: call.arguments.clone(),
+                    timeout_ms: 30000,
+                });
+            }
+            registry
+                .provider(
+                    &scope,
+                    proposals.clone(),
+                    trace.id,
+                    self.state.clock.now(),
+                    false,
+                )
+                .map_err(|e| Error(400, e.0))?;
+            Some(Batch { scope, proposals })
+        } else {
+            None
+        };
         calls.truncate(portable);
         self.state.tools.lock().unwrap().accept(self, turn)?;
         if !calls.is_empty() && !calls.iter().any(|c| c.invalid) {
-            self.pending(
+            self.linked(
                 turn,
                 trace,
+                batch,
                 calls
                     .iter()
                     .map(|c| (c.id.clone(), c.name.clone()))
@@ -298,9 +375,22 @@ impl Request<'_> {
     }
 
     pub fn pending(&self, turn: &Turn, trace: &mut Trace, refs: Vec<(String, String)>) {
+        self.linked(turn, trace, None, refs)
+    }
+    fn linked(
+        &self,
+        turn: &Turn,
+        trace: &mut Trace,
+        batch: Option<Batch>,
+        refs: Vec<(String, String)>,
+    ) {
         let keys = self.state.keys.clone();
         let book = self.state.tools.clone();
+        let world = self.state.toolbox.clone();
+        let clock = self.state.clock.clone();
+        let trace_id = trace.id;
         let pending = Pending {
+            scope: batch.as_ref().map(|v| v.scope.clone()),
             run: self.grant.lease.tag(),
             key: self.grant.id,
             route: self.route,
@@ -313,6 +403,15 @@ impl Request<'_> {
         };
         trace.calls_pending.push(Box::new(move || {
             if !keys.lock().unwrap().is_live(pending.key) {
+                return;
+            }
+            if let Some(batch) = batch
+                && world
+                    .lock()
+                    .unwrap()
+                    .provider(&batch.scope, batch.proposals, trace_id, clock.now(), true)
+                    .is_err()
+            {
                 return;
             }
             let mut ledger = book.lock().unwrap();

@@ -35,6 +35,8 @@ Expect key ID 1 and provider `openai`. The check endpoint tests authentication. 
 
 ## Data and owner routes
 
+[Tool discovery and dispatch](toolbox.md#data-peer) use the data listener. Restricted grants require the `tools` scope for this peer. Inventory changes, approval and reconciliation are separate [owner operations](toolbox.md#owner-api).
+
 [Recording and replay controls](packs.md#local-control-and-isolation) live at `/control/v1/packs`. Mark individual provider requests with `x-mock-synthetic: true` only for invented, shareable data. Capture remains off until the owner opens a window.
 
 Both listeners return the instance identity at `GET /health`. Provider data routes require exactly one test credential. The optional [synthetic issuer](oauth.md) has a separate form-based exchange. Scope is checked before processing and again after a body read. A wrong, expired or revoked token returns 401. A provider scope mismatch returns 403.

@@ -264,6 +264,7 @@ async fn handle(
         && path != "/control/v1/graph"
         && path != "/control/v1/streams"
         && path != "/control/v1/packs"
+        && path != "/control/v1/toolbox"
     {
         8192
     } else {
@@ -391,6 +392,26 @@ async fn handle(
     };
     grant.hints.actor = hint("x-mock-actor");
     grant.hints.run = hint("x-mock-run");
+    if parts.headers.contains_key("x-mock-tool-offer") {
+        let Ok(Some(id)) = number("x-mock-tool-offer") else {
+            return reject(400, "invalid_tool_offer");
+        };
+        if provider.is_none()
+            || !super::faults::enabled(parts)
+            || id == 0
+            || parts.headers.get_all("x-mock-tool-offer").iter().count() != 1
+            || super::toolbox::scope(&grant).is_err()
+        {
+            return reject(400, "invalid_tool_offer");
+        }
+        grant.tool_offer = Some(id);
+    }
+    if path == "/tools/v1/dispatch" && method == "POST" {
+        if parts.uri.query().is_some() {
+            return reject(400, "invalid_query");
+        }
+        return super::toolbox::dispatch(state, &grant, &bytes);
+    }
     grant.cancel = parts.extensions.get::<Arc<tokio::sync::Notify>>().cloned();
     grant.hints.language = hint("x-mock-language");
     grant.hints.client = hint("x-mock-client");
@@ -540,6 +561,9 @@ pub(super) fn provider_reply(
 fn control(parts: &Parts, body: &[u8], state: &State) -> Reply {
     let path = parts.uri.path();
     match (parts.method.as_str(), path) {
+        ("GET" | "POST", "/control/v1/toolbox") => {
+            super::toolbox::control(state, parts.method.as_str(), body)
+        }
         ("GET", "/control/v1/packs") => json_reply(200, state.recordings.lock().unwrap().status()),
         ("POST", "/control/v1/packs") => super::recordings::command(state, body),
         ("GET", "/control/v1/manual") => json_reply(200, state.manual.lock().unwrap().status()),

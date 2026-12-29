@@ -58,6 +58,8 @@
 
 **M27 · 30 December 2026.** Use [bounded plain JSON packs](docs/packs.md) for logical text. Filter before retaining, require a human review and validate extracted rules against the typed source. No extraction to disk or automatic activation. Keep membership checks, integrity and attribution distinct. Unsupported artifacts and missing dependencies cannot grant new capabilities.
 
+**M28 · 30 December 2026.** Keep the [synthetic tool registry](docs/toolbox.md) empty by default and separate from provider parsing. Use offers bound to a key, run, actor and revision. Require explicit control-plane decisions for writes. A claim from a client can never substitute for a peer receipt. Preserve ambiguous results through handler disablement and reconcile without re-execution.
+
 ## Decisions still needed
 
 | When | Question | Evidence to gather |

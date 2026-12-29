@@ -44,6 +44,10 @@ Read the printed local addresses and follow the [server guide](docs/server.md) t
 cargo run --offline --locked --release -- pack run examples/conversation.pack.json
 ```
 
+### Test a tool loop
+
+[Discover synthetic tools, grant a single request and inspect the receipt](docs/toolbox.md). Try two parallel note lookups, hosted search, an approval prompt or a client that reports success without performing the requested edit. The [example client](examples/tool_client.py) uses only the Python standard library.
+
 ### Build a workflow
 
 [Connect a two-actor join or a bounded repair loop](docs/workflows.md). Use the visual canvas or keyboard outline, supply synthetic tool results, pause at a breakpoint and compare a fork.

@@ -39,6 +39,7 @@ fn shadow(s: &State, scenario: Option<Scenario>, stage: Stage, id: u64) -> Resul
     .map_err(|_| BAD)?;
     sub.keys = s.keys.clone();
     sub.tools = s.tools.clone();
+    sub.toolbox = s.toolbox.clone();
     sub.reasoning = s.reasoning.clone();
     sub.responses = s.responses.clone();
     sub.google = s.google.clone();

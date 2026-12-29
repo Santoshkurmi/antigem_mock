@@ -15,6 +15,8 @@
 
 Selecting a mock provider does not sandbox a client. A tool call that asks to replace a file may be honored by an application with access to a real project. Start from an isolated test profile with ordinary plugins disabled. For real effects, [verify isolation](safety.md#real-workspaces) for the worker **and** the application.
 
+Try the [tool registry](toolbox.md) with a real loopback client, a hosted fixture or an unverified client claim. All included handlers are synthetic.
+
 ## Tool lifecycle
 
 A tool offer contains an owner, name, version, schema and visible scope. A call additionally carries run, actor, turn, provider reference or position, argument fragments and expected result type. Correlate the following observations without treating one as proof of the next.

@@ -51,9 +51,11 @@ pub enum Scope {
     Debug,
     Store,
     Jobs,
+    Tools,
 }
 #[derive(Clone)]
 pub struct Grant {
+    pub tool_offer: Option<u64>,
     pub revoked: Arc<tokio::sync::Notify>,
     pub scopes: Option<BTreeSet<Scope>>,
     pub until: Option<u64>,
@@ -83,7 +85,12 @@ impl Grant {
         ) {
             return true;
         }
-        let scope = if matches!(
+        if parts.headers.contains_key("x-mock-tool-offer") && !scopes.contains(&Scope::Tools) {
+            return false;
+        }
+        let scope = if path.starts_with("/tools/v1/") {
+            Scope::Tools
+        } else if matches!(
             path,
             "/openai/v1/simulate" | "/openai/v1/explain" | "/openai/v1/inspect"
         ) {
@@ -163,6 +170,7 @@ impl Keys {
         self.active.insert(
             token.clone(),
             Grant {
+                tool_offer: None,
                 revoked: Default::default(),
                 scopes: opts.scopes,
                 until: None,

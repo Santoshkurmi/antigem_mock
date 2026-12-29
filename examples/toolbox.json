@@ -1,0 +1,379 @@
+{
+  "schema": "antigem.toolbox/v1",
+  "revision": 1,
+  "tools": [
+    {
+      "name": "http_get",
+      "revision": 1,
+      "description": "Look up an invented resource using an offline HTTP fixture.",
+      "owner": "peer",
+      "class": "read",
+      "enabled": true,
+      "arguments": {
+        "type": "object",
+        "properties": {
+          "resource": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "resource"
+        ],
+        "additionalProperties": false
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "integer"
+          },
+          "body": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "body"
+        ],
+        "additionalProperties": false
+      },
+      "example": {
+        "resource": "orders"
+      },
+      "expected": {
+        "status": 200,
+        "body": "ready"
+      },
+      "handler": {
+        "output": {
+          "status": 200,
+          "body": {
+            "$lookup": "resource"
+          }
+        },
+        "table": {
+          "orders": "ready",
+          "events": "two"
+        }
+      }
+    },
+    {
+      "name": "search",
+      "revision": 1,
+      "description": "Return a synthetic search hit.",
+      "owner": "hosted",
+      "class": "read",
+      "enabled": true,
+      "arguments": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "additionalProperties": false
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "title"
+        ],
+        "additionalProperties": false
+      },
+      "example": {
+        "query": "parcel"
+      },
+      "expected": {
+        "title": "Result for parcel"
+      },
+      "aliases": [
+        "find"
+      ],
+      "handler": {
+        "output": {
+          "title": {
+            "$join": [
+              "Result for ",
+              {
+                "$arg": "query"
+              }
+            ]
+          }
+        },
+        "delay_ms": 300,
+        "progress": [
+          {
+            "at_ms": 50,
+            "text": "Index selected"
+          },
+          {
+            "at_ms": 150,
+            "text": "One match"
+          }
+        ]
+      }
+    },
+    {
+      "name": "create_event",
+      "revision": 1,
+      "description": "Schedule a fictional calendar entry.",
+      "owner": "peer",
+      "class": "write",
+      "enabled": true,
+      "arguments": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "title"
+        ],
+        "additionalProperties": false
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "event": {
+            "type": "string"
+          },
+          "accepted": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "event",
+          "accepted"
+        ],
+        "additionalProperties": false
+      },
+      "example": {
+        "title": "Check-in"
+      },
+      "expected": {
+        "event": "Check-in",
+        "accepted": true
+      },
+      "aliases": [
+        "calendar"
+      ],
+      "handler": {
+        "output": {
+          "event": {
+            "$arg": "title"
+          },
+          "accepted": true
+        },
+        "delay_ms": 40
+      }
+    },
+    {
+      "name": "reserve_stock",
+      "revision": 1,
+      "description": "Reserve a fixture item and simulate a lost reply.",
+      "owner": "peer",
+      "class": "write",
+      "enabled": true,
+      "arguments": {
+        "type": "object",
+        "properties": {
+          "sku": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "sku"
+        ],
+        "additionalProperties": false
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "reserved": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "reserved"
+        ],
+        "additionalProperties": false
+      },
+      "example": {
+        "sku": "A12"
+      },
+      "expected": {
+        "reserved": "A12"
+      },
+      "aliases": [
+        "inventory"
+      ],
+      "handler": {
+        "output": {
+          "reserved": {
+            "$arg": "sku"
+          }
+        },
+        "lose_ack_on": [
+          1
+        ]
+      }
+    },
+    {
+      "name": "file_issue",
+      "revision": 1,
+      "description": "Simulate an issue tracker that fails once.",
+      "owner": "peer",
+      "class": "write",
+      "enabled": true,
+      "arguments": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "title"
+        ],
+        "additionalProperties": false
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "issue_id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "issue_id",
+          "title"
+        ],
+        "additionalProperties": false
+      },
+      "example": {
+        "title": "Draft"
+      },
+      "expected": {
+        "issue_id": "DEMO-7",
+        "title": "Draft"
+      },
+      "aliases": [
+        "issue"
+      ],
+      "actors": [
+        "writer"
+      ],
+      "handler": {
+        "output": {
+          "issue_id": "DEMO-7",
+          "title": {
+            "$arg": "title"
+          }
+        },
+        "fail_on": [
+          1
+        ]
+      }
+    },
+    {
+      "name": "read_note",
+      "revision": 1,
+      "description": "Return one of the two local notes.",
+      "owner": "peer",
+      "class": "read",
+      "enabled": true,
+      "arguments": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "additionalProperties": false
+      },
+      "example": {
+        "id": 12
+      },
+      "expected": {
+        "text": "First note"
+      },
+      "handler": {
+        "output": {
+          "text": {
+            "$lookup": "id"
+          }
+        },
+        "table": {
+          "12": "First note",
+          "13": "Second note",
+          "9": "Unfinished note"
+        }
+      }
+    },
+    {
+      "name": "client_edit",
+      "revision": 1,
+      "description": "The client reports this edit. No execution is observed.",
+      "owner": "client",
+      "class": "write",
+      "enabled": true,
+      "arguments": {
+        "type": "object",
+        "properties": {
+          "note": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "note"
+        ],
+        "additionalProperties": false
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok"
+        ],
+        "additionalProperties": false
+      },
+      "example": {
+        "note": "A12"
+      },
+      "expected": {
+        "ok": true
+      }
+    }
+  ]
+}

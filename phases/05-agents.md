@@ -10,11 +10,11 @@
 
 After [M27](../phases/04-studio.md#m27). Separate model intent, execution by the client and execution by a test peer.
 
-- [ ] **M28.1** Define tool inventories with revisioned schemas, aliases, visibility, owner, read or write class, example calls and expected receipts. Bind each call to run, actor and tool revision. Discover offered tools before selecting one.
-- [ ] **M28.2** Implement pure synthetic handlers with templates, lookup tables, delays, error schedules, progressive output, cancellation, approval prompts, lost acknowledgment and deduplicated result IDs. Include synthetic HTTP, search, calendar, inventory and issue-tracker fixtures.
-- [ ] **M28.3** Correlate request, grant, invocation, receipt and returned content in one trace. Show explicit unknowns if the simulator never saw an execution. Support hosted tool events without allowing the mock model to grant itself permission.
-- [ ] **M28.T** Exercise malformed arguments, expired offer, permission denial, client-side effects invisible to the server, repeated receipt, timeout and conflicting reuse of a call ID.
-- [ ] **M28.E** Provide examples for each ownership mode. Disable a handler and leave outstanding ambiguous calls unresolved until reconciled.
+- [x] **M28.1** Define tool inventories with revisioned schemas, aliases, visibility, owner, read or write class, example calls and expected receipts. Bind each call to run, actor and tool revision. Discover offered tools before selecting one.
+- [x] **M28.2** Implement pure synthetic handlers with templates, lookup tables, delays, error schedules, progressive output, cancellation, approval prompts, lost acknowledgment and deduplicated result IDs. Include synthetic HTTP, search, calendar, inventory and issue-tracker fixtures.
+- [x] **M28.3** Correlate request, grant, invocation, receipt and returned content in one trace. Show explicit unknowns if the simulator never saw an execution. Support hosted tool events without allowing the mock model to grant itself permission.
+- [x] **M28.T** Exercise malformed arguments, expired offer, permission denial, client-side effects invisible to the server, repeated receipt, timeout and conflicting reuse of a call ID.
+- [x] **M28.E** Provide examples for each ownership mode. Disable a handler and leave outstanding ambiguous calls unresolved until reconciled.
 
 <a id="m29"></a>
 

@@ -405,6 +405,20 @@ The release executable (SHA-256 `ae58c04a7d85768b3c6406234d7b62fe2b26f4fa595a4bc
 
 **Recovery** — Purge capture and clear each review desk. Keep the original recording private, restore missing dependencies from trusted copies, review and reseal to a new filename. Never activate rejected data.
 
+<a id="run-m28"></a>
+
+## RUN-M28 · 2026-12-30 · Bind discovered tools to approvals and synthetic receipts
+
+**Accepted** — Delivered the [tool registry](docs/toolbox.md), scoped discovery, pure handlers, hosted progress, owner approval and disablement, receipt reconciliation, a native Chat bridge, a SolidJS desk and [four sample client modes](examples/tool_client.py).
+
+Linux x86_64. `bash checks/offline.sh` passed 68 minimal and 70 full Rust tests, locked builds, static checks, inventory, denial controls, CLI and cumulative raw cases. `bash checks/sdk.sh <pinned-module-directory>` passed the pinned Python matrix (169 scoped connections). `OBSERVE=1 CHROMIUM=<local-headless-shell> bash checks/studio.sh` passed Chromium, keyboard and multi-owner checks, 17 screens at 13 widths and observed L03–L05. D04 verified 151383 initial and 264161 total bytes. `bash checks/large.sh` passed L01–L04 twice, four 1 GiB deliveries per pass, peak 9096 KiB in the untraced pass. `bash checks/conversations.sh` passed L05–L07 twice including 10,000 turns per pass, digest `00373b7ec9a917174fc3465393df2b0ae6607082a53983ac147be0212aed6c6d`. Independent network audits saw 103 and 11198 scoped connections respectively, zero outside attempts.
+
+[Independent coordinator](checks/toolbox.py) used 176 scoped connections with release `914887a16e1dc83237278f830a16c30030cc4a7bee86fc93b3215ce10194f652` and [sample inventory](examples/toolbox.json) `7520755aecd29efdecc2aab4c6e8de82694c6bac68b30033311e438156c95612`. It rejected unoffered tools, bad schemas, expiry, duplicate or cross-scope IDs, partial argument delivery and swapped native receipt contents. Four concurrent invocations produced one result. A denied calendar task persisted through a 16-turn two-actor summary and checkpoint restore with no effect. A revoked delay never completed. Disabling the inventory handler left the lost result unknown until owner reconciliation. Tested two editors, exact argument review, safe download and stale drafts in [Chromium](studio/toolbox.mjs). The interruption fixture originally lacked note 9. Adding that invented lookup allowed the check to reach the actual cut in the stream. Additional isolated release checks approved both the calendar and unverified client demos (33 connections) and filled all 512 offers and 512 jobs (1,041 connections). Entry 513 was refused in each case. After 511 expirations the first result still deduplicated. Zero outside attempts.
+
+**Limits** — All registry handlers are synthetic. Client-owned actions have no independent receipt. Jobs live only in the current service instance. Provider linkage here is verified over Chat Completions. Actor labels are scoped to a key, so separate credentials are essential for distinct trust boundaries.
+
+**Recovery** — Disable a faulty handler and reconcile any outstanding ambiguous job. Correct and increment the tool and inventory revisions. Rediscover using the same authenticated identity before making new requests.
+
 <a id="plan-001"></a>
 
 ## PLAN-001 · 2026-12-29 · Planning baseline
