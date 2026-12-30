@@ -86,6 +86,10 @@ Check each provider's actual model and route, authentication syntax, URL handlin
 
 The [M37 operation ledger](../docs/cloud.md) covers nine additional inventory pairs, including both Bedrock text operations and the separate async lifecycle. Use the Workers gateway Chat path only for the gateway subset. SDK certification, credentials and cloud provisioning remain excluded. The [queue join](../checks/provider_queue.py) marks only the reviewed pairs.
 
+## Local profiles
+
+See the [M38 simulated version matrix](../docs/local-models.md#tested-route-subsets) for Ollama, LM Studio, vLLM and llama.cpp. The local Ollama fixture is separate from the ollama-cloud inventory entry. The LM Studio Chat subset has a matching inventory pair.
+
 ## Audit record for each operation
 
 Write one row per provider × route × operation × transport × profile version. Include source URL and observed date, pinned revision, method, path, auth placement, discovery, request and result schema, optional fields, capability-dependent defaults, state retention, event grammar, error and retry hints, limits, cancellation, cost semantics, success and negative fixtures, client version, evidence reference, owner and next review. Enumerate account-only features and unsupported shapes. Use the actual official contract or record the specific unknown.

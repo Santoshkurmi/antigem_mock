@@ -34,11 +34,11 @@ After [M36](../phases/06-ecosystem.md#m36). Add adapters whose routing, framing 
 
 After [M37](../phases/06-ecosystem.md#m37). Let clients test startup, model administration and streaming without loading weights.
 
-- [ ] **M38.1** Simulate Ollama discovery, show, chat, generate, embed, model lifecycle and newline-delimited streaming. Add LM Studio native REST, model status, stateful sessions and compatibility routes.
-- [ ] **M38.2** Model vLLM, llama.cpp and compatible server extensions, legacy completions, generation parameters, queue depth, warmup, capacity and optional metrics. Distinguish a virtual model install from an actual download.
-- [ ] **M38.3** Define unloaded, loading, available, busy, evicted, failed and stopped transitions. Simulate progress, memory pressure, load failure, concurrent pulls and restart using the shared clock.
-- [ ] **M38.T** Test a client listing and loading models, fragmented JSON lines, interrupted load, canceled generation, busy server, unsupported option and eviction. Confirm no weights, daemon settings or user model files are read or changed.
-- [ ] **M38.E** Record exact simulated versions and endpoints. Reset the virtual inventory and release only simulator resources.
+- [x] **M38.1** Simulate Ollama discovery, show, chat, generate, embed, model lifecycle and newline-delimited streaming. Add LM Studio native REST, model status, stateful sessions and compatibility routes.
+- [x] **M38.2** Model vLLM, llama.cpp and compatible server extensions, legacy completions, generation parameters, queue depth, warmup, capacity and optional metrics. Distinguish a virtual model install from an actual download.
+- [x] **M38.3** Define unloaded, loading, available, busy, evicted, failed and stopped transitions. Simulate progress, memory pressure, load failure, concurrent pulls and restart using the shared clock.
+- [x] **M38.T** Test a client listing and loading models, fragmented JSON lines, interrupted load, canceled generation, busy server, unsupported option and eviction. Confirm no weights, daemon settings or user model files are read or changed.
+- [x] **M38.E** Record exact simulated versions and endpoints. Reset the virtual inventory and release only simulator resources.
 
 <a id="m39"></a>
 

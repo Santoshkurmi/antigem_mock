@@ -90,6 +90,10 @@
 
 **M37 · 30 December 2026.** Bind each cloud profile to one dedicated key and tenant. Require a local signing scope and separate model schemas for Bedrock. Use independently decoded finite frames and an inert async destination. [Reference matrix](docs/cloud.md). [Evidence](evidence.md#run-m37).
 
+<a id="m38"></a>
+
+**M38 · 30 December 2026.** Use one virtual node per local-only key with a shared provider clock. Reserve memory before warming, evict only idle instances and bind continuations to live instance IDs. [Profile ledger](docs/local-models.md#tested-route-subsets). [Evidence](evidence.md#run-m38).
+
 ## Decisions still needed
 
 | When | Question | Evidence to gather |

@@ -4,14 +4,14 @@
 
 ## Resume here
 
-**30 December 2026 · M37 accepted.** Next is [M38](phases/06-ecosystem.md#m38). Simulate local server discovery, virtual model lifecycles, stateful sessions and streaming. See [the latest evidence](evidence.md#run-m37).
+**30 December 2026 · M38 accepted.** Next is [M39](phases/06-ecosystem.md#m39). Add deterministic retrieval, document, moderation and decision fixtures with scoped evidence. See [the latest evidence](evidence.md#run-m38).
 
 | Measure | Completed | Total |
 | --- | ---: | ---: |
-| Accepted phases | 40 | 53 |
-| Numbered work items | 120 | 159 |
-| Phase test gates | 40 | 53 |
-| Exit reviews | 40 | 53 |
+| Accepted phases | 41 | 53 |
+| Numbered work items | 123 | 159 |
+| Phase test gates | 41 | 53 |
+| Exit reviews | 41 | 53 |
 | SDK-verified discovery profiles | 3 | 3 in first preview |
 
 ## Phase ledger
@@ -25,12 +25,20 @@ Each milestone links to the authoritative checkboxes. Counts refer to accepted p
 | [3 · Programmable behavior](phases/03-behavior.md) | M14, M15, M15A, M16, M17, M18, M18A, M19, M20 | 9/9 | Accepted |
 | [4 · Interactive studio](phases/04-studio.md) | M21, M22, M23, M24, M25, M26, M27 | 7/7 | Accepted |
 | [5 · Agents and environments](phases/05-agents.md) | M28, M29, M30, M31, M32, M33, M34, M35 | 8/8 | Accepted |
-| [6 · Extended ecosystem](phases/06-ecosystem.md) | M36, M37, M38, M39, M40, M41, M42, M43 | 2/8 | Active |
+| [6 · Extended ecosystem](phases/06-ecosystem.md) | M36, M37, M38, M39, M40, M41, M42, M43 | 3/8 | Active |
 | [7 · Verification and delivery](phases/07-delivery.md) | M44, M45, M45A, M46, M47, M48, M49 | 0/7 | Planned |
 
 The three lettered phases each have the same weight as a numbered phase. Count one phase only after its numbered work, required checks, exit review, evidence update and local commit succeed. Keep commit pending visible if a local commit fails. Use Git history to recover the final hash. Keep the test and exit columns separate from work counts.
 
 ## Handoff history
+
+### 2026-12-30 · M38 · Simulate local model lifecycles and streaming clients
+
+- **Completed** — M38.1–M38.3, M38.T and M38.E. Added [virtual local servers](docs/local-models.md) for Ollama, LM Studio, vLLM and llama.cpp with key-owned inventory, reservations, sessions, metrics and reset controls. [Decision](DECISIONS.md#m38). 41/53 accepted, 123/159 work items.
+- **Checks and limits** — [RUN-M38](evidence.md#run-m38). Versioned wire fixtures only. No weights, GPU runtime, real inference, daemon access or vendor client certification. Memory and warmup are synthetic.
+- **Recovery** — Stop the affected node to fence pending work. Restart to retain installed names or reset to the tiny-only inventory. Drop the binding to release its remaining virtual resources.
+- **Commit subject** — `M38: Simulate local model lifecycles and streaming clients`. Verify the pushed commit from Git history.
+- **Next** — M39. Add deterministic retrieval, document, moderation and decision fixtures with scoped evidence.
 
 ### 2026-12-30 · M37 · Serve key-bound cloud fixtures and Bedrock event streams
 

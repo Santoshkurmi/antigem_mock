@@ -253,7 +253,9 @@ async fn handle(
             return reject(403, "scope_denied");
         }
     }
-    if method == "POST" && !json_type(parts) {
+    let json_input = method == "POST"
+        || (channel == Channel::Data && method == "DELETE" && path == "/local/ollama/api/delete");
+    if json_input && !json_type(parts) {
         return reject(415, "json_required");
     }
     let maximum = if channel == Channel::Owner
@@ -286,7 +288,7 @@ async fn handle(
     if state.stopping.load(Ordering::Acquire) {
         return error(503, "stopping");
     }
-    if method != "POST" && !bytes.is_empty() {
+    if !json_input && !bytes.is_empty() {
         return error(400, "unexpected_body");
     }
     if channel == Channel::Owner {
@@ -416,6 +418,9 @@ async fn handle(
     }
     if let Some(reply) = state.team.data(state, &grant, parts, &bytes).await {
         return reply;
+    }
+    if path.starts_with("/local/") {
+        return super::local::dispatch(state, &grant, parts, &bytes).await;
     }
     if path.starts_with("/cloud/") {
         return super::cloud::dispatch(state, &grant, parts, &bytes);
@@ -597,6 +602,9 @@ pub(super) fn provider_reply(
 fn control(parts: &Parts, body: &[u8], state: &State) -> Reply {
     let path = parts.uri.path();
     match (parts.method.as_str(), path) {
+        ("GET" | "POST", "/control/v1/local") => {
+            super::local::control(state, parts.method.as_str(), body)
+        }
         ("GET" | "POST", "/control/v1/cloud") => {
             super::cloud::control(state, parts.method.as_str(), body)
         }

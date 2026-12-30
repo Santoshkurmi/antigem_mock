@@ -573,6 +573,20 @@ The [reference peers](checks/cloud.py) used the [revision 1 profile](examples/cl
 
 **Recovery** — Disable the affected adapter. Inspect outstanding tools and job counts before dropping a binding. Use the same request token to retrieve a retained job, and a fresh fixture after restart.
 
+<a id="run-m38"></a>
+
+## RUN-M38 · 2026-12-30 · Simulate local model lifecycles and streaming clients
+
+**Accepted** — Added [virtual local servers](docs/local-models.md) for Ollama, LM Studio, vLLM and llama.cpp with key-owned inventory, reservations, sessions, metrics and reset controls. Predecessor [RUN-M37](#run-m37).
+
+Linux 7.3.11-arch1-2 x86_64, 3 vCPUs and 4 GiB, using the [M32 environment](#run-m32) and locked caches. Full binary SHA-256 `24094839a5585f4a01f9bd46758a84eb11e1308ec6733494064d9411ff4ee748`. `bash checks/offline.sh` passed 77 minimal and 87 full Rust tests, locked builds, Clippy, dependency review (84 packages), observer and missing-dependency controls, CLI, cumulative loopback tests and the isolated workspace cases. D04 passed with 295495 embedded bytes. `bash checks/sdk.sh <pinned-module-directory>` passed the Python SDK matrix. `OBSERVE=1 CHROMIUM=<local-headless-shell> bash checks/studio.sh` passed the browser suite, layout and observed L03–L05. `bash checks/conversations.sh` passed L05–L07 twice including 10,000 turns per pass and the reference digest. Network audits showed no unauthorized destinations. No real model spend.
+
+[Independent clients](checks/local.py) observed 122 scoped connections. Tested Ollama 0.40.26 NDJSON in three-byte reads, tags, show, ps, chat, generate, embed and lifecycle. Verified LM Studio 0.4.0 native v1 continuation, stale and hidden IDs, vLLM 0.36.0 and llama.cpp 1.2.0 compatibility subsets, queued generation, one waiter, busy refusal, disabled and enabled metrics. Interrupted a pull and a generation under paused time. Verified concurrent warmups, 100 ms load, 30 ms generation, lost reply without double allocation, insufficient memory, eviction, failed load, stop during work, restart, reset and drop. The first focused run hit the generic DELETE body rejection. Restricted the JSON exception to the exact Ollama data path and tested wrong MIME. A separate syscall observer saw its control and zero weight or daemon paths. SDK and conversation audits observed 169 and 11198 scoped connections. The finite local stream implementation does not use the large-output generator.
+
+**Limits** — Versioned wire fixtures only. No weights, GPU runtime, real inference, daemon access or vendor client certification. Memory and warmup are synthetic.
+
+**Recovery** — Stop the affected node to fence pending work. Restart to retain installed names or reset to the tiny-only inventory. Drop the binding to release its remaining virtual resources.
+
 <a id="plan-001"></a>
 
 ## PLAN-001 · 2026-12-29 · Planning baseline

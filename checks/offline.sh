@@ -98,6 +98,15 @@ for mode in --no-default-features --all-features; do
         python3 -B checks/network.py "$TMPDIR/trace" --loopback
         trace_network python3 -B checks/manual.py "$exe"
         python3 -B checks/network.py "$TMPDIR/trace" --loopback
+        trace_network timeout 60s python3 -B checks/local.py "$exe"
+        python3 -B checks/network.py "$TMPDIR/trace" --loopback
+        "$TRACE" -qq -f -e trace=%file -s 512 -o "$TMPDIR/local-files" python3 -B checks/local.py "$exe" --paths
+        grep -q observer-control-m38 "$TMPDIR/local-files"
+        if grep -Ei 'weight-marker-m38|/\.ollama(/|")|/\.lmstudio(/|")|/\.cache/huggingface|\.(gguf|safetensors)"' "$TMPDIR/local-files" >/dev/null; then
+            echo "Unexpected local model file access" >&2
+            exit 1
+        fi
+        echo "M38: file observer saw its control and zero weight or daemon paths"
         trace_network python3 -B checks/cloud.py "$exe"
         python3 -B checks/network.py "$TMPDIR/trace" --loopback
         trace_network python3 -B checks/presets.py "$exe"

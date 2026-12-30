@@ -17,6 +17,9 @@ primary.update({pair:"M37" for pair in [
     ("cohere","cohere-chat"),("mistral","fim")]})
 
 
+primary[("lmstudio","chat-completions")]="M38"
+
+
 def matrix():
     source=Path("research/providers.tsv")
     doc=json.loads(Path("examples/presets.json").read_text())

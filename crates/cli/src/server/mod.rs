@@ -15,6 +15,7 @@ mod inspect;
 mod large;
 mod ledger;
 mod live;
+mod local;
 mod manual;
 mod mcp;
 pub use mcp::stdio;
@@ -138,6 +139,7 @@ struct Metrics {
     written: Arc<AtomicU64>,
 }
 struct State {
+    local: Arc<Mutex<local::Hub>>,
     cloud: Mutex<cloud::Hub>,
     presets: Mutex<presets::Registry>,
     agents: Mutex<agents::Lab>,
@@ -225,6 +227,7 @@ fn initialize(
     )?;
     let secrets = json!({"owner":owner_key,"test":test_key,"id":key_id,"instance":id});
     let state = Arc::new(State {
+        local: Arc::default(),
         cloud: Mutex::default(),
         presets: Mutex::default(),
         agents: Mutex::default(),
@@ -338,6 +341,7 @@ async fn serve(config: Config) -> Result<()> {
                 state.keys.lock().unwrap().expire();
                 {
                     let keys=state.keys.lock().unwrap();
+                    state.local.lock().unwrap().retain(|id|keys.is_live(id));
                     state.ledger.lock().unwrap().retain(|id|keys.is_live(id));
                     state.faults.lock().unwrap().retain(|id|keys.is_live(id));
                 }
