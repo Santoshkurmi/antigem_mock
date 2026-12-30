@@ -98,6 +98,8 @@ for mode in --no-default-features --all-features; do
         python3 -B checks/network.py "$TMPDIR/trace" --loopback
         trace_network python3 -B checks/manual.py "$exe"
         python3 -B checks/network.py "$TMPDIR/trace" --loopback
+        trace_network timeout 60s python3 -B checks/custom.py "$exe"
+        python3 -B checks/network.py "$TMPDIR/trace" --loopback
         trace_network timeout 60s python3 -B checks/duplex.py "$exe"
         python3 -B checks/network.py "$TMPDIR/trace" --loopback
         trace_network timeout 90s python3 -B checks/media.py "$exe"

@@ -258,6 +258,9 @@ async fn handle(
         }
     }
     let json_input = method == "POST"
+        || (channel == Channel::Data
+            && matches!(method, "PUT" | "PATCH")
+            && path.starts_with("/custom/v1/"))
         || (channel == Channel::Data && method == "DELETE" && path == "/local/ollama/api/delete");
     if json_input
         && !json_type(parts)
@@ -274,6 +277,7 @@ async fn handle(
         && path != "/control/v1/manual"
         && path != "/control/v1/editor"
         && path != "/control/v1/graph"
+        && path != "/control/v1/custom"
         && path != "/control/v1/streams"
         && path != "/control/v1/packs"
         && path != "/control/v1/toolbox"
@@ -425,6 +429,9 @@ async fn handle(
     }
     if let Some(reply) = state.team.data(state, &grant, parts, &bytes).await {
         return reply;
+    }
+    if path.starts_with("/custom/v1/") {
+        return super::custom::dispatch(state, &grant, parts, &bytes).await;
     }
     if super::media::matches(path) {
         return super::media::dispatch(state, &grant, parts, &bytes);
@@ -621,6 +628,9 @@ fn control(parts: &Parts, body: &[u8], state: &State) -> Reply {
         #[cfg(feature = "realtime")]
         ("GET" | "POST", "/control/v1/realtime") => {
             super::realtime::control(state, parts.method.as_str(), body)
+        }
+        ("GET" | "POST", "/control/v1/custom") => {
+            super::custom::control(state, parts.method.as_str(), body)
         }
         ("GET" | "POST", "/control/v1/media") => {
             super::media::control(state, parts.method.as_str(), body)

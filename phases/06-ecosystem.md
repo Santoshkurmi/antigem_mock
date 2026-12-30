@@ -82,11 +82,11 @@ After [M40](../phases/06-ecosystem.md#m40). Keep two-way media contracts separat
 
 After [M41](../phases/06-ecosystem.md#m41). Let users model an undocumented local service without changing the core.
 
-- [ ] **M42.1** Build a declarative route designer for method, path parameters, query, auth, request extraction, mapping, custom status, headers, body, event names, binary fixtures and response framing. Import a reviewed OpenAPI subset without remote references.
-- [ ] **M42.2** Map custom payloads to shared rules or allow exact native fixtures. Support JSON, SSE, NDJSON, arrays, length-delimited records and custom event templates. Protect management routes, header framing and resource limits.
-- [ ] **M42.3** Provide a versioned extension interface. Evaluate optional WebAssembly with no ambient access, explicit inputs and outputs, memory and instruction quotas, timeout, deterministic imports and operator approval per module digest. No automatic plugin loading from packs.
-- [ ] **M42.T** Model a custom route end to end. Deny route collisions, remote references, forbidden headers, runaway generation, oversized memory, undeclared capability and incompatible ABI. Verify the browser designer survives round-trip.
-- [ ] **M42.E** Keep declarative behavior available without extensions. Quarantine a failing module and restore the prior revision.
+- [x] **M42.1** Build a declarative route designer for method, path parameters, query, auth, request extraction, mapping, custom status, headers, body, event names, binary fixtures and response framing. Import a reviewed OpenAPI subset without remote references.
+- [x] **M42.2** Map custom payloads to shared rules or allow exact native fixtures. Support JSON, SSE, NDJSON, arrays, length-delimited records and custom event templates. Protect management routes, header framing and resource limits.
+- [x] **M42.3** Provide a versioned extension interface. Evaluate optional WebAssembly with no ambient access, explicit inputs and outputs, memory and instruction quotas, timeout, deterministic imports and operator approval per module digest. No automatic plugin loading from packs.
+- [x] **M42.T** Model a custom route end to end. Deny route collisions, remote references, forbidden headers, runaway generation, oversized memory, undeclared capability and incompatible ABI. Verify the browser designer survives round-trip.
+- [x] **M42.E** Keep declarative behavior available without extensions. Quarantine a failing module and restore the prior revision.
 
 <a id="m43"></a>
 

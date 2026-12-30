@@ -6,6 +6,7 @@ import {Models,Providers} from "./profiles"
 import {KeyEditor} from "./identities"
 import {Manual} from "./manual"
 
+const Custom=lazy(()=>import("./custom"))
 const Team=lazy(()=>import("./team"))
 const Mcp=lazy(()=>import("./mcp"))
 const Files=lazy(()=>import("./projects"))
@@ -14,10 +15,10 @@ const Recordings=lazy(()=>import("./recordings"))
 const StreamEditor=lazy(()=>import("./timeline"))
 const Workflow=lazy(()=>import("./workflow"))
 const Author=lazy(()=>import("./author"))
-export type Section="MCP peer"|"Virtual files"|"Tool registry"|"Replay packs"|"Stream timeline"|"Workflows"|"Manual queue"|"Overview"|"Requests"|"Projects"|"Sessions"|"Providers"|"Models"|"Test keys"|"Scenarios"|"Agents"|"Runs"|"Settings"
+export type Section="Custom APIs"|"MCP peer"|"Virtual files"|"Tool registry"|"Replay packs"|"Stream timeline"|"Workflows"|"Manual queue"|"Overview"|"Requests"|"Projects"|"Sessions"|"Providers"|"Models"|"Test keys"|"Scenarios"|"Agents"|"Runs"|"Settings"
 export const navigation:[Section,Glyph][][]=[
   [["Overview","overview"],["Requests","requests"],["Manual queue","edit"],["Sessions","sessions"],["Stream timeline","stream"],["Runs","runs"]],
-  [["Providers","providers"],["Models","models"],["Test keys","keys"],["Scenarios","scenarios"],["Workflows","providers"],["Tool registry","tools"],["MCP peer","mcp"],["Agents","agents"]],
+  [["Providers","providers"],["Models","models"],["Test keys","keys"],["Scenarios","scenarios"],["Workflows","providers"],["Tool registry","tools"],["MCP peer","mcp"],["Custom APIs","tools"],["Agents","agents"]],
   [["Virtual files","files"],["Replay packs","download"],["Projects","project"],["Settings","settings"]]
 ]
 export type Context={api:Api;workspace:Workspace;rows:Row[];total:number;go:(page:Section)=>void;refresh:()=>void}
@@ -199,6 +200,7 @@ export function Sections(p:Context&{page:Section}){
         <Conversations {...p} agents={p.page==="Agents"}/></Match>
       <Match when={p.page==="Runs"}><Runs {...p}/></Match>
       <Match when={p.page==="Virtual files"}><Suspense fallback={<p>Loading virtual files…</p>}><Files {...p}/></Suspense></Match>
+      <Match when={p.page==="Custom APIs"}><Suspense fallback={<p>Loading routes…</p>}><Custom {...p}/></Suspense></Match>
       <Match when={p.page==="MCP peer"}><Suspense fallback={<p>Loading peer…</p>}><Mcp {...p}/></Suspense></Match>
       <Match when={p.page==="Tool registry"}><Suspense fallback={<p>Loading tools…</p>}><Toolbox {...p}/></Suspense></Match>
       <Match when={p.page==="Replay packs"}><Suspense fallback={<p>Loading recording tools…</p>}><Recordings {...p}/></Suspense></Match>

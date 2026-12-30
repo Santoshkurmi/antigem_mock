@@ -4,14 +4,14 @@
 
 ## Resume here
 
-**30 December 2026 · M41 accepted.** Next is [M42](phases/06-ecosystem.md#m42). Add a declarative API designer, safe OpenAPI import and capability-limited extensions. See [the latest evidence](evidence.md#run-m41).
+**30 December 2026 · M42 accepted.** Next is [M43](phases/06-ecosystem.md#m43). Build an opt-in local inference companion using isolated test peers and reviewed frozen replies. See [the latest evidence](evidence.md#run-m42).
 
 | Measure | Completed | Total |
 | --- | ---: | ---: |
-| Accepted phases | 44 | 53 |
-| Numbered work items | 132 | 159 |
-| Phase test gates | 44 | 53 |
-| Exit reviews | 44 | 53 |
+| Accepted phases | 45 | 53 |
+| Numbered work items | 135 | 159 |
+| Phase test gates | 45 | 53 |
+| Exit reviews | 45 | 53 |
 | SDK-verified discovery profiles | 3 | 3 in first preview |
 
 ## Phase ledger
@@ -25,12 +25,20 @@ Each milestone links to the authoritative checkboxes. Counts refer to accepted p
 | [3 · Programmable behavior](phases/03-behavior.md) | M14, M15, M15A, M16, M17, M18, M18A, M19, M20 | 9/9 | Accepted |
 | [4 · Interactive studio](phases/04-studio.md) | M21, M22, M23, M24, M25, M26, M27 | 7/7 | Accepted |
 | [5 · Agents and environments](phases/05-agents.md) | M28, M29, M30, M31, M32, M33, M34, M35 | 8/8 | Accepted |
-| [6 · Extended ecosystem](phases/06-ecosystem.md) | M36, M37, M38, M39, M40, M41, M42, M43 | 6/8 | Active |
+| [6 · Extended ecosystem](phases/06-ecosystem.md) | M36, M37, M38, M39, M40, M41, M42, M43 | 7/8 | Active |
 | [7 · Verification and delivery](phases/07-delivery.md) | M44, M45, M45A, M46, M47, M48, M49 | 0/7 | Planned |
 
 The three lettered phases each have the same weight as a numbered phase. Count one phase only after its numbered work, required checks, exit review, evidence update and local commit succeed. Keep commit pending visible if a local commit fails. Use Git history to recover the final hash. Keep the test and exit columns separate from work counts.
 
 ## Handoff history
+
+### 2026-12-30 · M42 · Design isolated custom APIs and review bounded integer extensions
+
+- **Completed** — M42.1–M42.3, M42.T and M42.E. Added [Custom APIs](docs/custom-apis.md) in Studio, six declarative wire formats, reviewed OpenAPI examples, text rule mapping and optional WebAssembly integer transformations. [Decision](DECISIONS.md#m42). 45/53 accepted, 135/159 work items.
+- **Checks and limits** — [RUN-M42](evidence.md#run-m42). Inline JSON subset only. No remote references, header interpolation, automatic activation, host imports or unbounded execution. Timeouts discard results while bounded workers finish under fuel limits.
+- **Recovery** — Quarantine the failing digest, restore the prior route revision and recheck authorized data paths. Reapprove a digest only after a separate review.
+- **Commit subject** — `M42: Design isolated custom APIs and review bounded integer extensions`. Verify the pushed commit from Git history.
+- **Next** — M43. Build an opt-in local inference companion using isolated test peers and reviewed frozen replies.
 
 ### 2026-12-30 · M41 · Negotiate bounded realtime sessions and duplex media streams
 

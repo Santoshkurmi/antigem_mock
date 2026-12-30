@@ -157,7 +157,7 @@ function Failures(p:{api:Api;key:TestKey}){
     <small role="status">{notice()}</small>
   </div>
 }
-const scopes=["models","generate","debug","store","jobs","tools","mcp"]
+const scopes=["models","generate","debug","store","jobs","tools","mcp","agents","presets","cloud","local","retrieval","media","custom"]
 type Form={id?:number;label:string;provider:string;ttl:number;scopes:string[];models?:string[];pin:boolean}
 const empty=():Form=>({label:"",provider:"",ttl:3600,scopes:["models","generate"],pin:false})
 const toggle=(values:string[],name:string)=>values.includes(name)?values.filter(v=>v!==name):[...values,name]

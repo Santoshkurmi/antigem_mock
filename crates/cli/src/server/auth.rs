@@ -56,6 +56,7 @@ pub enum Scope {
     Agents,
     Presets,
     Cloud,
+    Custom,
     Local,
     Retrieval,
     Media,
@@ -98,7 +99,9 @@ impl Grant {
         if parts.headers.contains_key("x-mock-tool-offer") && !scopes.contains(&Scope::Tools) {
             return false;
         }
-        let scope = if super::media::matches(path) {
+        let scope = if path.starts_with("/custom/v1/") {
+            Scope::Custom
+        } else if super::media::matches(path) {
             Scope::Media
         } else if super::retrieval::matches(path) {
             Scope::Retrieval

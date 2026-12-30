@@ -106,9 +106,13 @@
 
 **M41 · 30 December 2026.** Gate duplex support behind the optional realtime feature and explicit transport switches. Use a bounded application window, virtual event deadlines and independent peer tests. Keep WebRTC separate from JSON socket profiles. [Transport matrix](docs/realtime.md#revision-and-transport-matrix). [Evidence](evidence.md#run-m41).
 
+<a id="m42"></a>
+
+**M42 · 30 December 2026.** Keep the declarative API independent of extensions. Use portable Wasmi dispatch, deny start functions, imports, tables and floats, and cap module bytes, integer interface, memory, execution fuel, concurrency and deadline. Approve the exact module bytes through owner control. [Extension contract](docs/custom-apis.md#optional-webassembly). [Evidence](evidence.md#run-m42).
+
 ## Decisions still needed
 
 | When | Question | Evidence to gather |
 | --- | --- | --- |
-| M42–M43 | Extension runtime and separate inference bridge | Capability isolation, reproducibility boundaries and explicit opt-in. Avoid any automatic routing to remote services. |
+| M43 | Separate inference bridge | Capability isolation, reproducibility boundaries and explicit opt-in. Avoid any automatic routing to remote services. |
 | M49 | Release targets, packaging, signing and distribution | Reviewed release record per target. Publication needs separate owner authorization. |

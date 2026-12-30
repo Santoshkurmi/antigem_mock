@@ -1,0 +1,19 @@
+{
+  "schema":"antigem.routes/v1",
+  "routes":[{
+    "id":"lookup",
+    "method":"POST",
+    "path":"/orders/{order}",
+    "auth":"shop",
+    "query":["language"],
+    "extract":{"id":"path.order","locale":"query.language","text":"body.request.message"},
+    "rule":{"model":"demo-a","prompt":"text"},
+    "response":{
+      "status":201,
+      "headers":{"x-fixture-revision":"1"},
+      "framing":"json",
+      "repeat":1,
+      "records":[{"order":{"$get":"id"},"locale":{"$get":"locale"},"answer":{"$get":"reply"}}]
+    }
+  }]
+}

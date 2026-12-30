@@ -1,0 +1,18 @@
+{
+  "openapi":"3.1.0",
+  "info":{"title":"Local shipments","version":"1"},
+  "paths":{
+    "/shipments/{order}":{
+      "get":{
+        "operationId":"shipment",
+        "parameters":[
+          {"name":"order","in":"path","required":true,"schema":{"type":"string"}},
+          {"name":"unit","in":"query","required":true,"schema":{"type":"string"}}
+        ],
+        "responses":{
+          "200":{"description":"Local package","content":{"application/json":{"example":{"weight":2}}}}
+        }
+      }
+    }
+  }
+}

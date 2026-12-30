@@ -2,6 +2,10 @@
 
 [Interactive phases](../phases/04-studio.md) · [Owner decision D04](../DECISIONS.md#owner-direction) · [Runtime](architecture.md) · [Scenario semantics](scenarios.md)
 
+## Custom endpoints
+
+[Design a data route](custom-apis.md) with path, query and body mappings, review its response records and activate the revision explicitly.
+
 ## Frontend contract
 
 **SolidJS, strict TypeScript and pnpm throughout. Never use React.** Follow the [SolidJS TypeScript guide](https://docs.solidjs.com/guides/typescript/) for the pinned version. This includes the small inspector in M06, node views, forms, reports, examples and embedded widgets. Retain native HTML controls for familiar interactions. Bundle styles, fonts and scripts locally. The Rust binary can serve the compiled assets with no frontend runtime installation on the user's machine.

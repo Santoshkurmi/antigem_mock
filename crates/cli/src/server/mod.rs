@@ -5,6 +5,7 @@ mod catalog;
 mod chat;
 mod clock;
 mod cloud;
+mod custom;
 mod discovery;
 pub(crate) mod drive;
 mod editor;
@@ -143,6 +144,7 @@ struct Metrics {
     written: Arc<AtomicU64>,
 }
 struct State {
+    custom: Mutex<custom::Registry>,
     #[cfg(feature = "realtime")]
     realtime: Mutex<realtime::Hub>,
     media: Mutex<media::Hub>,
@@ -235,6 +237,7 @@ fn initialize(
     )?;
     let secrets = json!({"owner":owner_key,"test":test_key,"id":key_id,"instance":id});
     let state = Arc::new(State {
+        custom: Mutex::default(),
         #[cfg(feature = "realtime")]
         realtime: Mutex::default(),
         media: Mutex::new(media::Hub::for_instance(&id)),

@@ -633,6 +633,22 @@ The initial websockets 17.4 run exposed an invalid Connection header despite a v
 
 **Recovery** — Disable the affected transport. Resume an unexpired session using the same key and session ID. Check the sequence and do not automatically replay uncertain turns. Restart to discard all sessions.
 
+<a id="run-m42"></a>
+
+## RUN-M42 · 2026-12-30 · Design isolated custom APIs and review bounded integer extensions
+
+**Accepted** — Added [Custom APIs](docs/custom-apis.md) in Studio, six declarative wire formats, reviewed OpenAPI examples, text rule mapping and optional WebAssembly integer transformations. Predecessor [RUN-M41](#run-m41).
+
+Linux 7.3.11-arch1-2 x86_64, 3 vCPUs and 4 GiB, using the [M32 environment](#run-m32) and locked caches. Full binary SHA-256 `f3199736ed737ad728e633e8dfb1faac9ad45df08c6f062b109463aeb3a948cb`. `bash checks/offline.sh` passed 77 minimal and 87 full Rust tests, locked builds, Clippy, dependency review (116 packages), observer and missing-dependency controls, CLI, cumulative loopback tests and the isolated workspace cases. D04 passed with 307326 embedded bytes. `bash checks/sdk.sh <pinned-module-directory>` passed the Python SDK matrix. `OBSERVE=1 CHROMIUM=<local-headless-shell> bash checks/studio.sh` passed the browser suite, layout and observed L03–L05. `bash checks/conversations.sh` passed L05–L07 twice including 10,000 turns per pass and the reference digest. Network audits showed no unauthorized destinations. No real model spend.
+
+The [raw checks](checks/custom.py) passed with 119 scoped connections on the full build and 79 on a locked default debug build without Wasmi. Verified GET and POST, denied keys and paths, path collisions, duplicate query parameters, review digest and version conflicts, response injection denial, output limits, six framing readers, [order rule mapping](examples/custom.json) and [OpenAPI conversion](examples/custom-openapi.json). A runaway loop in the first debug build overflowed a worker stack because the chosen Wasmi features excluded portable dispatch. Explicitly enabled portable dispatch and repeated the focused and full checks. Verified module rejection for disallowed imports, capabilities, ABI and oversized memory, then a fuel trap, quarantine, independent declarative replies and rollback. Wasmi 2.0.6 adds twelve locked packages. Cargo.lock SHA-256 `f7b1e6edb4a15a758874fcf23553ca03b35fece7a27c08c94be7ad980d62b349`.
+
+[Chrome](studio/custom.mjs) tested two owners, stale drafts, keyboard actions, download and reload, duplicate JSON keys, header-safe SSE, import without activation, approved digest and quarantine. D04 measured 153069 initial bytes and ten lazy modules. SDK and conversation audits saw 178 and 11198 scoped connections. The finite fixture renderer does not change generator or transport scheduling.
+
+**Limits** — Inline JSON subset only. No remote references, header interpolation, automatic activation, host imports or unbounded execution. Timeouts discard results while bounded workers finish under fuel limits.
+
+**Recovery** — Quarantine the failing digest, restore the prior route revision and recheck authorized data paths. Reapprove a digest only after a separate review.
+
 <a id="plan-001"></a>
 
 ## PLAN-001 · 2026-12-29 · Planning baseline
