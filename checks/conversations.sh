@@ -11,6 +11,19 @@ env -i PATH=/usr/bin:/bin HOME="$tmp" TMPDIR="$tmp" TRACE="$tracer" \
       echo "Measurement without syscall tracing"
       python3 -Bu checks/conversations.py target/release/antigem-mock full
       echo "Independent network audit"
-      "$TRACE" -qq -f -e trace=network -s 0 -o "$TMPDIR/trace" python3 -Bu checks/conversations.py target/release/antigem-mock full
+      # Filter in the kernel so unrelated SQLite and file syscalls do not
+      # incur ptrace stops for every turn. Keep the complete network class.
+      trace_network() {
+          "$TRACE" --seccomp-bpf -qq -f -e trace=network -s 0 -o "$TMPDIR/trace" "$@"
+      }
+      trace_network python3 -B -c "import socket
+with socket.socket() as s:
+    assert s.connect_ex((\"192.0.2.1\", 9)) != 0"
+      grep -q "192.0.2.1" "$TMPDIR/trace"
+      if python3 -B checks/network.py "$TMPDIR/trace" >/dev/null 2>&1; then
+          echo "Observer missed blocked connection" >&2
+          exit 1
+      fi
+      trace_network python3 -Bu checks/conversations.py target/release/antigem-mock full
       python3 -B checks/network.py "$TMPDIR/trace" --loopback
     '

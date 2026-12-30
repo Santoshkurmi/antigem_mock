@@ -4,14 +4,14 @@
 
 ## Resume here
 
-**30 December 2026 · M31 accepted.** Next is [M32](phases/05-agents.md#m32). Build explicitly attributed coordinator and scripted repair-team flows with bounded reservations, shared artifacts, task trees, conflict handling and recovery. See [the latest evidence](evidence.md#run-m31).
+**30 December 2026 · M32 accepted.** Next is [M33](phases/05-agents.md#m33). Build independent versioned agent protocol peers and UI event projections over a shared scenario engine. See [the latest evidence](evidence.md#run-m32).
 
 | Measure | Completed | Total |
 | --- | ---: | ---: |
-| Accepted phases | 34 | 53 |
-| Numbered work items | 102 | 159 |
-| Phase test gates | 34 | 53 |
-| Exit reviews | 34 | 53 |
+| Accepted phases | 35 | 53 |
+| Numbered work items | 105 | 159 |
+| Phase test gates | 35 | 53 |
+| Exit reviews | 35 | 53 |
 | SDK-verified discovery profiles | 3 | 3 in first preview |
 
 ## Phase ledger
@@ -24,13 +24,29 @@ Each milestone links to the authoritative checkboxes. Counts refer to accepted p
 | [2 · Provider fidelity](phases/02-providers.md) | M07, M08, M09, M10, M11, M12, M13 | 7/7 | Accepted |
 | [3 · Programmable behavior](phases/03-behavior.md) | M14, M15, M15A, M16, M17, M18, M18A, M19, M20 | 9/9 | Accepted |
 | [4 · Interactive studio](phases/04-studio.md) | M21, M22, M23, M24, M25, M26, M27 | 7/7 | Accepted |
-| [5 · Agents and environments](phases/05-agents.md) | M28, M29, M30, M31, M32, M33, M34, M35 | 4/8 | Active |
+| [5 · Agents and environments](phases/05-agents.md) | M28, M29, M30, M31, M32, M33, M34, M35 | 5/8 | Active |
 | [6 · Extended ecosystem](phases/06-ecosystem.md) | M36, M37, M38, M39, M40, M41, M42, M43 | 0/8 | Planned |
 | [7 · Verification and delivery](phases/07-delivery.md) | M44, M45, M45A, M46, M47, M48, M49 | 0/7 | Planned |
 
 The three lettered phases each have the same weight as a numbered phase. Count one phase only after its numbered work, required checks, exit review, evidence update and local commit succeed. Keep commit pending visible if a local commit fails. Use Git history to recover the final hash. Keep the test and exit columns separate from work counts.
 
 ## Handoff history
+
+### 2026-12-30 · M32 · Coordinate scoped repair teams and recover interrupted joins
+
+- **Completed** — M32.1–M32.3, M32.T and M32.E. Added [the repair team](docs/team.md), a scripted and instrumented coordinator, role-specific permissions, atomic reservations, handoff and join receipts, private recovery and the Studio task tree. [Decision](DECISIONS.md#m32). 35/53 accepted, 105/159 work items.
+- **Checks and limits** — [RUN-M32](evidence.md#run-m32) supersedes the supplemental macOS run. The isolated Linux gate passed with the pinned toolchain. The conversation audit uses kernel filtering after the first traced run timed out. All original limits apply. One fixed virtual team per server, no arbitrary client tools, live inference or real publication.
+- **Recovery** — Reopen the private journal with a compatible build. Rebind fresh keys to resumed generations. Probe a missing acknowledgment before issuing another intent. Preserve unresolved effects for review.
+- **Commit subject** — `M32: Coordinate scoped repair teams and recover interrupted joins`. Verify the pushed commit from Git history.
+- **Next** — M33. Pin A2A and ACP profiles and keep AG-UI event projection and managed-agent session behavior separate.
+
+### 2026-12-30 · M32 · Repair team implementation pending Linux verification
+
+- **Worktree** — Implemented M32.1–M32.3 in [the core](crates/core/src/team.rs), [server](crates/cli/src/server/team/mod.rs), [journal](crates/cli/src/server/team/storage.rs) and [Agents view](studio/src/team.tsx). Added [scoped model rules](examples/team.yaml), [coordinator and interruption checks](checks/team.py), [browser coverage](studio/team.mjs) and a [proposal subsequently accepted](DECISIONS.md#m32).
+- **Open** — M32.1–M32.3 await verification on the declared target. M32.T and M32.E remain open. [RUN-M32-LOCAL](evidence.md#run-m32-local) uses an unpinned macOS probe. No acceptance, commit or push. Counts remain 34/53 and 102/159.
+- **Recovery** — Preserve the current changes over M31 `06f11b3`. Reopen a private team journal only with a compatible build. Check unknown writes before any fresh intent. Rebind actors with new keys after recovery.
+- **Planned subject** — `M32: Coordinate scoped repair teams and recover interrupted joins`.
+- **Next** — Prepare the approved Linux x86_64 environment and run the [required checks](docs/verification.md#before-and-after-each-phase) listed in the evidence. Resolve failures, review the exact candidate and update acceptance before committing. Stop at M32.
 
 ### 2026-12-30 · M31 · Serve versioned MCP tools, resources and prompts over stdio and HTTP
 

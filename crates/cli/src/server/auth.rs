@@ -56,6 +56,7 @@ pub enum Scope {
 }
 #[derive(Clone)]
 pub struct Grant {
+    pub team_only: Arc<std::sync::atomic::AtomicBool>,
     pub tool_offer: Option<u64>,
     pub revoked: Arc<tokio::sync::Notify>,
     pub scopes: Option<BTreeSet<Scope>>,
@@ -173,6 +174,7 @@ impl Keys {
         self.active.insert(
             token.clone(),
             Grant {
+                team_only: Default::default(),
                 tool_offer: None,
                 revoked: Default::default(),
                 scopes: opts.scopes,

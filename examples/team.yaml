@@ -1,0 +1,66 @@
+schema: antigem.rules/v1
+id: repair-team
+revision: 1
+on_miss: demo
+rules:
+  - id: manager
+    priority: 10
+    when:
+      all:
+        - {field: actor, eq: coordinator}
+        - {field: last_user.text, contains: "Repair sum"}
+    actions:
+      - {text: "delegate"}
+      - {finish: stop}
+  - id: constraints
+    priority: 10
+    when:
+      all:
+        - {field: actor, eq: researcher}
+        - {field: last_user.text, contains: "Preserve public API"}
+    actions:
+      - {text: "preserve comments"}
+      - {finish: stop}
+  - id: source
+    priority: 10
+    when:
+      all:
+        - {field: actor, eq: coder}
+        - {field: last_user.text, contains: "a-b"}
+    actions:
+      - {text: "propose"}
+      - {finish: stop}
+  - id: missing-evidence
+    priority: 10
+    when:
+      all:
+        - {field: actor, eq: reviewer}
+        - {field: last_user.text, contains: '"checks": []'}
+    actions:
+      - {text: "decline"}
+      - {finish: stop}
+  - id: candidate
+    priority: 10
+    when:
+      all:
+        - {field: actor, eq: tester}
+        - {field: last_user.text, contains: "a+b"}
+    actions:
+      - {text: "begin_check"}
+      - {finish: stop}
+  - id: evidence
+    priority: 10
+    when:
+      all:
+        - {field: actor, eq: reviewer}
+        - {field: last_user.text, contains: '"checks": [false, true]'}
+        - {field: last_user.text, contains: "// public API"}
+    actions:
+      - {text: "approve"}
+      - {finish: stop}
+  - id: unassigned
+    priority: 0
+    catch_all: true
+    actions:
+      - {text: "unknown"}
+      - {finish: stop}

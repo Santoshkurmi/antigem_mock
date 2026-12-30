@@ -31,6 +31,7 @@ mod sessions;
 mod streams;
 #[cfg(feature = "studio")]
 mod studio;
+mod team;
 mod toolbox;
 mod tools;
 mod transport;
@@ -51,7 +52,7 @@ use std::{
 };
 use tokio::{net::TcpListener, sync::Notify, task::JoinSet, time::timeout};
 
-pub const HELP: &str = "antigem-mock serve [--port N] [--control-port N] [--credentials NEW_FILE] [--allow-query-key] [--catalog SNAPSHOT.json] [--scenario RULES] [--faults POLICY] [--state PRIVATE_DB] [--ledger PRIVATE_DB] [--no-stream] [--response-ttl SECONDS] [--connection-timeout SECONDS] [--gemini-api v1|v1beta|both]";
+pub const HELP: &str = "antigem-mock serve [--port N] [--control-port N] [--credentials NEW_FILE] [--allow-query-key] [--catalog SNAPSHOT.json] [--scenario RULES] [--faults POLICY] [--state PRIVATE_DB] [--ledger PRIVATE_DB] [--team PRIVATE_DB] [--no-stream] [--response-ttl SECONDS] [--connection-timeout SECONDS] [--gemini-api v1|v1beta|both]";
 
 #[derive(Default)]
 struct Config {
@@ -63,6 +64,7 @@ struct Config {
     faults: Option<String>,
     state: Option<PathBuf>,
     ledger: Option<PathBuf>,
+    team: Option<PathBuf>,
     response_ttl: Option<u32>,
     connection_timeout: Option<u64>,
     gemini_api: Option<gemini::Api>,
@@ -85,6 +87,7 @@ impl Config {
                     config.control_port = iter.next().ok_or(bad)?.parse().map_err(|_| bad)?
                 }
                 "--faults" => config.faults = Some(iter.next().ok_or(bad)?.clone()),
+                "--team" => config.team = Some(iter.next().ok_or(bad)?.into()),
                 "--ledger" => config.ledger = Some(iter.next().ok_or(bad)?.into()),
                 "--state" => config.state = Some(iter.next().ok_or(bad)?.into()),
                 "--scenario" => config.scenario = Some(iter.next().ok_or(bad)?.clone()),
@@ -131,6 +134,7 @@ struct Metrics {
     written: Arc<AtomicU64>,
 }
 struct State {
+    team: team::Hub,
     mcp: Mutex<mcp::Hub>,
     projects: Mutex<mock_core::project::Projects>,
     recordings: Arc<Mutex<recordings::Staging>>,
@@ -217,6 +221,7 @@ fn initialize(
         faults: Mutex::new(faults::Lab::open(config.faults.as_deref())?),
         observed: None,
         graph: Mutex::default(),
+        team: team::Hub::open(config.team.as_deref())?,
         mcp: Mutex::default(),
         projects: Mutex::default(),
         recordings: Arc::default(),

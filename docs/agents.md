@@ -52,7 +52,7 @@ Model virtual file permissions, encoding, timestamps, symlinks as data, space li
 
 ## Team
 
-Use this worked case when defining M32–M35. Set root budget to 100 virtual units, maximum active children to three and depth to two edges. Give the parent 20 units and reserve 15 for research, 35 for coding, 20 for review and 10 for testing. The tester draws from the root's separate reserve. It starts only after a slot is free.
+Try the [scripted team or instrumented coordinator](team.md) for the M32–M35 worked case. Set root budget to 100 virtual units, maximum active children to three and depth to two edges. Give the parent 20 units and reserve 15 for research, 35 for coding, 20 for review and 10 for testing. The tester draws from the root's separate reserve. It starts only after a slot is free.
 
 | Actor | Input and allowed actions | Script and assertion |
 | --- | --- | --- |

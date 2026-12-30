@@ -212,3 +212,13 @@ dt{color:var(--muted)}dd{text-align:right;font-weight:535}.pilltext:not(.bad){co
   .metric strong{font-size:16px}.titlebar button .icon{display:none}.tabs{gap:12px}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+.team-tree{list-style:none;padding:0;display:grid;gap:8px}
+.team-tree .child{margin-left:12px;padding-left:12px;border-left:2px solid var(--line)}
+.team-tree .grandchild{margin-left:36px}
+.team-tree button{width:100%;display:flex;flex-wrap:wrap;justify-content:space-between;text-align:left;padding:12px}
+.team-tree button[aria-pressed=true]{border-color:var(--accent);background:var(--soft)}
+.team-tree b{text-transform:capitalize}
+.team-tree small{width:100%}
+.team-log{max-height:220px;overflow:auto;padding-left:24px;overflow-wrap:anywhere}
+.team-log li{padding:3px}

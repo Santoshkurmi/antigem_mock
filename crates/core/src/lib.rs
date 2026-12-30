@@ -18,6 +18,7 @@ pub mod schedule;
 pub mod schema;
 pub mod session;
 pub mod streaming;
+pub mod team;
 pub mod template;
 pub mod timeline;
 pub mod toolbox;

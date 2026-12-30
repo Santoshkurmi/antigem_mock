@@ -6,6 +6,7 @@ import {Models,Providers} from "./profiles"
 import {KeyEditor} from "./identities"
 import {Manual} from "./manual"
 
+const Team=lazy(()=>import("./team"))
 const Mcp=lazy(()=>import("./mcp"))
 const Files=lazy(()=>import("./projects"))
 const Toolbox=lazy(()=>import("./toolbox"))
@@ -193,7 +194,9 @@ export function Sections(p:Context&{page:Section}){
       <Match when={p.page==="Manual queue"}><Manual {...p}/></Match>
       <Match when={p.page==="Overview"}><Overview {...p}/></Match>
       <Match when={p.page==="Settings"}><div class="two"><Privacy {...p}/><ClockControl {...p}/><Viewers {...p}/></div></Match>
-      <Match when={p.page==="Sessions"||p.page==="Agents"}><Conversations {...p} agents={p.page==="Agents"}/></Match>
+      <Match when={p.page==="Sessions"||p.page==="Agents"}>
+        <Show when={p.page==="Agents"}><Suspense fallback={<p>Loading repair team…</p>}><Team {...p}/></Suspense></Show>
+        <Conversations {...p} agents={p.page==="Agents"}/></Match>
       <Match when={p.page==="Runs"}><Runs {...p}/></Match>
       <Match when={p.page==="Virtual files"}><Suspense fallback={<p>Loading virtual files…</p>}><Files {...p}/></Suspense></Match>
       <Match when={p.page==="MCP peer"}><Suspense fallback={<p>Loading peer…</p>}><Mcp {...p}/></Suspense></Match>

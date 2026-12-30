@@ -58,11 +58,11 @@ After [M30](../phases/05-agents.md#m30). Test an application acting as an MCP cl
 
 After [M31](../phases/05-agents.md#m31). Support a real coordinator requesting model responses and a completely scripted virtual hierarchy.
 
-- [ ] **M32.1** Define explicit actor IDs, parent, root, role, snapshot, model, tool subset, budget and permissions. Require a test integration to identify hidden child requests. Mark unattributed traffic unknown.
-- [ ] **M32.2** Implement parallel branches, nested calls, manager-as-tool, role handoff, selective context, shared artifacts, barriers, deadlines, result arbitration, child cancellation and late-response fencing. Reserve depth, spend and concurrency before dispatch.
-- [ ] **M32.3** Show a task tree with tool ownership, independent histories, progress and shared conflicts. Persist coordination receipts and recover interrupted joins. Prevent cyclic delegation and privilege expansion.
-- [ ] **M32.T** Run [the repair team](../docs/agents.md#team), reverse completion order, fail one sibling, race the last budget slot, cancel the parent during a tool, restart after dispatch and submit a stale result.
-- [ ] **M32.E** Demonstrate exactly one accepted result per child generation and no duplicated verified effect. Detach stale actors and retain unresolved work for review.
+- [x] **M32.1** Define explicit actor IDs, parent, root, role, snapshot, model, tool subset, budget and permissions. Require a test integration to identify hidden child requests. Mark unattributed traffic unknown.
+- [x] **M32.2** Implement parallel branches, nested calls, manager-as-tool, role handoff, selective context, shared artifacts, barriers, deadlines, result arbitration, child cancellation and late-response fencing. Reserve depth, spend and concurrency before dispatch.
+- [x] **M32.3** Show a task tree with tool ownership, independent histories, progress and shared conflicts. Persist coordination receipts and recover interrupted joins. Prevent cyclic delegation and privilege expansion.
+- [x] **M32.T** Run [the repair team](../docs/agents.md#team), reverse completion order, fail one sibling, race the last budget slot, cancel the parent during a tool, restart after dispatch and submit a stale result.
+- [x] **M32.E** Demonstrate exactly one accepted result per child generation and no duplicated verified effect. Detach stale actors and retain unresolved work for review.
 
 <a id="m33"></a>
 

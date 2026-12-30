@@ -66,6 +66,10 @@
 
 **M31 · 30 December 2026.** Support the [MCP peer](docs/mcp.md) over stdio and authenticated loopback HTTP. Pin stateless 2026-07-28 and initialization-based 2025-11-25 separately. Require explicit key, run and actor visibility. Keep sampling and elicitation off by default, and exclude real-file effects. Use base64 0.22.1 for binary resources and a separate pinned TypeScript SDK 2.6.0 test project outside the runtime.
 
+<a id="m32"></a>
+
+**M32 · 30 December 2026.** Use one [fixed virtual repair team](docs/team.md) per instance. Bind a dedicated model key to each instrumented actor generation. Keep the script and real coordinator on the same transition rules. Journal typed events separately from existing accounts and conversations so a restart can detach stale actors without retaining prompts or credentials. Revisit the graph and delegation policy before admitting user-defined roles or real effects. [Linux evidence](evidence.md#run-m32).
+
 ## Decisions still needed
 
 | When | Question | Evidence to gather |

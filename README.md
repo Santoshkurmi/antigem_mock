@@ -50,6 +50,8 @@ cargo run --offline --locked --release -- pack run examples/conversation.pack.js
 
 ### Connect an MCP client
 
+[Try the repair team](docs/team.md) in Agents. Inspect each task, reverse two child returns and reconcile a lost write reply.
+
 [Use stdio or the local MCP endpoint](docs/mcp.md) for scoped tools, project resources, prompts and notifications. Start a test process without a URL or key.
 
 ```sh

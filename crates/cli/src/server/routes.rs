@@ -302,6 +302,9 @@ async fn handle(
         if viewer.is_some() {
             return error(403, "read_only");
         }
+        if path == "/control/v1/team" {
+            return state.team.control(state, method, &bytes).await;
+        }
         if path == "/control/v1/manual" && method == "POST" {
             return super::manual::command(state, &bytes).await;
         }
@@ -406,6 +409,9 @@ async fn handle(
             return reject(400, "invalid_tool_offer");
         }
         grant.tool_offer = Some(id);
+    }
+    if let Some(reply) = state.team.data(state, &grant, parts, &bytes).await {
+        return reply;
     }
     if path == "/mcp" {
         return super::mcp::http(state, parts, &grant, &bytes);
