@@ -34,11 +34,11 @@ After [M28](../phases/05-agents.md#m28). Create writable projects with no host f
 
 After [M29](../phases/05-agents.md#m29). Test authorized operations on real files only on hosts with demonstrated isolation.
 
-- [ ] **M30.1** Launch a separate confined worker with a fresh project copy, no ambient credentials, no host home, no unrelated mounts and no external network. Check host capabilities and policy before creating a job. Isolate the application under test too.
-- [ ] **M30.2** Grant exact operations against reviewed inputs, recheck workspace identity and revision at execution, record intent before mutation and atomically store result and postimage evidence where possible. Keep arbitrary commands off. Only allow predeclared harmless helpers inside the worker.
-- [ ] **M30.3** Implement diff preview, cancel, snapshot restore, per-run process and disk limits, orphan cleanup and restart reconciliation. Refuse stale grants, link escapes, unavailable isolation and ambiguous delivery.
-- [ ] **M30.T** Use throwaway synthetic projects. Verify path and handle containment, replacement races, permission change, interrupted write, lost receipt, space exhaustion, revoked grant, cleanup after kill and zero changes outside the project.
-- [ ] **M30.E** Record target-specific isolation evidence with independent observations. Fail closed to virtual mode with a visible reason if any boundary fails.
+- [x] **M30.1** Launch a separate confined worker with a fresh project copy, no ambient credentials, no host home, no unrelated mounts and no external network. Check host capabilities and policy before creating a job. Isolate the application under test too.
+- [x] **M30.2** Grant exact operations against reviewed inputs, recheck workspace identity and revision at execution, record intent before mutation and atomically store result and postimage evidence where possible. Keep arbitrary commands off. Only allow predeclared harmless helpers inside the worker.
+- [x] **M30.3** Implement diff preview, cancel, snapshot restore, per-run process and disk limits, orphan cleanup and restart reconciliation. Refuse stale grants, link escapes, unavailable isolation and ambiguous delivery.
+- [x] **M30.T** Use throwaway synthetic projects. Verify path and handle containment, replacement races, permission change, interrupted write, lost receipt, space exhaustion, revoked grant, cleanup after kill and zero changes outside the project.
+- [x] **M30.E** Record target-specific isolation evidence with independent observations. Fail closed to virtual mode with a visible reason if any boundary fails.
 
 <a id="m31"></a>
 

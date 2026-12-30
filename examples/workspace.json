@@ -1,0 +1,31 @@
+{
+  "schema": "antigem.workspace/v1",
+  "id": "addition",
+  "actor": "developer",
+  "files": {
+    "src/price.ts": "export const total = (a: number, b: number) => a - b\n",
+    "README.md": "Only change the arithmetic operator in the helper.\n"
+  },
+  "steps": [
+    {
+      "id": "correct",
+      "action": "replace",
+      "path": "src/price.ts",
+      "expected": 1,
+      "text": "export const total = (a: number, b: number) => a + b\n"
+    },
+    {
+      "id": "check",
+      "action": "assert_text",
+      "path": "src/price.ts",
+      "expected": 2,
+      "text": "export const total = (a: number, b: number) => a + b\n"
+    },
+    {
+      "id": "rollback",
+      "action": "restore",
+      "path": "src/price.ts",
+      "expected": 2
+    }
+  ]
+}

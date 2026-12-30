@@ -20,6 +20,12 @@ def run(op, path, status):
     return result
 
 
+# The minimal binary lacks effects. In the nested offline test namespace
+# even a full build cannot authenticate system runtime ownership.
+workspace=subprocess.run([exe,"workspace","probe"],cwd=work,capture_output=True,timeout=12)
+v=json.loads(workspace.stdout)
+assert workspace.returncode==2 and v["mode"]=="virtual" and not v["available"]
+assert v["reason"]==("workspace_isolation_unavailable" if mode=="--all-features" else "effects_feature_or_target_unavailable")
 source = fixtures / "turn.json"
 rules = root / "examples" / "hello.json"
 assert run("validate", rules, 0).stdout == b"valid\n"

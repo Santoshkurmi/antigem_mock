@@ -433,6 +433,20 @@ The first minimal build detected that the CLI used a server-only derive dependen
 
 **Recovery** — Check operation receipts before retrying, resolve revision conflicts by re-reading the changed file, restore an owner snapshot or discard the run. Use a separate run name to restart and verify exported diffs against the original fixture.
 
+<a id="run-m30"></a>
+
+## RUN-M30 · 2026-12-30 · Confine reviewed real-file jobs to disposable Linux workspaces
+
+**Accepted** — Added the opt-in [workspace CLI](docs/workspaces.md), isolated fixed client, bounded Linux worker, per-step grants, handle checks, atomic replacement, assertion and restore, journal-based restart reconciliation and a data-only Studio handoff. Kept real effects out of the HTTP server.
+
+Linux x86_64. `bash checks/offline.sh` passed 74 minimal and 79 full Rust tests, locked builds, static checks, inventory, denial controls, CLI and cumulative raw cases. `bash checks/sdk.sh <pinned-module-directory>` passed the pinned Python matrix (169 scoped connections). `OBSERVE=1 CHROMIUM=<local-headless-shell> bash checks/studio.sh` passed Chromium, keyboard and multi-owner checks, 18 screens at 13 widths and observed L03–L05. D04 verified 151700 initial and 279991 total bytes. `bash checks/large.sh` passed L01–L04 twice, four 1 GiB deliveries per pass, peak 9496 KiB in the untraced pass. `bash checks/conversations.sh` passed L05–L07 twice including 10,000 turns per pass, digest `00373b7ec9a917174fc3465393df2b0ae6607082a53983ac147be0212aed6c6d`. Independent network audits saw 103 and 11201 scoped connections respectively, zero outside attempts.
+
+Target Linux 7.2.3-zen1-2-zen x86_64, Bubblewrap 0.12.0, strace 7.4, unprivileged user namespaces. Full executable SHA-256 `8cc4509b9891c407039abd422045efdbe49f54424301f044ba106b3058f70a53`. Separately ran `cargo build --offline --locked --release --no-default-features --features effects --target-dir <private-build>` and `bash checks/workspace.sh <private-build>/release/antigem-mock` on `4e6d029ace1de12f513917de38f7eb10e0f4dec97fffcbb8992180462291bd02`. [Sample job](examples/workspace.json) review digest `ae3decd8b5dcf46872e2b2fc301c5b5b3a7735ccb69bf0e4d4597314a86021fd`. Reviewed the three additional library notices and dependency pins. The first dry probe caught inverted syscall match handling and an unavailable null device. Corrected the allowlist and inherited the null descriptor opened by the launcher. Both final profiles passed the [external observer](checks/workspace.py). Independent procfs, file and syscall checks verified seven separate namespaces relative to the host, read-only runtime, 1 MiB tmpfs, unprivileged UID, no capabilities, seccomp on both leaf roles, zero IP attempts, locked intent ordering, real target swap and restore, no writes to the adjacent sentinel and no surviving descendants after launcher kill. Checked stale review, permission and inode changes, links, cancellation, expiry, revocation, full tmpfs, worker kills, lost acknowledgments, postimage-only recovery, unresolved conflicting postimage and a wrong byte assertion. An additional process replaced the approved file with identical bytes during the held-write case. The inode change was rejected at revision 1 with zero receipts. Minimal builds and the nested root-mapped test environment both refused execution. Chromium exported an edit and CLI preview confirmed the exact before, check and restore texts with zero effects.
+
+**Limits** — Evidence is specific to this host, the closed client and helpers, root-owned system runtime and ephemeral real files on tmpfs. No arbitrary executable, user repository or network is mounted. The journal survives a worker restart within the sandbox only. A complete teardown destroys the journal.
+
+**Recovery** — Stop the disposable run. Reconcile any retained receipt inside the surviving supervisor. Treat an ambiguous or missing final report as unverified. Use virtual files on unsupported targets and repeat scope and isolation checks before any future real-file job.
+
 <a id="plan-001"></a>
 
 ## PLAN-001 · 2026-12-29 · Planning baseline

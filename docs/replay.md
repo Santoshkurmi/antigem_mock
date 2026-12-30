@@ -40,7 +40,7 @@ Exit 0 for a valid check or successful replay, 1 for a scripted unsuccessful out
 
 ## Reproduce the Linux gate
 
-Use the pinned rustup toolchain, an offline Cargo registry, Bash, Python 3, util-linux with unprivileged user and network namespaces, iproute2, and strace on PATH. The optional independent schema check used Python jsonschema 4.26.0. It is outside the product dependency graph.
+Use the pinned rustup toolchain, an offline Cargo registry, Bash, Python 3, util-linux with unprivileged user and network namespaces, iproute2, and strace on PATH. From M30 the full target gate also runs the [Linux workspace checks](workspaces.md#target-and-limits) with the tested Bubblewrap profile, outside the nested Cargo namespace. The optional independent schema check used Python jsonschema 4.26.0. It is outside the product dependency graph.
 
 ```sh
 bash checks/offline.sh --clean

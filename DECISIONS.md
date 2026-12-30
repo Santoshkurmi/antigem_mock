@@ -62,10 +62,11 @@
 
 **M29 · 30 December 2026.** Use key-and-run scoped [virtual trees](docs/projects.md) with canonical map keys, immutable entry references, a separate staged index, synthetic timestamps and exact operation receipts. A portable diff reconstructs both views independently of the host. No interpreter or filesystem dependency is available to fixture commands.
 
+**M30 · 30 December 2026.** Enable the [disposable workspace CLI](docs/workspaces.md) only with the optional `effects` feature on verified Linux x86_64 hosts. Use Bubblewrap namespaces, a private tmpfs, handle-relative checks through rustix, seccompiler restrictions on leaf processes and a closed client. Keep the CLI separate from HTTP and require an explicit grant over the exact reviewed job. Other targets and unverifiable runtime ownership retain virtual mode. Review new platform profiles independently.
+
 ## Decisions still needed
 
 | When | Question | Evidence to gather |
 | --- | --- | --- |
-| M30 | Which hosts can enforce isolation for real workspace effects? | Per-host denial and cleanup tests. Remain virtual on an unverified host. |
 | M42–M43 | Extension runtime and separate inference bridge | Capability isolation, reproducibility boundaries and explicit opt-in. Avoid any automatic routing to remote services. |
 | M49 | Release targets, packaging, signing and distribution | Reviewed release record per target. Publication needs separate owner authorization. |

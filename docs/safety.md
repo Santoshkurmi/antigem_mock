@@ -31,6 +31,8 @@ Follow revision-specific [MCP security guidance](https://modelcontextprotocol.io
 
 ## Real workspaces
 
+The [implemented Linux profile](workspaces.md#target-and-limits) accepts only a reviewed synthetic job and an isolated fixed client. The server cannot launch it.
+
 1. Use a newly created project from a reviewed synthetic fixture. Put an isolated client and worker in a dedicated execution environment with only the test service and necessary scratch storage. No user home, cloud metadata, unrelated mounts, agent plugins, sockets or existing sessions.
 2. Verify confinement independently on the actual platform. A temporary directory alone cannot confine a process. If the boundary cannot be established, disable real effects and offer the virtual project.
 3. Bind the grant to the run, actor, operation, exact arguments, target identity, accepted preimage and expiry. Resolve paths within the granted root with handle-based containment and recheck before mutation. Reject links and ambiguous target revisions.

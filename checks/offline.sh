@@ -27,6 +27,9 @@ if [[ ${1:-} != --inside ]]; then
         CARGO_HOME="$cache" CARGO_TARGET_DIR="$target" CARGO_NET_OFFLINE=true \
         TMPDIR="$tmp" XDG_CACHE_HOME="$tmp/cache" XDG_CONFIG_HOME="$tmp/home/config" \
         TRACE="$tracer" unshare --user --map-root-user --net bash checks/offline.sh --inside
+    # This gate needs the real host's view of root-owned runtime files. The
+    # launcher creates separate, independently observed namespaces itself.
+    bash checks/workspace.sh "$target/release/antigem-mock"
     exit
 fi
 ip link set lo up

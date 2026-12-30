@@ -12,6 +12,8 @@ type Read=Node&{project_revision:number;text?:string;handle?:string;octets?:numb
 type Git={work:string;index:string;changes:{path:string;work:string;index:string}[]}
 type View=Info&{files:Node[];commands:string[];git:Git}
 type Report={command:string;kind:string;project_revision:number;output:{exit:number;stdout:string;stderr:string}}
+type Snapshot={content:{kind:string;text?:string};mode:Mode}
+type TreeDiff={work:string;index:string;changes:{path:string;before?:Snapshot;after?:Snapshot}[]}
 type Index={projects:{key:Key;info:Info}[]}
 type Draft={key:Key;view:View;node?:Node;read?:Read;text:string}
 const token=(key:Key)=>key.key_id+"/"+key.run
@@ -83,6 +85,25 @@ export default function Projects(p:Context){
     setSource(pretty(await p.api.post("projects",{action:"example"})))
     setKey(projectKeys()[0]?.id??0)
     newProject(true)
+  }
+  async function prepareJob(d:Draft){
+    const diff=await apply<TreeDiff>(d.key,{op:"export"})
+    if(diff.work!==d.view.git.work||diff.index!==d.view.git.index){warn("The diff changed. Reload the tree first.");return}
+    const file=diff.changes.find(change=>change.path===d.node?.path)
+    const ready=(content?:Snapshot)=>content?.mode.available&&content.mode.readable&&content.mode.writable&&content.content.kind==="text"
+    const old=file?.before?.content.text,updated=file?.after?.content.text
+    if(!file||!ready(file.before)||!ready(file.after)||old===undefined||updated===undefined||old===updated||
+       file.path.length>160||file.path.split("/").length>4||file.path.split("/").some(k=>!/^[a-z0-9_-][a-z0-9_.-]{0,47}$/i.test(k))||
+       [old,updated].some(text=>new TextEncoder().encode(text).length>16384)){
+      warn("Select one changed, writable text file with a simple relative path and up to 16 KiB per version")
+      return
+    }
+    const path=file.path
+    download("review-job.json",{schema:"antigem.workspace/v1",id:"studio",actor:"developer",files:{[path]:old},steps:[
+      {id:"apply",action:"replace",path,expected:1,text:updated},
+      {id:"check",action:"assert_text",path,expected:2,text:updated},
+      {id:"restore",action:"restore",path,expected:2}]})
+    say("Job exported for CLI review. Studio remains virtual.")
   }
   async function discard(d:Draft){
     await p.api.post("projects",{action:"discard",key:d.key,expected:d.view.revision})
@@ -189,6 +210,13 @@ export default function Projects(p:Context){
               </Show>
               <Show when={d().read?.handle}><small>Binary handle · {d().read?.handle}</small>
                 <code class="break">{d().read?.octets?.slice(0,64).map(v=>v.toString(16).padStart(2,"0")).join(" ")}</code></Show>
+              <Show when={d().read?.text!==undefined}>
+                <details><summary>Disposable file test</summary>
+                  <p>Studio only edits virtual files. Export this text change to review a separate Linux job that checks the bytes and restores a temporary copy. Only use invented data.</p>
+                  <button disabled={busy()||changed()||!!stale()} onClick={()=>void perform(()=>prepareJob(d()))}>Export review job</button>
+                  <p>Use <code>antigem-mock workspace preview review-job.json</code> with the optional effects build. A failed isolation probe keeps the run virtual.</p>
+                </details>
+              </Show>
               <details><summary>File details and permissions</summary>
                 <div class="stack tight">
                   <code class="break">{node().digest}</code>

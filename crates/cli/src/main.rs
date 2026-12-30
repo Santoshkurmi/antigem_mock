@@ -6,6 +6,8 @@ mod projects;
 #[cfg(feature = "server")]
 mod server;
 mod timeline;
+#[cfg(all(feature = "effects", target_os = "linux", target_arch = "x86_64"))]
+mod workspace;
 
 use mock_core::{
     Diagnostic, Event, Format, MAX_INPUT, Outcome, Plan, Result, Sink, VirtualClock, decode,
@@ -72,6 +74,18 @@ fn run() -> Result<ExitCode> {
     if args.first().is_some_and(|s| s == "serve") {
         return server::run(&args[1..]).map(|_| ExitCode::SUCCESS);
     }
+    if args.first().is_some_and(|k| k == "workspace") {
+        #[cfg(all(feature = "effects", target_os = "linux", target_arch = "x86_64"))]
+        return workspace::run(&args[1..]);
+        #[cfg(not(all(feature = "effects", target_os = "linux", target_arch = "x86_64")))]
+        {
+            println!(
+                "{}",
+                serde_json::json!({"available":false,"mode":"virtual","reason":"effects_feature_or_target_unavailable"})
+            );
+            return Ok(ExitCode::from(2));
+        }
+    }
     if args.first().is_some_and(|k| k == "project") {
         return projects::run(&args[1..]);
     }
@@ -115,6 +129,9 @@ fn run() -> Result<ExitCode> {
         println!("{}", timeline::HELP);
         println!("{}", packs::HELP);
         println!("{}", projects::HELP);
+        println!(
+            "antigem-mock workspace probe|preview JOB|run JOB --grant REVIEW_DIGEST (opt-in Linux effects feature)"
+        );
         println!("antigem-mock graph FILE [--step|--all]");
         println!("antigem-mock <validate|replay> <SCRIPT.json|SCRIPT.yaml> [--metrics]");
         println!(

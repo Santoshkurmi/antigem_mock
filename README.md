@@ -52,6 +52,8 @@ cargo run --offline --locked --release -- pack run examples/conversation.pack.js
 
 [Open an in-memory coding project](docs/projects.md). Race two writers, simulate a failing check, stage a correction, export a verifiable diff and restore a snapshot. The [sample project](examples/project.json) and [steps](examples/project-steps.json) work in the offline CLI too.
 
+For the optional Linux real-file profile, [review a disposable job](docs/workspaces.md) before granting exact operations. The isolated CLI uses a fresh temporary filesystem. Studio can export a job and has no execution endpoint.
+
 ### Build a workflow
 
 [Connect a two-actor join or a bounded repair loop](docs/workflows.md). Use the visual canvas or keyboard outline, supply synthetic tool results, pause at a breakpoint and compare a fork.

@@ -16,6 +16,10 @@ Launch [the studio](preview.md#start) as owner. Select **Virtual files → New f
 
 To test a conflict, edit the same file in two owner tabs. The second save detects a stale revision and preserves the draft. Copy it before using **Discard edit and reload**. **Close view** releases the tab's copy. **Discard project** deletes the service's in-memory project, including its snapshots and receipts. Other browser tabs and exported files keep their own copies. Use a new run name after discard.
 
+## Try the same change on a disposable filesystem
+
+For one saved text edit, expand **Disposable file test** and export a review job. This is a data-only handoff to the [optional Linux CLI](workspaces.md). It includes both versions of that file. Inspect it before granting any real operation.
+
 ## Offline CLI
 
 The following commands use the [local build](replay.md#run-a-turn) and require no server. `project run` returns the requested observations and a sorted virtual diff. A failing simulated command has a nonzero `output.exit` in the report. The CLI exits successfully if it ran the script successfully, including deliberate simulated failures.

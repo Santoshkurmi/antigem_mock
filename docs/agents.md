@@ -32,6 +32,8 @@ A tool offer contains an owner, name, version, schema and visible scope. A call 
 
 A server-hosted search or code event can be completely synthetic. A client-side function requires the client to provide a result. A mock MCP server can run data handlers directly. Assign exactly one execution owner to each capability. Support progress, interruption, retries, multiple result parts, extra return fields and deadlines. Never execute partial JSON.
 
+Use the [disposable workspace CLI](workspaces.md) to test actual file replacement and interrupted delivery on the verified Linux target.
+
 ## Reusable worlds
 
 Use [Virtual files](projects.md) to test actual in-memory file changes, permissions, staging and rollback. Its named build and test outputs are simulated.
