@@ -499,6 +499,20 @@ The temporary `pnpm run build` audit measured 153044 initial and 296113 total by
 
 **Limits and recovery** — One synthetic team per server with five fixed roles. Chat attribution requires a trusted integration and a dedicated key per generation. The journal restores virtual state only. Neither the model output nor a client claim proves publication. After interruption, review the last private journal with a compatible build, rebind active actors and probe unresolved writes before any fresh intent. Preserve damaged logs and restore a known good copy. Keep real-file execution isolated in the separately authorized workspace profile. The next phase is M33.
 
+<a id="run-m33"></a>
+
+## RUN-M33 · 2026-12-30 · Serve independent agent peers and project linked UI events
+
+**Accepted** — Added [A2A, ACP, AG-UI and managed sessions](docs/agent-protocols.md) with generation-independent protocol IDs, a shared review scenario, scoped histories, replay and independent adapter switches. Predecessor [RUN-M32](#run-m32).
+
+Linux 7.3.11-arch1-2 x86_64, 3 vCPUs and 4 GiB, using the [M32 environment](#run-m32) and locked caches. Full binary SHA-256 `42e2072331fb4c5b95f468294a37a83a6a252b928c656104b81984ec12ac6c7a`. `bash checks/offline.sh` passed 77 minimal and 87 full Rust tests, locked builds, Clippy, dependency review (84 packages), observer and missing-dependency controls, CLI, cumulative loopback tests and the isolated workspace cases. D04 passed with 295495 embedded bytes. `bash checks/sdk.sh <pinned-module-directory>` passed the Python SDK matrix. `OBSERVE=1 CHROMIUM=<local-headless-shell> bash checks/studio.sh` passed the browser suite, layout and observed L03–L05. `bash checks/conversations.sh` passed L05–L07 twice including 10,000 turns per pass and the reference digest. Network audits showed no unauthorized destinations. No real model spend.
+
+[Independent wire clients](checks/agents.py) passed 60 scoped connections. Verified discovery, streamed input, interrupted delivery, resubscription, lost artifact acknowledgment, late cancellation, conflicting IDs and expired tasks. Tested both ACP roles, one-time options, reload, rejection and interrupted permissions. Verified unsupported capabilities, a deliberately wrong order, isolated managed IDs and unchanged canonical history after disabling A2A. SDK and conversation audits saw 169 and 11199 scoped connections. The initial focused expiry check tried advancing a live clock. Corrected the client to pause first. Stopped the initial gate during compilation to fix the push and conflict codes against the pinned specification and restarted the entire gate. The new finite projection uses its own response builder. Existing large-output generation and pacing are unchanged.
+
+**Limits** — A2A 0.3.0 JSON-RPC subset, ACP v1 live stdio peer reload, AG-UI core 1.0.9 read-only projection and a local managed fixture only. No hosted sessions, outbound callbacks or third-party SDK certification.
+
+**Recovery** — Disable the affected adapter, read the owner trace and resume from the last observed event ID. Recreate expired tasks or exited peers explicitly.
+
 <a id="plan-001"></a>
 
 ## PLAN-001 · 2026-12-29 · Planning baseline

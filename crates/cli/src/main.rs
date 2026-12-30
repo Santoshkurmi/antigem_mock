@@ -75,6 +75,10 @@ fn run() -> Result<ExitCode> {
         return server::run(&args[1..]).map(|_| ExitCode::SUCCESS);
     }
     #[cfg(feature = "server")]
+    if args.first().is_some_and(|k| k == "acp") {
+        return server::acp_stdio(&args[1..]).map(|_| ExitCode::SUCCESS);
+    }
+    #[cfg(feature = "server")]
     if args.first().is_some_and(|k| k == "mcp") {
         return server::stdio(&args[1..]).map(|_| ExitCode::SUCCESS);
     }
@@ -135,7 +139,7 @@ fn run() -> Result<ExitCode> {
         println!("{}", projects::HELP);
         #[cfg(feature = "server")]
         println!(
-            "antigem-mock mcp --stdio --revision 2026-07-28|2025-11-25 --sample|--config FILE"
+            "antigem-mock acp agent|client --allow|--deny\nantigem-mock mcp --stdio --revision 2026-07-28|2025-11-25 --sample|--config FILE"
         );
         println!(
             "antigem-mock workspace probe|preview JOB|run JOB --grant REVIEW_DIGEST (opt-in Linux effects feature)"

@@ -413,6 +413,9 @@ async fn handle(
     if let Some(reply) = state.team.data(state, &grant, parts, &bytes).await {
         return reply;
     }
+    if super::agents::matches(path) {
+        return super::agents::dispatch(state, &grant, parts, &bytes);
+    }
     if path == "/mcp" {
         return super::mcp::http(state, parts, &grant, &bytes);
     }
@@ -577,6 +580,9 @@ pub(super) fn provider_reply(
 fn control(parts: &Parts, body: &[u8], state: &State) -> Reply {
     let path = parts.uri.path();
     match (parts.method.as_str(), path) {
+        ("GET" | "POST", "/control/v1/agents") => {
+            super::agents::control(state, parts.method.as_str(), body)
+        }
         ("GET" | "POST", "/control/v1/mcp") => {
             super::mcp::control(state, parts.method.as_str(), body)
         }

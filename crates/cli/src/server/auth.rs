@@ -53,6 +53,7 @@ pub enum Scope {
     Jobs,
     Tools,
     Mcp,
+    Agents,
 }
 #[derive(Clone)]
 pub struct Grant {
@@ -90,7 +91,9 @@ impl Grant {
         if parts.headers.contains_key("x-mock-tool-offer") && !scopes.contains(&Scope::Tools) {
             return false;
         }
-        let scope = if path == "/mcp" {
+        let scope = if super::agents::matches(path) {
+            Scope::Agents
+        } else if path == "/mcp" {
             Scope::Mcp
         } else if path.starts_with("/tools/v1/") {
             Scope::Tools

@@ -70,6 +70,10 @@
 
 **M32 · 30 December 2026.** Use one [fixed virtual repair team](docs/team.md) per instance. Bind a dedicated model key to each instrumented actor generation. Keep the script and real coordinator on the same transition rules. Journal typed events separately from existing accounts and conversations so a restart can detach stale actors without retaining prompts or credentials. Revisit the graph and delegation policy before admitting user-defined roles or real effects. [Linux evidence](evidence.md#run-m32).
 
+<a id="m33"></a>
+
+**M33 · 30 December 2026.** Use a closed repair scenario with separate protocol authorities. Only the originating peer can settle a run. AG-UI reads existing evidence. Keep proposed diffs and approval traffic virtual. See the [method ledger](docs/agent-protocols.md#method-and-event-coverage). [Evidence](evidence.md#run-m33).
+
 ## Decisions still needed
 
 | When | Question | Evidence to gather |

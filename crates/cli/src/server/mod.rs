@@ -1,3 +1,5 @@
+mod agents;
+pub use agents::stdio as acp_stdio;
 mod auth;
 mod catalog;
 mod chat;
@@ -134,6 +136,7 @@ struct Metrics {
     written: Arc<AtomicU64>,
 }
 struct State {
+    agents: Mutex<agents::Lab>,
     team: team::Hub,
     mcp: Mutex<mcp::Hub>,
     projects: Mutex<mock_core::project::Projects>,
@@ -218,6 +221,7 @@ fn initialize(
     )?;
     let secrets = json!({"owner":owner_key,"test":test_key,"id":key_id,"instance":id});
     let state = Arc::new(State {
+        agents: Mutex::default(),
         faults: Mutex::new(faults::Lab::open(config.faults.as_deref())?),
         observed: None,
         graph: Mutex::default(),

@@ -4,14 +4,14 @@
 
 ## Resume here
 
-**30 December 2026 · M32 accepted.** Next is [M33](phases/05-agents.md#m33). Build independent versioned agent protocol peers and UI event projections over a shared scenario engine. See [the latest evidence](evidence.md#run-m32).
+**30 December 2026 · M33 accepted.** Next is [M34](phases/05-agents.md#m34). Connect synthetic users and shared service fixtures to an observable local application. See [the latest evidence](evidence.md#run-m33).
 
 | Measure | Completed | Total |
 | --- | ---: | ---: |
-| Accepted phases | 35 | 53 |
-| Numbered work items | 105 | 159 |
-| Phase test gates | 35 | 53 |
-| Exit reviews | 35 | 53 |
+| Accepted phases | 36 | 53 |
+| Numbered work items | 108 | 159 |
+| Phase test gates | 36 | 53 |
+| Exit reviews | 36 | 53 |
 | SDK-verified discovery profiles | 3 | 3 in first preview |
 
 ## Phase ledger
@@ -24,13 +24,21 @@ Each milestone links to the authoritative checkboxes. Counts refer to accepted p
 | [2 · Provider fidelity](phases/02-providers.md) | M07, M08, M09, M10, M11, M12, M13 | 7/7 | Accepted |
 | [3 · Programmable behavior](phases/03-behavior.md) | M14, M15, M15A, M16, M17, M18, M18A, M19, M20 | 9/9 | Accepted |
 | [4 · Interactive studio](phases/04-studio.md) | M21, M22, M23, M24, M25, M26, M27 | 7/7 | Accepted |
-| [5 · Agents and environments](phases/05-agents.md) | M28, M29, M30, M31, M32, M33, M34, M35 | 5/8 | Active |
+| [5 · Agents and environments](phases/05-agents.md) | M28, M29, M30, M31, M32, M33, M34, M35 | 6/8 | Active |
 | [6 · Extended ecosystem](phases/06-ecosystem.md) | M36, M37, M38, M39, M40, M41, M42, M43 | 0/8 | Planned |
 | [7 · Verification and delivery](phases/07-delivery.md) | M44, M45, M45A, M46, M47, M48, M49 | 0/7 | Planned |
 
 The three lettered phases each have the same weight as a numbered phase. Count one phase only after its numbered work, required checks, exit review, evidence update and local commit succeed. Keep commit pending visible if a local commit fails. Use Git history to recover the final hash. Keep the test and exit columns separate from work counts.
 
 ## Handoff history
+
+### 2026-12-30 · M33 · Serve independent agent peers and project linked UI events
+
+- **Completed** — M33.1–M33.3, M33.T and M33.E. Added [A2A, ACP, AG-UI and managed sessions](docs/agent-protocols.md) with generation-independent protocol IDs, a shared review scenario, scoped histories, replay and independent adapter switches. [Decision](DECISIONS.md#m33). 36/53 accepted, 108/159 work items.
+- **Checks and limits** — [RUN-M33](evidence.md#run-m33). A2A 0.3.0 JSON-RPC subset, ACP v1 live stdio peer reload, AG-UI core 1.0.9 read-only projection and a local managed fixture only. No hosted sessions, outbound callbacks or third-party SDK certification.
+- **Recovery** — Disable the affected adapter, read the owner trace and resume from the last observed event ID. Recreate expired tasks or exited peers explicitly.
+- **Commit subject** — `M33: Serve independent agent peers and project linked UI events`. Verify the pushed commit from Git history.
+- **Next** — M34. Connect synthetic users and shared service fixtures to an observable local application.
 
 ### 2026-12-30 · M32 · Coordinate scoped repair teams and recover interrupted joins
 

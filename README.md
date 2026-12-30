@@ -48,7 +48,9 @@ cargo run --offline --locked --release -- pack run examples/conversation.pack.js
 
 [Discover synthetic tools, grant a single request and inspect the receipt](docs/toolbox.md). Try two parallel note lookups, hosted search, an approval prompt or a client that reports success without performing the requested edit. The [example client](examples/tool_client.py) uses only the Python standard library.
 
-### Connect an MCP client
+### Test an agent or tool peer
+
+[Connect an A2A or ACP peer](docs/agent-protocols.md), resume a task after a partial stream and compare the AG-UI view with the source trace.
 
 [Try the repair team](docs/team.md) in Agents. Inspect each task, reverse two child returns and reconcile a lost write reply.
 

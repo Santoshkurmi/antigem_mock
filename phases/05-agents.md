@@ -70,11 +70,11 @@ After [M31](../phases/05-agents.md#m31). Support a real coordinator requesting m
 
 After [M32](../phases/05-agents.md#m32). Provide independent protocol peers with a shared scenario engine.
 
-- [ ] **M33.1** Implement a pinned A2A profile with agent discovery, skills, messages, task state, artifacts, input requests, cancellation, progress and resubscription. Keep push simulation local to an isolated harness.
-- [ ] **M33.2** Implement separate ACP agent and client fixtures with negotiation, session lifecycle, prompt updates, permissions, tools, file proposals, cancellation and reconnect. Track protocol revision and capability gaps explicitly.
-- [ ] **M33.3** Add an AG-UI event projection and a distinct managed-agent session fixture where supported. Preserve run, parent, step and tool links. Never infer task completion from quiet streams or a different protocol's terminal event.
-- [ ] **M33.T** Use independent protocol clients and fixtures for discovery → task → input → artifact, stale task, declined permission, late cancellation, interrupted progress and conflicting IDs. Test one unsupported capability per peer.
-- [ ] **M33.E** Save method and event coverage per version. Disable an adapter in isolation and preserve the canonical trace.
+- [x] **M33.1** Implement a pinned A2A profile with agent discovery, skills, messages, task state, artifacts, input requests, cancellation, progress and resubscription. Keep push simulation local to an isolated harness.
+- [x] **M33.2** Implement separate ACP agent and client fixtures with negotiation, session lifecycle, prompt updates, permissions, tools, file proposals, cancellation and reconnect. Track protocol revision and capability gaps explicitly.
+- [x] **M33.3** Add an AG-UI event projection and a distinct managed-agent session fixture where supported. Preserve run, parent, step and tool links. Never infer task completion from quiet streams or a different protocol's terminal event.
+- [x] **M33.T** Use independent protocol clients and fixtures for discovery → task → input → artifact, stale task, declined permission, late cancellation, interrupted progress and conflicting IDs. Test one unsupported capability per peer.
+- [x] **M33.E** Save method and event coverage per version. Disable an adapter in isolation and preserve the canonical trace.
 
 <a id="m34"></a>
 

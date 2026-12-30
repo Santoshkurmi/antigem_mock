@@ -70,6 +70,8 @@ An arbitrary provider request rarely carries the complete agent tree. Prefer exp
 
 ### Protocol scope
 
+Use the [agent protocol lab](agent-protocols.md) for A2A, ACP, AG-UI and the separate local managed-session fixture.
+
 The [MCP peer](mcp.md) exposes approved fixture tools and virtual resources. Its [method ledger](mcp.md#method-ledger) separates the two pinned revisions and transport checks.
 
 - [MCP tools](https://modelcontextprotocol.io/specification/latest/server/tools) and [resources](https://modelcontextprotocol.io/specification/latest/server/resources) cover tool peers and data. Pin negotiated revisions, transport and optional services separately.
