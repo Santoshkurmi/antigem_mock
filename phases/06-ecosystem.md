@@ -94,8 +94,8 @@ After [M41](../phases/06-ecosystem.md#m41). Let users model an undocumented loca
 
 After [M42](../phases/06-ecosystem.md#m42). Use a separately authorized local model when a human wants less scripted behavior.
 
-- [ ] **M43.1** Place inference in an optional companion process with explicit local destination allowlist, separate startup, plain-language disclosure preview, timeout, workload and cancellation limits. No inherited credentials, public routing or automatic fallback.
-- [ ] **M43.2** Allow a selected local model to generate drafts, play a user or return a structured action proposal. Validate its output against the same scenario and tool policy. Treat generated instructions as untrusted.
-- [ ] **M43.3** Mark generated runs as non-deterministic, record model and configuration identity with consent, offer redacted review and freeze approved results as portable offline fixtures. Keep the core CI suite model-free.
-- [ ] **M43.T** Test with an isolated fake inference peer, unavailable endpoint, refusal, malformed reply, attempted policy change, timeout, cancel and frozen replay. Record actual local model evidence separately if authorized.
-- [ ] **M43.E** Demonstrate that removing the companion makes live inference unreachable and leaves all deterministic scenarios usable.
+- [x] **M43.1** Place inference in an optional companion process with explicit local destination allowlist, separate startup, plain-language disclosure preview, timeout, workload and cancellation limits. No inherited credentials, public routing or automatic fallback.
+- [x] **M43.2** Allow a selected local model to generate drafts, play a user or return a structured action proposal. Validate its output against the same scenario and tool policy. Treat generated instructions as untrusted.
+- [x] **M43.3** Mark generated runs as non-deterministic, record model and configuration identity with consent, offer redacted review and freeze approved results as portable offline fixtures. Keep the core CI suite model-free.
+- [x] **M43.T** Test with an isolated fake inference peer, unavailable endpoint, refusal, malformed reply, attempted policy change, timeout, cancel and frozen replay. Record actual local model evidence separately if authorized.
+- [x] **M43.E** Demonstrate that removing the companion makes live inference unreachable and leaves all deterministic scenarios usable.

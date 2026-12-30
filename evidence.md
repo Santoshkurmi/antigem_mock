@@ -649,6 +649,20 @@ The [raw checks](checks/custom.py) passed with 119 scoped connections on the ful
 
 **Recovery** — Quarantine the failing digest, restore the prior route revision and recheck authorized data paths. Reapprove a digest only after a separate review.
 
+<a id="run-m43"></a>
+
+## RUN-M43 · 2026-12-30 · Isolate optional local inference and freeze reviewed suggestions
+
+**Accepted** — Added a [separate inference companion](docs/inference.md) for one reviewed local request, three suggestion modes, consent-bound provenance and deterministic pack freezing. Predecessor [RUN-M42](#run-m42).
+
+Linux 7.3.11-arch1-2 x86_64, 3 vCPUs and 4 GiB, using the [M32 environment](#run-m32) and locked caches. Full binary SHA-256 `f3199736ed737ad728e633e8dfb1faac9ad45df08c6f062b109463aeb3a948cb`. `bash checks/offline.sh` passed 77 minimal and 87 full Rust tests, locked builds, Clippy, dependency review (116 packages), observer and missing-dependency controls, CLI, cumulative loopback tests and the isolated workspace cases. D04 passed with 307326 embedded bytes. `bash checks/sdk.sh <pinned-module-directory>` passed the Python SDK matrix. `OBSERVE=1 CHROMIUM=<local-headless-shell> bash checks/studio.sh` passed the browser suite, layout and observed L03–L05. `bash checks/conversations.sh` passed L05–L07 twice including 10,000 turns per pass and the reference digest. Network audits showed no unauthorized destinations. No real model spend.
+
+[Companion](crates/infer/src/main.rs) SHA-256 `136956382c62b71608fa93af5c8b4f5fdca718694aacc53a95113818005f65dc`. The main binary matched M42 exactly. A no-default-feature companion has no active dependencies. Inspected Cargo trees and confirmed the simulator has no companion dependency. The [isolated stub](checks/inference.py) recorded 18 scoped connections. It independently checked a single exact disclosure, no ambient headers, timeout at 180 ms, SIGINT closing the socket, unavailable listener, credential refusal, changed destination, altered prompt, refusal, oversized reply, malformed JSON, excess usage, wrong model, policy injection and attempted write. Verified redaction and opt-in attribution. Froze and replayed draft, question and approved-shape read_note proposals without executing a tool. Copied only the simulator into an isolated directory and replayed all three packs and the existing conversation pack. The SDK and conversation audits recorded 177 and 11198 scoped connections. No changes to core delivery.
+
+**Limits** — Only an isolated synthetic HTTP peer was used. No weights, external accounts or real local model calls. Manual inspection and peer isolation remain necessary. The simulator has no companion launch path.
+
+**Recovery** — Cancel the companion, check the local peer for uncertain work and discard unreviewed output. Replay a previously approved pack offline without the companion.
+
 <a id="plan-001"></a>
 
 ## PLAN-001 · 2026-12-29 · Planning baseline

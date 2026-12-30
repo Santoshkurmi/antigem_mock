@@ -110,9 +110,12 @@
 
 **M42 · 30 December 2026.** Keep the declarative API independent of extensions. Use portable Wasmi dispatch, deny start functions, imports, tables and floats, and cap module bytes, integer interface, memory, execution fuel, concurrency and deadline. Approve the exact module bytes through owner control. [Extension contract](docs/custom-apis.md#optional-webassembly). [Evidence](evidence.md#run-m42).
 
+<a id="m43"></a>
+
+**M43 · 30 December 2026.** Place optional inference in a non-default workspace member with its own bridge feature. Require an empty environment, exact loopback address and request review, separate result approval and explicit identity consent. Proposals are inert text and never tool grants. [Boundary](docs/inference.md). [Evidence](evidence.md#run-m43).
+
 ## Decisions still needed
 
 | When | Question | Evidence to gather |
 | --- | --- | --- |
-| M43 | Separate inference bridge | Capability isolation, reproducibility boundaries and explicit opt-in. Avoid any automatic routing to remote services. |
 | M49 | Release targets, packaging, signing and distribution | Reviewed release record per target. Publication needs separate owner authorization. |

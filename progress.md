@@ -4,14 +4,14 @@
 
 ## Resume here
 
-**30 December 2026 · M42 accepted.** Next is [M43](phases/06-ecosystem.md#m43). Build an opt-in local inference companion using isolated test peers and reviewed frozen replies. See [the latest evidence](evidence.md#run-m42).
+**30 December 2026 · M43 accepted.** Next is [M44](phases/07-delivery.md#m44). Expose the offline test runner across CLI, Rust and management APIs with sharded reports. See [the latest evidence](evidence.md#run-m43).
 
 | Measure | Completed | Total |
 | --- | ---: | ---: |
-| Accepted phases | 45 | 53 |
-| Numbered work items | 135 | 159 |
-| Phase test gates | 45 | 53 |
-| Exit reviews | 45 | 53 |
+| Accepted phases | 46 | 53 |
+| Numbered work items | 138 | 159 |
+| Phase test gates | 46 | 53 |
+| Exit reviews | 46 | 53 |
 | SDK-verified discovery profiles | 3 | 3 in first preview |
 
 ## Phase ledger
@@ -25,12 +25,20 @@ Each milestone links to the authoritative checkboxes. Counts refer to accepted p
 | [3 · Programmable behavior](phases/03-behavior.md) | M14, M15, M15A, M16, M17, M18, M18A, M19, M20 | 9/9 | Accepted |
 | [4 · Interactive studio](phases/04-studio.md) | M21, M22, M23, M24, M25, M26, M27 | 7/7 | Accepted |
 | [5 · Agents and environments](phases/05-agents.md) | M28, M29, M30, M31, M32, M33, M34, M35 | 8/8 | Accepted |
-| [6 · Extended ecosystem](phases/06-ecosystem.md) | M36, M37, M38, M39, M40, M41, M42, M43 | 7/8 | Active |
+| [6 · Extended ecosystem](phases/06-ecosystem.md) | M36, M37, M38, M39, M40, M41, M42, M43 | 8/8 | Accepted |
 | [7 · Verification and delivery](phases/07-delivery.md) | M44, M45, M45A, M46, M47, M48, M49 | 0/7 | Planned |
 
 The three lettered phases each have the same weight as a numbered phase. Count one phase only after its numbered work, required checks, exit review, evidence update and local commit succeed. Keep commit pending visible if a local commit fails. Use Git history to recover the final hash. Keep the test and exit columns separate from work counts.
 
 ## Handoff history
+
+### 2026-12-30 · M43 · Isolate optional local inference and freeze reviewed suggestions
+
+- **Completed** — M43.1–M43.3, M43.T and M43.E. Added a [separate inference companion](docs/inference.md) for one reviewed local request, three suggestion modes, consent-bound provenance and deterministic pack freezing. [Decision](DECISIONS.md#m43). 46/53 accepted, 138/159 work items.
+- **Checks and limits** — [RUN-M43](evidence.md#run-m43). Only an isolated synthetic HTTP peer was used. No weights, external accounts or real local model calls. Manual inspection and peer isolation remain necessary. The simulator has no companion launch path.
+- **Recovery** — Cancel the companion, check the local peer for uncertain work and discard unreviewed output. Replay a previously approved pack offline without the companion.
+- **Commit subject** — `M43: Isolate optional local inference and freeze reviewed suggestions`. Verify the pushed commit from Git history.
+- **Next** — M44. Expose the offline test runner across CLI, Rust and management APIs with sharded reports.
 
 ### 2026-12-30 · M42 · Design isolated custom APIs and review bounded integer extensions
 

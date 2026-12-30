@@ -16,6 +16,20 @@ dependencies = [
 ]
 
 [[package]]
+name = "antigem-infer"
+version = "0.1.0"
+dependencies = [
+ "antigem-mock-core",
+ "http-body-util",
+ "hyper",
+ "hyper-util",
+ "serde",
+ "serde_json",
+ "sha2",
+ "tokio",
+]
+
+[[package]]
 name = "antigem-mock"
 version = "0.1.0"
 dependencies = [

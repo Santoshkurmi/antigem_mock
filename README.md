@@ -90,6 +90,8 @@ For the optional Linux real-file profile, [review a disposable job](docs/workspa
 
 ### Answer a client yourself
 
+[Review a draft from a separately authorized local peer](docs/inference.md) and freeze an approved result for offline use. The simulator cannot initiate inference.
+
 Open [Manual queue](docs/manual.md) to intercept a request, choose a suggested response or compose your own. Preview exact events, step through the stream and edit unsent text. A reviewed reply can become a rule or an offline reproduction.
 
 ### Write a custom response

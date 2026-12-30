@@ -43,7 +43,7 @@ Support nested all, any and not, bounded regular expressions, typed lists, safe 
 
 ## Choice, action and timing
 
-Static replies, sequences, shuffled lists, weighted outcomes, generated data, state machines, manual actions and recorded snippets may appear in the same scenario. An optional inference bridge is a separate capability. Raw bytes require an isolated fault-capable transport.
+Static replies, sequences, shuffled lists, weighted outcomes, generated data, state machines, manual actions and recorded snippets may appear in the same scenario. An [optional inference companion](inference.md) is a separate capability. Raw bytes require an isolated fault-capable transport.
 
 For example, an eligible coding request can pick a response as follows. Assume the tool is present and this is an adapter that supports a visible summary.
 

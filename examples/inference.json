@@ -1,0 +1,10 @@
+{
+  "schema":"antigem.inference/v1",
+  "destination":"127.0.0.1:11434",
+  "model":"fixture",
+  "mode":"draft",
+  "input":"Describe a synthetic delayed order.",
+  "timeout_ms":2000,
+  "max_tokens":64,
+  "record_identity":false
+}
