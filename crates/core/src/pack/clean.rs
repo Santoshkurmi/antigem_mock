@@ -9,6 +9,7 @@ pub fn sensitive(text: &str) -> bool {
         "mock-owner-",
         "mock-test-",
         "mock-viewer-",
+        "mock-mcp-",
         "mock-decision-",
         "bearer ",
         "authorization:",

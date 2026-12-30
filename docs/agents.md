@@ -70,6 +70,8 @@ An arbitrary provider request rarely carries the complete agent tree. Prefer exp
 
 ### Protocol scope
 
+The [MCP peer](mcp.md) exposes approved fixture tools and virtual resources. Its [method ledger](mcp.md#method-ledger) separates the two pinned revisions and transport checks.
+
 - [MCP tools](https://modelcontextprotocol.io/specification/latest/server/tools) and [resources](https://modelcontextprotocol.io/specification/latest/server/resources) cover tool peers and data. Pin negotiated revisions, transport and optional services separately.
 - [A2A](https://a2a-protocol.org/latest/specification/) covers agent discovery, tasks, messages and artifacts. Test streams, cancellation, expired tasks and reconnect.
 - [ACP](https://agentclientprotocol.com/protocol/tool-calls) covers editor and agent sessions, tool updates and permissions. Test both directions with independent clients.

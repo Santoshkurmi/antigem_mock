@@ -46,11 +46,11 @@ After [M29](../phases/05-agents.md#m29). Test authorized operations on real file
 
 After [M30](../phases/05-agents.md#m30). Test an application acting as an MCP client against a versioned local peer.
 
-- [ ] **M31.1** Implement a pinned MCP version with initialization as required for that revision, capability negotiation, JSON-RPC correlation, stdio and local HTTP transports, tool listing and invocation. Keep transport auth separate from tool arguments.
-- [ ] **M31.2** Add resources, templates, prompts, pagination, content types, list changes, progress, cancellation, logging and structured errors. Gate sampling, elicitation and subscriptions on negotiated support. Apply server, actor and tool visibility separately.
-- [ ] **M31.3** Connect to the simulated registry and virtual files. Exercise stale caches, reconnect, partial responses, notification loss, redaction and tool schema changes mid-session. Version legacy behavior explicitly.
-- [ ] **M31.T** Run an independent client through both transports, invalid version, stale cursor, notification while busy, changed grant, missing tool, duplicate ID, canceled request and bounded result upload.
-- [ ] **M31.E** Publish a per-method conformance ledger. Disable a failing protocol revision without invalidating plain LLM endpoints.
+- [x] **M31.1** Implement a pinned MCP version with initialization as required for that revision, capability negotiation, JSON-RPC correlation, stdio and local HTTP transports, tool listing and invocation. Keep transport auth separate from tool arguments.
+- [x] **M31.2** Add resources, templates, prompts, pagination, content types, list changes, progress, cancellation, logging and structured errors. Gate sampling, elicitation and subscriptions on negotiated support. Apply server, actor and tool visibility separately.
+- [x] **M31.3** Connect to the simulated registry and virtual files. Exercise stale caches, reconnect, partial responses, notification loss, redaction and tool schema changes mid-session. Version legacy behavior explicitly.
+- [x] **M31.T** Run an independent client through both transports, invalid version, stale cursor, notification while busy, changed grant, missing tool, duplicate ID, canceled request and bounded result upload.
+- [x] **M31.E** Publish a per-method conformance ledger. Disable a failing protocol revision without invalidating plain LLM endpoints.
 
 <a id="m32"></a>
 

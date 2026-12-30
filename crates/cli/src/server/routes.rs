@@ -137,7 +137,7 @@ async fn read(parts: &Parts, body: Incoming, max: usize) -> Result<Bytes, Reply>
 async fn handle(
     parts: &Parts,
     body: Incoming,
-    state: &State,
+    state: &Arc<State>,
     channel: Channel,
     host: &str,
 ) -> Reply {
@@ -407,6 +407,9 @@ async fn handle(
         }
         grant.tool_offer = Some(id);
     }
+    if path == "/mcp" {
+        return super::mcp::http(state, parts, &grant, &bytes);
+    }
     if path == "/tools/v1/project" && method == "POST" {
         if parts.uri.query().is_some() {
             return reject(400, "invalid_query");
@@ -568,6 +571,9 @@ pub(super) fn provider_reply(
 fn control(parts: &Parts, body: &[u8], state: &State) -> Reply {
     let path = parts.uri.path();
     match (parts.method.as_str(), path) {
+        ("GET" | "POST", "/control/v1/mcp") => {
+            super::mcp::control(state, parts.method.as_str(), body)
+        }
         ("GET" | "POST", "/control/v1/projects") => {
             super::projects::control(state, parts.method.as_str(), body)
         }

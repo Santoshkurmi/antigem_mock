@@ -1,0 +1,10 @@
+{
+  "name": "antigem-mock-mcp-checks",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "packageManager": "pnpm@11.3.0",
+  "devDependencies": {
+    "@modelcontextprotocol/client": "2.6.0"
+  }
+}

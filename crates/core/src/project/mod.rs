@@ -192,6 +192,9 @@ pub struct Projects {
     retired: BTreeSet<Key>,
 }
 impl Projects {
+    pub fn revision(&self, key: &Key) -> Option<u64> {
+        self.active.get(key).map(Project::revision)
+    }
     pub fn list(&self) -> Value {
         json!({"projects":self.active.iter().map(|(key,p)|json!({"key":key,"info":p.summary()})).collect::<Vec<_>>()})
     }

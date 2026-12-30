@@ -69,6 +69,11 @@ for mode in --no-default-features --all-features; do
     if [[ $mode == --all-features ]]; then
         trace_network python3 -B checks/server.py "$exe"
         python3 -B checks/network.py "$TMPDIR/trace" --loopback
+        trace_network python3 -B checks/mcp.py "$exe"
+        python3 -B checks/network.py "$TMPDIR/trace" --loopback
+        node checks/mcp-client/audit.mjs
+        trace_network timeout 60s node checks/mcp-client/test.mjs "$exe"
+        python3 -B checks/network.py "$TMPDIR/trace" --loopback
         trace_network python3 -B checks/projects.py "$exe"
         python3 -B checks/network.py "$TMPDIR/trace" --loopback
         "$TRACE" -qq -f -e trace=%file -s 512 -o "$TMPDIR/project-paths" python3 -B checks/projects.py "$exe" --paths

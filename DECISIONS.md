@@ -64,6 +64,8 @@
 
 **M30 · 30 December 2026.** Enable the [disposable workspace CLI](docs/workspaces.md) only with the optional `effects` feature on verified Linux x86_64 hosts. Use Bubblewrap namespaces, a private tmpfs, handle-relative checks through rustix, seccompiler restrictions on leaf processes and a closed client. Keep the CLI separate from HTTP and require an explicit grant over the exact reviewed job. Other targets and unverifiable runtime ownership retain virtual mode. Review new platform profiles independently.
 
+**M31 · 30 December 2026.** Support the [MCP peer](docs/mcp.md) over stdio and authenticated loopback HTTP. Pin stateless 2026-07-28 and initialization-based 2025-11-25 separately. Require explicit key, run and actor visibility. Keep sampling and elicitation off by default, and exclude real-file effects. Use base64 0.22.1 for binary resources and a separate pinned TypeScript SDK 2.6.0 test project outside the runtime.
+
 ## Decisions still needed
 
 | When | Question | Evidence to gather |

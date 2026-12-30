@@ -23,6 +23,8 @@ Choose [Tool registry](toolbox.md) for offered tools, invocation progress and ex
 
 [Virtual files](projects.md) provides an editor, test fixtures, simulated Git and snapshot controls for in-memory projects.
 
+Use [MCP peer](mcp.md) to publish a test policy, inspect recent method names and disable protocol revisions independently of model endpoints.
+
 ## Read a request
 
 **Requests** follows the newest matching entry until you select a row. **Follow latest** restores that behavior. Search by endpoint, rule, request number, result or status. Chips restrict the list to streams or errors. Stream failures can carry HTTP 200 if the error occurred after headers. The error indicator includes those cases.

@@ -4,14 +4,14 @@
 
 ## Resume here
 
-**30 December 2026 · M30 accepted.** Next is [M31](phases/05-agents.md#m31). Pin a supported MCP revision and exercise isolated stdio and local HTTP peers with an independent client, scoped tools and virtual resources. See [the latest evidence](evidence.md#run-m30).
+**30 December 2026 · M31 accepted.** Next is [M32](phases/05-agents.md#m32). Build explicitly attributed coordinator and scripted repair-team flows with bounded reservations, shared artifacts, task trees, conflict handling and recovery. See [the latest evidence](evidence.md#run-m31).
 
 | Measure | Completed | Total |
 | --- | ---: | ---: |
-| Accepted phases | 33 | 53 |
-| Numbered work items | 99 | 159 |
-| Phase test gates | 33 | 53 |
-| Exit reviews | 33 | 53 |
+| Accepted phases | 34 | 53 |
+| Numbered work items | 102 | 159 |
+| Phase test gates | 34 | 53 |
+| Exit reviews | 34 | 53 |
 | SDK-verified discovery profiles | 3 | 3 in first preview |
 
 ## Phase ledger
@@ -24,13 +24,21 @@ Each milestone links to the authoritative checkboxes. Counts refer to accepted p
 | [2 · Provider fidelity](phases/02-providers.md) | M07, M08, M09, M10, M11, M12, M13 | 7/7 | Accepted |
 | [3 · Programmable behavior](phases/03-behavior.md) | M14, M15, M15A, M16, M17, M18, M18A, M19, M20 | 9/9 | Accepted |
 | [4 · Interactive studio](phases/04-studio.md) | M21, M22, M23, M24, M25, M26, M27 | 7/7 | Accepted |
-| [5 · Agents and environments](phases/05-agents.md) | M28, M29, M30, M31, M32, M33, M34, M35 | 3/8 | Active |
+| [5 · Agents and environments](phases/05-agents.md) | M28, M29, M30, M31, M32, M33, M34, M35 | 4/8 | Active |
 | [6 · Extended ecosystem](phases/06-ecosystem.md) | M36, M37, M38, M39, M40, M41, M42, M43 | 0/8 | Planned |
 | [7 · Verification and delivery](phases/07-delivery.md) | M44, M45, M45A, M46, M47, M48, M49 | 0/7 | Planned |
 
 The three lettered phases each have the same weight as a numbered phase. Count one phase only after its numbered work, required checks, exit review, evidence update and local commit succeed. Keep commit pending visible if a local commit fails. Use Git history to recover the final hash. Keep the test and exit columns separate from work counts.
 
 ## Handoff history
+
+### 2026-12-30 · M31 · Serve versioned MCP tools, resources and prompts over stdio and HTTP
+
+- **Completed** — M31.1–M31.3, M31.T and M31.E. Added a [revision-specific MCP peer and method ledger](docs/mcp.md), configuration and activity view, scoped inventory, virtual resources, template and schema invalidation, subscription events, bounded client input, cancellation and failure injection. HTTP starts disabled. 34/53 accepted, 102/159 work items.
+- **Checks and limits** — [RUN-M31](evidence.md#run-m31). Scoped protocol subset only. No general MCP certification, external inference, arbitrary host resource access, task extension or URL elicitation. Stdio fixtures are static. Sampling and form elicitation require explicit opt-in and an isolated stub. The HTTP policy reset closes MCP sessions.
+- **Recovery** — Disable the affected revision, check pending tool receipts and reconnect with a fresh supported negotiation. Re-list resources and tools after a gap. Never automatically repeat an unverified write.
+- **Commit subject** — `M31: Serve versioned MCP tools, resources and prompts over stdio and HTTP`. Verify the pushed commit from Git history.
+- **Next** — M32. Build explicitly attributed coordinator and scripted repair-team flows with bounded reservations, shared artifacts, task trees, conflict handling and recovery.
 
 ### 2026-12-30 · M30 · Confine reviewed real-file jobs to disposable Linux workspaces
 

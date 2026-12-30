@@ -26,7 +26,7 @@ try{
   await test("lock")
   await page.locator("input[type=file]").setInputFiles(credentials)
   await page.getByRole("button",{name:"Pause",exact:true}).waitFor()
-  const sections=["Overview","Requests","Manual queue","Sessions","Stream timeline","Runs","Providers","Models","Test keys","Scenarios","Workflows","Tool registry","Agents","Virtual files","Replay packs","Projects","Settings"]
+  const sections=["Overview","Requests","Manual queue","Sessions","Stream timeline","Runs","Providers","Models","Test keys","Scenarios","Workflows","Tool registry","MCP peer","Agents","Virtual files","Replay packs","Projects","Settings"]
   for(const label of sections){
     await page.getByRole("navigation").getByRole("button",{name:new RegExp("^"+label)}).click()
     await page.getByRole("heading",{name:label,exact:true,level:1}).waitFor()

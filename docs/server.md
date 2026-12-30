@@ -35,6 +35,8 @@ Expect key ID 1 and provider `openai`. The check endpoint tests authentication. 
 
 ## Data and owner routes
 
+The [MCP peer](mcp.md#connect-over-http) uses `/mcp` on the data listener and `/control/v1/mcp` on the owner listener. It starts disabled. The `mcp` scope is independent of general tool dispatch.
+
 [Virtual projects](projects.md#local-project-protocol) use `/tools/v1/project` for data and `/control/v1/projects` for owner operations.
 
 [Tool discovery and dispatch](toolbox.md#data-peer) use the data listener. Restricted grants require the `tools` scope for this peer. Inventory changes, approval and reconciliation are separate [owner operations](toolbox.md#owner-api).

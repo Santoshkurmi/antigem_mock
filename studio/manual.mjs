@@ -60,12 +60,20 @@ await launch(async({open,request,command})=>{
   waiting.catch(()=>{})
   await click("Claim #2")
   await label(a,"Text chunk 1").fill("Must not send")
+  // The other tab can still show the pre-claim version of #2. Require
+  // observation of the live claim before waiting for its release.
+  await b.locator(".run").filter({hasText:"#2 ·"}).getByText("Claimed by another operator",{exact:false}).waitFor()
   await a.reload()
   await button(a,"Connect").waitFor()
   const queue=await command("manual")
   assert.equal(queue.history.length,1)
   assert(!JSON.stringify(queue).includes("Must not send"))
-  await button(b,"Claim #2").click()
+  const [reclaim]=await Promise.all([
+    b.waitForResponse(r=>r.url().endsWith("/manual")&&r.request().method()==="POST"&&r.request().postDataJSON()?.action==="claim"),
+    button(b,"Claim #2").click()
+  ])
+  assert.equal(reclaim.status(),200)
+  assert(reclaim.request().postDataJSON().expected>=3)
   await button(b,"Decline").click()
   const rejected=await waiting
   assert.equal(rejected.status,403)

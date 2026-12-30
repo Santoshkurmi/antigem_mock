@@ -1,6 +1,7 @@
 import {For} from "solid-js"
 
 const paths={
+ mcp:"M9 2v5m6-5v5M5 7h14v4a7 7 0 0 1-14 0V7zm7 11v4",
  files:"M7 3h8l5 5v11H7z M15 3v5h5 M4 7v15h12 M10 12h7 M10 15h5",
  tools:"M14 6a6 6 0 0 0-7.6 7.6L2.7 17.3a2.8 2.8 0 0 0 4 4l3.7-3.7A6 6 0 0 0 18 10l-4 4-4-4z",
  overview:"M3 3h7v10H3z M14 3h7v6h-7z M3 17h7v4H3z M14 13h7v8h-7z",

@@ -2,6 +2,7 @@ package	version	license
 ahash	0.8.17	MIT OR Apache-2.0
 arraydeque	0.5.1	MIT/Apache-2.0
 atomic-waker	1.1.2	Apache-2.0 OR MIT
+base64	0.22.1	MIT OR Apache-2.0
 bitflags	2.13.2	MIT OR Apache-2.0
 block-buffer	0.10.4	MIT OR Apache-2.0
 bumpalo	3.20.4	MIT OR Apache-2.0

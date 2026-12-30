@@ -13,6 +13,8 @@ mod large;
 mod ledger;
 mod live;
 mod manual;
+mod mcp;
+pub use mcp::stdio;
 mod messages;
 mod native;
 mod oauth;
@@ -129,6 +131,7 @@ struct Metrics {
     written: Arc<AtomicU64>,
 }
 struct State {
+    mcp: Mutex<mcp::Hub>,
     projects: Mutex<mock_core::project::Projects>,
     recordings: Arc<Mutex<recordings::Staging>>,
     graph: Mutex<graph::Workspace>,
@@ -214,6 +217,7 @@ fn initialize(
         faults: Mutex::new(faults::Lab::open(config.faults.as_deref())?),
         observed: None,
         graph: Mutex::default(),
+        mcp: Mutex::default(),
         projects: Mutex::default(),
         recordings: Arc::default(),
         editors: Arc::new(tokio::sync::Semaphore::new(2)),
@@ -327,6 +331,7 @@ async fn serve(config: Config) -> Result<()> {
                 state.reasoning.lock().unwrap().expire();
                 state.tools.lock().unwrap().expire();
                 toolbox::settle(&state);
+                state.mcp.lock().unwrap().expire();
                 state.sessions.lock().unwrap().expire();
                 state.recordings.lock().unwrap().expire();
             },

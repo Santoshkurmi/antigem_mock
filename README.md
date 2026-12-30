@@ -48,6 +48,14 @@ cargo run --offline --locked --release -- pack run examples/conversation.pack.js
 
 [Discover synthetic tools, grant a single request and inspect the receipt](docs/toolbox.md). Try two parallel note lookups, hosted search, an approval prompt or a client that reports success without performing the requested edit. The [example client](examples/tool_client.py) uses only the Python standard library.
 
+### Connect an MCP client
+
+[Use stdio or the local MCP endpoint](docs/mcp.md) for scoped tools, project resources, prompts and notifications. Start a test process without a URL or key.
+
+```sh
+target/release/antigem-mock mcp --stdio --revision 2026-07-28 --sample
+```
+
 ### Test file edits safely
 
 [Open an in-memory coding project](docs/projects.md). Race two writers, simulate a failing check, stage a correction, export a verifiable diff and restore a snapshot. The [sample project](examples/project.json) and [steps](examples/project-steps.json) work in the offline CLI too.

@@ -1,0 +1,13 @@
+{
+  "versions": ["2026-07-28", "2025-11-25"],
+  "keys": [1],
+  "actors": ["developer", "writer"],
+  "runs": ["demo"],
+  "tools": ["search", "http_get", "read_note", "create_event", "file_issue"],
+  "resources": true,
+  "prompts": true,
+  "subscriptions": true,
+  "sampling": false,
+  "elicitation": false,
+  "page_size": 2
+}
