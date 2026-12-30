@@ -34,13 +34,13 @@ After [M44](../phases/07-delivery.md#m44). Measure simulated service behavior se
 
 After [M45](../phases/07-delivery.md#m45). Verify that large output, long history and concurrent clients can coexist.
 
-**Paused 30 December 2026.** The [checkpoint](../evidence.md#run-m45a-checkpoint) includes the verified reducer and virtual workloads. [Resume on another PC](../docs/qualification.md#resume-on-another-pc) for the outstanding wall-clock test and exit review.
+**Accepted 30 December 2026.** The [paired qualification](../evidence.md#run-m45a) repeated the [checkpoint](../evidence.md#run-m45a-checkpoint) on one build and added both 7,200-second windows. [Reproduction guide](../docs/qualification.md#resume-on-another-pc).
 
-- [ ] **M45A.1** Run the full [L01–L08 matrix](../docs/long-runs.md#workloads). Measure separate counters for logical output, wire bytes, working memory, retained trace, active observers, requested versus forwarded context and durable storage. Declare thresholds and free-space checks first.
-- [ ] **M45A.2** Exercise multiple day-scale virtual schedules and a separate real-time soak. Add client stalls, periodic interruptions, clock jumps, cancellation, delayed tool results, forced restarts and checkpoint comparisons. Preserve exact workload size and duration.
-- [ ] **M45A.3** Minimize a failing case by shrinking loop counts, history segments, actor sets and scheduled faults while preserving dependencies, triggering predicate and assertion failure. Export the reduced example with an explicit comparison against the original.
-- [ ] **M45A.T** Use a known failure fixture to prove reduction. Repeat seeded runs from a clean host and from a checkpoint. Compare idle baselines, peak and settled memory, handle counts and cleanup after cancellation.
-- [ ] **M45A.E** Publish verified sizes and costs by build. A smaller or truncated run never substitutes for a larger declared gate. Preserve failures for replay and apply lower advertised limits only after a new review.
+- [x] **M45A.1** Run the full [L01–L08 matrix](../docs/long-runs.md#workloads). Measure separate counters for logical output, wire bytes, working memory, retained trace, active observers, requested versus forwarded context and durable storage. Declare thresholds and free-space checks first.
+- [x] **M45A.2** Exercise multiple day-scale virtual schedules and a separate real-time soak. Add client stalls, periodic interruptions, clock jumps, cancellation, delayed tool results, forced restarts and checkpoint comparisons. Preserve exact workload size and duration.
+- [x] **M45A.3** Minimize a failing case by shrinking loop counts, history segments, actor sets and scheduled faults while preserving dependencies, triggering predicate and assertion failure. Export the reduced example with an explicit comparison against the original.
+- [x] **M45A.T** Use a known failure fixture to prove reduction. Repeat seeded runs from a clean host and from a checkpoint. Compare idle baselines, peak and settled memory, handle counts and cleanup after cancellation.
+- [x] **M45A.E** Publish verified sizes and costs by build. A smaller or truncated run never substitutes for a larger declared gate. Preserve failures for replay and apply lower advertised limits only after a new review.
 
 <a id="m46"></a>
 

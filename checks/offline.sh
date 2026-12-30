@@ -39,6 +39,7 @@ cargo fmt --all --check
 CI=1 npm_config_offline=true pnpm --dir studio run build
 python3 -B checks/review.py
 python3 -B checks/dependencies.py
+python3 -B checks/test_measure.py
 if CARGO_HOME="$TMPDIR/empty" cargo metadata --format-version 1 --offline --locked > /dev/null 2>"$TMPDIR/missing"; then
     echo "Missing dependency accepted" >&2
     exit 1

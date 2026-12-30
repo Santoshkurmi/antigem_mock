@@ -122,6 +122,10 @@
 
 **M45 · 30 December 2026.** Measure service, caller and renderer separately. An owned ephemeral target and a closed [manifest](checks/load.json) keep load generation scoped. Enforce IPv4-only sockets in the Linux browser checks after detecting a blocked Chromium IPv6 reachability probe. [Evidence](evidence.md#run-m45).
 
+<a id="m45a"></a>
+
+**M45A · 30 December 2026.** Require the paired network audit and timing run on a single machine with one pinned executable and plan. Use the four-vCPU Linux runner for the [qualification](evidence.md#run-m45a). Keep measurements made under other host restrictions separate. Descriptor sampling may classify a denied read as teardown only after observing child exit. Keep live denials fatal. [Procedure and limits](docs/qualification.md).
+
 ## Decisions still needed
 
 | When | Question | Evidence to gather |

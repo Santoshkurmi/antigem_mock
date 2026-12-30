@@ -11,6 +11,8 @@ import sys
 import tempfile
 import time
 
+from measure import handle_count
+
 exe=str(Path(sys.argv[1]).resolve())
 full=sys.argv[2:]==["full"]
 long="examples/long-run.yaml"
@@ -65,8 +67,9 @@ def verify_long(tmp):
                 status=(root/"status").read_text()
                 hwm=re.search(r"VmHWM:\s*(\d+)",status)
                 if hwm:peak=max(peak,int(hwm[1]))
-                fds=max(fds,len(list((root/"fd").iterdir())))
-            except FileNotFoundError:pass
+                fds=max(fds,handle_count(p))
+            except (FileNotFoundError, ProcessLookupError):
+                pass
             time.sleep(.01)
         out,err=p.communicate()
     assert p.returncode==0 and not err,err[:128]
@@ -134,7 +137,7 @@ def verify_long(tmp):
         assert result["checkpoints"]==[9800,9900,10000]
         fork=run(long,"--journal",db,"--resume",9800,"--fork",tmp/"branch.db")
         assert fork["digest"]==result["digest"]
-        assert 0<peak<81920 and fds<=32 and db.stat().st_size<64*1024*1024
+        assert 0<peak<81920 and 0<fds<=32 and db.stat().st_size<64*1024*1024
     print(f"L05: turns={goal} reports={reports} logical={expected_bytes} virtual_ms={result['virtual_ms']} "
           f"wire={wire_bytes} retained={retained} requested={total_original} forwarded={total_forwarded} "
           f"VmHWM={peak}KiB fds={fds} db={db.stat().st_size} elapsed={elapsed:.3f}s digest={result['digest']}",flush=True)

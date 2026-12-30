@@ -4,11 +4,11 @@
 
 ## Resume on another PC
 
-**M45A remains open.** The [checkpoint](../evidence.md#run-m45a-checkpoint) has passed the virtual schedules and short rehearsals. The remaining wall-clock job needs two uninterrupted two-hour windows. The command runs both in order.
+Use a clean checkout of the revision under review. Prepare the [Linux toolchain and offline dependencies](replay.md#reproduce-the-linux-gate) before isolation. The [checkpoint](../evidence.md#run-m45a-checkpoint) records results on the original three-vCPU guest. A second machine needs its own complete set of results.
 
-After pushing the checkpoint, clone the repository on the other PC and open the project root. Use `git log -1 --oneline` to confirm you have the M45A checkpoint. Prepare the [Linux toolchain and offline dependencies](replay.md#reproduce-the-linux-gate) separately. The reference guest has three virtual CPUs, an i5-7360U CPU identifier and 4 GiB assigned memory. The scripts check CPU, machine type, memory and free space. For different hardware, review and record the new reference target in [the qualification manifest](../checks/qualification.json) **before** running. Keep the declared workload sizes and times. A different build or manifest needs its own set of results.
+Record the CPU model and count in [the qualification manifest](../checks/qualification.json) and the [load manifest](../checks/load.json) before measuring on different hardware. Keep the workload sizes, durations, repetitions and resource thresholds fixed. The scripts check the machine, CPU, memory and free space. Keep one executable, one plan and one host for the entire comparison. A failed workspace probe, unavailable syscall observer or blocked namespace setup prevents that host from supplying the complete evidence.
 
-Build with `bash checks/offline.sh` on the target. To run the outstanding test by itself, use `bash checks/qualification.sh wall > target/wall.log`. For phase acceptance follow the complete sequence below instead, so the four logs are available from one build. Recheck the SDK, Studio and load gates on the chosen target before the exit review.
+Build with `bash checks/offline.sh` on the target. Recheck the SDK, Studio with `OBSERVE=1` and [load profiles](performance.md#reproduce-the-linux-profile). For a single investigation, `bash checks/qualification.sh wall > target/wall.log` runs the two 7,200-second windows consecutively. For the complete qualification use the sequence below.
 
 ## Run all eight workloads
 
@@ -33,6 +33,21 @@ The wall job takes just over **four real hours**. It runs two concurrent servers
 Each test starts with an empty home, a private network namespace and numeric loopback peers. The longer runs use a streaming syscall judge so memory use does not scale with the size of the network trace. A separate blocked connection control must trip that judge before the audit. No remote endpoints, real tool effects, external accounts, arbitrary scripts or model downloads are involved.
 
 Use Ctrl+C to abort. Preserve the failed log with the exact input and binary fingerprints. A short, interrupted or incomplete run cannot be combined with another to reach the target. Check free space and the last committed turn, then rerun the affected job from the start in a fresh directory. Reconcile all four logs against the same build before making a claim. A changed implementation or budget requires review and a fresh qualification.
+
+## Verified Linux run
+
+The [30 December 2026 qualification](../evidence.md#run-m45a) used an Ubuntu 22.04 x86_64 runner with four Xeon Platinum 8573C vCPUs, 15,987 MiB of visible RAM and tmpfs journals. The [load profile](performance.md#reference-results) still describes the earlier three-vCPU machine. Set its original CPU and count before reproducing that historical measurement.
+
+Each row represents one service in a two-service run. Durations exclude warmup and the second wave. RSS and descriptor maxima include those periods.
+
+| Pass | Viewer | Seconds | Peak RSS KiB | Peak descriptors | Settled descriptors | Worst lane p99 ms |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Timing | No | 7,200.001 | 14,644 | 20 | 12 | 14.950 |
+| Timing | Slow | 7,200.004 | 14,372 | 16 | 12 | 11.108 |
+| Network audit | No | 7,200.001 | 14,704 | 20 | 12 | 21.002 |
+| Network audit | Slow | 7,200.006 | 14,524 | 21 | 12 | 22.201 |
+
+All four services completed 38,400 timed conversation turns each, with 120 planned cancellations apiece. The two virtual schedules matched their interrupted replays. These figures apply only to the declared synthetic workloads.
 
 ## Counters and limits
 

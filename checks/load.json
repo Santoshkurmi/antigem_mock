@@ -1,6 +1,6 @@
 {
   "schema":"antigem.load/v1",
-  "target":{"machine":"x86_64","cpu":"i5-7360U","cpus":3,"min_ram_mib":3600,"min_free_mib":1024},
+  "target":{"machine":"x86_64","cpu":"INTEL(R) XEON(R) PLATINUM 8573C","cpus":4,"min_ram_mib":3600,"min_free_mib":1024},
   "seed":137,
   "passes":["headless","observer"],
   "repetitions":2,

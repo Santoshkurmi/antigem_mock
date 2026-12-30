@@ -6,6 +6,7 @@ from pathlib import Path
 import platform
 import re
 import shutil
+from subprocess import TimeoutExpired
 import time
 
 
@@ -52,6 +53,20 @@ def disk(root):
     return total
 
 
+def handle_count(proc):
+    """Linux can deny /proc/PID/fd during teardown before poll observes exit."""
+    try:
+        return len(os.listdir(Path("/proc") / str(proc.pid) / "fd"))
+    except PermissionError as error:
+        try:
+            proc.wait(timeout=.25)
+        except TimeoutExpired:
+            pass
+        else:
+            raise ProcessLookupError("child exited while sampling descriptors") from error
+        raise
+
+
 def snapshot(proc, directory):
     root = Path("/proc") / str(proc.pid)
     status = (root / "status").read_text()
@@ -61,7 +76,7 @@ def snapshot(proc, directory):
     cpu = (int(stat[11]) + int(stat[12])) / os.sysconf("SC_CLK_TCK")
     return dict(rss_kib=int(re.search(r"VmRSS:\s*(\d+)", status)[1]),
                 peak_kib=int(re.search(r"VmHWM:\s*(\d+)", status)[1]),
-                handles=len(os.listdir(root / "fd")), cpu_s=cpu, disk_bytes=disk(directory))
+                handles=handle_count(proc), cpu_s=cpu, disk_bytes=disk(directory))
 
 
 def peak(samples):

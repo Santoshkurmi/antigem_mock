@@ -40,7 +40,7 @@ The service records normalization and delivery time separately for the latest 64
 
 ## Reference results
 
-The [30 December 2026 run](../evidence.md#run-m45) used the Linux x86_64 preview, three i5-7360U virtual CPUs, 4 GiB assigned RAM, Python 3.14.10 and Chromium headless shell 161.0.8219.4. Each duration column for a mode shows the median wall time for the whole workload over two samples. Ratio divides observed by headless before rounding. The last three columns give the worst p99 in milliseconds over the four untraced runs. A dash means that metric does not apply. The abort row measures the prefix of eight canceled streams.
+The [later qualification](../evidence.md#run-m45a) moved the active manifests to four Xeon Platinum 8573C vCPUs. To reproduce the table below, use `"cpu":"i5-7360U","cpus":3` on the original host. The [30 December 2026 run](../evidence.md#run-m45) used the Linux x86_64 preview, three i5-7360U virtual CPUs, 4 GiB assigned RAM, Python 3.14.10 and Chromium headless shell 161.0.8219.4. Each duration column for a mode shows the median wall time for the whole workload over two samples. Ratio divides observed by headless before rounding. The last three columns give the worst p99 in milliseconds over the four untraced runs. A dash means that metric does not apply. The abort row measures the prefix of eight canceled streams.
 
 | Workload | Completed per run | Headless ms | Observed ms | Ratio | First byte | Content | Duration |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |

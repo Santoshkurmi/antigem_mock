@@ -4,14 +4,14 @@
 
 ## Resume here
 
-**30 December 2026 · [M45A](phases/07-delivery.md#m45a) paused at the owner's request.** Resume on [another Linux PC](docs/qualification.md#resume-on-another-pc). Both 100,000-turn schedules passed. The full wall-clock test has **not started**. [Checkpoint evidence](evidence.md#run-m45a-checkpoint). M45 remains the last accepted phase.
+**30 December 2026 · [M45A](phases/07-delivery.md#m45a) accepted.** The [paired run](evidence.md#run-m45a) passed L01–L08. Next is [M46](phases/07-delivery.md#m46), the isolation, privacy and resilience review.
 
 | Measure | Completed | Total |
 | --- | ---: | ---: |
-| Accepted phases | 48 | 53 |
-| Numbered work items | 144 | 159 |
-| Phase test gates | 48 | 53 |
-| Exit reviews | 48 | 53 |
+| Accepted phases | 49 | 53 |
+| Numbered work items | 147 | 159 |
+| Phase test gates | 49 | 53 |
+| Exit reviews | 49 | 53 |
 | SDK-verified discovery profiles | 3 | 3 in first preview |
 
 ## Phase ledger
@@ -26,11 +26,19 @@ Each milestone links to the authoritative checkboxes. Counts refer to accepted p
 | [4 · Interactive studio](phases/04-studio.md) | M21, M22, M23, M24, M25, M26, M27 | 7/7 | Accepted |
 | [5 · Agents and environments](phases/05-agents.md) | M28, M29, M30, M31, M32, M33, M34, M35 | 8/8 | Accepted |
 | [6 · Extended ecosystem](phases/06-ecosystem.md) | M36, M37, M38, M39, M40, M41, M42, M43 | 8/8 | Accepted |
-| [7 · Verification and delivery](phases/07-delivery.md) | M44, M45, M45A, M46, M47, M48, M49 | 2/7 | Active |
+| [7 · Verification and delivery](phases/07-delivery.md) | M44, M45, M45A, M46, M47, M48, M49 | 3/7 | Active |
 
 The three lettered phases each have the same weight as a numbered phase. Count one phase only after its numbered work, required checks, exit review, evidence update and local commit succeed. Keep commit pending visible if a local commit fails. Use Git history to recover the final hash. Keep the test and exit columns separate from work counts.
 
 ## Handoff history
+
+### 2026-12-30 · M45A · Qualify long conversations and two-hour workloads
+
+- **Completed** — M45A.1–M45A.3, M45A.T and M45A.E. Resumed from `aea93ac`. Added a tested descriptor sampler for exiting drivers and recorded the [reference target](checks/qualification.json) before the paired run. Counts moved from 48/53 and 144/159 to 49/53 and 147/159.
+- **Evidence** — [RUN-M45A](evidence.md#run-m45a) and [supplementary results](evidence.md#run-m45a-resume). The [decision](DECISIONS.md#m45a) scopes the result to this build and workload. No real providers, live tools or release approval.
+- **Recovery** — Keep failed logs separate. Restore the tested inputs and repeat both passes from the beginning on one host using the [qualification guide](docs/qualification.md).
+- **Commit subject** — `M45A: Qualify long conversations and two-hour workloads on Linux`.
+- **Next** — M46. Review authentication, effects, private data, resilience and the independent network evidence.
 
 ### 2026-12-30 · M45A · Pause before the full wall-clock test
 
