@@ -58,11 +58,11 @@ After [M38](../phases/06-ecosystem.md#m38). Support deterministic applications b
 
 After [M39](../phases/06-ecosystem.md#m39). Test apps that wait for results or move binary data.
 
-- [ ] **M40.1** Implement bounded uploads, references, download, expiry, deletion, ranges, multipart errors, fixture URLs confined to the test origin and safe artifact cleanup. Add file batches and background job status, polling, cancel, retry and local webhook inboxes.
-- [ ] **M40.2** Serve synthetic or user-supplied test images, image edits, progressive previews, inline or referenced media, cached content and video jobs. Model predict, long-running operations and asynchronous failures. Avoid fetching arbitrary URLs.
-- [ ] **M40.3** Add speech synthesis and transcription response fixtures, timecodes, subtitles, segments and binary streaming. Permit format-specific headers, content types and intentional corruption. Track byte and disk budgets across requests.
-- [ ] **M40.T** Check upload → processing → download, cancel during processing, expiry, wrong MIME, invalid range, oversized encoded input, duplicate webhook, failed delivery, job restart and cleanup. No third-party callback.
-- [ ] **M40.E** Verify the asset inventory and independent decoder checks. Expire pending links and delete unreferenced disposable artifacts.
+- [x] **M40.1** Implement bounded uploads, references, download, expiry, deletion, ranges, multipart errors, fixture URLs confined to the test origin and safe artifact cleanup. Add file batches and background job status, polling, cancel, retry and local webhook inboxes.
+- [x] **M40.2** Serve synthetic or user-supplied test images, image edits, progressive previews, inline or referenced media, cached content and video jobs. Model predict, long-running operations and asynchronous failures. Avoid fetching arbitrary URLs.
+- [x] **M40.3** Add speech synthesis and transcription response fixtures, timecodes, subtitles, segments and binary streaming. Permit format-specific headers, content types and intentional corruption. Track byte and disk budgets across requests.
+- [x] **M40.T** Check upload → processing → download, cancel during processing, expiry, wrong MIME, invalid range, oversized encoded input, duplicate webhook, failed delivery, job restart and cleanup. No third-party callback.
+- [x] **M40.E** Verify the asset inventory and independent decoder checks. Expire pending links and delete unreferenced disposable artifacts.
 
 <a id="m41"></a>
 

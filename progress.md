@@ -4,14 +4,14 @@
 
 ## Resume here
 
-**30 December 2026 · M39 accepted.** Next is [M40](phases/06-ecosystem.md#m40). Add bounded file and media jobs with local delivery receipts, cancellation and cleanup. See [the latest evidence](evidence.md#run-m39).
+**30 December 2026 · M40 accepted.** Next is [M41](phases/06-ecosystem.md#m41). Exercise two-way realtime sessions, negotiation, media interruption and transport-specific recovery. See [the latest evidence](evidence.md#run-m40).
 
 | Measure | Completed | Total |
 | --- | ---: | ---: |
-| Accepted phases | 42 | 53 |
-| Numbered work items | 126 | 159 |
-| Phase test gates | 42 | 53 |
-| Exit reviews | 42 | 53 |
+| Accepted phases | 43 | 53 |
+| Numbered work items | 129 | 159 |
+| Phase test gates | 43 | 53 |
+| Exit reviews | 43 | 53 |
 | SDK-verified discovery profiles | 3 | 3 in first preview |
 
 ## Phase ledger
@@ -25,12 +25,20 @@ Each milestone links to the authoritative checkboxes. Counts refer to accepted p
 | [3 · Programmable behavior](phases/03-behavior.md) | M14, M15, M15A, M16, M17, M18, M18A, M19, M20 | 9/9 | Accepted |
 | [4 · Interactive studio](phases/04-studio.md) | M21, M22, M23, M24, M25, M26, M27 | 7/7 | Accepted |
 | [5 · Agents and environments](phases/05-agents.md) | M28, M29, M30, M31, M32, M33, M34, M35 | 8/8 | Accepted |
-| [6 · Extended ecosystem](phases/06-ecosystem.md) | M36, M37, M38, M39, M40, M41, M42, M43 | 4/8 | Active |
+| [6 · Extended ecosystem](phases/06-ecosystem.md) | M36, M37, M38, M39, M40, M41, M42, M43 | 5/8 | Active |
 | [7 · Verification and delivery](phases/07-delivery.md) | M44, M45, M45A, M46, M47, M48, M49 | 0/7 | Planned |
 
 The three lettered phases each have the same weight as a numbered phase. Count one phase only after its numbered work, required checks, exit review, evidence update and local commit succeed. Keep commit pending visible if a local commit fails. Use Git history to recover the final hash. Keep the test and exit columns separate from work counts.
 
 ## Handoff history
+
+### 2026-12-30 · M40 · Serve bounded media files, resumable jobs and local notifications
+
+- **Completed** — M40.1–M40.3, M40.T and M40.E. Added [volatile media storage](docs/media.md), multipart and byte-range handling, virtual batch, prediction and video jobs, cache handles, a local webhook inbox and five verified assets. [Decision](DECISIONS.md#m40). 43/53 accepted, 129/159 work items.
+- **Checks and limits** — [RUN-M40](evidence.md#run-m40). Only the reviewed chart flip and test WAV are transformed or transcribed. Job packets restore pending first-attempt synthetic video and image predictions. No persistent upload store, external callback, remote media lookup or real generation.
+- **Recovery** — Inspect job state and the deduplicated inbox. Restore reviewed pending jobs with a fresh key after restart. Purge the bucket to invalidate unneeded files and links.
+- **Commit subject** — `M40: Serve bounded media files, resumable jobs and local notifications`. Verify the pushed commit from Git history.
+- **Next** — M41. Exercise two-way realtime sessions, negotiation, media interruption and transport-specific recovery.
 
 ### 2026-12-30 · M39 · Serve deterministic retrieval, document and decision fixtures
 

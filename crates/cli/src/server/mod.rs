@@ -18,6 +18,7 @@ mod live;
 mod local;
 mod manual;
 mod mcp;
+mod media;
 pub use mcp::stdio;
 mod messages;
 mod native;
@@ -140,6 +141,7 @@ struct Metrics {
     written: Arc<AtomicU64>,
 }
 struct State {
+    media: Mutex<media::Hub>,
     retrieval: Mutex<retrieval::Service>,
     local: Arc<Mutex<local::Hub>>,
     cloud: Mutex<cloud::Hub>,
@@ -229,6 +231,7 @@ fn initialize(
     )?;
     let secrets = json!({"owner":owner_key,"test":test_key,"id":key_id,"instance":id});
     let state = Arc::new(State {
+        media: Mutex::new(media::Hub::for_instance(&id)),
         retrieval: Mutex::default(),
         local: Arc::default(),
         cloud: Mutex::default(),
@@ -345,6 +348,7 @@ async fn serve(config: Config) -> Result<()> {
                 {
                     let keys=state.keys.lock().unwrap();
                     state.retrieval.lock().unwrap().retain(|id|keys.is_live(id));
+                    state.media.lock().unwrap().sweep(state.clock.now(),|id|keys.is_live(id));
                     state.local.lock().unwrap().retain(|id|keys.is_live(id));
                     state.ledger.lock().unwrap().retain(|id|keys.is_live(id));
                     state.faults.lock().unwrap().retain(|id|keys.is_live(id));

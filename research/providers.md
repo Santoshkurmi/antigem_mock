@@ -94,6 +94,10 @@ See the [M38 simulated version matrix](../docs/local-models.md#tested-route-subs
 
 The [M39 reference ledger](../docs/retrieval.md) covers the enabled operation shapes, including the separate Gemini developer and project-scoped Decisions routes. System One is a standalone contract fixture. A System One label in the inventory does not establish support for that provider's mapping.
 
+## File and media subsets
+
+The [M40 fixture ledger](../docs/media.md#media-profiles) distinguishes the OpenAI-shaped image and audio subsets from local file, video, prediction and caching jobs. Do not use a local polling result to promote an external video or prediction route.
+
 ## Audit record for each operation
 
 Write one row per provider × route × operation × transport × profile version. Include source URL and observed date, pinned revision, method, path, auth placement, discovery, request and result schema, optional fields, capability-dependent defaults, state retention, event grammar, error and retry hints, limits, cancellation, cost semantics, success and negative fixtures, client version, evidence reference, owner and next review. Enumerate account-only features and unsupported shapes. Use the actual official contract or record the specific unknown.

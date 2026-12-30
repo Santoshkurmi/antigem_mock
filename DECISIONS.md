@@ -98,6 +98,10 @@
 
 **M39 · 30 December 2026.** Use deterministic coordinates and per-key collection revisions. Require a current UTF-8 byte span for each verified citation. Separate the scenario draw from response confidence and keep [decision contracts](docs/retrieval.md#documents-and-decisions) distinct. [Evidence](evidence.md#run-m39).
 
+<a id="m40"></a>
+
+**M40 · 30 December 2026.** Confine references to the issuing key and local origin. Keep media bytes in bounded memory with no runtime disk store. Separate callback delivery from render outcome and checkpoint only synthetic pending intent. [Asset inventory](docs/media.md#asset-provenance-and-checks). [Evidence](evidence.md#run-m40).
+
 ## Decisions still needed
 
 | When | Question | Evidence to gather |

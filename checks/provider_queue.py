@@ -26,6 +26,9 @@ primary.update({pair:"M39" for pair in [
     ("perplexity-agent","contextualized-embeddings"),("mistral","ocr")]})
 
 
+primary.update({("openai",op):"M40" for op in ["images","speech","transcriptions"]})
+
+
 def matrix():
     source=Path("research/providers.tsv")
     doc=json.loads(Path("examples/presets.json").read_text())

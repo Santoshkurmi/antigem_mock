@@ -255,7 +255,10 @@ async fn handle(
     }
     let json_input = method == "POST"
         || (channel == Channel::Data && method == "DELETE" && path == "/local/ollama/api/delete");
-    if json_input && !json_type(parts) {
+    if json_input
+        && !json_type(parts)
+        && !(channel == Channel::Data && method == "POST" && super::media::multipart(parts))
+    {
         return reject(415, "json_required");
     }
     let maximum = if channel == Channel::Owner
@@ -418,6 +421,9 @@ async fn handle(
     }
     if let Some(reply) = state.team.data(state, &grant, parts, &bytes).await {
         return reply;
+    }
+    if super::media::matches(path) {
+        return super::media::dispatch(state, &grant, parts, &bytes);
     }
     if super::retrieval::matches(path) {
         if parts.uri.query().is_some() {
@@ -608,6 +614,9 @@ pub(super) fn provider_reply(
 fn control(parts: &Parts, body: &[u8], state: &State) -> Reply {
     let path = parts.uri.path();
     match (parts.method.as_str(), path) {
+        ("GET" | "POST", "/control/v1/media") => {
+            super::media::control(state, parts.method.as_str(), body)
+        }
         ("GET" | "POST", "/control/v1/local") => {
             super::local::control(state, parts.method.as_str(), body)
         }

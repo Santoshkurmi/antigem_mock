@@ -26,6 +26,8 @@ Read the printed local addresses and follow the [server guide](docs/server.md) t
 
 [Simulate login and expiry](docs/oauth.md) or [share a virtual budget](docs/accounts.md) across several test clients. Inspect cache hits, credit reservations and interrupted charges without spending real money.
 
+[Test file uploads and media jobs](docs/media.md), including progress, partial delivery, byte ranges and an isolated webhook inbox.
+
 [Test embeddings and decisions](docs/retrieval.md) with a pinned search index, citation checks, a damaged invoice page and synthetic scores.
 
 [Start a virtual local model host](docs/local-models.md) to test discovery, loading, streaming and eviction without downloading weights.

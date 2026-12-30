@@ -603,6 +603,20 @@ Linux 7.3.11-arch1-2 x86_64, 3 vCPUs and 4 GiB, using the [M32 environment](#run
 
 **Recovery** — Retain the failing request and source revision. Rebuild notes with the pinned fixture and a new token, discard stale cursors and recheck the citations. Use a fresh test key after quota exhaustion.
 
+<a id="run-m40"></a>
+
+## RUN-M40 · 2026-12-30 · Serve bounded media files, resumable jobs and local notifications
+
+**Accepted** — Added [volatile media storage](docs/media.md), multipart and byte-range handling, virtual batch, prediction and video jobs, cache handles, a local webhook inbox and five verified assets. Predecessor [RUN-M39](#run-m39).
+
+Linux 7.3.11-arch1-2 x86_64, 3 vCPUs and 4 GiB, using the [M32 environment](#run-m32) and locked caches. Full binary SHA-256 `d8bde1492145d05f27dc20571b03371c59d442ae0b274c718bd8e6b31b60fba6`. `bash checks/offline.sh` passed 77 minimal and 87 full Rust tests, locked builds, Clippy, dependency review (84 packages), observer and missing-dependency controls, CLI, cumulative loopback tests and the isolated workspace cases. D04 passed with 295495 embedded bytes. `bash checks/sdk.sh <pinned-module-directory>` passed the Python SDK matrix. `OBSERVE=1 CHROMIUM=<local-headless-shell> bash checks/studio.sh` passed the browser suite, layout and observed L03–L05. `bash checks/conversations.sh` passed L05–L07 twice including 10,000 turns per pass and the reference digest. Network audits showed no unauthorized destinations. No real model spend.
+
+[Media peers](checks/media.py) recorded 134 scoped connections and no external attempt. [Five asset digests](fixtures/media/SHA256SUMS), inventory SHA-256 `df657928067a9c35c28c63c705296ea7253d4141212306aa333bfc7fdb69cbca`. Prepared FFmpeg 9.1 and eSpeak NG 1.52.0 in the VM. Used offline diagnostic charts, a single spoken test word and a silent WebM. FFmpeg pipe-only decoding verified exact flip pixels, preview size, eight video frames and corrupt data rejection. Python verified 17,229 WAV samples and timed subtitles. Verified type and boundary rejection, duplicate part attributes, implicit and explicit ranges, oversized base64, a 1 MiB full bucket, failed input expiry, cache invalidation, failed render retry, duplicate redelivery, external callback rejection, cancellation and cleanup. Killed the server at virtual age 20 ms. A fresh instance rejected damaged and duplicate restore packets, finished after 80 further ms and expired the new output. `bash checks/large.sh` passed L01–L04 twice, four 1 GiB deliveries per pass and 12 settled handles. Large, conversation and SDK audits saw 103, 11198 and 175 scoped connections respectively.
+
+**Limits** — Only the reviewed chart flip and test WAV are transformed or transcribed. Job packets restore pending first-attempt synthetic video and image predictions. No persistent upload store, external callback, remote media lookup or real generation.
+
+**Recovery** — Inspect job state and the deduplicated inbox. Restore reviewed pending jobs with a fresh key after restart. Purge the bucket to invalidate unneeded files and links.
+
 <a id="plan-001"></a>
 
 ## PLAN-001 · 2026-12-29 · Planning baseline

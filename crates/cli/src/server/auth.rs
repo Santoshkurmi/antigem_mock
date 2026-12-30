@@ -58,6 +58,7 @@ pub enum Scope {
     Cloud,
     Local,
     Retrieval,
+    Media,
 }
 #[derive(Clone)]
 pub struct Grant {
@@ -95,7 +96,9 @@ impl Grant {
         if parts.headers.contains_key("x-mock-tool-offer") && !scopes.contains(&Scope::Tools) {
             return false;
         }
-        let scope = if super::retrieval::matches(path) {
+        let scope = if super::media::matches(path) {
+            Scope::Media
+        } else if super::retrieval::matches(path) {
             Scope::Retrieval
         } else if path.starts_with("/local/") {
             Scope::Local
