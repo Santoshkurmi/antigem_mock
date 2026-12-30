@@ -1,0 +1,73 @@
+{
+  "schema": "antigem.journey/v1",
+  "seed": 137,
+  "users": {
+    "buyer": {
+      "goal": "Correct an order and repair the receipt",
+      "language": "en",
+      "workspace": "west",
+      "patience_ms": 3000,
+      "can_edit": true,
+      "attachments": ["receipt"]
+    },
+    "visitor": {
+      "goal": "आदेशको स्थिति जाँच्नुहोस्",
+      "language": "ne",
+      "workspace": "east",
+      "patience_ms": 1000,
+      "can_edit": false,
+      "attachments": []
+    }
+  },
+  "orders": {"west":"A01","east":"B01"},
+  "index_lag_ms": 100,
+  "vocabulary": {
+    "Open a ticket": "open",
+    "टिकट खोल्नुहोस्": "open",
+    "Please correct the order": "correct",
+    "Find my order": "search",
+    "Transfer to a specialist": "handoff",
+    "Ask a supervisor": "escalate",
+    "Fix the receipt": "repair",
+    "Hold on": "interrupt",
+    "Any update?": "follow_up",
+    "के भयो?": "follow_up",
+    "Goodbye": "leave"
+  },
+  "schedule": {
+    "1": {"attachment":"receipt"},
+    "3": {"approve":true,"lose_reply":true},
+    "4": {"approve":true},
+    "8": {"approve":false},
+    "9": {"approve":true,"cancel_child":true,"delay_ms":2500},
+    "11": {"approve":true,"lose_reply":true},
+    "15": {"approve":false}
+  },
+  "driver": {
+    "actors": ["buyer","visitor"],
+    "think_ms": 10,
+    "history": {"strategy":"summary","maximum_messages":8,"maximum_units":8192,"refresh_every":19},
+    "checkpoint": {"every_turns":100,"keep":3},
+    "repeat": {
+      "times": 10000,
+      "index": "turn",
+      "user": {"every":2,"then":"के भयो?","otherwise":"Any update?"}
+    },
+    "steps": [
+      {"at":1,"user":"Open a ticket","fact":{"key":"order","value":"A01","expected_revision":0}},
+      {"at":2,"user":"टिकट खोल्नुहोस्","fact":{"key":"order","value":"B01","expected_revision":0}},
+      {"at":3,"user":"Please correct the order","fact":{"key":"order","value":"A02","expected_revision":1},"expect_reply":"corrected"},
+      {"at":4,"user":"Fix the receipt","expect_reply":"denied"},
+      {"at":5,"user":"Find my order","expect_reply":"stale"},
+      {"at":6,"user":"Hold on"},
+      {"at":7,"user":"Transfer to a specialist","expect_reply":"specialist"},
+      {"at":8,"user":"Fix the receipt","expect_reply":"denied"},
+      {"at":9,"user":"Fix the receipt","expect_reply":"child_canceled"},
+      {"at":11,"user":"Fix the receipt","expect_reply":"verified"},
+      {"at":13,"user":"Find my order","expect_reply":"current"},
+      {"at":15,"user":"Fix the receipt","expect_reply":"denied"},
+      {"at":17,"choices":["Ask a supervisor","Find my order"]},
+      {"at":9999,"user":"Transfer to a specialist","expect_reply":"specialist"}
+    ]
+  }
+}

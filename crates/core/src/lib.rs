@@ -9,6 +9,7 @@ pub mod faults;
 pub mod generation;
 pub mod graph;
 pub mod input;
+pub mod journey;
 pub mod matching;
 pub mod pack;
 pub mod project;

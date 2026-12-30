@@ -36,6 +36,8 @@ Use the [disposable workspace CLI](workspaces.md) to test actual file replacemen
 
 ## Reusable worlds
 
+[Drive a local support application](journeys.md) with simulated users, order corrections, a delayed search index and interrupted repair jobs.
+
 Use [Virtual files](projects.md) to test actual in-memory file changes, permissions, staging and rollback. Its named build and test outputs are simulated.
 
 Create worlds from reviewable initial data, operations and invariants. Fork by snapshot to compare two clients on identical data. Keep fixture operations deterministic unless a seed or explicit manual event changes them.

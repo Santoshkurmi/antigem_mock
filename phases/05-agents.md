@@ -82,11 +82,11 @@ After [M32](../phases/05-agents.md#m32). Provide independent protocol peers with
 
 After [M33](../phases/05-agents.md#m33). Exercise a whole application with a scripted user driving it.
 
-- [ ] **M34.1** Define user actors with goals, known facts, language, patience, corrections, attachments, approvals, follow-up questions, interruptions, abandonment and timeouts. Match observable app events through an explicit driver.
-- [ ] **M34.2** Compose virtual systems with mutable state, delayed updates, stale reads, shared records and failure schedules. Include support tickets, order corrections, search and a coding project. Bind only permitted actor views of the same world.
-- [ ] **M34.3** Run the long conversation driver against a real local application and a scripted hierarchy. Support concurrent users, branch points, disconnects, partial retries, summary replacement, restart and escalation with bounded participation.
-- [ ] **M34.T** Prove a corrected fact survives a handoff, an unapproved action stays blocked and a repeated request has one effect. Repeat a long run with a canceled child, slow tool and lost user reply.
-- [ ] **M34.E** Provide a fully synthetic end-to-end pack and an explicit adapter contract. Preserve unresolved actions on abort and restore the seeded world.
+- [x] **M34.1** Define user actors with goals, known facts, language, patience, corrections, attachments, approvals, follow-up questions, interruptions, abandonment and timeouts. Match observable app events through an explicit driver.
+- [x] **M34.2** Compose virtual systems with mutable state, delayed updates, stale reads, shared records and failure schedules. Include support tickets, order corrections, search and a coding project. Bind only permitted actor views of the same world.
+- [x] **M34.3** Run the long conversation driver against a real local application and a scripted hierarchy. Support concurrent users, branch points, disconnects, partial retries, summary replacement, restart and escalation with bounded participation.
+- [x] **M34.T** Prove a corrected fact survives a handoff, an unapproved action stays blocked and a repeated request has one effect. Repeat a long run with a canceled child, slow tool and lost user reply.
+- [x] **M34.E** Provide a fully synthetic end-to-end pack and an explicit adapter contract. Preserve unresolved actions on abort and restore the seeded world.
 
 <a id="m35"></a>
 

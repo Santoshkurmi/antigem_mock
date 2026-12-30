@@ -69,6 +69,8 @@ for mode in --no-default-features --all-features; do
     if [[ $mode == --all-features ]]; then
         trace_network python3 -B checks/server.py "$exe"
         python3 -B checks/network.py "$TMPDIR/trace" --loopback
+        "$TRACE" --seccomp-bpf -qq -f -e trace=network -s 0 -o "$TMPDIR/trace" timeout 180s python3 -B checks/journey.py "$exe"
+        check_network
         trace_network timeout 60s python3 -B checks/agents.py "$exe"
         python3 -B checks/network.py "$TMPDIR/trace" --loopback
         trace_network python3 -B checks/team.py "$exe"

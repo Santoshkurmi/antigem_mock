@@ -513,6 +513,20 @@ Linux 7.3.11-arch1-2 x86_64, 3 vCPUs and 4 GiB, using the [M32 environment](#run
 
 **Recovery** — Disable the affected adapter, read the owner trace and resume from the last observed event ID. Recreate expired tasks or exited peers explicitly.
 
+<a id="run-m34"></a>
+
+## RUN-M34 · 2026-12-30 · Drive simulated users through a local support application
+
+**Accepted** — Added a [user journey driver](docs/journeys.md), a [synthetic pack](examples/journey.json), a local support application, shared service views and virtual repair jobs with explicit replay tickets. Predecessor [RUN-M33](#run-m33).
+
+Linux 7.3.11-arch1-2 x86_64, 3 vCPUs and 4 GiB, using the [M32 environment](#run-m32) and locked caches. Full binary SHA-256 `22f0fe5864574874d3041fea48533eb1adafb39d40f8a53ae4e291b852bd9f85`. `bash checks/offline.sh` passed 77 minimal and 87 full Rust tests, locked builds, Clippy, dependency review (84 packages), observer and missing-dependency controls, CLI, cumulative loopback tests and the isolated workspace cases. D04 passed with 295495 embedded bytes. `bash checks/sdk.sh <pinned-module-directory>` passed the Python SDK matrix. `OBSERVE=1 CHROMIUM=<local-headless-shell> bash checks/studio.sh` passed the browser suite, layout and observed L03–L05. `bash checks/conversations.sh` passed L05–L07 twice including 10,000 turns per pass and the reference digest. Network audits showed no unauthorized destinations. No real model spend.
+
+[Journey test](checks/journey.py), pack SHA-256 `80c478096d7a9f1b735504c6e83eca156b013e2b08919d3558575b1dc9f4b2c8`, seed 137. The [application](examples/support_app.py) completed 10,000 turns twice with two users, two lost replies, a slow canceled tester, one correction and one verified repair. The scripted hierarchy matched digest `9efa6593c4bd07133f54bd223f93e437bbfef38d40c7ac77dc382f4e9e864569`. Zero network calls from the journey test. Verified actor-specific summaries, a stale search result, correction across two handoffs, a forced branch, supervisor escalation, denied writes, a shared read-only view, timeout and abandonment. Resumed at 9,800 with 200 app observations. Recovered from two pipe closures and a process kill on retry. Detected a stale fact, modified seed, invalid attachment, altered checkpoint and synthetic secret. The first sample omitted the explicit 8,192-unit limit and failed validation. Corrected the pack before the full run. SDK and conversation traces recorded 169 and 11199 scoped connections respectively. No change to large-payload generation, capture or delivery.
+
+**Limits** — Deterministic interleaving with overlapping virtual delays, bounded summaries and one forced choice. The application supervisor owns wall-clock timeouts and the isolation of any external effects.
+
+**Recovery** — Check the last operation and independent app receipt before retrying a pending ticket. Rebuild from the original pack and checkpoint or omit the ticket to reset the seed.
+
 <a id="plan-001"></a>
 
 ## PLAN-001 · 2026-12-29 · Planning baseline

@@ -74,6 +74,10 @@
 
 **M33 · 30 December 2026.** Use a closed repair scenario with separate protocol authorities. Only the originating peer can settle a run. AG-UI reads existing evidence. Keep proposed diffs and approval traffic virtual. See the [method ledger](docs/agent-protocols.md#method-and-event-coverage). [Evidence](evidence.md#run-m33).
 
+<a id="m34"></a>
+
+**M34 · 30 December 2026.** Use the existing conversation driver for user scheduling and fact replacement. Validate app observations through JSON lines. Rebuild only the synthetic prefix and keep real application state with its owner. See [adapter and recovery](docs/journeys.md#adapter-contract). [Evidence](evidence.md#run-m34).
+
 ## Decisions still needed
 
 | When | Question | Evidence to gather |

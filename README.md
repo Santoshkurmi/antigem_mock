@@ -68,6 +68,8 @@ For the optional Linux real-file profile, [review a disposable job](docs/workspa
 
 ### Build a workflow
 
+[Exercise a support application](docs/journeys.md) with two simulated users. Check a correction after handoff, retry a lost reply and compare the final virtual projects.
+
 [Connect a two-actor join or a bounded repair loop](docs/workflows.md). Use the visual canvas or keyboard outline, supply synthetic tool results, pause at a breakpoint and compare a fork.
 
 ### Answer a client yourself
