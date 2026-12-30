@@ -94,6 +94,10 @@
 
 **M38 · 30 December 2026.** Use one virtual node per local-only key with a shared provider clock. Reserve memory before warming, evict only idle instances and bind continuations to live instance IDs. [Profile ledger](docs/local-models.md#tested-route-subsets). [Evidence](evidence.md#run-m38).
 
+<a id="m39"></a>
+
+**M39 · 30 December 2026.** Use deterministic coordinates and per-key collection revisions. Require a current UTF-8 byte span for each verified citation. Separate the scenario draw from response confidence and keep [decision contracts](docs/retrieval.md#documents-and-decisions) distinct. [Evidence](evidence.md#run-m39).
+
 ## Decisions still needed
 
 | When | Question | Evidence to gather |

@@ -1,0 +1,11 @@
+{
+  "schema":"antigem.index/v1",
+  "collection":"notes",
+  "dimensions":2,
+  "documents":[
+    {"id":"apple","text":"red apple","vector":[1,0],"metadata":{"group":"fruit"}},
+    {"id":"berry","text":"red berry","vector":[1,0],"metadata":{"group":"fruit"}},
+    {"id":"plum","text":"purple plum","vector":[1,1],"metadata":{"group":"fruit"}},
+    {"id":"sky","text":"blue sky","vector":[0,1],"metadata":{"group":"outside"}}
+  ]
+}

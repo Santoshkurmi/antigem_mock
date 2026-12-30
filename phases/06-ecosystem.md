@@ -46,11 +46,11 @@ After [M37](../phases/06-ecosystem.md#m37). Let clients test startup, model admi
 
 After [M38](../phases/06-ecosystem.md#m38). Support deterministic applications beyond chat.
 
-- [ ] **M39.1** Implement ordinary, batched, contextualized and multimodal embedding fixtures, selectable dimensions, encoding, stable vectors and similarity-controlled examples. Add virtual collections, upsert, metadata filters, pagination, nearest-neighbor search and reranking.
-- [ ] **M39.2** Add file-search and citation fixtures, OCR pages, tables, bounding boxes and partial document failures. Use synthetic documents and report missing or outdated sources.
-- [ ] **M39.3** Implement moderation, classification, scoring, structured choices, OpenAI Decisions, Gemini decision profiles and System One after version review. Separate confidence returned to an app from a probability used to select a response.
-- [ ] **M39.T** Check fixed vectors, dimension mismatch, tied scores, empty search, mixed tenants, removed document, corrupted page, rejected input and inconsistent citation. Compare returned rankings with independently calculated examples.
-- [ ] **M39.E** Label synthetic ranking and classification quality explicitly. Rebuild the test index from the pinned data on failure.
+- [x] **M39.1** Implement ordinary, batched, contextualized and multimodal embedding fixtures, selectable dimensions, encoding, stable vectors and similarity-controlled examples. Add virtual collections, upsert, metadata filters, pagination, nearest-neighbor search and reranking.
+- [x] **M39.2** Add file-search and citation fixtures, OCR pages, tables, bounding boxes and partial document failures. Use synthetic documents and report missing or outdated sources.
+- [x] **M39.3** Implement moderation, classification, scoring, structured choices, OpenAI Decisions, Gemini decision profiles and System One after version review. Separate confidence returned to an app from a probability used to select a response.
+- [x] **M39.T** Check fixed vectors, dimension mismatch, tied scores, empty search, mixed tenants, removed document, corrupted page, rejected input and inconsistent citation. Compare returned rankings with independently calculated examples.
+- [x] **M39.E** Label synthetic ranking and classification quality explicitly. Rebuild the test index from the pinned data on failure.
 
 <a id="m40"></a>
 

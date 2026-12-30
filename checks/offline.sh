@@ -98,6 +98,8 @@ for mode in --no-default-features --all-features; do
         python3 -B checks/network.py "$TMPDIR/trace" --loopback
         trace_network python3 -B checks/manual.py "$exe"
         python3 -B checks/network.py "$TMPDIR/trace" --loopback
+        trace_network python3 -B checks/retrieval.py "$exe"
+        python3 -B checks/network.py "$TMPDIR/trace" --loopback
         trace_network timeout 60s python3 -B checks/local.py "$exe"
         python3 -B checks/network.py "$TMPDIR/trace" --loopback
         "$TRACE" -qq -f -e trace=%file -s 512 -o "$TMPDIR/local-files" python3 -B checks/local.py "$exe" --paths

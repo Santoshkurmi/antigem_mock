@@ -587,6 +587,22 @@ Linux 7.3.11-arch1-2 x86_64, 3 vCPUs and 4 GiB, using the [M32 environment](#run
 
 **Recovery** — Stop the affected node to fence pending work. Restart to retain installed names or reset to the tiny-only inventory. Drop the binding to release its remaining virtual resources.
 
+<a id="run-m39"></a>
+
+## RUN-M39 · 2026-12-30 · Serve deterministic retrieval, document and decision fixtures
+
+**Accepted** — Added [embedding, index, OCR and decision services](docs/retrieval.md), independent ranking and citation checks and typed OpenAI and Gemini SDK cases. Predecessor [RUN-M38](#run-m38).
+
+Linux 7.3.11-arch1-2 x86_64, 3 vCPUs and 4 GiB, using the [M32 environment](#run-m32) and locked caches. Full binary SHA-256 `047db74aa7099176aa648f56d49f108ea840637e7953da3ec802fcc4e991f843`. `bash checks/offline.sh` passed 77 minimal and 87 full Rust tests, locked builds, Clippy, dependency review (84 packages), observer and missing-dependency controls, CLI, cumulative loopback tests and the isolated workspace cases. D04 passed with 295495 embedded bytes. `bash checks/sdk.sh <pinned-module-directory>` passed the Python SDK matrix. `OBSERVE=1 CHROMIUM=<local-headless-shell> bash checks/studio.sh` passed the browser suite, layout and observed L03–L05. `bash checks/conversations.sh` passed L05–L07 twice including 10,000 turns per pass and the reference digest. Network audits showed no unauthorized destinations. No real model spend.
+
+[Raw checks](checks/retrieval.py) recorded 68 scoped connections. Verified float and little-endian base64 vectors, nested ordering, PNG markers, dimension and encoding refusal, independent cosine ranks and ties, empty results, key-scoped pagination, metadata filters and a deliberately incorrect top rank. Confirmed one mutation per retry, stale pagination and citations, inconsistent quotes, withdrawal and restoration from the [index](fixtures/retrieval.json) with SHA-256 `0ae5ca7ef67c2d965b750d9ca58e0e8b427295da5e53b145d7ade0dee2cedbbc`. Checked damaged pages, tables, moderation markers, structured labels, typed boolean versus string, refusal, project isolation and separate confidence and selection values.
+
+[SDK checks](checks/sdk.py) verified OpenAI Python 3.76.1 batched embedding decoding and ordered predicate, choice and score answers, and google-genai 3.12.0 Gemini decision choice and noul. A preliminary standalone audit omitted the loopback mode and rejected a local bind. Inspected the trace and repeated with the correct mode, seven scoped connections. The full SDK and conversation traces recorded 175 and 11198 scoped connections. Large generation and stream timing are unchanged.
+
+**Limits** — All label, moderation, score and similarity outputs are synthetic. System One mappings for individual providers remain unclaimed. Input images are format markers, with no remote loading or image inference.
+
+**Recovery** — Retain the failing request and source revision. Rebuild notes with the pinned fixture and a new token, discard stale cursors and recheck the citations. Use a fresh test key after quota exhaustion.
+
 <a id="plan-001"></a>
 
 ## PLAN-001 · 2026-12-29 · Planning baseline

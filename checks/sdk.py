@@ -26,6 +26,27 @@ def discovery(s):
     print("SDK discovery and details passed")
 
 
+def decisions(s):
+    scoped=s.issue(ttl_seconds=300,provider="openai",scopes=["retrieval"])
+    with openai.OpenAI(api_key=scoped["test"],base_url=s.data+"/openai/v1",max_retries=0) as client:
+        vectors=client.embeddings.create(model="text-embedding-3-small",input=["red","blue"],dimensions=3)
+        assert [r.embedding for r in vectors.data]==[[1,0,0],[0,1,0]]
+        decision=client.decisions.create(model="gpt-6-luna",input="billing",questions=[
+            {"type":"choice","name":"team","instructions":"Choose a team","choices":[
+                {"value":"sales","description":"Sales"},{"value":"billing","description":"Payment"}]},
+            {"type":"predicate","instructions":"Payment?"},
+            {"type":"score","instructions":"Urgency","levels":[{"label":"Low"},{"label":"High"}]}])
+        assert decision.answers[0].choice=="billing" and decision.answers[0].confidence==0.8
+        assert decision.answers[1].probability==0.8 and decision.answers[2].score==0.8
+    scoped=s.issue(ttl_seconds=300,provider="gemini",scopes=["retrieval"])
+    with genai.Client(api_key=scoped["test"],http_options={"base_url":s.data+"/gemini","api_version":"v1beta"}) as client:
+        result=client.decisions.create(model="gemini-decision-2",input="billing",questions={
+            "team":{"type":"choice","instructions":"Choose","criteria":{"billing":"Pay","sales":"Buy"}},
+            "urgent":{"type":"noul","instructions":"Urgent?"}})
+        assert result.answers["team"].choice=="billing" and result.answers["urgent"].noul==0.8
+    print("SDK embeddings and typed OpenAI and Gemini decisions passed")
+
+
 def chat(s):
     import httpx2
     def send(text, **options):
@@ -339,6 +360,7 @@ if __name__ == "__main__":
         assert version(package) == pin
     with Server(str(Path(sys.argv[1]).resolve()),"--scenario",str(Path("examples/preview.yaml").resolve())) as peer:
         discovery(peer)
+        decisions(peer)
         chat(peer)
         responses(peer)
         profile_versions(peer)

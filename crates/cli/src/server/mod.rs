@@ -30,6 +30,7 @@ mod projects;
 mod reasoning;
 mod recordings;
 mod responses;
+mod retrieval;
 mod routes;
 mod scenario;
 mod sessions;
@@ -139,6 +140,7 @@ struct Metrics {
     written: Arc<AtomicU64>,
 }
 struct State {
+    retrieval: Mutex<retrieval::Service>,
     local: Arc<Mutex<local::Hub>>,
     cloud: Mutex<cloud::Hub>,
     presets: Mutex<presets::Registry>,
@@ -227,6 +229,7 @@ fn initialize(
     )?;
     let secrets = json!({"owner":owner_key,"test":test_key,"id":key_id,"instance":id});
     let state = Arc::new(State {
+        retrieval: Mutex::default(),
         local: Arc::default(),
         cloud: Mutex::default(),
         presets: Mutex::default(),
@@ -341,6 +344,7 @@ async fn serve(config: Config) -> Result<()> {
                 state.keys.lock().unwrap().expire();
                 {
                     let keys=state.keys.lock().unwrap();
+                    state.retrieval.lock().unwrap().retain(|id|keys.is_live(id));
                     state.local.lock().unwrap().retain(|id|keys.is_live(id));
                     state.ledger.lock().unwrap().retain(|id|keys.is_live(id));
                     state.faults.lock().unwrap().retain(|id|keys.is_live(id));

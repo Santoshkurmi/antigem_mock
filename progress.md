@@ -4,14 +4,14 @@
 
 ## Resume here
 
-**30 December 2026 · M38 accepted.** Next is [M39](phases/06-ecosystem.md#m39). Add deterministic retrieval, document, moderation and decision fixtures with scoped evidence. See [the latest evidence](evidence.md#run-m38).
+**30 December 2026 · M39 accepted.** Next is [M40](phases/06-ecosystem.md#m40). Add bounded file and media jobs with local delivery receipts, cancellation and cleanup. See [the latest evidence](evidence.md#run-m39).
 
 | Measure | Completed | Total |
 | --- | ---: | ---: |
-| Accepted phases | 41 | 53 |
-| Numbered work items | 123 | 159 |
-| Phase test gates | 41 | 53 |
-| Exit reviews | 41 | 53 |
+| Accepted phases | 42 | 53 |
+| Numbered work items | 126 | 159 |
+| Phase test gates | 42 | 53 |
+| Exit reviews | 42 | 53 |
 | SDK-verified discovery profiles | 3 | 3 in first preview |
 
 ## Phase ledger
@@ -25,12 +25,20 @@ Each milestone links to the authoritative checkboxes. Counts refer to accepted p
 | [3 · Programmable behavior](phases/03-behavior.md) | M14, M15, M15A, M16, M17, M18, M18A, M19, M20 | 9/9 | Accepted |
 | [4 · Interactive studio](phases/04-studio.md) | M21, M22, M23, M24, M25, M26, M27 | 7/7 | Accepted |
 | [5 · Agents and environments](phases/05-agents.md) | M28, M29, M30, M31, M32, M33, M34, M35 | 8/8 | Accepted |
-| [6 · Extended ecosystem](phases/06-ecosystem.md) | M36, M37, M38, M39, M40, M41, M42, M43 | 3/8 | Active |
+| [6 · Extended ecosystem](phases/06-ecosystem.md) | M36, M37, M38, M39, M40, M41, M42, M43 | 4/8 | Active |
 | [7 · Verification and delivery](phases/07-delivery.md) | M44, M45, M45A, M46, M47, M48, M49 | 0/7 | Planned |
 
 The three lettered phases each have the same weight as a numbered phase. Count one phase only after its numbered work, required checks, exit review, evidence update and local commit succeed. Keep commit pending visible if a local commit fails. Use Git history to recover the final hash. Keep the test and exit columns separate from work counts.
 
 ## Handoff history
+
+### 2026-12-30 · M39 · Serve deterministic retrieval, document and decision fixtures
+
+- **Completed** — M39.1–M39.3, M39.T and M39.E. Added [embedding, index, OCR and decision services](docs/retrieval.md), independent ranking and citation checks and typed OpenAI and Gemini SDK cases. [Decision](DECISIONS.md#m39). 42/53 accepted, 126/159 work items.
+- **Checks and limits** — [RUN-M39](evidence.md#run-m39). All label, moderation, score and similarity outputs are synthetic. System One mappings for individual providers remain unclaimed. Input images are format markers, with no remote loading or image inference.
+- **Recovery** — Retain the failing request and source revision. Rebuild notes with the pinned fixture and a new token, discard stale cursors and recheck the citations. Use a fresh test key after quota exhaustion.
+- **Commit subject** — `M39: Serve deterministic retrieval, document and decision fixtures`. Verify the pushed commit from Git history.
+- **Next** — M40. Add bounded file and media jobs with local delivery receipts, cancellation and cleanup.
 
 ### 2026-12-30 · M38 · Simulate local model lifecycles and streaming clients
 

@@ -419,6 +419,12 @@ async fn handle(
     if let Some(reply) = state.team.data(state, &grant, parts, &bytes).await {
         return reply;
     }
+    if super::retrieval::matches(path) {
+        if parts.uri.query().is_some() {
+            return error(400, "invalid_query");
+        }
+        return super::retrieval::dispatch(state, &grant, method, path, &bytes);
+    }
     if path.starts_with("/local/") {
         return super::local::dispatch(state, &grant, parts, &bytes).await;
     }

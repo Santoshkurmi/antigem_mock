@@ -20,6 +20,12 @@ primary.update({pair:"M37" for pair in [
 primary[("lmstudio","chat-completions")]="M38"
 
 
+primary.update({pair:"M39" for pair in [
+    ("openai","decisions"),("openai","embeddings"),("openai","moderations"),
+    ("google","embed-content"),("google","gemini-decisions"),("google-vertex","gemini-decisions"),
+    ("perplexity-agent","contextualized-embeddings"),("mistral","ocr")]})
+
+
 def matrix():
     source=Path("research/providers.tsv")
     doc=json.loads(Path("examples/presets.json").read_text())

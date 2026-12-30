@@ -90,6 +90,10 @@ The [M37 operation ledger](../docs/cloud.md) covers nine additional inventory pa
 
 See the [M38 simulated version matrix](../docs/local-models.md#tested-route-subsets) for Ollama, LM Studio, vLLM and llama.cpp. The local Ollama fixture is separate from the ollama-cloud inventory entry. The LM Studio Chat subset has a matching inventory pair.
 
+## Retrieval and decision subsets
+
+The [M39 reference ledger](../docs/retrieval.md) covers the enabled operation shapes, including the separate Gemini developer and project-scoped Decisions routes. System One is a standalone contract fixture. A System One label in the inventory does not establish support for that provider's mapping.
+
 ## Audit record for each operation
 
 Write one row per provider × route × operation × transport × profile version. Include source URL and observed date, pinned revision, method, path, auth placement, discovery, request and result schema, optional fields, capability-dependent defaults, state retention, event grammar, error and retry hints, limits, cancellation, cost semantics, success and negative fixtures, client version, evidence reference, owner and next review. Enumerate account-only features and unsupported shapes. Use the actual official contract or record the specific unknown.
