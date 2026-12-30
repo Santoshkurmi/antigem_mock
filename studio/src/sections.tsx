@@ -6,16 +6,17 @@ import {Models,Providers} from "./profiles"
 import {KeyEditor} from "./identities"
 import {Manual} from "./manual"
 
+const Files=lazy(()=>import("./projects"))
 const Toolbox=lazy(()=>import("./toolbox"))
 const Recordings=lazy(()=>import("./recordings"))
 const StreamEditor=lazy(()=>import("./timeline"))
 const Workflow=lazy(()=>import("./workflow"))
 const Author=lazy(()=>import("./author"))
-export type Section="Tool registry"|"Replay packs"|"Stream timeline"|"Workflows"|"Manual queue"|"Overview"|"Requests"|"Projects"|"Sessions"|"Providers"|"Models"|"Test keys"|"Scenarios"|"Agents"|"Runs"|"Settings"
+export type Section="Virtual files"|"Tool registry"|"Replay packs"|"Stream timeline"|"Workflows"|"Manual queue"|"Overview"|"Requests"|"Projects"|"Sessions"|"Providers"|"Models"|"Test keys"|"Scenarios"|"Agents"|"Runs"|"Settings"
 export const navigation:[Section,Glyph][][]=[
   [["Overview","overview"],["Requests","requests"],["Manual queue","edit"],["Sessions","sessions"],["Stream timeline","stream"],["Runs","runs"]],
   [["Providers","providers"],["Models","models"],["Test keys","keys"],["Scenarios","scenarios"],["Workflows","providers"],["Tool registry","tools"],["Agents","agents"]],
-  [["Replay packs","download"],["Projects","project"],["Settings","settings"]]
+  [["Virtual files","files"],["Replay packs","download"],["Projects","project"],["Settings","settings"]]
 ]
 export type Context={api:Api;workspace:Workspace;rows:Row[];total:number;go:(page:Section)=>void;refresh:()=>void}
 export function Panel(p:{title:string;tools?:JSX.Element;children:JSX.Element}){
@@ -193,6 +194,7 @@ export function Sections(p:Context&{page:Section}){
       <Match when={p.page==="Settings"}><div class="two"><Privacy {...p}/><ClockControl {...p}/><Viewers {...p}/></div></Match>
       <Match when={p.page==="Sessions"||p.page==="Agents"}><Conversations {...p} agents={p.page==="Agents"}/></Match>
       <Match when={p.page==="Runs"}><Runs {...p}/></Match>
+      <Match when={p.page==="Virtual files"}><Suspense fallback={<p>Loading virtual files…</p>}><Files {...p}/></Suspense></Match>
       <Match when={p.page==="Tool registry"}><Suspense fallback={<p>Loading tools…</p>}><Toolbox {...p}/></Suspense></Match>
       <Match when={p.page==="Replay packs"}><Suspense fallback={<p>Loading recording tools…</p>}><Recordings {...p}/></Suspense></Match>
       <Match when={p.page==="Stream timeline"}><Suspense fallback={<p>Loading timeline…</p>}><StreamEditor {...p}/></Suspense></Match>

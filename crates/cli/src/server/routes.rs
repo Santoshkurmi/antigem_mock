@@ -265,6 +265,7 @@ async fn handle(
         && path != "/control/v1/streams"
         && path != "/control/v1/packs"
         && path != "/control/v1/toolbox"
+        && path != "/control/v1/projects"
     {
         8192
     } else {
@@ -405,6 +406,12 @@ async fn handle(
             return reject(400, "invalid_tool_offer");
         }
         grant.tool_offer = Some(id);
+    }
+    if path == "/tools/v1/project" && method == "POST" {
+        if parts.uri.query().is_some() {
+            return reject(400, "invalid_query");
+        }
+        return super::projects::dispatch(state, &grant, &bytes);
     }
     if path == "/tools/v1/dispatch" && method == "POST" {
         if parts.uri.query().is_some() {
@@ -561,6 +568,9 @@ pub(super) fn provider_reply(
 fn control(parts: &Parts, body: &[u8], state: &State) -> Reply {
     let path = parts.uri.path();
     match (parts.method.as_str(), path) {
+        ("GET" | "POST", "/control/v1/projects") => {
+            super::projects::control(state, parts.method.as_str(), body)
+        }
         ("GET" | "POST", "/control/v1/toolbox") => {
             super::toolbox::control(state, parts.method.as_str(), body)
         }

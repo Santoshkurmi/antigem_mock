@@ -21,6 +21,8 @@ Use [Replay packs](packs.md) to record explicitly marked synthetic text, inspect
 
 Choose [Tool registry](toolbox.md) for offered tools, invocation progress and exact argument review. Inspect recorded outcomes separately from client claims.
 
+[Virtual files](projects.md) provides an editor, test fixtures, simulated Git and snapshot controls for in-memory projects.
+
 ## Read a request
 
 **Requests** follows the newest matching entry until you select a row. **Follow latest** restores that behavior. Search by endpoint, rule, request number, result or status. Chips restrict the list to streams or errors. Stream failures can carry HTTP 200 if the error occurred after headers. The error indicator includes those cases.

@@ -4,14 +4,14 @@
 
 ## Resume here
 
-**30 December 2026 · M28 accepted.** Next is [M29](phases/05-agents.md#m29). Implement in-memory projects with revisioned files, binary handles, simulated Git and command fixtures, snapshots, concurrent edit tests and reproducible diffs. See [the latest evidence](evidence.md#run-m28).
+**30 December 2026 · M29 accepted.** Next is [M30](phases/05-agents.md#m30). Verify target-specific confinement before enabling a disposable real-file worker, isolated application, exact grants, journals, recovery and independent off-target checks. See [the latest evidence](evidence.md#run-m29).
 
 | Measure | Completed | Total |
 | --- | ---: | ---: |
-| Accepted phases | 31 | 53 |
-| Numbered work items | 93 | 159 |
-| Phase test gates | 31 | 53 |
-| Exit reviews | 31 | 53 |
+| Accepted phases | 32 | 53 |
+| Numbered work items | 96 | 159 |
+| Phase test gates | 32 | 53 |
+| Exit reviews | 32 | 53 |
 | SDK-verified discovery profiles | 3 | 3 in first preview |
 
 ## Phase ledger
@@ -24,13 +24,21 @@ Each milestone links to the authoritative checkboxes. Counts refer to accepted p
 | [2 · Provider fidelity](phases/02-providers.md) | M07, M08, M09, M10, M11, M12, M13 | 7/7 | Accepted |
 | [3 · Programmable behavior](phases/03-behavior.md) | M14, M15, M15A, M16, M17, M18, M18A, M19, M20 | 9/9 | Accepted |
 | [4 · Interactive studio](phases/04-studio.md) | M21, M22, M23, M24, M25, M26, M27 | 7/7 | Accepted |
-| [5 · Agents and environments](phases/05-agents.md) | M28, M29, M30, M31, M32, M33, M34, M35 | 1/8 | Active |
+| [5 · Agents and environments](phases/05-agents.md) | M28, M29, M30, M31, M32, M33, M34, M35 | 2/8 | Active |
 | [6 · Extended ecosystem](phases/06-ecosystem.md) | M36, M37, M38, M39, M40, M41, M42, M43 | 0/8 | Planned |
 | [7 · Verification and delivery](phases/07-delivery.md) | M44, M45, M45A, M46, M47, M48, M49 | 0/7 | Planned |
 
 The three lettered phases each have the same weight as a numbered phase. Count one phase only after its numbered work, required checks, exit review, evidence update and local commit succeed. Keep commit pending visible if a local commit fails. Use Git history to recover the final hash. Keep the test and exit columns separate from work counts.
 
 ## Handoff history
+
+### 2026-12-30 · M29 · Add revisioned virtual projects and verifiable staged diffs
+
+- **Completed** — M29.1–M29.3, M29.T and M29.E. Delivered [virtual projects](docs/projects.md), a portable CLI script, key-and-run scoped storage, an owner editor, permissions and binary reads, atomic edits and recovery, snapshots, simulated Git and conditional command fixtures. Exported diffs reconstruct the working and staged trees from the reviewed source. 32/53 accepted, 96/159 work items.
+- **Checks and limits** — [RUN-M29](evidence.md#run-m29). All work occurs on in-memory data. Named test output and Git status are simulated. Logical stamps count edits. Exported diffs may contain synthetic text. Data vanishes at service shutdown and each client with its own tools needs separate isolation.
+- **Recovery** — Check operation receipts before retrying, resolve revision conflicts by re-reading the changed file, restore an owner snapshot or discard the run. Use a separate run name to restart and verify exported diffs against the original fixture.
+- **Commit subject** — `M29: Add revisioned virtual projects and verifiable staged diffs`. Verify the pushed commit from Git history.
+- **Next** — M30. Verify target-specific confinement before enabling a disposable real-file worker, isolated application, exact grants, journals, recovery and independent off-target checks.
 
 ### 2026-12-30 · M28 · Bind discovered tools to approvals and synthetic receipts
 

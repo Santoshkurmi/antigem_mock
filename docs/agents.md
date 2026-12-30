@@ -34,6 +34,8 @@ A server-hosted search or code event can be completely synthetic. A client-side 
 
 ## Reusable worlds
 
+Use [Virtual files](projects.md) to test actual in-memory file changes, permissions, staging and rollback. Its named build and test outputs are simulated.
+
 Create worlds from reviewable initial data, operations and invariants. Fork by snapshot to compare two clients on identical data. Keep fixture operations deterministic unless a seed or explicit manual event changes them.
 
 | World | Operations | Example invariant |

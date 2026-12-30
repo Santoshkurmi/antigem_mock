@@ -419,6 +419,20 @@ Linux x86_64. `bash checks/offline.sh` passed 68 minimal and 70 full Rust tests,
 
 **Recovery** — Disable a faulty handler and reconcile any outstanding ambiguous job. Correct and increment the tool and inventory revisions. Rediscover using the same authenticated identity before making new requests.
 
+<a id="run-m29"></a>
+
+## RUN-M29 · 2026-12-30 · Add revisioned virtual projects and verifiable staged diffs
+
+**Accepted** — Delivered [virtual projects](docs/projects.md), a portable CLI script, key-and-run scoped storage, an owner editor, permissions and binary reads, atomic edits and recovery, snapshots, simulated Git and conditional command fixtures. Exported diffs reconstruct the working and staged trees from the reviewed source.
+
+Linux x86_64. `bash checks/offline.sh` passed 74 minimal and 76 full Rust tests, locked builds, static checks, inventory, denial controls, CLI and cumulative raw cases. `bash checks/sdk.sh <pinned-module-directory>` passed the pinned Python matrix (169 scoped connections). `OBSERVE=1 CHROMIUM=<local-headless-shell> bash checks/studio.sh` passed Chromium, keyboard and multi-owner checks, 18 screens at 13 widths and observed L03–L05. D04 verified 151700 initial and 278356 total bytes. `bash checks/large.sh` passed L01–L04 twice, four 1 GiB deliveries per pass, peak 9488 KiB in the untraced pass. `bash checks/conversations.sh` passed L05–L07 twice including 10,000 turns per pass, digest `00373b7ec9a917174fc3465393df2b0ae6607082a53983ac147be0212aed6c6d`. Independent network audits saw 103 and 11201 scoped connections respectively, zero outside attempts.
+
+The first minimal build detected that the CLI used a server-only derive dependency. Moving the script contract into core fixed the feature boundary. The interrupted cumulative run was repeated from the beginning after restoring the 31 pinned SDK wheels and tracer. Verified the CLI script in the minimal release and full release `85c92c50c217bed2914dabca6d6ad405a3b1595c4816213beeb5b4a3f80ea2da`. [Fixture](examples/project.json) SHA-256 `87731a79dc22ab52c58546aae787c1b7a146bd20887802a5675c612873c131fe` and [steps](examples/project-steps.json) SHA-256 `2e064a43e2a8a23f07e371b2a7389253207c1da6de3d7f68dee39acd2c0d9915` yielded diff checksum `7bb55eb98989719a6badda44c0847af2c8faa3f91ac089014a2dade870191340` from CLI, browser and owner API. [Client checks](checks/projects.py) passed over 71 scoped connections including two tenants with matching paths, interrupted delivery, deduplicated retry, one successful concurrent writer, permission changes, partial pages, simulated checks, rollback and discard. The separate `%file` syscall observer detected its control and no host accesses to the distinct virtual marker. [Studio tests](studio/projects.mjs) retained conflicting drafts and verified a CLI-importable download. An additional exercise at seed 2904 repeated 40 Unicode additions and three out-of-order snapshot restores with byte-identical reports and 20 expected paths, zero IP attempts.
+
+**Limits** — All work occurs on in-memory data. Named test output and Git status are simulated. Logical stamps count edits. Exported diffs may contain synthetic text. Data vanishes at service shutdown and each client with its own tools needs separate isolation.
+
+**Recovery** — Check operation receipts before retrying, resolve revision conflicts by re-reading the changed file, restore an owner snapshot or discard the run. Use a separate run name to restart and verify exported diffs against the original fixture.
+
 <a id="plan-001"></a>
 
 ## PLAN-001 · 2026-12-29 · Planning baseline

@@ -19,6 +19,7 @@ mod oauth;
 mod output;
 mod private;
 mod profiles;
+mod projects;
 mod reasoning;
 mod recordings;
 mod responses;
@@ -128,6 +129,7 @@ struct Metrics {
     written: Arc<AtomicU64>,
 }
 struct State {
+    projects: Mutex<mock_core::project::Projects>,
     recordings: Arc<Mutex<recordings::Staging>>,
     graph: Mutex<graph::Workspace>,
     editors: Arc<tokio::sync::Semaphore>,
@@ -212,6 +214,7 @@ fn initialize(
         faults: Mutex::new(faults::Lab::open(config.faults.as_deref())?),
         observed: None,
         graph: Mutex::default(),
+        projects: Mutex::default(),
         recordings: Arc::default(),
         editors: Arc::new(tokio::sync::Semaphore::new(2)),
         manual: Arc::default(),

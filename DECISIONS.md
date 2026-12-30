@@ -60,6 +60,8 @@
 
 **M28 · 30 December 2026.** Keep the [synthetic tool registry](docs/toolbox.md) empty by default and separate from provider parsing. Use offers bound to a key, run, actor and revision. Require explicit control-plane decisions for writes. A claim from a client can never substitute for a peer receipt. Preserve ambiguous results through handler disablement and reconcile without re-execution.
 
+**M29 · 30 December 2026.** Use key-and-run scoped [virtual trees](docs/projects.md) with canonical map keys, immutable entry references, a separate staged index, synthetic timestamps and exact operation receipts. A portable diff reconstructs both views independently of the host. No interpreter or filesystem dependency is available to fixture commands.
+
 ## Decisions still needed
 
 | When | Question | Evidence to gather |

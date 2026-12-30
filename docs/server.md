@@ -35,6 +35,8 @@ Expect key ID 1 and provider `openai`. The check endpoint tests authentication. 
 
 ## Data and owner routes
 
+[Virtual projects](projects.md#local-project-protocol) use `/tools/v1/project` for data and `/control/v1/projects` for owner operations.
+
 [Tool discovery and dispatch](toolbox.md#data-peer) use the data listener. Restricted grants require the `tools` scope for this peer. Inventory changes, approval and reconciliation are separate [owner operations](toolbox.md#owner-api).
 
 [Recording and replay controls](packs.md#local-control-and-isolation) live at `/control/v1/packs`. Mark individual provider requests with `x-mock-synthetic: true` only for invented, shareable data. Capture remains off until the owner opens a window.

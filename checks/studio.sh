@@ -16,5 +16,6 @@ env -i PATH=/usr/bin:/bin HOME="$tmp" TMPDIR="$tmp" CHROMIUM="${CHROMIUM:?path t
       timeout 90s node studio/timeline.mjs
       timeout 90s node studio/packs.mjs
       timeout 90s node studio/toolbox.mjs
+      timeout 90s node studio/projects.mjs
       if [[ ${OBSERVE:-0} == 1 ]]; then timeout 180s node studio/observe.mjs; fi
     '

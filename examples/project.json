@@ -1,0 +1,127 @@
+{
+  "schema": "antigem.project/v1",
+  "id": "price-check",
+  "policy": {
+    "case_sensitive": false,
+    "unicode": "nfc",
+    "lines": "lf",
+    "bytes": 65536,
+    "entries": 64
+  },
+  "writers": [
+    "developer",
+    "assistant"
+  ],
+  "entries": [
+    {
+      "path": "src",
+      "content": {
+        "kind": "directory"
+      }
+    },
+    {
+      "path": "src/price.ts",
+      "content": {
+        "kind": "text",
+        "text": "export const total = (a: number, b: number) => a - b\n"
+      }
+    },
+    {
+      "path": "README.md",
+      "content": {
+        "kind": "text",
+        "text": "Change subtraction to addition and stage the fix.\n"
+      }
+    },
+    {
+      "path": "badge.bin",
+      "content": {
+        "kind": "binary",
+        "handle": "badge"
+      },
+      "mode": {
+        "writable": false
+      }
+    },
+    {
+      "path": "src/guide.txt",
+      "content": {
+        "kind": "text",
+        "text": "Keep the exported name total.\n"
+      },
+      "mode": {
+        "writable": false
+      }
+    }
+  ],
+  "blobs": {
+    "badge": [
+      0,
+      255,
+      165,
+      4,
+      12,
+      0
+    ]
+  },
+  "commands": [
+    {
+      "name": "build",
+      "kind": "build",
+      "checks": [
+        {
+          "path": "src/price.ts",
+          "contains": "export const total"
+        }
+      ],
+      "success": {
+        "exit": 0,
+        "stdout": "Found the exported function."
+      },
+      "failure": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "Missing the exported name."
+      }
+    },
+    {
+      "name": "test",
+      "kind": "test",
+      "checks": [
+        {
+          "path": "src/price.ts",
+          "contains": "a + b"
+        }
+      ],
+      "success": {
+        "exit": 0,
+        "stdout": "Addition example passed."
+      },
+      "failure": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "Expected addition in the price helper."
+      }
+    },
+    {
+      "name": "review",
+      "kind": "command",
+      "checks": [
+        {
+          "path": "src/price.ts",
+          "equals": "export const total = (a: number, b: number) => a + b\n",
+          "staged": true
+        }
+      ],
+      "success": {
+        "exit": 0,
+        "stdout": "Fix staged for review."
+      },
+      "failure": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "Stage the exact correction before review."
+      }
+    }
+  ]
+}

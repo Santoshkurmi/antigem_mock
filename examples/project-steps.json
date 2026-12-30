@@ -1,0 +1,55 @@
+{
+  "schema": "antigem.project-run/v1",
+  "steps": [
+    {
+      "op": "read",
+      "path": "src/price.ts"
+    },
+    {
+      "op": "command",
+      "name": "test"
+    },
+    {
+      "op": "edit",
+      "id": "save",
+      "expected": 1,
+      "change": {
+        "kind": "snapshot",
+        "name": "before"
+      }
+    },
+    {
+      "op": "edit",
+      "id": "fix",
+      "expected": 2,
+      "change": {
+        "kind": "patch",
+        "path": "src/price.ts",
+        "before": "5540d58dff6d8ded4656fa58e4225bc8f2b6fcf3ebc88e673869224de2c96cd0",
+        "old": "a - b",
+        "text": "a + b"
+      }
+    },
+    {
+      "op": "command",
+      "name": "test"
+    },
+    {
+      "op": "edit",
+      "id": "stage",
+      "expected": 3,
+      "change": {
+        "kind": "stage",
+        "path": "src/price.ts",
+        "before": "dc230f963166a13795d7935dff60ac13dcaf2771bf7a948333ef51c3ce7dbbc4"
+      }
+    },
+    {
+      "op": "status"
+    },
+    {
+      "op": "command",
+      "name": "review"
+    }
+  ]
+}

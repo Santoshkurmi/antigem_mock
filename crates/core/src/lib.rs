@@ -11,6 +11,7 @@ pub mod graph;
 pub mod input;
 pub mod matching;
 pub mod pack;
+pub mod project;
 pub mod rules;
 mod run;
 pub mod schedule;

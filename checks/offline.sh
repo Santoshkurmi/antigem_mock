@@ -66,6 +66,12 @@ for mode in --no-default-features --all-features; do
     if [[ $mode == --all-features ]]; then
         trace_network python3 -B checks/server.py "$exe"
         python3 -B checks/network.py "$TMPDIR/trace" --loopback
+        trace_network python3 -B checks/projects.py "$exe"
+        python3 -B checks/network.py "$TMPDIR/trace" --loopback
+        "$TRACE" -qq -f -e trace=%file -s 512 -o "$TMPDIR/project-paths" python3 -B checks/projects.py "$exe" --paths
+        grep -q observer-control-m29 "$TMPDIR/project-paths"
+        if grep -q virtual-marker-m29 "$TMPDIR/project-paths"; then echo "Virtual path reached host" >&2; exit 1; fi
+        echo "M29: file observer control detected and zero virtual marker file calls"
         trace_network python3 -B checks/toolbox.py "$exe"
         python3 -B checks/network.py "$TMPDIR/trace" --loopback
         trace_network python3 -B checks/packs.py "$exe"

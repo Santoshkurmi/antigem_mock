@@ -22,11 +22,11 @@ After [M27](../phases/04-studio.md#m27). Separate model intent, execution by the
 
 After [M28](../phases/05-agents.md#m28). Create writable projects with no host filesystem dependency.
 
-- [ ] **M29.1** Build scoped in-memory trees with files, directories, permissions, revision IDs, binary handles, timestamps, quotas and snapshots. Support configurable path rules for case, line endings and Unicode.
-- [ ] **M29.2** Implement read, list, search, create, replace, patch, rename, remove and diff operations. Simulate Git status, builds, tests and command output using named data fixtures. Branch on actual virtual contents and staged state.
-- [ ] **M29.3** Expose conflicts, stale preimages, simultaneous edits, permission changes, unavailable paths, storage exhaustion, partial results and rollback. Let the operator change a virtual file between events.
-- [ ] **M29.T** Run file read → patch → simulated test → rollback, lost reply, concurrent writer and two tenants with identical paths. Verify no host file calls from fixture paths and no synthetic build presented as real.
-- [ ] **M29.E** Export a reproducible virtual tree diff. Discard the run or restore its last snapshot without changing other trees.
+- [x] **M29.1** Build scoped in-memory trees with files, directories, permissions, revision IDs, binary handles, timestamps, quotas and snapshots. Support configurable path rules for case, line endings and Unicode.
+- [x] **M29.2** Implement read, list, search, create, replace, patch, rename, remove and diff operations. Simulate Git status, builds, tests and command output using named data fixtures. Branch on actual virtual contents and staged state.
+- [x] **M29.3** Expose conflicts, stale preimages, simultaneous edits, permission changes, unavailable paths, storage exhaustion, partial results and rollback. Let the operator change a virtual file between events.
+- [x] **M29.T** Run file read → patch → simulated test → rollback, lost reply, concurrent writer and two tenants with identical paths. Verify no host file calls from fixture paths and no synthetic build presented as real.
+- [x] **M29.E** Export a reproducible virtual tree diff. Discard the run or restore its last snapshot without changing other trees.
 
 <a id="m30"></a>
 
