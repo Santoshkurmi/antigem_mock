@@ -10,11 +10,11 @@
 
 After [M35](../phases/05-agents.md#m35). Cover the [provider queue](../research/providers.tsv) by reusable profiles and exceptions.
 
-- [ ] **M36.1** Maintain a disposition per provider and operation. Start with OpenRouter, DeepSeek, Groq, xAI, Mistral, Together, Fireworks, Cerebras, NVIDIA, Qwen, MiniMax, Z.ai, Kimi and Perplexity. Distinguish chat compatibility, native extensions and unsupported login-only services.
-- [ ] **M36.2** Version URI templates, key placement, request fields, allowed parameters, model aliases, citations, reasoning fields, response IDs, cache fields, streaming errors, usage, tool behavior and discovery. Lint inherited presets for ambiguous precedence.
-- [ ] **M36.3** Add an offline source-update workflow with provenance, attribution, explicit import, drift reports, model additions and withdrawals, reviewed exceptions and reversible catalog activation. Preserve custom local models.
-- [ ] **M36.T** Validate every known ID has a disposition, compare all enabled presets against independent samples and test unsupported field, wrong key, hidden model, changed stream and rollback.
-- [ ] **M36.E** Publish claims by route and feature with evidence dates. Quarantine stale or failing presets without breaking the underlying family.
+- [x] **M36.1** Maintain a disposition per provider and operation. Start with OpenRouter, DeepSeek, Groq, xAI, Mistral, Together, Fireworks, Cerebras, NVIDIA, Qwen, MiniMax, Z.ai, Kimi and Perplexity. Distinguish chat compatibility, native extensions and unsupported login-only services.
+- [x] **M36.2** Version URI templates, key placement, request fields, allowed parameters, model aliases, citations, reasoning fields, response IDs, cache fields, streaming errors, usage, tool behavior and discovery. Lint inherited presets for ambiguous precedence.
+- [x] **M36.3** Add an offline source-update workflow with provenance, attribution, explicit import, drift reports, model additions and withdrawals, reviewed exceptions and reversible catalog activation. Preserve custom local models.
+- [x] **M36.T** Validate every known ID has a disposition, compare all enabled presets against independent samples and test unsupported field, wrong key, hidden model, changed stream and rollback.
+- [x] **M36.E** Publish claims by route and feature with evidence dates. Quarantine stale or failing presets without breaking the underlying family.
 
 <a id="m37"></a>
 

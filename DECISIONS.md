@@ -82,6 +82,10 @@
 
 **M35 · 30 December 2026.** Separate the reviewed expectation digest from the trace. Require complete source windows and a bound proposal, grant, receipt and probe for each verified effect. Report absent evidence separately from observed failures. [Assertion contract](docs/assertions.md). [Evidence](evidence.md#run-m35).
 
+<a id="m36"></a>
+
+**M36 · 30 December 2026.** Keep aliases in a reviewed overlay on the local catalog. Only an explicit presets scope plus an OpenAI test label selects that provider. Preserve existing Chat controls and isolate versioned JSON additions. An intentional stream abort must wait for its preceding HTTP/1 bytes to flush. [Coverage](research/preset-coverage.tsv). [Evidence](evidence.md#run-m36).
+
 ## Decisions still needed
 
 | When | Question | Evidence to gather |

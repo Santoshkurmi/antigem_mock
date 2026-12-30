@@ -72,6 +72,8 @@ Each row maps a source label to a phase and a question to answer with a versione
 
 ## M36 preset research
 
+The frozen TSV and operation owners above preserve the initial research decisions. For the 30 December update, use [the local preset ledger](preset-coverage.tsv) and [enablement contract](../docs/presets.md). Run `python3 -B checks/provider_queue.py` to print all 762 provider-operation dispositions and the two unresolved aliases. It joins the original IDs with primary protocol evidence and 14 compatible subsets. Other operations stay deferred, and the two subscription identities remain excluded. Keep this mapping independent of model availability and the original attribution.
+
 Check each provider's actual model and route, authentication syntax, URL handling, unsupported parameters, error body, usage accounting and stream terminal. A vendor with a standard client library can still need native extensions. Start with these documentation entry points.
 
 | Group | Initial sources | Compatibility question |

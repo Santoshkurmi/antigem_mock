@@ -84,6 +84,9 @@ pub(super) async fn dispatch(
     {
         w.released(id)
     }
+    if let Some(flush) = parts.extensions.get::<super::transport::Flush>() {
+        return Ok(flush.guard(response));
+    }
     Ok(response)
 }
 
@@ -266,6 +269,7 @@ async fn handle(
         && path != "/control/v1/packs"
         && path != "/control/v1/toolbox"
         && path != "/control/v1/projects"
+        && path != "/control/v1/presets"
     {
         8192
     } else {
@@ -431,6 +435,16 @@ async fn handle(
         }
         return super::toolbox::dispatch(state, &grant, &bytes);
     }
+    let (mapped, bytes) = if path.starts_with("/compatible/") {
+        match super::presets::route(state, &grant, parts, &bytes) {
+            super::presets::Route::Chat(head, body) => (Some(head), body),
+            super::presets::Route::Discovery(reply) => return reply,
+        }
+    } else {
+        (None, bytes)
+    };
+    let parts = mapped.as_deref().unwrap_or(parts);
+    let path = parts.uri.path();
     grant.cancel = parts.extensions.get::<Arc<tokio::sync::Notify>>().cloned();
     grant.hints.language = hint("x-mock-language");
     grant.hints.client = hint("x-mock-client");
@@ -580,6 +594,9 @@ pub(super) fn provider_reply(
 fn control(parts: &Parts, body: &[u8], state: &State) -> Reply {
     let path = parts.uri.path();
     match (parts.method.as_str(), path) {
+        ("GET" | "POST", "/control/v1/presets") => {
+            super::presets::control(state, parts.method.as_str(), body)
+        }
         ("GET" | "POST", "/control/v1/agents") => {
             super::agents::control(state, parts.method.as_str(), body)
         }

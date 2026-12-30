@@ -98,6 +98,8 @@ for mode in --no-default-features --all-features; do
         python3 -B checks/network.py "$TMPDIR/trace" --loopback
         trace_network python3 -B checks/manual.py "$exe"
         python3 -B checks/network.py "$TMPDIR/trace" --loopback
+        trace_network python3 -B checks/presets.py "$exe"
+        python3 -B checks/network.py "$TMPDIR/trace" --loopback
         trace_network python3 -B checks/profiles.py "$exe"
         python3 -B checks/network.py "$TMPDIR/trace" --loopback
         trace_network python3 -B checks/live.py "$exe"

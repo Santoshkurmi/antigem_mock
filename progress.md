@@ -4,14 +4,14 @@
 
 ## Resume here
 
-**30 December 2026 · M35 accepted.** Next is [M36](phases/06-ecosystem.md#m36). Maintain provider dispositions and versioned compatible presets with offline drift review. See [the latest evidence](evidence.md#run-m35).
+**30 December 2026 · M36 accepted.** Next is [M37](phases/06-ecosystem.md#m37). Build native regional cloud and specialized protocol fixtures with independent wire checks. See [the latest evidence](evidence.md#run-m36).
 
 | Measure | Completed | Total |
 | --- | ---: | ---: |
-| Accepted phases | 38 | 53 |
-| Numbered work items | 114 | 159 |
-| Phase test gates | 38 | 53 |
-| Exit reviews | 38 | 53 |
+| Accepted phases | 39 | 53 |
+| Numbered work items | 117 | 159 |
+| Phase test gates | 39 | 53 |
+| Exit reviews | 39 | 53 |
 | SDK-verified discovery profiles | 3 | 3 in first preview |
 
 ## Phase ledger
@@ -25,12 +25,20 @@ Each milestone links to the authoritative checkboxes. Counts refer to accepted p
 | [3 · Programmable behavior](phases/03-behavior.md) | M14, M15, M15A, M16, M17, M18, M18A, M19, M20 | 9/9 | Accepted |
 | [4 · Interactive studio](phases/04-studio.md) | M21, M22, M23, M24, M25, M26, M27 | 7/7 | Accepted |
 | [5 · Agents and environments](phases/05-agents.md) | M28, M29, M30, M31, M32, M33, M34, M35 | 8/8 | Accepted |
-| [6 · Extended ecosystem](phases/06-ecosystem.md) | M36, M37, M38, M39, M40, M41, M42, M43 | 0/8 | Planned |
+| [6 · Extended ecosystem](phases/06-ecosystem.md) | M36, M37, M38, M39, M40, M41, M42, M43 | 1/8 | Active |
 | [7 · Verification and delivery](phases/07-delivery.md) | M44, M45, M45A, M46, M47, M48, M49 | 0/7 | Planned |
 
 The three lettered phases each have the same weight as a numbered phase. Count one phase only after its numbered work, required checks, exit review, evidence update and local commit succeed. Keep commit pending visible if a local commit fails. Use Git history to recover the final hash. Keep the test and exit columns separate from work counts.
 
 ## Handoff history
+
+### 2026-12-30 · M36 · Add scoped Chat presets and reviewed offline catalog updates
+
+- **Completed** — M36.1–M36.3, M36.T and M36.E. Added [14 opt-in Chat presets](docs/presets.md), [per-operation dispositions](checks/provider_queue.py), scoped discovery, provenance, drift review, rollback and quarantine. [Decision](DECISIONS.md#m36). 39/53 accepted, 117/159 work items.
+- **Checks and limits** — [RUN-M36](evidence.md#run-m36). The local Chat subset uses synthetic aliases. The 14 presets have independent HTTP evidence only. No provider login, live endpoint, third-party routing or remote catalog refresh.
+- **Recovery** — Quarantine the affected preset, inspect the source digest and drift, restore the previous valid overlay, and rerun its route cases before re-enabling.
+- **Commit subject** — `M36: Add scoped Chat presets and reviewed offline catalog updates`. Verify the pushed commit from Git history.
+- **Next** — M37. Build native regional cloud and specialized protocol fixtures with independent wire checks.
 
 ### 2026-12-30 · M35 · Check behavioral assertions against independent observations
 

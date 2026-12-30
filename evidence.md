@@ -543,6 +543,22 @@ The first cumulative pass failed in the earlier MCP stdio test. The client expec
 
 **Recovery** — Retain the failed seed, plan digest, original source counts and trace. Restore the last approved plan and repeat the missing observations before accepting a new snapshot.
 
+<a id="run-m36"></a>
+
+## RUN-M36 · 2026-12-30 · Add scoped Chat presets and reviewed offline catalog updates
+
+**Accepted** — Added [14 opt-in Chat presets](docs/presets.md), [per-operation dispositions](checks/provider_queue.py), scoped discovery, provenance, drift review, rollback and quarantine. Predecessor [RUN-M35](#run-m35).
+
+Linux 7.3.11-arch1-2 x86_64, 3 vCPUs and 4 GiB, using the [M32 environment](#run-m32) and locked caches. Full binary SHA-256 `a9e61fecdadf71b2fef591265e161802150d4e7d938c18984589b27ee7acfa69`. `bash checks/offline.sh` passed 77 minimal and 87 full Rust tests, locked builds, Clippy, dependency review (84 packages), observer and missing-dependency controls, CLI, cumulative loopback tests and the isolated workspace cases. D04 passed with 295495 embedded bytes. `bash checks/sdk.sh <pinned-module-directory>` passed the Python SDK matrix. `OBSERVE=1 CHROMIUM=<local-headless-shell> bash checks/studio.sh` passed the browser suite, layout and observed L03–L05. `bash checks/conversations.sh` passed L05–L07 twice including 10,000 turns per pass and the reference digest. Network audits showed no unauthorized destinations. No real model spend.
+
+The [wire matrix](checks/presets.py) observed 250 scoped connections, zero outside attempts. The 56 dated [coverage rows](research/preset-coverage.tsv) have SHA-256 `41e3ca17cd8a78e92ef96b3ed188daa8ab55456037840b7988a707767598a649`. `python3 -B checks/provider_queue.py` covered 338 IDs, 762 provider-operation pairs and two unresolved aliases. At M36 the pair breakdown was 14 compatible subsets, five primary native subsets, three excluded login operations and 740 deferred. Checked all alias paths, authentication, hidden models, 429 responses, unsupported fields, changed finish reasons, incomplete streams, twelve parallel tool loops, two tool denials, version drift, reviewed import, model withdrawal, remapping, preservation of a custom model and one-step rollback.
+
+The first full gate failed the earlier Messages partial-input assertion. Three controlled jumps after pausing the clock returned only message_start. The [HTTP writer](crates/cli/src/server/transport.rs) now defers deliberate UnexpectedEof until the socket flush following the prefix. This preserves the schedule without claiming client receipt. Six traced [Messages trials](checks/messages.py) passed 18 jumps, followed by a passing full gate. `bash checks/large.sh` passed L01–L04 twice with four 1 GiB deliveries per pass, a maximum reported untraced peak of 10552 KiB and 12 descriptors after cooldown. Large, conversation and SDK traces recorded 103, 11199 and 169 scoped connections respectively.
+
+**Limits** — The local Chat subset uses synthetic aliases. The 14 presets have independent HTTP evidence only. No provider login, live endpoint, third-party routing or remote catalog refresh.
+
+**Recovery** — Quarantine the affected preset, inspect the source digest and drift, restore the previous valid overlay, and rerun its route cases before re-enabling.
+
 <a id="plan-001"></a>
 
 ## PLAN-001 · 2026-12-29 · Planning baseline

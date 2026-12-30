@@ -25,6 +25,7 @@ fn problem(status: u16, code: &str) -> Reply {
 }
 
 pub fn complete(parts: &Parts, body: &[u8], grant: &Grant, state: &State) -> Reply {
+    let request_head = parts;
     let parts_path = parts.uri.path();
     let start = Instant::now();
     let catalog = grant
@@ -288,6 +289,7 @@ pub fn complete(parts: &Parts, body: &[u8], grant: &Grant, state: &State) -> Rep
                     .into();
                 value["choices"][0]["finish_reason"] = "tool_calls".into();
             }
+            super::presets::decorate(request_head, &mut value);
             let reply = json_reply(200, value);
             observation.mark("completed");
             reply

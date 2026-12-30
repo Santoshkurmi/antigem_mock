@@ -4,6 +4,8 @@ from urllib.parse import urlsplit
 import http.client
 import json
 import sys
+import time
+from concurrent.futures import ThreadPoolExecutor
 from server import Server, call
 
 route="/anthropic/v1/messages"
@@ -85,6 +87,21 @@ def verify(s):
     assert events(s,auth,"future_event")[1]["type"]=="future_event"
     assert events(s,auth,"wrong_order")[0]["type"]=="content_block_stop"
     assert [r["index"] for r in events(s,auth,"duplicate_index") if r["type"]=="content_block_start"]==[0,0]
+    # A single advance releases all remaining frames and the transport
+    # failure together. The HTTP writer must drain the promised prefix.
+    clock="/control/v1/clock"
+    call(s.control,clock,s.owner,"POST",{"op":"pause","expected":0,"id":"pause"})
+    with ThreadPoolExecutor(1) as pool:
+        for i in range(3):
+            result=pool.submit(events,s,auth,"partial")
+            until=time.monotonic()+3
+            while not call(s.control,clock,s.owner)["waiting"]:
+                assert time.monotonic()<until
+                time.sleep(.01)
+            call(s.control,clock,s.owner,"POST",{"op":"advance","ms":5000,"expected":i+1,"id":"jump"+str(i)})
+            prefix=result.result(timeout=6)
+            assert prefix[-1]["delta"]=={"type":"input_json_delta","partial_json":"{"}
+            assert all(r["type"]!="message_stop" for r in prefix)
     print("M08: versions, blocks, tool results, cache usage, pause, refusal and faults passed")
 
 

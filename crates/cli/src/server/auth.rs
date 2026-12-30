@@ -35,7 +35,7 @@ pub enum Provider {
 impl Provider {
     pub fn from_path(path: &str) -> Option<Self> {
         match path.split('/').nth(1)? {
-            "openai" | "openresponses" => Some(Self::Openai),
+            "openai" | "openresponses" | "compatible" => Some(Self::Openai),
             "anthropic" | "anthropic-gateway" => Some(Self::Anthropic),
             "gemini" => Some(Self::Gemini),
             _ => None,
@@ -54,6 +54,7 @@ pub enum Scope {
     Tools,
     Mcp,
     Agents,
+    Presets,
 }
 #[derive(Clone)]
 pub struct Grant {
@@ -91,7 +92,9 @@ impl Grant {
         if parts.headers.contains_key("x-mock-tool-offer") && !scopes.contains(&Scope::Tools) {
             return false;
         }
-        let scope = if super::agents::matches(path) {
+        let scope = if path.starts_with("/compatible/") {
+            Scope::Presets
+        } else if super::agents::matches(path) {
             Scope::Agents
         } else if path == "/mcp" {
             Scope::Mcp

@@ -1,0 +1,269 @@
+{
+  "schema": "antigem.presets/v1",
+  "source_sha256": "77080d45a17d3dd4d426d4ba99cffc62238b7aa48e0cc81f9a9965255983fd65",
+  "attribution": "models.dev MIT",
+  "profiles": [
+    {
+      "id": "openrouter",
+      "extends": "chat-v1",
+      "version": 1,
+      "prefix": "api/v1/",
+      "parameters": [
+        "temperature",
+        "max_tokens",
+        "stream_options",
+        "tools",
+        "tool_choice"
+      ],
+      "extra": "none",
+      "models": {
+        "openrouter-small": "demo-a",
+        "openrouter-large": "demo-b"
+      },
+      "reviewed_on": "2026-12-30"
+    },
+    {
+      "id": "deepseek",
+      "extends": "chat-v1",
+      "version": 1,
+      "prefix": "v1/",
+      "parameters": [
+        "temperature",
+        "max_tokens",
+        "stream_options",
+        "tools",
+        "tool_choice"
+      ],
+      "extra": "reasoning-cache",
+      "models": {
+        "deepseek-small": "demo-a",
+        "deepseek-large": "demo-b"
+      },
+      "reviewed_on": "2026-12-30"
+    },
+    {
+      "id": "groq",
+      "extends": "chat-v1",
+      "version": 1,
+      "prefix": "openai/v1/",
+      "parameters": [
+        "temperature",
+        "max_tokens",
+        "stream_options",
+        "tools",
+        "tool_choice"
+      ],
+      "extra": "none",
+      "models": {
+        "groq-small": "demo-a",
+        "groq-large": "demo-b"
+      },
+      "reviewed_on": "2026-12-30"
+    },
+    {
+      "id": "xai",
+      "extends": "chat-v1",
+      "version": 1,
+      "prefix": "v1/",
+      "parameters": [
+        "temperature",
+        "max_tokens",
+        "stream_options",
+        "tools",
+        "tool_choice"
+      ],
+      "extra": "none",
+      "models": {
+        "xai-small": "demo-a",
+        "xai-large": "demo-b"
+      },
+      "reviewed_on": "2026-12-30"
+    },
+    {
+      "id": "mistral",
+      "extends": "chat-v1",
+      "version": 1,
+      "prefix": "v1/",
+      "parameters": [
+        "temperature",
+        "max_tokens",
+        "stream_options",
+        "tools",
+        "tool_choice"
+      ],
+      "extra": "none",
+      "models": {
+        "mistral-small": "demo-a",
+        "mistral-large": "demo-b"
+      },
+      "reviewed_on": "2026-12-30"
+    },
+    {
+      "id": "togetherai",
+      "extends": "chat-v1",
+      "version": 1,
+      "prefix": "v1/",
+      "parameters": [
+        "temperature",
+        "max_tokens",
+        "stream_options",
+        "tools",
+        "tool_choice"
+      ],
+      "extra": "none",
+      "models": {
+        "togetherai-small": "demo-a",
+        "togetherai-large": "demo-b"
+      },
+      "reviewed_on": "2026-12-30"
+    },
+    {
+      "id": "fireworks-ai",
+      "extends": "chat-v1",
+      "version": 1,
+      "prefix": "inference/v1/",
+      "parameters": [
+        "temperature",
+        "max_tokens",
+        "stream_options",
+        "tools",
+        "tool_choice"
+      ],
+      "extra": "none",
+      "models": {
+        "fireworks-ai-small": "demo-a",
+        "fireworks-ai-large": "demo-b"
+      },
+      "reviewed_on": "2026-12-30"
+    },
+    {
+      "id": "cerebras",
+      "extends": "chat-v1",
+      "version": 1,
+      "prefix": "v1/",
+      "parameters": [
+        "temperature",
+        "max_tokens",
+        "stream_options",
+        "tools",
+        "tool_choice"
+      ],
+      "extra": "none",
+      "models": {
+        "cerebras-small": "demo-a",
+        "cerebras-large": "demo-b"
+      },
+      "reviewed_on": "2026-12-30"
+    },
+    {
+      "id": "nvidia",
+      "extends": "chat-v1",
+      "version": 1,
+      "prefix": "v1/",
+      "parameters": [
+        "temperature",
+        "max_tokens",
+        "stream_options",
+        "tools",
+        "tool_choice"
+      ],
+      "extra": "none",
+      "models": {
+        "nvidia-small": "demo-a",
+        "nvidia-large": "demo-b"
+      },
+      "reviewed_on": "2026-12-30"
+    },
+    {
+      "id": "alibaba",
+      "extends": "chat-v1",
+      "version": 1,
+      "prefix": "compatible-mode/v1/",
+      "parameters": [
+        "temperature",
+        "max_tokens",
+        "stream_options",
+        "tools",
+        "tool_choice"
+      ],
+      "extra": "none",
+      "models": {
+        "alibaba-small": "demo-a",
+        "alibaba-large": "demo-b"
+      },
+      "reviewed_on": "2026-12-30"
+    },
+    {
+      "id": "minimax",
+      "extends": "chat-v1",
+      "version": 1,
+      "prefix": "v1/",
+      "parameters": [
+        "temperature",
+        "max_tokens",
+        "stream_options"
+      ],
+      "extra": "none",
+      "models": {
+        "minimax-small": "demo-a",
+        "minimax-large": "demo-b"
+      },
+      "reviewed_on": "2026-12-30"
+    },
+    {
+      "id": "zai",
+      "extends": "chat-v1",
+      "version": 1,
+      "prefix": "api/paas/v4/",
+      "parameters": [
+        "temperature",
+        "max_tokens",
+        "stream_options",
+        "tools",
+        "tool_choice"
+      ],
+      "extra": "none",
+      "models": {
+        "zai-small": "demo-a",
+        "zai-large": "demo-b"
+      },
+      "reviewed_on": "2026-12-30"
+    },
+    {
+      "id": "moonshotai",
+      "extends": "chat-v1",
+      "version": 1,
+      "prefix": "v1/",
+      "parameters": [
+        "temperature",
+        "max_tokens",
+        "stream_options",
+        "tools",
+        "tool_choice"
+      ],
+      "extra": "none",
+      "models": {
+        "moonshotai-small": "demo-a",
+        "moonshotai-large": "demo-b"
+      },
+      "reviewed_on": "2026-12-30"
+    },
+    {
+      "id": "perplexity",
+      "extends": "chat-v1",
+      "version": 1,
+      "prefix": "",
+      "parameters": [
+        "temperature",
+        "max_tokens",
+        "stream_options"
+      ],
+      "extra": "citations",
+      "models": {
+        "perplexity-small": "demo-a",
+        "perplexity-large": "demo-b"
+      },
+      "reviewed_on": "2026-12-30"
+    }
+  ]
+}

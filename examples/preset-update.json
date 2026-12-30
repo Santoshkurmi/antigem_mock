@@ -1,0 +1,5 @@
+{
+  "schema":"antigem.offline-models/v1",
+  "attribution":"models.dev MIT",
+  "providers":{"deepseek":{"deepseek-large":"demo-b","reviewed-replacement":"demo-a"}}
+}

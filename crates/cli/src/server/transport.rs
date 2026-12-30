@@ -81,7 +81,63 @@ impl Writes {
         }
     }
 }
+// Hyper may poll all overdue frames in one call. Returning the planned
+// error immediately would discard bytes still in its HTTP/1 write buffer.
+// One request per connection lets us fence just deliberate aborts at the
+// next successful socket flush. This does not imply client acknowledgment.
+#[derive(Clone, Default)]
+pub(super) struct Flush(Arc<std::sync::Mutex<Option<std::task::Waker>>>);
+#[derive(Clone)]
+struct DrainPrefix;
+
+struct Interrupted {
+    inner: http_body_util::combinators::BoxBody<Bytes, io::Error>,
+    flush: Flush,
+    error: Option<io::Error>,
+}
+impl Body for Interrupted {
+    type Data = Bytes;
+    type Error = io::Error;
+    fn poll_frame(
+        self: Pin<&mut Self>,
+        cx: &mut Context<'_>,
+    ) -> Poll<Option<io::Result<Frame<Bytes>>>> {
+        let this = self.get_mut();
+        if this.error.is_none() {
+            match Pin::new(&mut this.inner).poll_frame(cx) {
+                Poll::Ready(Some(Err(e))) if e.kind() == io::ErrorKind::UnexpectedEof => {
+                    this.error = Some(e);
+                    *this.flush.0.lock().unwrap() = Some(cx.waker().clone());
+                    return Poll::Pending;
+                }
+                other => return other,
+            }
+        }
+        if let Some(waiting) = this.flush.0.lock().unwrap().as_mut() {
+            waiting.clone_from(cx.waker());
+            return Poll::Pending;
+        }
+        Poll::Ready(this.error.take().map(Err))
+    }
+}
+impl Flush {
+    pub(super) fn guard(&self, reply: Reply) -> Reply {
+        if reply.extensions().get::<DrainPrefix>().is_none() {
+            return reply;
+        }
+        reply.map(|inner| {
+            Interrupted {
+                inner,
+                flush: self.clone(),
+                error: None,
+            }
+            .boxed()
+        })
+    }
+}
+
 pub struct Meter {
+    pub(super) flush: Flush,
     pub writes: Option<Writes>,
     pub socket: TcpStream,
     pub accepted: Option<Arc<AtomicU64>>,
@@ -111,7 +167,12 @@ impl AsyncWrite for Meter {
         Poll::Ready(Ok(n))
     }
     fn poll_flush(mut self: Pin<&mut Self>, cx: &mut Context<'_>) -> Poll<io::Result<()>> {
-        Pin::new(&mut self.socket).poll_flush(cx)
+        std::task::ready!(Pin::new(&mut self.socket).poll_flush(cx))?;
+        let waiting = self.flush.0.lock().unwrap().take();
+        if let Some(waker) = waiting {
+            waker.wake()
+        }
+        Poll::Ready(Ok(()))
     }
     fn poll_shutdown(mut self: Pin<&mut Self>, cx: &mut Context<'_>) -> Poll<io::Result<()>> {
         Pin::new(&mut self.socket).poll_shutdown(cx)
@@ -156,10 +217,12 @@ pub fn response(
             return error(400, e.0);
         }
     };
-    // Return pending writes to the HTTP driver before raising a deliberate
-    // transfer error. A same-poll error can otherwise discard the last bytes.
+    // Preserve the published schedule even when virtual time jumps.
+    let drain = ticks
+        .last()
+        .is_some_and(|last| last.action == Action::Abort || outcome == "interrupted");
     if let Some(last) = ticks.last_mut()
-        && (last.action == Action::Abort || outcome == "interrupted")
+        && drain
     {
         last.at_ms += u64::from(trace.schedule.interval_ms.clamp(5, 20));
     }
@@ -221,6 +284,9 @@ pub fn response(
         .body(body.boxed())
         .expect("fixed headers");
     response.extensions_mut().insert(hint);
+    if drain {
+        response.extensions_mut().insert(DrainPrefix);
+    }
     response
 }
 

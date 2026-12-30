@@ -21,6 +21,7 @@ mod messages;
 mod native;
 mod oauth;
 mod output;
+mod presets;
 mod private;
 mod profiles;
 mod projects;
@@ -136,6 +137,7 @@ struct Metrics {
     written: Arc<AtomicU64>,
 }
 struct State {
+    presets: Mutex<presets::Registry>,
     agents: Mutex<agents::Lab>,
     team: team::Hub,
     mcp: Mutex<mcp::Hub>,
@@ -221,6 +223,7 @@ fn initialize(
     )?;
     let secrets = json!({"owner":owner_key,"test":test_key,"id":key_id,"instance":id});
     let state = Arc::new(State {
+        presets: Mutex::default(),
         agents: Mutex::default(),
         faults: Mutex::new(faults::Lab::open(config.faults.as_deref())?),
         observed: None,
@@ -397,8 +400,10 @@ async fn connection(
     };
     let cancel = Arc::new(Notify::new());
     let writes = state.observed.is_none().then(transport::Writes::new);
+    let flush = transport::Flush::default();
     let service = service_fn(|mut req: hyper::Request<hyper::body::Incoming>| {
         req.extensions_mut().insert(cancel.clone());
+        req.extensions_mut().insert(flush.clone());
         if let Some(w) = &writes {
             req.extensions_mut().insert(w.clone());
         }
@@ -429,6 +434,7 @@ async fn connection(
         60
     };
     let measured = transport::Meter {
+        flush: flush.clone(),
         writes: writes.clone(),
         socket,
         accepted: if channel == Channel::Data {
