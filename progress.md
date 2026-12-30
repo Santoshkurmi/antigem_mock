@@ -4,14 +4,14 @@
 
 ## Resume here
 
-**30 December 2026 · M34 accepted.** Next is [M35](phases/05-agents.md#m35). Verify behavioral assertions against observable effects, permissions and independent evidence. See [the latest evidence](evidence.md#run-m34).
+**30 December 2026 · M35 accepted.** Next is [M36](phases/06-ecosystem.md#m36). Maintain provider dispositions and versioned compatible presets with offline drift review. See [the latest evidence](evidence.md#run-m35).
 
 | Measure | Completed | Total |
 | --- | ---: | ---: |
-| Accepted phases | 37 | 53 |
-| Numbered work items | 111 | 159 |
-| Phase test gates | 37 | 53 |
-| Exit reviews | 37 | 53 |
+| Accepted phases | 38 | 53 |
+| Numbered work items | 114 | 159 |
+| Phase test gates | 38 | 53 |
+| Exit reviews | 38 | 53 |
 | SDK-verified discovery profiles | 3 | 3 in first preview |
 
 ## Phase ledger
@@ -24,13 +24,21 @@ Each milestone links to the authoritative checkboxes. Counts refer to accepted p
 | [2 · Provider fidelity](phases/02-providers.md) | M07, M08, M09, M10, M11, M12, M13 | 7/7 | Accepted |
 | [3 · Programmable behavior](phases/03-behavior.md) | M14, M15, M15A, M16, M17, M18, M18A, M19, M20 | 9/9 | Accepted |
 | [4 · Interactive studio](phases/04-studio.md) | M21, M22, M23, M24, M25, M26, M27 | 7/7 | Accepted |
-| [5 · Agents and environments](phases/05-agents.md) | M28, M29, M30, M31, M32, M33, M34, M35 | 7/8 | Active |
+| [5 · Agents and environments](phases/05-agents.md) | M28, M29, M30, M31, M32, M33, M34, M35 | 8/8 | Accepted |
 | [6 · Extended ecosystem](phases/06-ecosystem.md) | M36, M37, M38, M39, M40, M41, M42, M43 | 0/8 | Planned |
 | [7 · Verification and delivery](phases/07-delivery.md) | M44, M45, M45A, M46, M47, M48, M49 | 0/7 | Planned |
 
 The three lettered phases each have the same weight as a numbered phase. Count one phase only after its numbered work, required checks, exit review, evidence update and local commit succeed. Keep commit pending visible if a local commit fails. Use Git history to recover the final hash. Keep the test and exit columns separate from work counts.
 
 ## Handoff history
+
+### 2026-12-30 · M35 · Check behavioral assertions against independent observations
+
+- **Completed** — M35.1–M35.3, M35.T and M35.E. Added [reviewed behavioral assertions](docs/assertions.md), source windows, five verdicts, coverage and first-divergence reports, plus independent project diff checks. [Decision](DECISIONS.md#m35). 38/53 accepted, 114/159 work items.
+- **Checks and limits** — [RUN-M35](evidence.md#run-m35). The operator must trust the evidence collector. Labeling a trace or hashing expectations cannot establish provenance. The example uses synthetic grants.
+- **Recovery** — Retain the failed seed, plan digest, original source counts and trace. Restore the last approved plan and repeat the missing observations before accepting a new snapshot.
+- **Commit subject** — `M35: Check behavioral assertions against independent observations`. Verify the pushed commit from Git history.
+- **Next** — M36. Maintain provider dispositions and versioned compatible presets with offline drift review.
 
 ### 2026-12-30 · M34 · Drive simulated users through a local support application
 

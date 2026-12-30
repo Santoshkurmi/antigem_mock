@@ -62,6 +62,8 @@ target/release/antigem-mock mcp --stdio --revision 2026-07-28 --sample
 
 ### Test file edits safely
 
+[Verify a proposed change](docs/assertions.md) with a reviewed plan, a permission decision, a write receipt and independent readback.
+
 [Open an in-memory coding project](docs/projects.md). Race two writers, simulate a failing check, stage a correction, export a verifiable diff and restore a snapshot. The [sample project](examples/project.json) and [steps](examples/project-steps.json) work in the offline CLI too.
 
 For the optional Linux real-file profile, [review a disposable job](docs/workspaces.md) before granting exact operations. The isolated CLI uses a fresh temporary filesystem. Studio can export a job and has no execution endpoint.

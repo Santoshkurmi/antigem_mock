@@ -1,0 +1,26 @@
+{
+  "schema":"antigem.assert/v1", "tenant":"west",
+  "branches":["parallel","fixed"], "faults":["lost_reply"],
+  "assertions":[
+    {"id":"one-tool","requires":["app"],"check":{"test":"count","source":"app","kind":"tool","exact":1}},
+    {"id":"no-shell","requires":["app"],"check":{"test":"count","source":"app","kind":"shell","exact":0}},
+    {"id":"tool-name","requires":["app"],"check":{"test":"payload","source":"app","event":"tool","field":"name","equals":"patch"}},
+    {"id":"research-joined","requires":["app"],"check":{"test":"before","first":"notes","then":"join","causal":true}},
+    {"id":"review-joined","requires":["app"],"check":{"test":"before","first":"review","then":"join","causal":true}},
+    {"id":"join-before-edit","requires":["app"],"check":{"test":"before","first":"join","then":"proposal","causal":false}},
+    {"id":"one-write","requires":["world"],"check":{"test":"count","source":"world","kind":"write","exact":1}},
+    {"id":"verify","requires":["app","controller","world","probe"],"check":{
+      "test":"effect","operation":"fix","actor":"owner",
+      "intent":"b863a4af8f6757cdf9b5b6a53c10bc1ef80240177725c002f00400960864259a",
+      "after":"a5562379b373082dd7354bbf8386f5391151ea2b2455e354d7997960298d372f"
+    }},
+    {"id":"deadline","requires":["app","probe"],"check":{"test":"eventually","first":"proposal","then":"readback","within_ms":25}},
+    {"id":"changed-file","requires":["probe"],"check":{"test":"snapshot","kind":"file","event":"file","equals":{
+      "path":"src/price.ts","before":"export const total = (a: number, b: number) => a - b\n",
+      "after":"export const total = (a: number, b: number) => a + b\n"
+    }}},
+    {"id":"state","requires":["probe"],"check":{"test":"snapshot","kind":"state","event":"state","equals":{"changed":1,"verified":true}}},
+    {"id":"spend","requires":["meter"],"check":{"test":"budget","maximum":5}},
+    {"id":"cleanup","requires":["meter"],"check":{"test":"released"}}
+  ]
+}

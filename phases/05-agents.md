@@ -94,8 +94,8 @@ After [M33](../phases/05-agents.md#m33). Exercise a whole application with a scr
 
 After [M34](../phases/05-agents.md#m34). Turn a trace into explainable evidence.
 
-- [ ] **M35.1** Define assertions for exact counts, payload constraints, forbidden calls, causality, partial order, bounded eventual outcomes, permissions, state, files, resources and virtual cost. Declare required observations and evidence sources.
-- [ ] **M35.2** Compare proposed and verified effects using independent receipts, diffs or application probes. Represent pass, fail, unobserved, unsupported and interrupted separately. Require explicit review of snapshots and expected changes.
-- [ ] **M35.3** Show branch and fault coverage, untouched expectations, leaked resources, first divergence and the smallest relevant trace segment. Add developer-friendly output and a stable machine-readable result format.
-- [ ] **M35.T** Deliberately substitute false success text, skip a required tool, duplicate a write, hide a receipt, race children, exceed a budget and contaminate one tenant. Prove each case is detected without making independent orderings flaky.
-- [ ] **M35.E** No missing observation can turn green. Preserve the failed seed, labeled evidence and recovery instructions for a new operator.
+- [x] **M35.1** Define assertions for exact counts, payload constraints, forbidden calls, causality, partial order, bounded eventual outcomes, permissions, state, files, resources and virtual cost. Declare required observations and evidence sources.
+- [x] **M35.2** Compare proposed and verified effects using independent receipts, diffs or application probes. Represent pass, fail, unobserved, unsupported and interrupted separately. Require explicit review of snapshots and expected changes.
+- [x] **M35.3** Show branch and fault coverage, untouched expectations, leaked resources, first divergence and the smallest relevant trace segment. Add developer-friendly output and a stable machine-readable result format.
+- [x] **M35.T** Deliberately substitute false success text, skip a required tool, duplicate a write, hide a receipt, race children, exceed a budget and contaminate one tenant. Prove each case is detected without making independent orderings flaky.
+- [x] **M35.E** No missing observation can turn green. Preserve the failed seed, labeled evidence and recovery instructions for a new operator.

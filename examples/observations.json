@@ -1,0 +1,180 @@
+{
+  "schema": "antigem.observations/v1",
+  "seed": 137,
+  "sources": {
+    "meter": {
+      "rows": 3,
+      "status": "complete"
+    },
+    "app": {
+      "rows": 5,
+      "status": "complete"
+    },
+    "controller": {
+      "rows": 1,
+      "status": "complete"
+    },
+    "world": {
+      "rows": 1,
+      "status": "complete"
+    },
+    "probe": {
+      "rows": 3,
+      "status": "complete"
+    }
+  },
+  "events": [
+    {
+      "id": "lease",
+      "tenant": "west",
+      "actor": "owner",
+      "source": "meter",
+      "kind": "acquire",
+      "ms": 0,
+      "operation": "handle"
+    },
+    {
+      "id": "notes",
+      "tenant": "west",
+      "actor": "reader",
+      "source": "app",
+      "kind": "result",
+      "ms": 5,
+      "branch": "parallel"
+    },
+    {
+      "id": "review",
+      "tenant": "west",
+      "actor": "reviewer",
+      "source": "app",
+      "kind": "result",
+      "ms": 5
+    },
+    {
+      "id": "join",
+      "tenant": "west",
+      "actor": "owner",
+      "source": "app",
+      "kind": "joined",
+      "ms": 6,
+      "causes": [
+        "notes",
+        "review"
+      ]
+    },
+    {
+      "id": "tool",
+      "tenant": "west",
+      "actor": "owner",
+      "source": "app",
+      "kind": "tool",
+      "ms": 7,
+      "value": {
+        "name": "patch"
+      },
+      "causes": [
+        "join"
+      ]
+    },
+    {
+      "id": "proposal",
+      "tenant": "west",
+      "actor": "owner",
+      "source": "app",
+      "kind": "propose",
+      "ms": 10,
+      "operation": "fix",
+      "intent": "b863a4af8f6757cdf9b5b6a53c10bc1ef80240177725c002f00400960864259a",
+      "causes": [
+        "tool"
+      ]
+    },
+    {
+      "id": "grant",
+      "tenant": "west",
+      "actor": "owner",
+      "source": "controller",
+      "kind": "grant",
+      "ms": 11,
+      "operation": "fix",
+      "intent": "b863a4af8f6757cdf9b5b6a53c10bc1ef80240177725c002f00400960864259a",
+      "causes": [
+        "proposal"
+      ],
+      "value": true
+    },
+    {
+      "id": "write",
+      "tenant": "west",
+      "actor": "owner",
+      "source": "world",
+      "kind": "write",
+      "ms": 15,
+      "operation": "fix",
+      "intent": "b863a4af8f6757cdf9b5b6a53c10bc1ef80240177725c002f00400960864259a",
+      "causes": [
+        "grant"
+      ],
+      "value": "a5562379b373082dd7354bbf8386f5391151ea2b2455e354d7997960298d372f",
+      "fault": "lost_reply"
+    },
+    {
+      "id": "readback",
+      "tenant": "west",
+      "actor": "owner",
+      "source": "probe",
+      "kind": "verified",
+      "ms": 35,
+      "operation": "fix",
+      "intent": "b863a4af8f6757cdf9b5b6a53c10bc1ef80240177725c002f00400960864259a",
+      "causes": [
+        "write"
+      ],
+      "value": "a5562379b373082dd7354bbf8386f5391151ea2b2455e354d7997960298d372f",
+      "branch": "fixed"
+    },
+    {
+      "id": "file",
+      "tenant": "west",
+      "actor": "owner",
+      "source": "probe",
+      "kind": "file",
+      "ms": 35,
+      "value": {
+        "path": "src/price.ts",
+        "before": "export const total = (a: number, b: number) => a - b\n",
+        "after": "export const total = (a: number, b: number) => a + b\n"
+      }
+    },
+    {
+      "id": "state",
+      "tenant": "west",
+      "actor": "owner",
+      "source": "probe",
+      "kind": "state",
+      "ms": 35,
+      "value": {
+        "verified": true,
+        "changed": 1
+      }
+    },
+    {
+      "id": "charge",
+      "tenant": "west",
+      "actor": "owner",
+      "source": "meter",
+      "kind": "cost",
+      "ms": 36,
+      "value": 5
+    },
+    {
+      "id": "closed",
+      "tenant": "west",
+      "actor": "owner",
+      "source": "meter",
+      "kind": "release",
+      "ms": 37,
+      "operation": "handle"
+    }
+  ]
+}

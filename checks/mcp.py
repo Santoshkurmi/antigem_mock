@@ -285,14 +285,23 @@ def inputs(s):
 def stdio(v):
     p=subprocess.Popen([exe,"mcp","--stdio","--revision",v,"--sample"],stdin=subprocess.PIPE,
                        stdout=subprocess.PIPE,stderr=subprocess.PIPE,bufsize=0)
-    def send(msg):
-        p.stdin.write(json.dumps(msg).encode()+b"\n")
+    def send(*messages):
+        data=b"".join(json.dumps(msg).encode()+b"\n" for msg in messages)
+        assert p.stdin.write(data)==len(data)
+    pending=bytearray()
     def receive():
+        deadline=time.monotonic()+4
         with selectors.DefaultSelector()as sel:
             sel.register(p.stdout,selectors.EVENT_READ)
-            assert sel.select(4),"Stdio timeout"
-        raw=p.stdout.readline()
-        assert raw.endswith(b"\n") and b"SECRET_SENTINEL"not in raw
+            while b"\n" not in pending:
+                assert sel.select(max(0,deadline-time.monotonic())),"Stdio timeout"
+                chunk=p.stdout.read(8192)
+                assert chunk and len(pending)+len(chunk)<=262144
+                pending.extend(chunk)
+        end=pending.index(b"\n")+1
+        raw=bytes(pending[:end])
+        del pending[:end]
+        assert b"SECRET_SENTINEL"not in raw
         return json.loads(raw)
     try:
         if v==legacy:
@@ -302,14 +311,22 @@ def stdio(v):
         else:
             send(rpc("server/discover",1,v="1900-01-01"))
             assert receive()["error"]["code"]==-32022
-        send(rpc("tools/call","slow",{"name":"search","arguments":{"query":"local"},"_meta":{"progressToken":"progress"}},v))
-        assert receive()["method"]=="notifications/progress"
-        send(rpc("tools/list","slow",v=v))
-        assert receive()["error"]["code"]==-32600
+        # Submit the collision before observing progress. A slow reader cannot
+        # accidentally turn the second request into a later reuse of the ID.
+        send(rpc("tools/call","slow",{"name":"search","arguments":{"query":"local"},"_meta":{"progressToken":"progress"}},v),
+             rpc("tools/list","slow",v=v))
+        pair=[receive(),receive()]
+        assert sum(x.get("method")=="notifications/progress" and x["params"]["progressToken"]=="progress" for x in pair)==1,pair
+        assert sum(x.get("id")=="slow" and x.get("error",{}).get("code")==-32600 for x in pair)==1,pair
         send(rpc("notifications/cancelled",None,{"requestId":"slow"},v))
         time.sleep(.36)
         send(rpc("prompts/list",5,v=v))
-        assert receive()["id"]==5
+        reply=receive()
+        if reply.get("method")=="notifications/progress":
+            # A second scheduled progress update may already be in the pipe.
+            assert reply["params"]["progressToken"]=="progress" and reply["params"]["progress"]==2
+            reply=receive()
+        assert reply["id"]==5 and "result" in reply
         p.stdin.write(b"{bad\n")
         assert receive()["error"]["code"]==-32700
         p.stdin.write(b"x"*262145+b"\n")

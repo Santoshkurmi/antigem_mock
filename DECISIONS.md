@@ -78,6 +78,10 @@
 
 **M34 · 30 December 2026.** Use the existing conversation driver for user scheduling and fact replacement. Validate app observations through JSON lines. Rebuild only the synthetic prefix and keep real application state with its owner. See [adapter and recovery](docs/journeys.md#adapter-contract). [Evidence](evidence.md#run-m34).
 
+<a id="m35"></a>
+
+**M35 · 30 December 2026.** Separate the reviewed expectation digest from the trace. Require complete source windows and a bound proposal, grant, receipt and probe for each verified effect. Report absent evidence separately from observed failures. [Assertion contract](docs/assertions.md). [Evidence](evidence.md#run-m35).
+
 ## Decisions still needed
 
 | When | Question | Evidence to gather |

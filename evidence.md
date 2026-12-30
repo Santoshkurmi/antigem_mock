@@ -527,6 +527,22 @@ Linux 7.3.11-arch1-2 x86_64, 3 vCPUs and 4 GiB, using the [M32 environment](#run
 
 **Recovery** — Check the last operation and independent app receipt before retrying a pending ticket. Rebuild from the original pack and checkpoint or omit the ticket to reset the seed.
 
+<a id="run-m35"></a>
+
+## RUN-M35 · 2026-12-30 · Check behavioral assertions against independent observations
+
+**Accepted** — Added [reviewed behavioral assertions](docs/assertions.md), source windows, five verdicts, coverage and first-divergence reports, plus independent project diff checks. Predecessor [RUN-M34](#run-m34).
+
+Linux 7.3.11-arch1-2 x86_64, 3 vCPUs and 4 GiB, using the [M32 environment](#run-m32) and locked caches. Full binary SHA-256 `f60823f168f1c06aebf1236588e7fc66207bc8c4c048e15a3cdce51bf33c31c9`. `bash checks/offline.sh` passed 77 minimal and 87 full Rust tests, locked builds, Clippy, dependency review (84 packages), observer and missing-dependency controls, CLI, cumulative loopback tests and the isolated workspace cases. D04 passed with 295495 embedded bytes. `bash checks/sdk.sh <pinned-module-directory>` passed the Python SDK matrix. `OBSERVE=1 CHROMIUM=<local-headless-shell> bash checks/studio.sh` passed the browser suite, layout and observed L03–L05. `bash checks/conversations.sh` passed L05–L07 twice including 10,000 turns per pass and the reference digest. Network audits showed no unauthorized destinations. No real model spend.
+
+[Independent mutations](checks/assertions.py) ran on both binaries without network attempts. Seed 137, [13 checks](examples/assertions.json), reviewed SHA-256 `f0d20358b73883780dafac9d03d570e9426d07b21f7b12388ba92be7596456c9`. Compared a separately exported and verified diff with [labeled events](examples/observations.json). Detected text in place of a receipt, omitted and forbidden tools, duplicate effects, changed grants, hidden readback, causal inversion, a missed deadline, leaks, excessive cost, contamination, missing coverage and changed expectations. A sibling permutation passed. Verified machine and text output without the payload sentinel. The test initially expected a missing causal edge for a reversed timestamp. Updated that negative control to expect the more specific reversed verdict.
+
+The first cumulative pass failed in the earlier MCP stdio test. The client expected an error immediately after the first progress update. A controlled 150 ms delay reproduced the second progress notification on both revisions. [The revised client](checks/mcp.py) submits the duplicate with its original request and checks both ID and progress token through a bounded buffer. Eight focused cancellation trials and the repeated cumulative gate passed, with server timing unchanged. SDK and full conversation audits observed 169 and 11200 scoped connections. The assertion tool does not affect large-response generation or transport.
+
+**Limits** — The operator must trust the evidence collector. Labeling a trace or hashing expectations cannot establish provenance. The example uses synthetic grants.
+
+**Recovery** — Retain the failed seed, plan digest, original source counts and trace. Restore the last approved plan and repeat the missing observations before accepting a new snapshot.
+
 <a id="plan-001"></a>
 
 ## PLAN-001 · 2026-12-29 · Planning baseline

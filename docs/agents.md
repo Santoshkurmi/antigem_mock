@@ -19,6 +19,8 @@ Try the [tool registry](toolbox.md) with a real loopback client, a hosted fixtur
 
 ## Tool lifecycle
 
+[Check behavioral assertions](assertions.md) against separate application, controller, world, readback and meter observations.
+
 A tool offer contains an owner, name, version, schema and visible scope. A call additionally carries run, actor, turn, provider reference or position, argument fragments and expected result type. Correlate the following observations without treating one as proof of the next.
 
 1. Offered by client and allowed by simulation profile.

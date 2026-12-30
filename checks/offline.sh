@@ -143,5 +143,7 @@ for mode in --no-default-features --all-features; do
         trace_network python3 -B checks/discovery.py "$exe"
         python3 -B checks/network.py "$TMPDIR/trace" --loopback
     fi
+    trace_network python3 -B checks/assertions.py "$exe"
+    check_network
     python3 -B checks/baseline.py "$exe" "$mode"
 done

@@ -1,3 +1,4 @@
+mod assertions;
 #[cfg(feature = "server")]
 mod fault_peer;
 mod generate;
@@ -95,6 +96,9 @@ fn run() -> Result<ExitCode> {
             return Ok(ExitCode::from(2));
         }
     }
+    if args.first().is_some_and(|k| k == "assert") {
+        return assertions::run(&args[1..]);
+    }
     if args.first().is_some_and(|k| k == "journey") {
         return journey::run(&args[1..]);
     }
@@ -141,6 +145,9 @@ fn run() -> Result<ExitCode> {
         println!("{}", timeline::HELP);
         println!("{}", packs::HELP);
         println!("{}", projects::HELP);
+        println!(
+            "antigem-mock assert review PLAN\nantigem-mock assert check PLAN TRACE --reviewed DIGEST [--text]"
+        );
         println!(
             "antigem-mock journey PACK --scripted|--stdio [--until TURN] [--choice TURN:INDEX] [--resume CHECKPOINT] [--retry]"
         );

@@ -1,4 +1,5 @@
 //! Socket-free contracts and deterministic execution for AntiGem API Mock.
+pub mod assertions;
 pub mod billing;
 pub mod choice;
 mod contract;
