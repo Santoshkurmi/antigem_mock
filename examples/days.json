@@ -1,0 +1,29 @@
+{
+  "schema": "antigem.rules/v1",
+  "id": "four-days",
+  "revision": 1,
+  "seed": 137,
+  "on_miss": "fail",
+  "limits": {
+    "turns": 100000,
+    "virtual_ms": 345600000,
+    "private_spool_bytes": 67108864
+  },
+  "rules": [
+    {
+      "id": "receipt",
+      "priority": 1,
+      "when": {"field":"last_user.text","eq":"ping"},
+      "actions": [{"text":"ok"},{"finish":"stop"}]
+    }
+  ],
+  "driver": {
+    "actors": ["blue","green","amber","cyan"],
+    "model": "demo-a",
+    "think_ms": 3456,
+    "history": {"strategy":"rolling","maximum_messages":7},
+    "repeat": {"index":"turn","times":100000,"user":{"every":1,"then":"ping","otherwise":"ping"}},
+    "checkpoint": {"every_turns":1000,"keep":3}
+  },
+  "expect": {"completed_turns":100000,"rule_hits":{"receipt":100000},"external_calls":0}
+}

@@ -1,0 +1,19 @@
+{
+  "schema": "antigem.failure/v1",
+  "actors": ["blue", "green", "amber", "cyan"],
+  "rounds": 8,
+  "history": [
+    {"id":"note","actor":"blue","before":6,"requires":[]},
+    {"id":"created","actor":"amber","before":2,"requires":[]},
+    {"id":"topic","actor":"green","before":3,"requires":[]},
+    {"id":"corrected","actor":"amber","before":1,"requires":["created"]},
+    {"id":"distractor","actor":"amber","before":5,"requires":[]},
+    {"id":"draft","actor":"cyan","before":2,"requires":[]}
+  ],
+  "faults": [
+    {"id":"slow","actor":"blue","before":1,"requires":["note"],"reply":"late"},
+    {"id":"stale","actor":"amber","before":0,"requires":["created","corrected"],"reply":"old"},
+    {"id":"incorrect","actor":"green","before":1,"requires":["topic"],"reply":"empty"}
+  ],
+  "assertion": {"fault":"stale","actor":"amber","actual":"old","expected":"current"}
+}

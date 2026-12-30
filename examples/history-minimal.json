@@ -1,0 +1,33 @@
+{
+  "schema": "antigem.rules/v1",
+  "id": "reduced",
+  "revision": 1,
+  "seed": 137,
+  "on_miss": "fail",
+  "limits": {"turns":3},
+  "rules": [
+    {
+      "id":"stale","priority":10,
+      "when":{"all":[
+        {"field":"event","eq":3},
+        {"field":"last_user.text","eq":"probe-stale"},
+        {"field":"messages[*].text","select":"any","contains":"[created]"},
+        {"field":"messages[*].text","select":"any","contains":"[corrected]"}
+      ]},
+      "actions":[{"text":"old"},{"finish":"stop"}]
+    },
+    {"id":"ordinary","priority":0,"when":{"field":"model","eq":"demo-a"},"actions":[{"text":"current"},{"finish":"stop"}]}
+  ],
+  "driver":{
+    "model":"demo-a",
+    "actors":["amber"],
+    "history":{"strategy":"rolling","maximum_messages":32},
+    "repeat":{"index":"turn","times":3,"user":{"every":1,"then":"tick","otherwise":"tick"}},
+    "steps":[
+      {"at":1,"actor":"amber","user":"[created]"},
+      {"at":2,"actor":"amber","user":"[corrected]"},
+      {"at":3,"actor":"amber","user":"probe-stale","expect_reply":"current"}
+    ],
+    "checkpoint":{"every_turns":1,"keep":3}
+  }
+}

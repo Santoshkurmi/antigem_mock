@@ -60,7 +60,7 @@ cargo run --offline --locked --release -- pack run examples/conversation.pack.js
 
 [Run an offline suite](docs/runner.md) over a reviewed pack, split it between isolated CI jobs and export JSON or JUnit. Use **Test runner** in Studio for bookmarks, replay, comparison and accessible local reports.
 
-[Measure local load](docs/performance.md) with fixed arrivals, mixed providers, parallel tool streams, slow readers and a connected Studio inspector.
+[Measure local load](docs/performance.md) with fixed arrivals, mixed providers, parallel tool streams, slow readers and a connected Studio inspector. [Qualify long runs](docs/qualification.md) and reduce a failing conversation to the turns that trigger it.
 
 ### Test a tool loop
 

@@ -1,0 +1,47 @@
+{
+  "schema": "antigem.rules/v1",
+  "id": "soak",
+  "revision": 1,
+  "seed": 137,
+  "on_miss": "fail",
+  "limits": {"payload_bytes_per_reply":1048576,"loop_steps_per_reply":4096,"private_spool_bytes":2097152},
+  "generators": {
+    "ledger": {
+      "kind": "utf8_text",
+      "exact_bytes": 1048576,
+      "repeat": {"index":"row","times":1024,"body":[
+        {"fixed_line":{"bytes_including_lf":1024,"prefix":"entry=${row} ","suffix":" end=${row}","fill":"x"}}
+      ]},
+      "emit": {"target_chunk_bytes":16384,"tick_ms":0}
+    }
+  },
+  "rules": [
+    {
+      "id":"ledger","priority":40,
+      "when":{"field":"model","eq":"long-text"},
+      "actions":[{"generate":"ledger"},{"finish":"stop"}]
+    },
+    {
+      "id":"interrupt","priority":30,
+      "when":{"field":"last_user.text","eq":"Hello"},
+      "wire":{"schedule":{"interval_ms":150,"pauses":[{"before":"text","occurrence":2,"ms":1500}]}},
+      "actions":[{"text":"Hello, "},{"text":"local client! 🌲"},{"finish":"stop"}]
+    },
+    {
+      "id":"return","priority":20,
+      "when":{"field":"result.status","eq":"ok"},
+      "actions":[{"text":"Noted."},{"finish":"stop"}]
+    },
+    {
+      "id":"offer","priority":15,
+      "when":{"field":"last_user.text","eq":"Notes"},
+      "wire":{"calls":[{"name":"read_note","arguments":{"id":12}}]},
+      "actions":[{"text":"Check."},{"finish":"stop"}]
+    },
+    {
+      "id":"receipt","priority":10,
+      "when":{"field":"last_user.text","starts_with":"ping-","capture":"value"},
+      "actions":[{"template":{"$text":"ack ${capture.value}"}},{"finish":"stop"}]
+    }
+  ]
+}

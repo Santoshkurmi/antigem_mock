@@ -2,7 +2,7 @@
 
 [Roadmap](../ROADMAP.md) · [Rules](scenarios.md) · [Example recipe](../examples/long-run.yaml) · [Verification](verification.md)
 
-**Design and qualification** · [M15A](../phases/03-behavior.md#m15a) generates one large reply. [M18A](../phases/03-behavior.md#m18a) drives many exchanges. [M45A](../phases/07-delivery.md#m45a) measures sustained behavior. The three gates answer different questions. See the [running commands](generators.md) and [M15A measurements](../evidence.md#run-m15a) for L01–L04. Later workloads are goals until independently verified.
+**Design and qualification** · [M15A](../phases/03-behavior.md#m15a) generates one large reply. [M18A](../phases/03-behavior.md#m18a) drives many exchanges. [M45A](../phases/07-delivery.md#m45a) measures sustained behavior. The three gates answer different questions. See the [running commands](generators.md) and [M15A measurements](../evidence.md#run-m15a) for L01–L04. See the [qualification guide](qualification.md) for the complete matrix, including the multi-day test and the separate two-hour observation window.
 
 ## A recipe someone could actually write
 
@@ -73,9 +73,9 @@ Allow repeated user messages, scripted edits, random walks over allowed topics, 
 
 ## Workloads
 
-Initial qualification targets below are proposals. Freeze numeric budgets and reference hardware before measurement. Run small versions first, then record each full target separately. L01–L04 start in M15A, L05–L07 in M18A and L08 in M45A. Regressions scale with the feature under test.
+The [qualification manifest](../checks/qualification.json) freezes numeric budgets and reference hardware before measurement. Rehearse small versions first, then record each full target separately. L01–L04 start in M15A, L05–L07 in M18A and L08 in M45A. Regressions scale with the feature under test.
 
-| ID | Proposed full case | Independent checks |
+| ID | Full case | Independent checks |
 | --- | --- | --- |
 | L01 | Emit 0, 1, 4,095, 4,096 and 4,097 bytes, then 1 MiB and 64 MiB as text | Count and digest decoded output across multiple chunk sizes. Validate exact-fit and impossible padding cases. |
 | L02 | 100,000 complete JSON records plus the nested report in the example | Incremental parser, stable keys, final separator, marker positions and digests. Test combining marks and a single huge line. |

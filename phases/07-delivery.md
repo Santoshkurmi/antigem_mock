@@ -34,6 +34,8 @@ After [M44](../phases/07-delivery.md#m44). Measure simulated service behavior se
 
 After [M45](../phases/07-delivery.md#m45). Verify that large output, long history and concurrent clients can coexist.
 
+**Paused 30 December 2026.** The [checkpoint](../evidence.md#run-m45a-checkpoint) includes the verified reducer and virtual workloads. [Resume on another PC](../docs/qualification.md#resume-on-another-pc) for the outstanding wall-clock test and exit review.
+
 - [ ] **M45A.1** Run the full [L01–L08 matrix](../docs/long-runs.md#workloads). Measure separate counters for logical output, wire bytes, working memory, retained trace, active observers, requested versus forwarded context and durable storage. Declare thresholds and free-space checks first.
 - [ ] **M45A.2** Exercise multiple day-scale virtual schedules and a separate real-time soak. Add client stalls, periodic interruptions, clock jumps, cancellation, delayed tool results, forced restarts and checkpoint comparisons. Preserve exact workload size and duration.
 - [ ] **M45A.3** Minimize a failing case by shrinking loop counts, history segments, actor sets and scheduled faults while preserving dependencies, triggering predicate and assertion failure. Export the reduced example with an explicit comparison against the original.

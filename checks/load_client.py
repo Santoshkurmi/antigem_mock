@@ -92,6 +92,7 @@ async def stream(reader, profile, result, start, delay):
                 result.setdefault("content_ms", stamps[-1])
                 pieces.append(delta["content"])
                 if profile == "abort":
+                    result["prefix_bytes"] = len(delta["content"].encode())
                     result["cancelled"] = True
                     return
             for call in delta.get("tool_calls", []):

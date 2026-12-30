@@ -1,0 +1,28 @@
+{
+  "schema":"antigem.qualification/v1",
+  "target":{"machine":"x86_64","cpu":"i5-7360U","cpus":3,"min_ram_mib":3600,"min_free_mib":1024},
+  "trace_free_mib":4096,
+  "seed":137,
+  "passes":["measurement","network"],
+  "large":{"l01":[0,1,4095,4096,4097,1048576,67108864],"l02_records":100000,
+           "l03_bytes":1073741824,"l03_peak_kib":65536,"l05_turns":10000,"l05_peak_kib":81920},
+  "virtual":{
+    "turns":100000,"actors":4,"think_ms":[3456,6912],"days":[4,8],
+    "break_at":50001,"checkpoints":3,"checkpoint_interval":1000,"retained":16384,
+    "sample_ms":500,"timeout_s":1800,"no_progress_s":60,"rss_kib":98304,
+    "settled_growth_kib":24576,"handles":32,"disk_bytes":67108864,"min_turns_s":100
+  },
+  "wall":{
+    "duration_s":7200,"conversations":16,"modes":["headless","observer"],
+    "warmup_rounds":6,"period_ms":3000,"sample_every":1,"log_every":100,
+    "cancel_every":20,"client_stall_ms":400,"clock_every":100,"advance_ms":3600000,
+    "tool_every":100,"delay_result_ms":350,"large_every":100,"large_bytes":1048576,
+    "slow_observer_ms":650,"reconnect_s":25,"quiet_s":2,"second_rounds":32,"second_period_ms":250,
+    "max_lag_ms":2000,"max_overrun_ms":5000,"max_round_ms":2900,"max_no_progress_s":20,
+    "max_drain_ms":3500,"max_shutdown_ms":3500,"max_handles":96,"settled_extra_handles":2,
+    "max_rss_kib":98304,"max_growth_kib":32768,"plateau_kib":16384,
+    "max_work_bytes":8388608,"max_retained":64,"max_retained_bytes":524288,
+    "timeout_s":7500,"max_actor_p99_ms":1500,"max_actor_ratio":5,"max_observer_ratio":5
+  },
+  "rehearsal":{"turns":2000,"break_at":1001,"duration_s":12,"period_ms":750,"interrupt_every":4,"second_rounds":4}
+}

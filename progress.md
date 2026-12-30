@@ -4,7 +4,7 @@
 
 ## Resume here
 
-**30 December 2026 · M45 accepted.** Next is [M45A](phases/07-delivery.md#m45a). Run L01–L08 with fixed budgets, repeat virtual days from checkpoints, measure a two-hour soak and reduce a known failure. See [the latest evidence](evidence.md#run-m45).
+**30 December 2026 · [M45A](phases/07-delivery.md#m45a) paused at the owner's request.** Resume on [another Linux PC](docs/qualification.md#resume-on-another-pc). Both 100,000-turn schedules passed. The full wall-clock test has **not started**. [Checkpoint evidence](evidence.md#run-m45a-checkpoint). M45 remains the last accepted phase.
 
 | Measure | Completed | Total |
 | --- | ---: | ---: |
@@ -31,6 +31,15 @@ Each milestone links to the authoritative checkboxes. Counts refer to accepted p
 The three lettered phases each have the same weight as a numbered phase. Count one phase only after its numbered work, required checks, exit review, evidence update and local commit succeed. Keep commit pending visible if a local commit fails. Use Git history to recover the final hash. Keep the test and exit columns separate from work counts.
 
 ## Handoff history
+
+### 2026-12-30 · M45A · Pause before the full wall-clock test
+
+- **Checkpoint** — The owner requested a local commit to move the rest of the test to another PC. The last accepted baseline is M45 `7dcd4e5`. Counts remain 48/53 and 144/159. The phase checkboxes stay open until the complete gate and exit review.
+- **Completed work** — M45A.1–M45A.2 include the [fixed budgets](checks/qualification.json), [virtual driver checks](checks/days.py), [paired services](checks/wall.py), [cross-run report](checks/long_report.py), separate output and storage counters and a streaming network judge. L01–L07 and the four-day and eight-day virtual workloads passed. M45A.3 reproduced the [known failure](examples/history-failure.json) with a [three-turn replay](examples/history-minimal.json) through the [reducer](checks/reduce.py). See [the measured results and interruptions](evidence.md#run-m45a-checkpoint).
+- **Open** — M45A.1, M45A.2, M45A.T and M45A.E still require the full L08 wall-clock evidence and same-build reconciliation. Rehearsals do not count. No M46 work started.
+- **Recovery** — Use this checkpoint on a prepared Linux x86_64 machine. Confirm its hardware against the manifest before measuring. Follow the [transfer and verification guide](docs/qualification.md#resume-on-another-pc). Do not resume a killed process or combine partial windows.
+- **Checkpoint subject** — `M45A: Checkpoint long-run tests before the full wall-clock soak`.
+- **Next** — Run both 7,200-second passes and verify all four logs on the same build. Review the results, record the target and finish M45A before advancing.
 
 ### 2026-12-30 · M45 · Measure synthetic load, observer cost and recovery on Linux
 

@@ -89,7 +89,12 @@ def read_lines(r):
     assert not pending
 
 
+def wire(s):
+    return call(s.control,"/control/v1/metrics",s.owner)["data_http_bytes_written"]
+
+
 def measure(s,url,body,size,expected=None):
+    initial=wire(s)
     start=time.monotonic()
     c,r=connection(s,url,body)
     total=0
@@ -122,12 +127,17 @@ def measure(s,url,body,size,expected=None):
             if chunks%256==0:high=max(high,rss(s))
     assert total==size and done==1,(total,done)
     if expected:assert digest.hexdigest()==expected
-    log=call(s.control,"/control/v1/requests",s.owner)["records"][-1]
+    written=wire(s)-initial
+    assert written>total
+    records=call(s.control,"/control/v1/requests",s.owner)["records"]
+    retained=len(json.dumps(records,separators=(",",":")).encode())
+    assert len(records)<=64 and retained<=524288
+    log=records[-1]
     assert log["delivery"]=="completed" and log["progress"]["sha256"]==digest.hexdigest()
     assert log["progress"]["bytes"]==total and log["progress"]["complete"]
     peak=rss(s,"VmHWM")
     assert max(peak,high)<65536,peak
-    print(f"{url} bytes={total} chunks={chunks} sampled={high}KiB peak={peak}KiB settled={rss(s)}KiB elapsed={time.monotonic()-start:.3f}s sha256={digest.hexdigest()}",flush=True)
+    print(f"{url} bytes={total} wire={written} retained={retained} chunks={chunks} sampled={high}KiB peak={peak}KiB settled={rss(s)}KiB elapsed={time.monotonic()-start:.3f}s sha256={digest.hexdigest()}",flush=True)
     return digest.hexdigest()
 
 
@@ -226,6 +236,9 @@ def structured(s,full):
     for chunk in [4095,65536]:
         recipe_doc["generators"]["body"]["emit"]={"target_chunk_bytes":chunk}
         publish(s,recipe_doc)
+        initial=wire(s)
+        logical=0
+        terminal=False
         c,r=connection(s,NDJSON,request())
         parser=json.JSONDecoder()
         pending=""
@@ -234,11 +247,14 @@ def structured(s,full):
         start=True
         with closing(c),closing(r):
             for line in read_lines(r):
+                assert not terminal
                 packet=json.loads(line)
                 if "done" in packet:
                     assert packet["done"]["sha256"]==digest.hexdigest()
-                    break
+                    terminal=True
+                    continue
                 piece=packet["text"]
+                logical+=len(piece.encode())
                 digest.update(piece.encode())
                 pending+=piece
                 if start:
@@ -256,7 +272,9 @@ def structured(s,full):
                     assert row=={"id":count,"note":f'row-{count} 🌲\n"'}
                 pending=pending[pos:]
                 assert len(pending)<256
-        assert count==n and pending=="]"
+        written=wire(s)-initial
+        assert terminal and count==n and pending=="]" and written>logical>0
+        print(f"L02 chunk={chunk} logical={logical} wire={written}",flush=True)
         digests.append(digest.hexdigest())
     assert digests[0]==digests[1]
     print(f"L02 parsed {n} records, matching digest {digests[0]}",flush=True)

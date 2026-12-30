@@ -7,7 +7,9 @@ local = sys.argv[2:] == ["--loopback"]
 listening = set()
 connections = 0
 pending = {}
-for line in Path(sys.argv[1]).read_text().splitlines():
+# Multi-day traces may exceed available RAM. Keep only live unfinished calls
+# and the bounded set of listener ports, never the complete syscall log.
+for line in Path(sys.argv[1]).open(encoding="utf-8"):
     pid, _, op = line.partition(" ")
     op = op.strip()
     if op.endswith("<unfinished ...>"):

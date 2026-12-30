@@ -83,6 +83,7 @@ def verify_long(tmp):
     assert counts["rows"]==reports*80000
     assert db.stat().st_mode & 0o777==0o600
     ids=set()
+    wire_bytes=0
     expected_bytes=total_forwarded=total_dropped=total_original=original=0
     history=[]
     for first in range(1,goal+1,200):
@@ -119,6 +120,11 @@ def verify_long(tmp):
             original+=prompt+(n+7)//4
             history=[] if big else (history+[prompt+(n+7)//4])[-31:]
             expected_bytes+=n
+            wire_bytes+=row["wire_bytes"]
+    with sqlite3.connect(db.as_uri()+"?mode=ro",uri=True) as con:
+        retained=con.execute("select sum(length(record)) from receipts").fetchone()[0]
+    con.close()
+    assert 0<retained<=db.stat().st_size and counts["wire_bytes"]==wire_bytes>expected_bytes
     assert len(ids)==goal and counts["generated_bytes"]==expected_bytes
     assert counts["window"]=={"original":total_original,"dropped":total_dropped,"forwarded":total_forwarded,
         "cached":0,"retrieved":0,"summarized":0}
@@ -130,6 +136,7 @@ def verify_long(tmp):
         assert fork["digest"]==result["digest"]
         assert 0<peak<81920 and fds<=32 and db.stat().st_size<64*1024*1024
     print(f"L05: turns={goal} reports={reports} logical={expected_bytes} virtual_ms={result['virtual_ms']} "
+          f"wire={wire_bytes} retained={retained} requested={total_original} forwarded={total_forwarded} "
           f"VmHWM={peak}KiB fds={fds} db={db.stat().st_size} elapsed={elapsed:.3f}s digest={result['digest']}",flush=True)
 
 
