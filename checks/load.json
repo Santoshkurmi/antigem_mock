@@ -1,0 +1,37 @@
+{
+  "schema":"antigem.load/v1",
+  "target":{"machine":"x86_64","cpu":"i5-7360U","cpus":3,"min_ram_mib":3600,"min_free_mib":1024},
+  "seed":137,
+  "passes":["headless","observer"],
+  "repetitions":2,
+  "audit_repetitions":1,
+  "warmup":2,
+  "cooldown_ms":300,
+  "sample_ms":25,
+  "slow_read_ms":80,
+  "limits":{
+    "start_ms":3000, "timeout_ms":8000, "drain_ms":4000, "stop_ms":3000,
+    "rss_kib":131072, "settled_growth_kib":49152, "handles":96, "settled_extra_handles":2,
+    "disk_bytes":33554432, "lag_p99_ms":500, "queue_p99_ms":1500, "gap_p99_ms":1000,
+    "content_p99_ms":2000, "duration_p99_ms":3000, "quiet_p99_ms":1500,
+    "studio_visible_ms":6000, "studio_js_heap_bytes":67108864, "studio_render_ms":5000,
+    "driver_ms":60000, "driver_turns_per_second":20, "replay_ms":1000,
+    "cpu_cores":3.25, "observer_ratio":8
+  },
+  "replay":{"count":12,"fixture":"fixtures/turn.json"},
+  "driver":{"count":1000,"fixture":"examples/long-run.yaml"},
+  "profiles":[
+    {"id":"steady","kind":"fixed","count":100,"hz":25,"width":8,"queue":8,"min_rps":18},
+    {"id":"ramp","kind":"ramp","count":100,"hz":20,"step_hz":20,"step_every":20,"width":12,"queue":12,"min_rps":25},
+    {"id":"burst","kind":"burst","count":32,"width":16,"queue":16,"min_rps":20},
+    {"id":"mixed","kind":"fixed","count":80,"hz":40,"width":12,"queue":8,"min_rps":24,"mix":["chat","chat","responses","messages","gemini"]},
+    {"id":"studio","kind":"fixed","count":60,"hz":20,"width":6,"queue":6,"min_rps":12},
+    {"id":"scripts","kind":"closed","count":120,"width":6,"min_rps":50},
+    {"id":"tools","kind":"closed","count":24,"width":4,"min_rps":4},
+    {"id":"threads","kind":"closed","count":80,"width":8,"min_rps":18},
+    {"id":"slow","kind":"closed","count":12,"width":4,"min_rps":3},
+    {"id":"noisy","kind":"burst","count":96,"width":40,"queue":8,"drop":48,"min_rps":16},
+    {"id":"recovery","kind":"fixed","count":32,"hz":16,"width":4,"queue":4,"min_rps":10},
+    {"id":"abort","kind":"burst","count":8,"width":8,"queue":0,"cancel":8,"min_rps":0}
+  ]
+}

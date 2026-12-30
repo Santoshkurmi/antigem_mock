@@ -60,6 +60,8 @@ cargo run --offline --locked --release -- pack run examples/conversation.pack.js
 
 [Run an offline suite](docs/runner.md) over a reviewed pack, split it between isolated CI jobs and export JSON or JUnit. Use **Test runner** in Studio for bookmarks, replay, comparison and accessible local reports.
 
+[Measure local load](docs/performance.md) with fixed arrivals, mixed providers, parallel tool streams, slow readers and a connected Studio inspector.
+
 ### Test a tool loop
 
 [Discover synthetic tools, grant a single request and inspect the receipt](docs/toolbox.md). Try two parallel note lookups, hosted search, an approval prompt or a client that reports success without performing the requested edit. The [example client](examples/tool_client.py) uses only the Python standard library.

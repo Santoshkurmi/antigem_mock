@@ -22,11 +22,11 @@ After [M43](../phases/06-ecosystem.md#m43). Promote the development harness into
 
 After [M44](../phases/07-delivery.md#m44). Measure simulated service behavior separately from client and environment overhead.
 
-- [ ] **M45.1** Implement fixed rate, closed loop, ramp, burst, concurrent conversations, slow readers and mixed provider distributions against an owned local test target only. Separate warmup, measurement, cooldown and cancellation.
-- [ ] **M45.2** Measure accepted and completed requests, time to first byte and content, inter-event gaps, percentiles, throughput, queue wait, missed arrivals, outstanding jobs, connection counts, CPU, memory and disk. Account for work dropped before admission.
-- [ ] **M45.3** Publish baseline profiles for the minimal binary, studio, scripts, parallel tool streams and long-chat driver. Compare with and without observation overhead. Establish reproducible target-specific thresholds before accepting results.
-- [ ] **M45.T** Run steady load, burst, overload, recovery, slow client, early abort and a noisy tenant. Check fairness, cleanup, stable resource ceilings, lag and independent external connection counts.
-- [ ] **M45.E** Save the environment, actual duration, samples and limitations. Provide a stop switch and drain work without waiting indefinitely on stalled clients.
+- [x] **M45.1** Implement fixed rate, closed loop, ramp, burst, concurrent conversations, slow readers and mixed provider distributions against an owned local test target only. Separate warmup, measurement, cooldown and cancellation.
+- [x] **M45.2** Measure accepted and completed requests, time to first byte and content, inter-event gaps, percentiles, throughput, queue wait, missed arrivals, outstanding jobs, connection counts, CPU, memory and disk. Account for work dropped before admission.
+- [x] **M45.3** Publish baseline profiles for the minimal binary, studio, scripts, parallel tool streams and long-chat driver. Compare with and without observation overhead. Establish reproducible target-specific thresholds before accepting results.
+- [x] **M45.T** Run steady load, burst, overload, recovery, slow client, early abort and a noisy tenant. Check fairness, cleanup, stable resource ceilings, lag and independent external connection counts.
+- [x] **M45.E** Save the environment, actual duration, samples and limitations. Provide a stop switch and drain work without waiting indefinitely on stalled clients.
 
 <a id="m45a"></a>
 

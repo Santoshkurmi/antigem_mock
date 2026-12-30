@@ -679,6 +679,22 @@ Seed 137, [suite](examples/suite.json) and [pack](examples/conversation.pack.jso
 
 **Recovery** — Keep the failing suite, pack, seed and JSON report together. Resume only the matching prefix, replay or minimize by case ID and reset the temporary listener after review.
 
+<a id="run-m45"></a>
+
+## RUN-M45 · 2026-12-30 · Measure synthetic load, observer cost and recovery on Linux
+
+**Accepted** — Added [14 performance profiles](docs/performance.md), independent timing and resource samples, report checks and a controlled browser launcher. Pinned the target and workload before qualification. Verified overload accounting, noisy and quiet clients, cancellation, bounded drain and recovery. Predecessor [RUN-M44](#run-m44).
+
+Linux 7.3.11-arch1-2 x86_64, 3 vCPUs and 4 GiB, using the [M32 environment](#run-m32) and locked caches. Full binary SHA-256 `b8e57d87c1c6b51b1e0e1b5e4a403310356726d9faedd612060529817f3f9640`. `bash checks/offline.sh` passed 79 minimal and 89 full Rust tests, locked builds, Clippy, dependency review (116 packages), observer and missing-dependency controls, CLI, cumulative loopback tests and the isolated workspace cases. D04 passed with 318951 embedded bytes. `bash checks/sdk.sh <pinned-module-directory>` passed the Python SDK matrix. `OBSERVE=1 CHROMIUM=<local-headless-shell> bash checks/studio.sh` passed the browser suite, layout and observed L03–L05. `bash checks/conversations.sh` passed L05–L07 twice including 10,000 turns per pass and the reference digest. Network audits showed no unauthorized destinations. No real model spend. `bash checks/large.sh` passed both L01–L04 sweeps with eight 1 GiB transfers, a maximum 11,976 KiB service peak for those transfers, 12 settled handles and ≤4 ms reported L04 cancellation. The conversation and large audits saw 11,198 and 103 scoped connections respectively.
+
+Input `86eb4e3` plus this phase, minimal SHA-256 `04e3a241a51be208650d275503bd624441b96960e746685d2d07cbeab742e926`, [manifest](checks/load.json) `a43999e1c768d53a1d0fd50dd82c73de4fdf7225856705882570b83f7f709627`. `CHROMIUM=<local-headless-shell> bash checks/load.sh` with Python 3.14.10 and Chromium 161.0.8219.4 ran 56 untraced workloads and 28 audited workloads. `python3 -B checks/load_report.py <log>` regenerated the [sample table](docs/performance.md#reference-results). The private log digest is `196824d0180726d67d029d6136b42883282a6d7db0dc8eb7b960152cb9e9e17b`. All untraced windows summed to 75.091 s. Of 2,976 offered server jobs, 2,784 were admitted, 2,752 completed, 32 were intentionally canceled and 192 were dropped at capacity. No timeouts. All four driver measurements and both audit copies reached turn 1,000 at seed 137 with one report and digest `841a4518f69caef83ee01307b58b449870854695f9f4f3efd19ba0d60eb64b90`.
+
+Earlier controls found an inherited sysfs interface view and four blocked IPv6 probe attempts by the browser. Checked the process namespace directly, restricted the browser via libseccomp 2.6.2 and GCC 16.2.1, then repeated the complete gate. The focused browser trace saw 101 scoped connections and the final load trace saw 3,762, both with zero outside attempts. The denied model key, invalid target, displaced client, stalled connection, SIGTERM, altered totals, incomplete log and changed network verdict were detected. No mandatory skips.
+
+**Limits** — Applies to the tested Linux guest and synthetic scripts. The service ring exposes its last 64 rows. Periodic handle and disk samples can miss short spikes. No general capacity, live API or two-hour claim.
+
+**Recovery** — Stop the generator with Ctrl+C. Retain the incomplete report and repeat the entire paired job on a fresh target. A failed network or workload check blocks the result. Keep the browser family restriction and the independent destination checks.
+
 <a id="plan-001"></a>
 
 ## PLAN-001 · 2026-12-29 · Planning baseline

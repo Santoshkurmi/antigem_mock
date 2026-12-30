@@ -4,14 +4,14 @@
 
 ## Resume here
 
-**30 December 2026 · M44 accepted.** Next is [M45](phases/07-delivery.md#m45). Measure isolated load profiles and freeze thresholds for startup, throughput, latency, fairness and recovery. See [the latest evidence](evidence.md#run-m44).
+**30 December 2026 · M45 accepted.** Next is [M45A](phases/07-delivery.md#m45a). Run L01–L08 with fixed budgets, repeat virtual days from checkpoints, measure a two-hour soak and reduce a known failure. See [the latest evidence](evidence.md#run-m45).
 
 | Measure | Completed | Total |
 | --- | ---: | ---: |
-| Accepted phases | 47 | 53 |
-| Numbered work items | 141 | 159 |
-| Phase test gates | 47 | 53 |
-| Exit reviews | 47 | 53 |
+| Accepted phases | 48 | 53 |
+| Numbered work items | 144 | 159 |
+| Phase test gates | 48 | 53 |
+| Exit reviews | 48 | 53 |
 | SDK-verified discovery profiles | 3 | 3 in first preview |
 
 ## Phase ledger
@@ -26,11 +26,19 @@ Each milestone links to the authoritative checkboxes. Counts refer to accepted p
 | [4 · Interactive studio](phases/04-studio.md) | M21, M22, M23, M24, M25, M26, M27 | 7/7 | Accepted |
 | [5 · Agents and environments](phases/05-agents.md) | M28, M29, M30, M31, M32, M33, M34, M35 | 8/8 | Accepted |
 | [6 · Extended ecosystem](phases/06-ecosystem.md) | M36, M37, M38, M39, M40, M41, M42, M43 | 8/8 | Accepted |
-| [7 · Verification and delivery](phases/07-delivery.md) | M44, M45, M45A, M46, M47, M48, M49 | 1/7 | Active |
+| [7 · Verification and delivery](phases/07-delivery.md) | M44, M45, M45A, M46, M47, M48, M49 | 2/7 | Active |
 
 The three lettered phases each have the same weight as a numbered phase. Count one phase only after its numbered work, required checks, exit review, evidence update and local commit succeed. Keep commit pending visible if a local commit fails. Use Git history to recover the final hash. Keep the test and exit columns separate from work counts.
 
 ## Handoff history
+
+### 2026-12-30 · M45 · Measure synthetic load, observer cost and recovery on Linux
+
+- **Completed** — M45.1–M45.3, M45.T and M45.E. Added [14 performance profiles](docs/performance.md), independent timing and resource samples, report checks and a controlled browser launcher. Pinned the target and workload before qualification. Verified overload accounting, noisy and quiet clients, cancellation, bounded drain and recovery. [Decision](DECISIONS.md#m45). 48/53 accepted, 144/159 work items.
+- **Checks and limits** — [RUN-M45](evidence.md#run-m45). Applies to the tested Linux guest and synthetic scripts. The service ring exposes its last 64 rows. Periodic handle and disk samples can miss short spikes. No general capacity, live API or two-hour claim.
+- **Recovery** — Stop the generator with Ctrl+C. Retain the incomplete report and repeat the entire paired job on a fresh target. A failed network or workload check blocks the result. Keep the browser family restriction and the independent destination checks.
+- **Commit subject** — `M45: Measure synthetic load, observer cost and recovery on Linux`. Verify the pushed commit from Git history.
+- **Next** — M45A. Run L01–L08 with fixed budgets, repeat virtual days from checkpoints, measure a two-hour soak and reduce a known failure.
 
 ### 2026-12-30 · M44 · Run reviewed packs across deterministic CI shards and report failures
 

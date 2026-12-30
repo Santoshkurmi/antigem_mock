@@ -118,6 +118,10 @@
 
 **M44 · 30 December 2026.** Keep scheduling and comparisons in the socket-free Rust library. Separate ephemeral hosts from logical matrix cases. Report attempts and capability exclusions explicitly. Use SolidJS for interactive review and a script-free accessible HTML export. [Offline recipe](docs/runner.md#pinned-offline-ci-recipe). [Evidence](evidence.md#run-m44).
 
+<a id="m45"></a>
+
+**M45 · 30 December 2026.** Measure service, caller and renderer separately. An owned ephemeral target and a closed [manifest](checks/load.json) keep load generation scoped. Enforce IPv4-only sockets in the Linux browser checks after detecting a blocked Chromium IPv6 reachability probe. [Evidence](evidence.md#run-m45).
+
 ## Decisions still needed
 
 | When | Question | Evidence to gather |

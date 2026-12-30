@@ -7,6 +7,7 @@ env -i PATH=/usr/bin:/bin HOME="$tmp" TMPDIR="$tmp" CHROMIUM="${CHROMIUM:?path t
     OBSERVE="${OBSERVE:-0}" SHOTS="${SHOTS:-}" unshare --user --map-root-user --net bash -ec '
       ip link set lo up
       [[ $(ip -o link | wc -l) == 1 ]]
+      source checks/browser.sh
       timeout 90s node studio/test.mjs
       timeout 60s node studio/layout.mjs
       timeout 90s node studio/profiles.mjs

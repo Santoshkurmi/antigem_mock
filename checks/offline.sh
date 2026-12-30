@@ -66,7 +66,11 @@ for mode in --no-default-features --all-features; do
     exe="$CARGO_TARGET_DIR/release/antigem-mock"
     trace_network python3 -B checks/cli.py "$exe" "$mode"
     check_network
-    if [[ $mode == --all-features ]]; then
+    if [[ $mode == --no-default-features ]]; then
+        cp "$exe" "$CARGO_TARGET_DIR/release/antigem-mock-minimal"
+    else
+        "$TRACE" --seccomp-bpf -qq -f -e trace=network -s 0 -o "$TMPDIR/trace" timeout 90s python3 -Bu checks/load.py "$exe" --smoke
+        python3 -B checks/network.py "$TMPDIR/trace" --loopback
         trace_network python3 -B checks/server.py "$exe"
         python3 -B checks/network.py "$TMPDIR/trace" --loopback
         "$TRACE" --seccomp-bpf -qq -f -e trace=network -s 0 -o "$TMPDIR/trace" timeout 180s python3 -B checks/journey.py "$exe"
