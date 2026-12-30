@@ -1,0 +1,11 @@
+{
+  "key_id": 2,
+  "tenant": "123456789012",
+  "region": "us-east-1",
+  "location": "us-central1",
+  "deployment": "blue",
+  "tier": "priority",
+  "gateway": "demo",
+  "ttl_ms": 60000,
+  "services": ["bedrock","azure","vertex","workers","cohere","mistral"]
+}

@@ -417,6 +417,9 @@ async fn handle(
     if let Some(reply) = state.team.data(state, &grant, parts, &bytes).await {
         return reply;
     }
+    if path.starts_with("/cloud/") {
+        return super::cloud::dispatch(state, &grant, parts, &bytes);
+    }
     if super::agents::matches(path) {
         return super::agents::dispatch(state, &grant, parts, &bytes);
     }
@@ -594,6 +597,9 @@ pub(super) fn provider_reply(
 fn control(parts: &Parts, body: &[u8], state: &State) -> Reply {
     let path = parts.uri.path();
     match (parts.method.as_str(), path) {
+        ("GET" | "POST", "/control/v1/cloud") => {
+            super::cloud::control(state, parts.method.as_str(), body)
+        }
         ("GET" | "POST", "/control/v1/presets") => {
             super::presets::control(state, parts.method.as_str(), body)
         }

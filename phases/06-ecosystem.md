@@ -22,11 +22,11 @@ After [M35](../phases/05-agents.md#m35). Cover the [provider queue](../research/
 
 After [M36](../phases/06-ecosystem.md#m36). Add adapters whose routing, framing or lifecycle differs from the primary four.
 
-- [ ] **M37.1** Implement Bedrock Converse, ConverseStream, InvokeModel and response stream with model-family mapping, regional paths, synthetic signing identities, event framing, tool results and guardrail errors. Include async invoke lifecycle. Refer bidirectional media to M41.
-- [ ] **M37.2** Add Azure deployment and version variants, Vertex project and location routing, Workers AI account profiles and gateway behavior. Simulate local identity errors, expiry and cross-project isolation without consulting metadata, cloud credential stores or real token services.
-- [ ] **M37.3** Add Cohere chat events and citations, Mistral fill-in-the-middle and provider-specific request extensions. Track each operation, SDK version and scope separately. Let users customize region, deployment, tenant and service tier.
-- [ ] **M37.T** Exercise each enabled native path with a pinned SDK or independent reference peer as declared. Test wrong deployment, invalid region, corrupted event frame, unauthorized tenant, incomplete tool and missing citation source.
-- [ ] **M37.E** Keep unsupported operations explicit. Disable an adapter whose SDK cannot be isolated, preserve local protocol fixture coverage and record the gap.
+- [x] **M37.1** Implement Bedrock Converse, ConverseStream, InvokeModel and response stream with model-family mapping, regional paths, synthetic signing identities, event framing, tool results and guardrail errors. Include async invoke lifecycle. Refer bidirectional media to M41.
+- [x] **M37.2** Add Azure deployment and version variants, Vertex project and location routing, Workers AI account profiles and gateway behavior. Simulate local identity errors, expiry and cross-project isolation without consulting metadata, cloud credential stores or real token services.
+- [x] **M37.3** Add Cohere chat events and citations, Mistral fill-in-the-middle and provider-specific request extensions. Track each operation, SDK version and scope separately. Let users customize region, deployment, tenant and service tier.
+- [x] **M37.T** Exercise each enabled native path with a pinned SDK or independent reference peer as declared. Test wrong deployment, invalid region, corrupted event frame, unauthorized tenant, incomplete tool and missing citation source.
+- [x] **M37.E** Keep unsupported operations explicit. Disable an adapter whose SDK cannot be isolated, preserve local protocol fixture coverage and record the gap.
 
 <a id="m38"></a>
 

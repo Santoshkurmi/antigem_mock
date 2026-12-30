@@ -26,6 +26,8 @@ Read the printed local addresses and follow the [server guide](docs/server.md) t
 
 [Simulate login and expiry](docs/oauth.md) or [share a virtual budget](docs/accounts.md) across several test clients. Inspect cache hits, credit reservations and interrupted charges without spending real money.
 
+[Exercise native cloud fixtures](docs/cloud.md) for Bedrock, Azure, Vertex, Workers, Cohere and Mistral without external credentials.
+
 [Try 14 compatible Chat presets](docs/presets.md) with scoped keys, model aliases, offline imports and per-provider quarantine.
 
 [Create a model, preview it as a test key and publish the profile](docs/profiles.md) directly from the studio. Review conflicts and roll back an active revision without interrupting a running stream.

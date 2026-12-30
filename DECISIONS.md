@@ -86,6 +86,10 @@
 
 **M36 · 30 December 2026.** Keep aliases in a reviewed overlay on the local catalog. Only an explicit presets scope plus an OpenAI test label selects that provider. Preserve existing Chat controls and isolate versioned JSON additions. An intentional stream abort must wait for its preceding HTTP/1 bytes to flush. [Coverage](research/preset-coverage.tsv). [Evidence](evidence.md#run-m36).
 
+<a id="m37"></a>
+
+**M37 · 30 December 2026.** Bind each cloud profile to one dedicated key and tenant. Require a local signing scope and separate model schemas for Bedrock. Use independently decoded finite frames and an inert async destination. [Reference matrix](docs/cloud.md). [Evidence](evidence.md#run-m37).
+
 ## Decisions still needed
 
 | When | Question | Evidence to gather |

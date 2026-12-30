@@ -10,6 +10,13 @@ primary={("openai","chat-completions"):"M06",("openai","responses"):"M07",
          ("anthropic","messages"):"M08",("google","generate-content"):"M09",("google","interactions"):"M09"}
 
 
+primary.update({pair:"M37" for pair in [
+    ("amazon-bedrock","converse"),("amazon-bedrock","invoke-model"),("amazon-bedrock","start-async-invoke"),
+    ("azure","chat-completions"),("google-vertex","generate-content"),
+    ("cloudflare-workers-ai","workers-ai-run"),("cloudflare-ai-gateway","chat-completions"),
+    ("cohere","cohere-chat"),("mistral","fim")]})
+
+
 def matrix():
     source=Path("research/providers.tsv")
     doc=json.loads(Path("examples/presets.json").read_text())
@@ -62,6 +69,7 @@ def matrix():
     assert sum(x["operation"]!="-" for x in out)==762
     assert {x["provider"] for x in out if x["disposition"]=="compatible-subset"}==presets
     assert {x["provider"] for x in out if x["disposition"]=="excluded-login"}=={"openai-chatgpt","openai-codex"}
+    assert set(primary).issubset({(x["provider"],x["operation"]) for x in out})
     return out
 
 

@@ -4,6 +4,7 @@ mod auth;
 mod catalog;
 mod chat;
 mod clock;
+mod cloud;
 mod discovery;
 pub(crate) mod drive;
 mod editor;
@@ -137,6 +138,7 @@ struct Metrics {
     written: Arc<AtomicU64>,
 }
 struct State {
+    cloud: Mutex<cloud::Hub>,
     presets: Mutex<presets::Registry>,
     agents: Mutex<agents::Lab>,
     team: team::Hub,
@@ -223,6 +225,7 @@ fn initialize(
     )?;
     let secrets = json!({"owner":owner_key,"test":test_key,"id":key_id,"instance":id});
     let state = Arc::new(State {
+        cloud: Mutex::default(),
         presets: Mutex::default(),
         agents: Mutex::default(),
         faults: Mutex::new(faults::Lab::open(config.faults.as_deref())?),

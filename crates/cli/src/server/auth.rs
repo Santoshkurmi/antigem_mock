@@ -55,6 +55,7 @@ pub enum Scope {
     Mcp,
     Agents,
     Presets,
+    Cloud,
 }
 #[derive(Clone)]
 pub struct Grant {
@@ -92,7 +93,9 @@ impl Grant {
         if parts.headers.contains_key("x-mock-tool-offer") && !scopes.contains(&Scope::Tools) {
             return false;
         }
-        let scope = if path.starts_with("/compatible/") {
+        let scope = if path.starts_with("/cloud/") {
+            Scope::Cloud
+        } else if path.starts_with("/compatible/") {
             Scope::Presets
         } else if super::agents::matches(path) {
             Scope::Agents

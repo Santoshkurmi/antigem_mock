@@ -82,6 +82,10 @@ Check each provider's actual model and route, authentication syntax, URL handlin
 | Specialized model behavior | [DeepSeek](https://api-docs.deepseek.com/guides/thinking_mode/), [xAI](https://docs.x.ai/developers/rest-api-reference/inference/responses), [Mistral](https://docs.mistral.ai/api/endpoint/fim), [Perplexity](https://docs.perplexity.ai/docs/getting-started/overview) | Which reasoning fields, search results, native operations and citations differ by route? |
 | Alternate hosts | [NVIDIA](https://docs.nvidia.com/nim/large-language-models/reference/api-reference), [Qwen](https://www.alibabacloud.com/help/en/model-studio/qwen-api-reference), [MiniMax](https://platform.minimax.io/docs/api-reference/text-openai-api), [Z.ai](https://docs.z.ai/api-reference/introduction), [Kimi](https://platform.moonshot.ai/docs/overview) | Which region, service prefix, model mapping, compatibility family and version should be used? |
 
+## Native cloud subsets
+
+The [M37 operation ledger](../docs/cloud.md) covers nine additional inventory pairs, including both Bedrock text operations and the separate async lifecycle. Use the Workers gateway Chat path only for the gateway subset. SDK certification, credentials and cloud provisioning remain excluded. The [queue join](../checks/provider_queue.py) marks only the reviewed pairs.
+
 ## Audit record for each operation
 
 Write one row per provider × route × operation × transport × profile version. Include source URL and observed date, pinned revision, method, path, auth placement, discovery, request and result schema, optional fields, capability-dependent defaults, state retention, event grammar, error and retry hints, limits, cancellation, cost semantics, success and negative fixtures, client version, evidence reference, owner and next review. Enumerate account-only features and unsupported shapes. Use the actual official contract or record the specific unknown.

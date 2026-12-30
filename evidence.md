@@ -559,6 +559,20 @@ The first full gate failed the earlier Messages partial-input assertion. Three c
 
 **Recovery** — Quarantine the affected preset, inspect the source digest and drift, restore the previous valid overlay, and rerun its route cases before re-enabling.
 
+<a id="run-m37"></a>
+
+## RUN-M37 · 2026-12-30 · Serve key-bound cloud fixtures and Bedrock event streams
+
+**Accepted** — Added [six cloud service profiles](docs/cloud.md) with regional model routing, binary framing, virtual async jobs, per-key configuration, citation checks and independent service switches. Predecessor [RUN-M36](#run-m36).
+
+Linux 7.3.11-arch1-2 x86_64, 3 vCPUs and 4 GiB, using the [M32 environment](#run-m32) and locked caches. Full binary SHA-256 `f1549a6eda7a293dfeb2645825a16f12ee3ce0fef1b212cb4acd1b3206b8d61d`. `bash checks/offline.sh` passed 77 minimal and 87 full Rust tests, locked builds, Clippy, dependency review (84 packages), observer and missing-dependency controls, CLI, cumulative loopback tests and the isolated workspace cases. D04 passed with 295495 embedded bytes. `bash checks/sdk.sh <pinned-module-directory>` passed the Python SDK matrix. `OBSERVE=1 CHROMIUM=<local-headless-shell> bash checks/studio.sh` passed the browser suite, layout and observed L03–L05. `bash checks/conversations.sh` passed L05–L07 twice including 10,000 turns per pass and the reference digest. Network audits showed no unauthorized destinations. No real model spend.
+
+The [reference peers](checks/cloud.py) used the [revision 1 profile](examples/cloud.json), SHA-256 `5d92e05ab00a881d44a51ee84aa82813d6590790876d4555f299317f3b78e65b`, and a second tenant. Observed 91 scoped connections. Verified seven-byte reads, independent CRC checks, two Bedrock model families, tool fragments and one-use results, incomplete and foreign results, corrupt frames without consumption, guardrail validation and intervention. Lost the async receipt, recovered by token and verified one job, success and failure after 100 virtual ms. Checked Azure version and deployment refusals, Vertex project and location isolation, Workers native and gateway cache behavior, Cohere citations and missing sources, Mistral prefix and suffix, disabled peers and exact profile expiry. Updated the queue join for nine additional native subsets. SDK and long-run audits recorded 170 and 11199 scoped connections. The new cloud routes do not change the long-output generator or shared pacing.
+
+**Limits** — Local bearer and synthetic signing-scope markers only. Finite reference streams, no SigV4, cloud credentials, provider SDK claims, bucket access or live model effects.
+
+**Recovery** — Disable the affected adapter. Inspect outstanding tools and job counts before dropping a binding. Use the same request token to retrieve a retained job, and a fresh fixture after restart.
+
 <a id="plan-001"></a>
 
 ## PLAN-001 · 2026-12-29 · Planning baseline
