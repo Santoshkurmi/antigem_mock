@@ -70,11 +70,11 @@ After [M39](../phases/06-ecosystem.md#m39). Test apps that wait for results or m
 
 After [M40](../phases/06-ecosystem.md#m40). Keep two-way media contracts separate from HTTP response streaming.
 
-- [ ] **M41.1** Implement versioned OpenAI Realtime and live session profiles, Gemini bidirectional content and Live Interactions, and Bedrock bidirectional invocation. Model negotiation, expiry, buffer append, turn boundaries, input acknowledgment and session updates.
-- [ ] **M41.2** Schedule concurrent audio, text, transcription and tool events. Simulate voice-activity boundaries, interruption, truncation, out-of-order arrival, packet loss, jitter, reconnect and slow consumers with generated timing markers.
-- [ ] **M41.3** Test native WebSocket and event stream framing. Keep WebRTC and other transports as distinct deliverables with local signaling, controlled peer fixtures and no public discovery. Track unsupported media features per client.
-- [ ] **M41.T** Run a pinned peer per claimed transport, interrupt speech with a tool, expire a session during playback, reorder frames, reconnect and verify bounded buffers and no duplicate turn.
-- [ ] **M41.E** Report negotiated media formats, timing tolerances and exclusions. Shut down peers and disable a failing transport without inventing equivalence.
+- [x] **M41.1** Implement versioned OpenAI Realtime and live session profiles, Gemini bidirectional content and Live Interactions, and Bedrock bidirectional invocation. Model negotiation, expiry, buffer append, turn boundaries, input acknowledgment and session updates.
+- [x] **M41.2** Schedule concurrent audio, text, transcription and tool events. Simulate voice-activity boundaries, interruption, truncation, out-of-order arrival, packet loss, jitter, reconnect and slow consumers with generated timing markers.
+- [x] **M41.3** Test native WebSocket and event stream framing. Keep WebRTC and other transports as distinct deliverables with local signaling, controlled peer fixtures and no public discovery. Track unsupported media features per client.
+- [x] **M41.T** Run a pinned peer per claimed transport, interrupt speech with a tool, expire a session during playback, reorder frames, reconnect and verify bounded buffers and no duplicate turn.
+- [x] **M41.E** Report negotiated media formats, timing tolerances and exclusions. Shut down peers and disable a failing transport without inventing equivalence.
 
 <a id="m42"></a>
 

@@ -14,9 +14,12 @@ default = ["yaml", "server"]
 server = ["dep:base64","dep:tokio", "dep:hyper", "dep:hyper-util", "dep:http-body-util", "dep:getrandom", "dep:serde", "dep:form_urlencoded", "dep:socket2", "dep:rusqlite", "dep:sha2"]
 yaml = ["mock-core/yaml"]
 studio = ["server"]
+realtime = ["server", "dep:tokio-tungstenite", "dep:futures-util"]
 effects = ["dep:rustix","dep:seccompiler","dep:libc","dep:serde","dep:sha2","dep:getrandom"]
 
 [dependencies]
+tokio-tungstenite = { version = "=0.30.0", default-features = false, features = ["handshake"], optional = true }
+futures-util = { version = "=0.3.34", default-features = false, features = ["sink","std"], optional = true }
 mock-core.workspace = true
 serde_json.workspace = true
 base64 = { version = "=0.22.1", optional = true }

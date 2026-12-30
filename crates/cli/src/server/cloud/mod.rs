@@ -1,6 +1,6 @@
 //! Key-bound local service profiles. No network client, credential discovery
 //! or access to provider resources is needed by these fixtures.
-mod bedrock;
+pub(super) mod bedrock;
 mod specialized;
 use super::{
     State,

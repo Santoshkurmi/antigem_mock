@@ -59,6 +59,8 @@ pub enum Scope {
     Local,
     Retrieval,
     Media,
+    #[cfg(feature = "realtime")]
+    Realtime,
 }
 #[derive(Clone)]
 pub struct Grant {

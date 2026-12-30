@@ -4,7 +4,7 @@ use super::*;
 use base64::{Engine, engine::general_purpose::STANDARD};
 use sha2::{Digest, Sha256};
 
-fn crc(data: &[u8]) -> u32 {
+pub(crate) fn crc(data: &[u8]) -> u32 {
     let mut result = u32::MAX;
     for &b in data {
         result ^= u32::from(b);

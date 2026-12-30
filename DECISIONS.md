@@ -102,6 +102,10 @@
 
 **M40 · 30 December 2026.** Confine references to the issuing key and local origin. Keep media bytes in bounded memory with no runtime disk store. Separate callback delivery from render outcome and checkpoint only synthetic pending intent. [Asset inventory](docs/media.md#asset-provenance-and-checks). [Evidence](evidence.md#run-m40).
 
+<a id="m41"></a>
+
+**M41 · 30 December 2026.** Gate duplex support behind the optional realtime feature and explicit transport switches. Use a bounded application window, virtual event deadlines and independent peer tests. Keep WebRTC separate from JSON socket profiles. [Transport matrix](docs/realtime.md#revision-and-transport-matrix). [Evidence](evidence.md#run-m41).
+
 ## Decisions still needed
 
 | When | Question | Evidence to gather |

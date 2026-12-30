@@ -26,6 +26,33 @@ def discovery(s):
     print("SDK discovery and details passed")
 
 
+def socket_client(s):
+    from websockets.sync.client import connect
+    import json
+    from server import bearer,call
+    assert version("websockets")=="17.4"
+    key=s.issue(ttl_seconds=60,scopes=["realtime"],provider="openai")
+    policy=dict(websocket=True,event_stream=False,ttl_ms=8000,jitter_ms=0,reorder=False,window=0)
+    call(s.control,"/control/v1/realtime",s.owner,"POST",dict(expected=0,policy=policy))
+    url=s.data.replace("http://127.0.0.1:","ws://127.0.0.1:")+"/openai/v1/realtime?model=gpt-realtime"
+    assert url.startswith("ws://127.0.0.1:")
+    with connect(url,additional_headers=bearer(key["test"]),proxy=None,compression=None,
+                 open_timeout=5,close_timeout=3) as ws:
+        assert json.loads(ws.recv(timeout=4))["type"]=="session.created"
+        ws.send(json.dumps({"type":"input_audio_buffer.append","audio":"AAE="}))
+        assert json.loads(ws.recv(timeout=4))["type"]=="input_audio_buffer.speech_started"
+        assert json.loads(ws.recv(timeout=4))["bytes"]==2
+        ws.send(json.dumps({"type":"input_audio_buffer.commit"}))
+        assert json.loads(ws.recv(timeout=4))["type"]=="input_audio_buffer.speech_stopped"
+        assert json.loads(ws.recv(timeout=4))["type"]=="input_audio_buffer.committed"
+        ws.send(json.dumps({"type":"response.create"}))
+        assert json.loads(ws.recv(timeout=4))["type"]=="response.created"
+        rows=[json.loads(ws.recv(timeout=4)) for _ in range(8)]
+        assert rows[-1]["response"]["status"]=="completed"
+        assert [r["mock"]["frame"] for r in rows if r["mock"]["frame"] is not None]==[0,1,2,3]
+    print("Independent websockets 17.4 negotiated PCM and received four ordered packets")
+
+
 def decisions(s):
     scoped=s.issue(ttl_seconds=300,provider="openai",scopes=["retrieval"])
     with openai.OpenAI(api_key=scoped["test"],base_url=s.data+"/openai/v1",max_retries=0) as client:
@@ -360,6 +387,7 @@ if __name__ == "__main__":
         assert version(package) == pin
     with Server(str(Path(sys.argv[1]).resolve()),"--scenario",str(Path("examples/preview.yaml").resolve())) as peer:
         discovery(peer)
+        socket_client(peer)
         decisions(peer)
         chat(peer)
         responses(peer)

@@ -29,6 +29,11 @@ primary.update({pair:"M39" for pair in [
 primary.update({("openai",op):"M40" for op in ["images","speech","transcriptions"]})
 
 
+primary.update({pair:"M41" for pair in [
+    ("openai","realtime"),("openai","live"),("google","bidi-generate-content"),
+    ("google","live-interactions"),("amazon-bedrock","invoke-model-with-bidirectional-stream")]})
+
+
 def matrix():
     source=Path("research/providers.tsv")
     doc=json.loads(Path("examples/presets.json").read_text())

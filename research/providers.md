@@ -98,6 +98,10 @@ The [M39 reference ledger](../docs/retrieval.md) covers the enabled operation sh
 
 The [M40 fixture ledger](../docs/media.md#media-profiles) distinguishes the OpenAI-shaped image and audio subsets from local file, video, prediction and caching jobs. Do not use a local polling result to promote an external video or prediction route.
 
+## Realtime subsets
+
+The [M41 transport matrix](../docs/realtime.md#revision-and-transport-matrix) covers five inventory pairs. WebSocket and HTTP event-stream tests are independent of the isolated in-browser WebRTC check. No provider WebRTC endpoint or cloud SDK transport is claimed.
+
 ## Audit record for each operation
 
 Write one row per provider × route × operation × transport × profile version. Include source URL and observed date, pinned revision, method, path, auth placement, discovery, request and result schema, optional fields, capability-dependent defaults, state retention, event grammar, error and retry hints, limits, cancellation, cost semantics, success and negative fixtures, client version, evidence reference, owner and next review. Enumerate account-only features and unsupported shapes. Use the actual official contract or record the specific unknown.

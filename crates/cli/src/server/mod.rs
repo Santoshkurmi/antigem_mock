@@ -28,6 +28,8 @@ mod presets;
 mod private;
 mod profiles;
 mod projects;
+#[cfg(feature = "realtime")]
+mod realtime;
 mod reasoning;
 mod recordings;
 mod responses;
@@ -141,6 +143,8 @@ struct Metrics {
     written: Arc<AtomicU64>,
 }
 struct State {
+    #[cfg(feature = "realtime")]
+    realtime: Mutex<realtime::Hub>,
     media: Mutex<media::Hub>,
     retrieval: Mutex<retrieval::Service>,
     local: Arc<Mutex<local::Hub>>,
@@ -231,6 +235,8 @@ fn initialize(
     )?;
     let secrets = json!({"owner":owner_key,"test":test_key,"id":key_id,"instance":id});
     let state = Arc::new(State {
+        #[cfg(feature = "realtime")]
+        realtime: Mutex::default(),
         media: Mutex::new(media::Hub::for_instance(&id)),
         retrieval: Mutex::default(),
         local: Arc::default(),
@@ -349,6 +355,8 @@ async fn serve(config: Config) -> Result<()> {
                     let keys=state.keys.lock().unwrap();
                     state.retrieval.lock().unwrap().retain(|id|keys.is_live(id));
                     state.media.lock().unwrap().sweep(state.clock.now(),|id|keys.is_live(id));
+                    #[cfg(feature="realtime")]
+                    state.realtime.lock().unwrap().retire(state.clock.now(),|id|keys.is_live(id));
                     state.local.lock().unwrap().retain(|id|keys.is_live(id));
                     state.ledger.lock().unwrap().retain(|id|keys.is_live(id));
                     state.faults.lock().unwrap().retain(|id|keys.is_live(id));
@@ -422,7 +430,19 @@ async fn connection(
         if let Some(w) = &writes {
             req.extensions_mut().insert(w.clone());
         }
-        routes::dispatch(req, state.clone(), channel, host.clone())
+        let response = routes::dispatch(req, state.clone(), channel, host.clone());
+        async move {
+            let mut reply = response.await?;
+            // Disabling keep-alive on the whole connection would overwrite
+            // the RFC 6455 Connection header. Keep ordinary HTTP single-use.
+            if reply.status() != hyper::StatusCode::SWITCHING_PROTOCOLS {
+                reply.headers_mut().insert(
+                    hyper::header::CONNECTION,
+                    hyper::header::HeaderValue::from_static("close"),
+                );
+            }
+            Ok::<_, std::io::Error>(reply)
+        }
     });
     let mut builder = http1::Builder::new();
     builder
@@ -430,7 +450,7 @@ async fn connection(
         .max_headers(64)
         .max_buf_size(16384)
         .header_read_timeout(Duration::from_secs(4))
-        .keep_alive(false);
+        .keep_alive(cfg!(feature = "realtime"));
     // Keep the peer's receive window visible to the producer. The kernel may
     // adjust this request, so verify pressure with an independent slow peer.
     if channel == Channel::Data
@@ -459,6 +479,8 @@ async fn connection(
         },
     };
     let conn = builder.serve_connection(TokioIo::new(measured), service);
+    #[cfg(feature = "realtime")]
+    let conn = conn.with_upgrades();
     tokio::select! {
         _=cancel.notified()=>{},
         result=timeout(Duration::from_secs(wall),conn)=>{

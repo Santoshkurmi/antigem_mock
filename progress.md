@@ -4,14 +4,14 @@
 
 ## Resume here
 
-**30 December 2026 · M40 accepted.** Next is [M41](phases/06-ecosystem.md#m41). Exercise two-way realtime sessions, negotiation, media interruption and transport-specific recovery. See [the latest evidence](evidence.md#run-m40).
+**30 December 2026 · M41 accepted.** Next is [M42](phases/06-ecosystem.md#m42). Add a declarative API designer, safe OpenAPI import and capability-limited extensions. See [the latest evidence](evidence.md#run-m41).
 
 | Measure | Completed | Total |
 | --- | ---: | ---: |
-| Accepted phases | 43 | 53 |
-| Numbered work items | 129 | 159 |
-| Phase test gates | 43 | 53 |
-| Exit reviews | 43 | 53 |
+| Accepted phases | 44 | 53 |
+| Numbered work items | 132 | 159 |
+| Phase test gates | 44 | 53 |
+| Exit reviews | 44 | 53 |
 | SDK-verified discovery profiles | 3 | 3 in first preview |
 
 ## Phase ledger
@@ -25,12 +25,20 @@ Each milestone links to the authoritative checkboxes. Counts refer to accepted p
 | [3 · Programmable behavior](phases/03-behavior.md) | M14, M15, M15A, M16, M17, M18, M18A, M19, M20 | 9/9 | Accepted |
 | [4 · Interactive studio](phases/04-studio.md) | M21, M22, M23, M24, M25, M26, M27 | 7/7 | Accepted |
 | [5 · Agents and environments](phases/05-agents.md) | M28, M29, M30, M31, M32, M33, M34, M35 | 8/8 | Accepted |
-| [6 · Extended ecosystem](phases/06-ecosystem.md) | M36, M37, M38, M39, M40, M41, M42, M43 | 5/8 | Active |
+| [6 · Extended ecosystem](phases/06-ecosystem.md) | M36, M37, M38, M39, M40, M41, M42, M43 | 6/8 | Active |
 | [7 · Verification and delivery](phases/07-delivery.md) | M44, M45, M45A, M46, M47, M48, M49 | 0/7 | Planned |
 
 The three lettered phases each have the same weight as a numbered phase. Count one phase only after its numbered work, required checks, exit review, evidence update and local commit succeed. Keep commit pending visible if a local commit fails. Use Git history to recover the final hash. Keep the test and exit columns separate from work counts.
 
 ## Handoff history
+
+### 2026-12-30 · M41 · Negotiate bounded realtime sessions and duplex media streams
+
+- **Completed** — M41.1–M41.3, M41.T and M41.E. Added [duplex session profiles](docs/realtime.md), native WebSocket framing, bidirectional event-stream records and an independent local WebRTC harness. [Decision](DECISIONS.md#m41). 44/53 accepted, 132/159 work items.
+- **Checks and limits** — [RUN-M41](evidence.md#run-m41). Generated PCM markers and synthetic control events only. The Bedrock fixture uses chunked HTTP/1.1. WebRTC evidence covers the browser peer fixture alone. No cloud SDK transport, HTTP/2 signing, public ICE or real speech inference.
+- **Recovery** — Disable the affected transport. Resume an unexpired session using the same key and session ID. Check the sequence and do not automatically replay uncertain turns. Restart to discard all sessions.
+- **Commit subject** — `M41: Negotiate bounded realtime sessions and duplex media streams`. Verify the pushed commit from Git history.
+- **Next** — M42. Add a declarative API designer, safe OpenAPI import and capability-limited extensions.
 
 ### 2026-12-30 · M40 · Serve bounded media files, resumable jobs and local notifications
 

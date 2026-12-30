@@ -617,6 +617,22 @@ Linux 7.3.11-arch1-2 x86_64, 3 vCPUs and 4 GiB, using the [M32 environment](#run
 
 **Recovery** — Inspect job state and the deduplicated inbox. Restore reviewed pending jobs with a fresh key after restart. Purge the bucket to invalidate unneeded files and links.
 
+<a id="run-m41"></a>
+
+## RUN-M41 · 2026-12-30 · Negotiate bounded realtime sessions and duplex media streams
+
+**Accepted** — Added [duplex session profiles](docs/realtime.md), native WebSocket framing, bidirectional event-stream records and an independent local WebRTC harness. Predecessor [RUN-M40](#run-m40).
+
+Linux 7.3.11-arch1-2 x86_64, 3 vCPUs and 4 GiB, using the [M32 environment](#run-m32) and locked caches. Full binary SHA-256 `b433f358cbbd5e13ad90094c27594d3d3f09f906d8ba262d8dafd499503aef4a`. `bash checks/offline.sh` passed 77 minimal and 87 full Rust tests, locked builds, Clippy, dependency review (104 packages), observer and missing-dependency controls, CLI, cumulative loopback tests and the isolated workspace cases. D04 passed with 295495 embedded bytes. `bash checks/sdk.sh <pinned-module-directory>` passed the Python SDK matrix. `OBSERVE=1 CHROMIUM=<local-headless-shell> bash checks/studio.sh` passed the browser suite, layout and observed L03–L05. `bash checks/conversations.sh` passed L05–L07 twice including 10,000 turns per pass and the reference digest. Network audits showed no unauthorized destinations. No real model spend.
+
+Reviewed 20 added MIT or Apache-2.0 dependencies for tokio-tungstenite 0.30.0 and futures-util 0.3.34. Cargo.lock SHA-256 `ded3f5094c5ce602669baba7a718cab4561f7800c9a62ed085b4bdc7d2564507`. A locked offline server-only debug build excluded tungstenite, returned 404 for the realtime control and retained ordinary discovery. [Independent raw tests](checks/duplex.py) observed 45 scoped connections. Verified four WS profiles, split and damaged binary records, paused-clock offsets 20, 24, 30 and 35 ms, frame order 1, 0, 3 with frame 2 lost, 32 KiB input, one outstanding acknowledgment, session update, tool interruption, 12 ms truncation, expiry and duplicate fencing across reconnect. The first timing assertion incorrectly assumed the paused clock started at zero. Measured relative to the returned clock origin.
+
+The initial websockets 17.4 run exposed an invalid Connection header despite a valid upgrade digest. Preserved Upgrade for 101 only and explicitly closed ordinary responses. Both the corrected raw handshake and the pinned [WebSocket client](checks/sdk.py) passed. The first blank browser page yielded no ICE candidates. A private numeric origin and synthetic-device browser configuration allowed [two Chrome peers](studio/rtc.mjs) to negotiate host-only loopback candidates, an ordered channel and 48 kHz Opus. Verified at least three audio packets, shutdown and no page network requests during peer exchange. `bash checks/large.sh` passed L01–L04 twice with four 1 GiB deliveries per pass and 12 settled descriptors. Large, SDK and conversation audits recorded 103, 178 and 11199 scoped connections.
+
+**Limits** — Generated PCM markers and synthetic control events only. The Bedrock fixture uses chunked HTTP/1.1. WebRTC evidence covers the browser peer fixture alone. No cloud SDK transport, HTTP/2 signing, public ICE or real speech inference.
+
+**Recovery** — Disable the affected transport. Resume an unexpired session using the same key and session ID. Check the sequence and do not automatically replay uncertain turns. Restart to discard all sessions.
+
 <a id="plan-001"></a>
 
 ## PLAN-001 · 2026-12-29 · Planning baseline

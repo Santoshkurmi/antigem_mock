@@ -162,6 +162,10 @@ async fn handle(
     if state.stopping.load(Ordering::Acquire) {
         return error(503, "stopping");
     }
+    #[cfg(feature = "realtime")]
+    if channel == Channel::Data && super::realtime::matches(parts.uri.path()) {
+        return super::realtime::open(state, parts, body);
+    }
     if parts.headers.contains_key(header::UPGRADE) {
         return error(400, "upgrade_unsupported");
     }
@@ -614,6 +618,10 @@ pub(super) fn provider_reply(
 fn control(parts: &Parts, body: &[u8], state: &State) -> Reply {
     let path = parts.uri.path();
     match (parts.method.as_str(), path) {
+        #[cfg(feature = "realtime")]
+        ("GET" | "POST", "/control/v1/realtime") => {
+            super::realtime::control(state, parts.method.as_str(), body)
+        }
         ("GET" | "POST", "/control/v1/media") => {
             super::media::control(state, parts.method.as_str(), body)
         }
