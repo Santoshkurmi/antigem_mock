@@ -4,14 +4,14 @@
 
 ## Resume here
 
-**30 December 2026 · M43 accepted.** Next is [M44](phases/07-delivery.md#m44). Expose the offline test runner across CLI, Rust and management APIs with sharded reports. See [the latest evidence](evidence.md#run-m43).
+**30 December 2026 · M44 accepted.** Next is [M45](phases/07-delivery.md#m45). Measure isolated load profiles and freeze thresholds for startup, throughput, latency, fairness and recovery. See [the latest evidence](evidence.md#run-m44).
 
 | Measure | Completed | Total |
 | --- | ---: | ---: |
-| Accepted phases | 46 | 53 |
-| Numbered work items | 138 | 159 |
-| Phase test gates | 46 | 53 |
-| Exit reviews | 46 | 53 |
+| Accepted phases | 47 | 53 |
+| Numbered work items | 141 | 159 |
+| Phase test gates | 47 | 53 |
+| Exit reviews | 47 | 53 |
 | SDK-verified discovery profiles | 3 | 3 in first preview |
 
 ## Phase ledger
@@ -26,11 +26,19 @@ Each milestone links to the authoritative checkboxes. Counts refer to accepted p
 | [4 · Interactive studio](phases/04-studio.md) | M21, M22, M23, M24, M25, M26, M27 | 7/7 | Accepted |
 | [5 · Agents and environments](phases/05-agents.md) | M28, M29, M30, M31, M32, M33, M34, M35 | 8/8 | Accepted |
 | [6 · Extended ecosystem](phases/06-ecosystem.md) | M36, M37, M38, M39, M40, M41, M42, M43 | 8/8 | Accepted |
-| [7 · Verification and delivery](phases/07-delivery.md) | M44, M45, M45A, M46, M47, M48, M49 | 0/7 | Planned |
+| [7 · Verification and delivery](phases/07-delivery.md) | M44, M45, M45A, M46, M47, M48, M49 | 1/7 | Active |
 
 The three lettered phases each have the same weight as a numbered phase. Count one phase only after its numbered work, required checks, exit review, evidence update and local commit succeed. Keep commit pending visible if a local commit fails. Use Git history to recover the final hash. Keep the test and exit columns separate from work counts.
 
 ## Handoff history
+
+### 2026-12-30 · M44 · Run reviewed packs across deterministic CI shards and report failures
+
+- **Completed** — M44.1–M44.3, M44.T and M44.E. Added a [headless test runner](docs/runner.md), typed API, temporary service, owner controls, deterministic pairwise matrix, sharding, interruption recovery and a SolidJS report viewer with offline exports. [Decision](DECISIONS.md#m44). 47/53 accepted, 141/159 work items.
+- **Checks and limits** — [RUN-M44](evidence.md#run-m44). Matrices exercise logical pack decisions with synthetic time and explicit retry faults. Wire compatibility requires separate probes. Report checksums detect divergence and cannot authenticate a collector.
+- **Recovery** — Keep the failing suite, pack, seed and JSON report together. Resume only the matching prefix, replay or minimize by case ID and reset the temporary listener after review.
+- **Commit subject** — `M44: Run reviewed packs across deterministic CI shards and report failures`. Verify the pushed commit from Git history.
+- **Next** — M45. Measure isolated load profiles and freeze thresholds for startup, throughput, latency, fairness and recovery.
 
 ### 2026-12-30 · M43 · Isolate optional local inference and freeze reviewed suggestions
 

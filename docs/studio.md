@@ -2,6 +2,10 @@
 
 [Interactive phases](../phases/04-studio.md) · [Owner decision D04](../DECISIONS.md#owner-direction) · [Runtime](architecture.md) · [Scenario semantics](scenarios.md)
 
+## Reports
+
+[Run a suite](runner.md#studio-and-local-management), bookmark a case, compare reports, reduce failures and export a local report in Test runner.
+
 ## Custom endpoints
 
 [Design a data route](custom-apis.md) with path, query and body mappings, review its response records and activate the revision explicitly.

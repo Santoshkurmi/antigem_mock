@@ -222,3 +222,8 @@ dt{color:var(--muted)}dd{text-align:right;font-weight:535}.pilltext:not(.bad){co
 .team-tree small{width:100%}
 .team-log{max-height:220px;overflow:auto;padding-left:24px;overflow-wrap:anywhere}
 .team-log li{padding:3px}
+
+.suite-list{display:grid;gap:6px;max-height:520px;overflow:auto;padding:4px}
+.suite-row{display:flex;flex-wrap:wrap;justify-content:space-between;padding:11px}
+.suite-row[aria-pressed=true]{background:var(--soft);border-color:var(--accent)}
+.suite-row code{overflow-wrap:anywhere}

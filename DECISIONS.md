@@ -114,6 +114,10 @@
 
 **M43 · 30 December 2026.** Place optional inference in a non-default workspace member with its own bridge feature. Require an empty environment, exact loopback address and request review, separate result approval and explicit identity consent. Proposals are inert text and never tool grants. [Boundary](docs/inference.md). [Evidence](evidence.md#run-m43).
 
+<a id="m44"></a>
+
+**M44 · 30 December 2026.** Keep scheduling and comparisons in the socket-free Rust library. Separate ephemeral hosts from logical matrix cases. Report attempts and capability exclusions explicitly. Use SolidJS for interactive review and a script-free accessible HTML export. [Offline recipe](docs/runner.md#pinned-offline-ci-recipe). [Evidence](evidence.md#run-m44).
+
 ## Decisions still needed
 
 | When | Question | Evidence to gather |

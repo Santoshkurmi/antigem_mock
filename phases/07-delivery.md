@@ -10,11 +10,11 @@
 
 After [M43](../phases/06-ecosystem.md#m43). Promote the development harness into a supported user workflow.
 
-- [ ] **M44.1** Expose headless validation, dry run, ephemeral server, run, replay, compare, reset, coverage, minimization and export via CLI, typed Rust library and authenticated local management API. Define documented exit codes and graceful interruption.
-- [ ] **M44.2** Support seeded matrices over provider, parameters, accounts, versions and faults, pairwise selection plus mandatory high-risk combinations. Shard independent runs with fresh state. Include capability-based exclusions, test timeouts, fixed budgets and retry reporting.
-- [ ] **M44.3** Produce concise terminal summaries, redacted JSON, JUnit XML and a local accessible report. Offer a SolidJS viewer with trace bookmarks, diff and replay instructions. Export optional local spans and counters without background telemetry.
-- [ ] **M44.T** Run the same pack via each interface and two isolated CI shards. Verify exact failed case IDs, no hidden reruns, deterministic comparison, escaping of hostile output, zero external attempts, interruption and partial report recovery.
-- [ ] **M44.E** Publish one copyable offline CI recipe with pinned dependencies and failure artifacts. Keep local text and JSON reports available without a browser.
+- [x] **M44.1** Expose headless validation, dry run, ephemeral server, run, replay, compare, reset, coverage, minimization and export via CLI, typed Rust library and authenticated local management API. Define documented exit codes and graceful interruption.
+- [x] **M44.2** Support seeded matrices over provider, parameters, accounts, versions and faults, pairwise selection plus mandatory high-risk combinations. Shard independent runs with fresh state. Include capability-based exclusions, test timeouts, fixed budgets and retry reporting.
+- [x] **M44.3** Produce concise terminal summaries, redacted JSON, JUnit XML and a local accessible report. Offer a SolidJS viewer with trace bookmarks, diff and replay instructions. Export optional local spans and counters without background telemetry.
+- [x] **M44.T** Run the same pack via each interface and two isolated CI shards. Verify exact failed case IDs, no hidden reruns, deterministic comparison, escaping of hostile output, zero external attempts, interruption and partial report recovery.
+- [x] **M44.E** Publish one copyable offline CI recipe with pinned dependencies and failure artifacts. Keep local text and JSON reports available without a browser.
 
 <a id="m45"></a>
 

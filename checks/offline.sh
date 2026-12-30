@@ -166,6 +166,12 @@ for mode in --no-default-features --all-features; do
         trace_network python3 -B checks/discovery.py "$exe"
         python3 -B checks/network.py "$TMPDIR/trace" --loopback
     fi
+    "$TRACE" --seccomp-bpf -qq -f -e trace=network -s 0 -o "$TMPDIR/trace" timeout 90s python3 -B checks/runner.py "$exe" "$mode"
+    if [[ $mode == --all-features ]]; then
+        python3 -B checks/network.py "$TMPDIR/trace" --loopback
+    else
+        check_network
+    fi
     trace_network python3 -B checks/assertions.py "$exe"
     check_network
     python3 -B checks/baseline.py "$exe" "$mode"

@@ -278,6 +278,7 @@ async fn handle(
         && path != "/control/v1/editor"
         && path != "/control/v1/graph"
         && path != "/control/v1/custom"
+        && path != "/control/v1/runner"
         && path != "/control/v1/streams"
         && path != "/control/v1/packs"
         && path != "/control/v1/toolbox"
@@ -318,6 +319,9 @@ async fn handle(
         }
         if viewer.is_some() {
             return error(403, "read_only");
+        }
+        if path == "/control/v1/runner" {
+            return super::runner::handle(state, method, &bytes).await;
         }
         if path == "/control/v1/team" {
             return state.team.control(state, method, &bytes).await;

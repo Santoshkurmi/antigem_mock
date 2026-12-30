@@ -7,7 +7,7 @@ mod clock;
 mod cloud;
 mod custom;
 mod discovery;
-pub(crate) mod drive;
+pub mod drive;
 mod editor;
 mod faults;
 mod gemini;
@@ -36,6 +36,7 @@ mod recordings;
 mod responses;
 mod retrieval;
 mod routes;
+mod runner;
 mod scenario;
 mod sessions;
 mod streams;
@@ -144,6 +145,7 @@ struct Metrics {
     written: Arc<AtomicU64>,
 }
 struct State {
+    runner: Mutex<runner::Desk>,
     custom: Mutex<custom::Registry>,
     #[cfg(feature = "realtime")]
     realtime: Mutex<realtime::Hub>,
@@ -201,12 +203,22 @@ pub fn run(args: &[String]) -> Result<()> {
         println!("{HELP}");
         return Ok(());
     }
-    let config = Config::parse(args)?;
+    launch(Config::parse(args)?, None)
+}
+/// Start a temporary, numeric loopback service from a verified logical pack.
+/// Normal server readiness, private credential handoff and shutdown apply.
+pub fn serve_pack(pack: mock_core::pack::Pack) -> Result<()> {
+    launch(
+        Config::default(),
+        Some(mock_core::rules::Scenario::compile(pack.rules()?.clone())?),
+    )
+}
+fn launch(config: Config, packed: Option<mock_core::rules::Scenario>) -> Result<()> {
     tokio::runtime::Builder::new_current_thread()
         .enable_all()
         .build()
         .map_err(|_| Diagnostic("runtime_unavailable"))?
-        .block_on(serve(config))
+        .block_on(serve(config, packed))
 }
 
 async fn bind(port: u16) -> Result<TcpListener> {
@@ -237,6 +249,7 @@ fn initialize(
     )?;
     let secrets = json!({"owner":owner_key,"test":test_key,"id":key_id,"instance":id});
     let state = Arc::new(State {
+        runner: Mutex::default(),
         custom: Mutex::default(),
         #[cfg(feature = "realtime")]
         realtime: Mutex::default(),
@@ -289,7 +302,7 @@ fn initialize(
     Ok((state, secrets))
 }
 
-async fn serve(config: Config) -> Result<()> {
+async fn serve(config: Config, packed: Option<mock_core::rules::Scenario>) -> Result<()> {
     use std::io::Write;
     #[cfg(unix)]
     let mut terminate = tokio::signal::unix::signal(tokio::signal::unix::SignalKind::terminate())
@@ -303,7 +316,8 @@ async fn serve(config: Config) -> Result<()> {
             .scenario
             .as_deref()
             .map(crate::load_scenario)
-            .transpose()?,
+            .transpose()?
+            .or(packed),
     );
     let registry = catalog::Registry::load(config.catalog.as_deref())?;
     let data = bind(config.port).await?;

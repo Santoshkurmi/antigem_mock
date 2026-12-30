@@ -16,6 +16,7 @@ pub mod pack;
 pub mod project;
 pub mod rules;
 mod run;
+pub mod runner;
 pub mod schedule;
 pub mod schema;
 pub mod session;

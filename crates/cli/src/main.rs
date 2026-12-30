@@ -3,16 +3,17 @@ mod assertions;
 mod fault_peer;
 mod generate;
 mod journey;
-mod packs;
+use antigem_mock::{load_scenario, packs, read_input};
 mod projects;
+mod tests_cli;
 #[cfg(feature = "server")]
-mod server;
+use antigem_mock::server;
 mod timeline;
 #[cfg(all(feature = "effects", target_os = "linux", target_arch = "x86_64"))]
 mod workspace;
 
 use mock_core::{
-    Diagnostic, Event, Format, MAX_INPUT, Outcome, Plan, Result, Sink, VirtualClock, decode,
+    Diagnostic, Event, Outcome, Plan, Result, Sink, VirtualClock, decode,
     input::{Mode, Profile, Turn},
     rules::{Position, Scenario},
 };
@@ -34,26 +35,6 @@ impl<W: Write> Sink for JsonLines<W> {
         self.line(&serde_json::to_string(event).map_err(|_| Diagnostic("event_encoding"))?)?;
         Ok(ControlFlow::Continue(()))
     }
-}
-
-fn read_input(path: &str) -> Result<(Vec<u8>, Format)> {
-    let format = if path.ends_with(".yaml") || path.ends_with(".yml") {
-        Format::Yaml
-    } else {
-        Format::Json
-    };
-    let mut bytes = vec![];
-    File::open(path)
-        .map_err(|_| Diagnostic("input_io"))?
-        .take(MAX_INPUT as u64 + 1)
-        .read_to_end(&mut bytes)
-        .map_err(|_| Diagnostic("input_io"))?;
-    Ok((bytes, format))
-}
-
-fn load_scenario(path: &str) -> Result<Scenario> {
-    let (bytes, format) = read_input(path)?;
-    Scenario::load(&bytes, format)
 }
 
 fn run() -> Result<ExitCode> {
@@ -95,6 +76,9 @@ fn run() -> Result<ExitCode> {
             );
             return Ok(ExitCode::from(2));
         }
+    }
+    if args.first().is_some_and(|k| k == "test") {
+        return tests_cli::run(&args[1..]);
     }
     if args.first().is_some_and(|k| k == "assert") {
         return assertions::run(&args[1..]);
@@ -141,6 +125,9 @@ fn run() -> Result<ExitCode> {
         args.pop();
     }
     if matches!(args.first().map(String::as_str), Some("-h" | "--help")) {
+        println!("{}", tests_cli::HELP);
+        #[cfg(feature = "server")]
+        println!("antigem-mock test serve PACK");
         println!("{}", generate::HELP);
         println!("{}", timeline::HELP);
         println!("{}", packs::HELP);

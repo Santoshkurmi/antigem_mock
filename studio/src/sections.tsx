@@ -6,6 +6,7 @@ import {Models,Providers} from "./profiles"
 import {KeyEditor} from "./identities"
 import {Manual} from "./manual"
 
+const Results=lazy(()=>import("./results"))
 const Custom=lazy(()=>import("./custom"))
 const Team=lazy(()=>import("./team"))
 const Mcp=lazy(()=>import("./mcp"))
@@ -15,9 +16,9 @@ const Recordings=lazy(()=>import("./recordings"))
 const StreamEditor=lazy(()=>import("./timeline"))
 const Workflow=lazy(()=>import("./workflow"))
 const Author=lazy(()=>import("./author"))
-export type Section="Custom APIs"|"MCP peer"|"Virtual files"|"Tool registry"|"Replay packs"|"Stream timeline"|"Workflows"|"Manual queue"|"Overview"|"Requests"|"Projects"|"Sessions"|"Providers"|"Models"|"Test keys"|"Scenarios"|"Agents"|"Runs"|"Settings"
+export type Section="Test runner"|"Custom APIs"|"MCP peer"|"Virtual files"|"Tool registry"|"Replay packs"|"Stream timeline"|"Workflows"|"Manual queue"|"Overview"|"Requests"|"Projects"|"Sessions"|"Providers"|"Models"|"Test keys"|"Scenarios"|"Agents"|"Runs"|"Settings"
 export const navigation:[Section,Glyph][][]=[
-  [["Overview","overview"],["Requests","requests"],["Manual queue","edit"],["Sessions","sessions"],["Stream timeline","stream"],["Runs","runs"]],
+  [["Overview","overview"],["Requests","requests"],["Manual queue","edit"],["Sessions","sessions"],["Stream timeline","stream"],["Runs","runs"],["Test runner","runs"]],
   [["Providers","providers"],["Models","models"],["Test keys","keys"],["Scenarios","scenarios"],["Workflows","providers"],["Tool registry","tools"],["MCP peer","mcp"],["Custom APIs","tools"],["Agents","agents"]],
   [["Virtual files","files"],["Replay packs","download"],["Projects","project"],["Settings","settings"]]
 ]
@@ -198,6 +199,7 @@ export function Sections(p:Context&{page:Section}){
       <Match when={p.page==="Sessions"||p.page==="Agents"}>
         <Show when={p.page==="Agents"}><Suspense fallback={<p>Loading repair team…</p>}><Team {...p}/></Suspense></Show>
         <Conversations {...p} agents={p.page==="Agents"}/></Match>
+      <Match when={p.page==="Test runner"}><Suspense fallback={<p>Loading reports…</p>}><Results {...p}/></Suspense></Match>
       <Match when={p.page==="Runs"}><Runs {...p}/></Match>
       <Match when={p.page==="Virtual files"}><Suspense fallback={<p>Loading virtual files…</p>}><Files {...p}/></Suspense></Match>
       <Match when={p.page==="Custom APIs"}><Suspense fallback={<p>Loading routes…</p>}><Custom {...p}/></Suspense></Match>

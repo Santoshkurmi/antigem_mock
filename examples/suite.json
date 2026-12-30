@@ -1,0 +1,18 @@
+{
+  "schema":"antigem.suite/v1",
+  "title":"Support and handoff",
+  "seed":137,
+  "providers":["openai","anthropic","gemini"],
+  "temperatures_milli":[0,700],
+  "accounts":["north","south"],
+  "versions":["v1","v1beta","2026-10-21"],
+  "faults":["none","retry_once"],
+  "mandatory":[
+    {"provider":"openai","temperature_milli":700,"account":"south","version":"v1","fault":"retry_once"},
+    {"provider":"anthropic","temperature_milli":0,"account":"north","version":"2026-10-21","fault":"none"}
+  ],
+  "timeout_ms":1000,
+  "retries":1,
+  "max_cases":64,
+  "max_attempts":96
+}

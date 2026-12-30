@@ -1,0 +1,65 @@
+import assert from "node:assert/strict"
+import {readFile} from "node:fs/promises"
+import {launch,button,label,show,screenshot} from "./harness.mjs"
+
+await launch(async({open,command})=>{
+  const p=await open()
+  const click=name=>button(p,name).click()
+  const text=value=>p.getByText(value,{exact:false}).first().waitFor()
+  await show(p,"Test runner")
+  await button(p,"Load suite example").press("Enter")
+  await click("Dry run")
+  await text("8 selected cases")
+  await label(p,"Pause after").fill("2")
+  await click("Run suite")
+  await text("2/8 completed")
+  await click("Resume suite")
+  await text("8/8 completed")
+  await text("52/52 pairs covered")
+  await click("Keep baseline")
+  await click("Bookmark case")
+  await text("Bookmarks")
+  await click("Replay case")
+  await text("Replay matched")
+  const matrix=label(p,"Test matrix")
+  const good=JSON.parse(await matrix.inputValue())
+  const bad={...good,title:'Shop <img src=x onerror="alert(1)"> & UI',mandatory:[],providers:["openai"],
+     accounts:["south"],temperatures_milli:[700],versions:["v1"],faults:["wrong_reply"]}
+  await matrix.fill(JSON.stringify(bad))
+  assert(await button(p,"Run suite").isDisabled())
+  await click("Dry run")
+  await text("1 selected cases")
+  await click("Run suite")
+  await text("Failures detected")
+  await text("Failed turns · turn_1")
+  await click("Compare reports")
+  await text("9 changed cases")
+  assert.equal(await p.locator(".section-page img").count(),0)
+  const download=async name=>{
+    const [item]=await Promise.all([p.waitForEvent("download"),click(name)])
+    return readFile(await item.path(),"utf8")
+  }
+  const report=JSON.parse(await download("Save JSON"))
+  assert.deepEqual((await command("runner")).report,report)
+  assert.equal(report.cases[0].id,"case-252f39f8408b1577")
+  assert((await download("Save JUnit")).includes("&lt;img"))
+  assert.equal(JSON.parse(await download("Save spans")).counts.failed,1)
+  assert.equal(JSON.parse(await download("Reduce failure")).mandatory.length,1)
+  const html=await download("Save accessible report")
+  assert(!html.includes("<img")&&!html.includes("<script"))
+  assert(html.includes("scope=\"row\"")&&html.includes("case-252f39f8408b1577"))
+  const staticPage=await p.context().browser().newPage()
+  const requests=[]
+  staticPage.on("request",r=>requests.push(r.url()))
+  await staticPage.setContent(html)
+  assert.equal(await staticPage.getByRole("heading",{level:1}).innerText(),bad.title)
+  assert.equal(await staticPage.getByRole("rowheader").count(),1)
+  assert.deepEqual(requests,[])
+  await staticPage.close()
+  for(const width of [320,375,768,1024,1320]){
+    await p.setViewportSize({width,height:950})
+    assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+  }
+  await screenshot(p,"report")
+  console.log("M44: partial report, resume, bookmarks, compare, replay, reduction, exports and offline accessible table passed")
+})

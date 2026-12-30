@@ -63,7 +63,7 @@ Default to one loopback data listener with an ephemeral port. Return concrete ba
 | Custom | `/custom/{profile}/…` | Per-profile fake identity |
 | Operator | Separate local origin or private socket, versioned `/control/v1` | Owner session, independent of any model key |
 
-Proposed CLI design. These draft scenario commands are future work. A run uses a per-run test identity delivered through a private channel. Normal logs and readiness output contain no keys.
+For implemented pack and CI commands use the [runner guide](runner.md). The following earlier design examples include proposed syntax. A run uses a per-run test identity delivered through a private channel. Normal logs and readiness output contain no keys.
 
 ```text
 antigem-mock validate examples/hello.json

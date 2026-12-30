@@ -663,6 +663,22 @@ Linux 7.3.11-arch1-2 x86_64, 3 vCPUs and 4 GiB, using the [M32 environment](#run
 
 **Recovery** — Cancel the companion, check the local peer for uncertain work and discard unreviewed output. Replay a previously approved pack offline without the companion.
 
+<a id="run-m44"></a>
+
+## RUN-M44 · 2026-12-30 · Run reviewed packs across deterministic CI shards and report failures
+
+**Accepted** — Added a [headless test runner](docs/runner.md), typed API, temporary service, owner controls, deterministic pairwise matrix, sharding, interruption recovery and a SolidJS report viewer with offline exports. Predecessor [RUN-M43](#run-m43).
+
+Linux 7.3.11-arch1-2 x86_64, 3 vCPUs and 4 GiB, using the [M32 environment](#run-m32) and locked caches. Full binary SHA-256 `b8e57d87c1c6b51b1e0e1b5e4a403310356726d9faedd612060529817f3f9640`. `bash checks/offline.sh` passed 79 minimal and 89 full Rust tests, locked builds, Clippy, dependency review (116 packages), observer and missing-dependency controls, CLI, cumulative loopback tests and the isolated workspace cases. D04 passed with 318951 embedded bytes. `bash checks/sdk.sh <pinned-module-directory>` passed the Python SDK matrix. `OBSERVE=1 CHROMIUM=<local-headless-shell> bash checks/studio.sh` passed the browser suite, layout and observed L03–L05. `bash checks/conversations.sh` passed L05–L07 twice including 10,000 turns per pass and the reference digest. Network audits showed no unauthorized destinations. No real model spend.
+
+Seed 137, [suite](examples/suite.json) and [pack](examples/conversation.pack.json). The [typed tests](crates/core/tests/runner.rs), [standalone binaries and owner peer](checks/runner.py) checked the same matrix, including eight selected cases, two mandatory rows, all 52 eligible pairs, 40 excluded combinations and 12 attempts. CLI and API report checksum `e0b527f6b38afdbe439298f433dcbf194ef3b0a23486575060168f6fbe64b3c5`. Confirmed exact failure IDs `case-252f39f8408b1577` and `case-a954bd475d566f2e`, one-case reduction, zero retry allowance, budget rejection, prefix recovery, SIGINT, a lost management reply, listener reset and teardown. Independently unpacked the binary in two temporary shard directories with private homes. The minimal run used no sockets. The full runner audit saw 25 scoped connections.
+
+[Browser tests](studio/results.mjs) covered bookmark and diff controls, hostile title escaping, JUnit, local spans, JSON, partial recovery and a standalone table with zero network requests. Corrected the test to open the exported report in a fresh browser context. Layout passed 21 screens and 13 widths. Rebuilt from a fresh Linux directory and executed the documented CI block verbatim with offline dependencies. Both shards produced twelve artifacts total, zero IP attempts, then the disposable tree was removed. Small replay peaks were 3540 and 5724 KiB for minimal and full. `bash checks/large.sh` passed L01–L04 twice with 12 settled descriptors. Large, SDK and conversation audits recorded 103, 177 and 11198 scoped connections.
+
+**Limits** — Matrices exercise logical pack decisions with synthetic time and explicit retry faults. Wire compatibility requires separate probes. Report checksums detect divergence and cannot authenticate a collector.
+
+**Recovery** — Keep the failing suite, pack, seed and JSON report together. Resume only the matching prefix, replay or minimize by case ID and reset the temporary listener after review.
+
 <a id="plan-001"></a>
 
 ## PLAN-001 · 2026-12-29 · Planning baseline

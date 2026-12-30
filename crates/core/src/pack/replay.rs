@@ -44,22 +44,29 @@ pub(super) fn extract(turns: &[Exchange]) -> Result<Value> {
 
 impl Pack {
     pub fn run(&self) -> Result<Value> {
+        self.run_with(&Hints::default(), None)
+    }
+    pub(crate) fn run_with(&self, hints: &Hints, temperature: Option<u16>) -> Result<Value> {
         let scene = Scenario::compile(self.rules()?.clone())?;
         let mut position = Position::default();
         let mut failures = vec![];
         let mut cases = vec![];
         for t in &self.turns {
-            let msg = json!({"messages":[{"role":"user","content":t.prompt}],"model":t.model});
+            let mut msg = json!({"messages":[{"role":"user","content":t.prompt}],"model":t.model});
+            if let Some(v) = temperature {
+                msg["temperature"] = json!(v as f64 / 1000.0);
+            }
             let input = Turn::chat(
                 msg,
                 Profile {
                     max_output: 1024,
+                    temperature_milli: temperature.map(|_| 2000),
                     ..Default::default()
                 },
                 Mode::Strict,
             )
             .map_err(|_| BAD)?;
-            let d = scene.scoped(&t.provider, &input, &mut position, true, &Hints::default());
+            let d = scene.scoped(&t.provider, &input, &mut position, true, hints);
             let (status, text) = match d.plan {
                 Some(ResponsePlan::Message { parts, .. }) => (200, parts.concat()),
                 Some(ResponsePlan::Error(e)) => (e.status, String::new()),
