@@ -81,11 +81,11 @@ pub(super) enum Body {
 #[derive(Deserialize, Serialize, Clone)]
 #[serde(deny_unknown_fields)]
 pub(super) struct Part {
-    name: String,
-    filename: Option<String>,
-    media: Option<String>,
-    value: Option<String>,
-    base64: Option<String>,
+    pub(super) name: String,
+    pub(super) filename: Option<String>,
+    pub(super) media: Option<String>,
+    pub(super) value: Option<String>,
+    pub(super) base64: Option<String>,
 }
 
 pub(super) struct Prepared {

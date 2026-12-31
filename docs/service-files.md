@@ -25,6 +25,8 @@ projects/shop/
   tests/available.json
 ```
 
+Save a complete [collection](collections.md) in the same collections directory through a reviewed edit. Its own step expectations are checked during an explicit collection run.
+
 The inventory fixture reads a region from the query and an item from the path. The saved request `stock` names the inventory service. The test refers to the request by ID and requires the specified status and exact JSON value. A mismatch produces a failing validation result. The CLI exits with 1 for an expectation mismatch, 2 for invalid input and 0 for valid input without failed cases. Check the case count before interpreting an empty suite.
 
 To clone the project under a different local name, run the following from the original working directory.

@@ -1,0 +1,32 @@
+{
+  "schema":"antigem.collection/v1","id":"checkout","service":"shop","binding":"buyer",
+  "description":"Log in, save a product, check out two others and clean up.",
+  "tags":["shopping","integration"],"variables":{"product":"Notebook","sku":"P-5"},
+  "environments":{"local":{"product":"Green notebook"},"staging":{"product":"Red notebook"}},
+  "folders":[
+    {"id":"account","title":"Account","auth":"basic"},
+    {"id":"catalog","title":"Catalog","auth":"cookie","tags":["products"]},
+    {"id":"orders","title":"Orders","parent":"catalog","auth":"bearer"}
+  ],
+  "setup":["login"],"start":"create","teardown":["cleanup","logout"],
+  "steps":[
+    {"id":"login","folder":"account","status":200,"request":{"method":"POST","url":"/_auth/login"}},
+    {"id":"create","folder":"catalog","status":201,"depends":["login"],
+     "request":{"method":"POST","url":"/api/products","body":{"kind":"form","fields":[
+       ["id","p5"],["name","{{product}}"],["sku","{{sku}}"],["stock","3"],["price","375"]]}},
+     "capture":{"created":{"source":"json","field":"id"},"tag":{"source":"header","field":"etag"}},"next":"list"},
+    {"id":"list","folder":"catalog","status":200,"depends":["create"],
+     "request":{"method":"GET","url":"/api/products","query":[["sort","price"]]},
+     "checks":[{"select":{"source":"json","field":"total"},"equals":4}],
+     "branch":{"when":{"select":{"source":"json","field":"data.0.id"},"equals":"p5"},"next":"checkout"},"next":"unexpected"},
+    {"id":"unexpected","folder":"catalog","status":200,"request":{"method":"GET","url":"/api/products/missing"}},
+    {"id":"checkout","folder":"orders","status":201,"depends":["list"],
+     "request":{"method":"POST","url":"/api/orders","body":{"kind":"json","value":{
+       "items":[{"id":"p1","quantity":1},{"id":"p3","quantity":1}],"coupon":"SAVE20"}}},
+     "checks":[{"select":{"source":"json","field":"total_cents"},"equals":1120}],
+     "examples":[{"status":201,"body":{"total_cents":1120}}]},
+    {"id":"cleanup","folder":"catalog","status":200,"depends":["create"],
+     "request":{"method":"DELETE","url":"/api/products/{{created}}","headers":[["If-Match","{{tag}}"]]}},
+    {"id":"logout","folder":"orders","status":200,"request":{"method":"POST","url":"/_auth/logout"}}
+  ]
+}

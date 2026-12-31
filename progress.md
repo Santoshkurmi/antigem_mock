@@ -4,6 +4,8 @@
 
 ## Resume here
 
+**31 December 2026 · [M54A](phases/09-workflows.md#m54a) accepted.** [Evidence](evidence.md#run-m54a) · [Handoff](#handoff-m54a) · [Next M54B](phases/09-workflows.md#m54b).
+
 **31 December 2026 · [M54](phases/09-workflows.md#m54) accepted.** [Evidence](evidence.md#run-m54) · [Handoff](#handoff-m54) · [Next M54A](phases/09-workflows.md#m54a).
 
 **31 December 2026 · [M53](phases/08-services.md#m53) accepted.** [Evidence](evidence.md#run-m53) · [Handoff](#handoff-m53) · [Next M54](phases/09-workflows.md#m54).
@@ -38,10 +40,10 @@
 
 | Measure | Completed | Total |
 | --- | ---: | ---: |
-| Accepted phases | 65 | 93 |
-| Numbered work items | 195 | 279 |
-| Phase test gates | 65 | 93 |
-| Exit reviews | 65 | 93 |
+| Accepted phases | 66 | 93 |
+| Numbered work items | 198 | 279 |
+| Phase test gates | 66 | 93 |
+| Exit reviews | 66 | 93 |
 | SDK-verified discovery profiles | 3 | 3 in first preview |
 
 ## Phase ledger
@@ -58,13 +60,23 @@ Each milestone links to the authoritative checkboxes. Counts refer to accepted p
 | [6 · Extended ecosystem](phases/06-ecosystem.md) | M36, M37, M38, M39, M40, M41, M42, M43 | 8/8 | Accepted |
 | [7 · Verification and delivery](phases/07-delivery.md) | M44, M45, M45A, M46, M47, M48, M49 | 7/7 | Accepted |
 | [8 · API and socket simulation](phases/08-services.md) | M50, M50A, M51, M51A, M51B, M51C, M51D, M52, M52A, M52B, M53 | 11/11 | Accepted |
-| [9 · API client and programmable workflows](phases/09-workflows.md) | M54, M54A, M54B, M54C, M54D, M55, M55A, M55B, M55C, M56, M56A, M56B | 1/12 | In progress |
+| [9 · API client and programmable workflows](phases/09-workflows.md) | M54, M54A, M54B, M54C, M54D, M55, M55A, M55B, M55C, M56, M56A, M56B | 2/12 | In progress |
 | [10 · Protocol adapters and interoperability](phases/10-protocols.md) | M57, M57A, M57B, M57C, M57D, M57E, M57F, M58 | 0/8 | Planned |
 | [11 · Documentation, Git and qualification](phases/11-collaboration.md) | M59, M60, M61, M62, M63, M64, M65, M66, M67 | 0/9 | Planned |
 
 Lettered phases have the same weight as a numbered phase. Count one phase only after its numbered work, required checks, exit review, evidence update and local commit succeed. Keep commit pending visible if a local commit fails. Use Git history to recover the final hash. Keep the test and exit columns separate from work counts.
 
 ## Handoff history
+
+<a id="handoff-m54a"></a>
+
+### 2026-12-31 · M54A · Run portable collections in isolated test environments
+
+- **Completed** — M54A.1–M54A.3, M54A.T and M54A.E. Added versioned collection files, a SolidJS editor and runner, local fixture bindings, JSON and CSV jobs, scoped capture, branches, checks, comparison, cancellation and read-only receipt recovery through Studio, CLI and operator MCP. [Decision](DECISIONS.md#m54a) · [Evidence](evidence.md#run-m54a). 66/93 phases and 198/279 items.
+- **Limits** — One synthetic HTTP service per collection. Each test row starts from a seed or fork. Use keep_runs for deliberate retention. Private checkpoints and bindings end with the process.
+- **Recovery** — Cancel or abandon the job and inspect uncertain writes in the isolated copy. Restore the public collection from a reviewed file and rebind. Prior source 17f705c needs projects using the earlier single request format.
+- **Subject** — `M54A: Run portable collections in isolated test environments`.
+- **Next** — M54B. Pin a Postman schema and add reviewed Postman, environment, cURL and OpenAPI request exchange.
 
 <a id="handoff-m54"></a>
 

@@ -24,11 +24,11 @@ After [M53](../phases/08-services.md#m53). Send a real test request without swit
 
 After [M54](../phases/09-workflows.md#m54). Run login, create, list and cleanup as one reusable flow.
 
-- [ ] **M54A.1** Add folders, tags, descriptions, examples, saved requests, inherited auth, environment and iteration scopes, temporary variables, cookie jars and local secret handles. Explain overrides and refuse unresolved values.
-- [ ] **M54A.2** Extract fields from responses, headers and events. Chain operations by stable ID with guarded branches, bounded loops, waits, dependencies, setup, teardown and per-case isolated state.
-- [ ] **M54A.3** Run from Studio, CLI or MCP using JSON and CSV datasets. Add progress, cancellation, selective reruns, result comparisons, resumable safe reads and reconciliation for mutations.
-- [ ] **M54A.T** Run S01, S05 and S11 in two environments. Reject cycles without budgets, shadowed secrets and stale captures. Interrupt after a write and recover by receipt. Prove independent cookie jars and deterministic ordering.
-- [ ] **M54A.E** Export a scrubbed collection and run it on a fresh instance. Restore a previous environment without restoring credentials or sharing iteration state.
+- [x] **M54A.1** Add folders, tags, descriptions, examples, saved requests, inherited auth, environment and iteration scopes, temporary variables, cookie jars and local secret handles. Explain overrides and refuse unresolved values.
+- [x] **M54A.2** Extract fields from responses, headers and events. Chain operations by stable ID with guarded branches, bounded loops, waits, dependencies, setup, teardown and per-case isolated state.
+- [x] **M54A.3** Run from Studio, CLI or MCP using JSON and CSV datasets. Add progress, cancellation, selective reruns, result comparisons, resumable safe reads and reconciliation for mutations.
+- [x] **M54A.T** Run S01, S05 and S11 in two environments. Reject cycles without budgets, shadowed secrets and stale captures. Interrupt after a write and recover by receipt. Prove independent cookie jars and deterministic ordering.
+- [x] **M54A.E** Export a scrubbed collection and run it on a fresh instance. Restore a previous environment without restoring credentials or sharing iteration state.
 
 <a id="m54b"></a>
 

@@ -362,16 +362,7 @@ impl Model {
         if key.is_some_and(|s| !safe(s)) {
             return Err(BAD);
         }
-        let receipt_key = key.map(|k| {
-            hash(
-                json!([
-                    who.context_at(state.receipt_run.as_deref().unwrap_or(&who.run)),
-                    k
-                ])
-                .to_string()
-                .as_bytes(),
-            )
-        });
+        let receipt_key = key.map(|k| who.receipt_key(state, k));
         // Compare normalized typed input. JSON key order and whitespace are irrelevant.
         let digest = hash(json!([method, path, changes]).to_string().as_bytes());
         for change in &changes {

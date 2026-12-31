@@ -14,6 +14,7 @@ docs/boundary-review.md
 docs/catalog.md
 docs/clients.md
 docs/cloud.md
+docs/collections.md
 docs/conversations.md
 docs/custom-apis.md
 docs/dashboard.md

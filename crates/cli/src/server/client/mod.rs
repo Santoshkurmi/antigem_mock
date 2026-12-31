@@ -1,5 +1,6 @@
 //! Interactive local client. Separate admission, budgets and in-memory history
 //! from all data handlers. An unmatched route can never start a client call.
+pub(super) mod collection;
 mod request;
 #[cfg(feature = "realtime")]
 mod websocket;
@@ -84,14 +85,19 @@ fn safe_result(raw: &[u8], secrets: &[String]) -> bool {
 pub(super) struct Lab {
     pub peer: Option<u16>,
     http: Mutex<History>,
+    collections: Mutex<collection::Desk>,
     #[cfg(feature = "realtime")]
     sockets: Mutex<websocket::Sessions>,
 }
 impl Lab {
+    pub fn sweep(&self) {
+        self.collections.lock().unwrap().sweep()
+    }
     pub fn clear(&self) {
         let mut h = self.http.lock().unwrap();
         h.results.clear();
         h.pending.clear();
+        self.collections.lock().unwrap().clear();
         #[cfg(feature = "realtime")]
         self.sockets.lock().unwrap().clear();
     }
@@ -99,6 +105,7 @@ impl Lab {
         Self {
             peer,
             http: Mutex::default(),
+            collections: Mutex::default(),
             #[cfg(feature = "realtime")]
             sockets: Mutex::default(),
         }
@@ -138,6 +145,7 @@ struct Transfer {
     status: u16,
     headers: Vec<(String, String)>,
     cookies: Vec<String>,
+    jar: Vec<(String, String)>,
     data: Vec<u8>,
     connect: u64,
     first: u64,
@@ -182,6 +190,7 @@ async fn exchange(p: &Prepared, started: Instant, progress: &Mutex<Value>) -> Re
         status: response.status().as_u16(),
         headers: vec![],
         cookies: vec![],
+        jar: vec![],
         data: vec![],
         connect: connected,
         first,
@@ -212,7 +221,13 @@ async fn exchange(p: &Prepared, started: Instant, progress: &Mutex<Value>) -> Re
             && k.bytes()
                 .all(|b| b.is_ascii_alphanumeric() || b"_-".contains(&b))
         {
-            result.cookies.push(k.into())
+            result.cookies.push(k.into());
+            if let Some((_, rest)) = v.split_once('=') {
+                let value = rest.split(';').next().unwrap_or_default();
+                if value.len() <= 1024 {
+                    result.jar.push((k.to_owned(), value.into()))
+                }
+            }
         }
         let allowed = matches!(
             key,
@@ -438,6 +453,12 @@ impl Lab {
 }
 
 pub(super) fn proposal(s: &State, op: &Value) -> Result<Value> {
+    if op["action"]
+        .as_str()
+        .is_some_and(|op| op.starts_with("client_collection_"))
+    {
+        return collection::proposal(op);
+    }
     let mut view = json!({"action":op["action"],"id":op["id"].as_u64()});
     if matches!(
         op["action"].as_str(),
@@ -456,16 +477,18 @@ pub(super) fn proposal(s: &State, op: &Value) -> Result<Value> {
     Ok(view)
 }
 
-pub(super) fn control(s: &State, lab: &Arc<Lab>, bytes: &[u8]) -> Reply {
+pub(super) fn control(s: &Arc<State>, lab: &Arc<Lab>, bytes: &[u8]) -> Reply {
     if s.services.is_none() {
         return error(404, "unknown_route");
     }
     let result = (|| {
+        let input = mock_core::decode(bytes, Format::Json)?;
+        let op = input["action"].as_str().ok_or(INVALID)?;
+        if op.starts_with("client_collection_") {
+            return collection::command(s, lab, input);
+        }
         #[cfg(feature = "realtime")]
-        if mock_core::decode(bytes, Format::Json)?["action"]
-            .as_str()
-            .is_some_and(|op| op.starts_with("client_ws_"))
-        {
+        if op.starts_with("client_ws_") {
             return websocket::command(s, lab, bytes);
         }
         lab.command(s, parse(bytes, Format::Json)?)
@@ -477,6 +500,7 @@ pub(super) fn control(s: &State, lab: &Arc<Lab>, bytes: &[u8]) -> Reply {
                 DENIED => 403,
                 LIMIT => 413,
                 MISSING => 404,
+                collection::STALE | Diagnostic("service_revision") => 409,
                 _ => 400,
             },
             e.0,

@@ -616,3 +616,27 @@ impl Store {
         Ok(json!(self.request(model, &who, path, &parts, &bytes, now)?))
     }
 }
+
+impl Actor {
+    pub(super) fn fork(&self, source: &str, expected: &str, snapshot: Option<String>) -> Manage {
+        Manage {
+            service: self.service.clone(),
+            tenant: self.tenant.clone(),
+            run: source.into(),
+            command: "fork".into(),
+            expected: Some(expected.into()),
+            snapshot,
+            target: Some(self.run.clone()),
+        }
+    }
+    fn receipt_key(&self, state: &Records, key: &str) -> String {
+        hash(
+            json!([
+                self.context_at(state.receipt_run.as_deref().unwrap_or(&self.run)),
+                key
+            ])
+            .to_string()
+            .as_bytes(),
+        )
+    }
+}

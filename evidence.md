@@ -999,6 +999,22 @@ Review found that composing a generated route manually dropped the slash before 
 
 **Scope and recovery** — Local HTTP/1.1 and optional realtime only. One extra disposable peer can be pinned for the owner. Response retention is private and bounded. No external project or provider access. Clear the client, verify any uncertain mutation by receipt and restart without the peer flag. Prior source 992503f.
 
+<a id="run-m54a"></a>
+
+## RUN-M54A · 2026-12-31 · Run portable collections with isolated identities and receipt recovery
+
+**Target** — Linux x86-64, baseline `17f705c`, Rust 1.97.0, Node 26.8.1, Python 3.14, pnpm 11.3.0 and Chromium 156.0.8078.4. [Phase](phases/09-workflows.md#m54a) · [Decision](DECISIONS.md#m54a) · [Handbook](docs/collections.md).
+
+**Focused checks** — The [process and wire tests](checks/service_collections.py) passed on studio,realtime and server-only offline builds with 653 and 645 independently observed scoped connections. S01 created from a form, restarted, forked and exercised GET, PATCH, PUT, DELETE and 404 in two environments. Verified absence after restart for memory and seeded copies. S05 tested expiry, rotation, denied ownership, cookie isolation across overlapping sessions, logout and stale handle and capture refusal. S11 expected 1,121, observed 1,120 and passed after correction on a new fork. Verified the source run stayed unchanged, one order after an interrupted checkout, no recovery for a missing receipt, stale checkpoint denial, bounded loops, CSV and JSON ordering, SSE extraction and checked file reuse on a new instance.
+
+The first expiry test discarded a cookie-authenticated read and expected its pre-expiry result after advancing time. The resumed read was correctly reissued and returned 401. Moved the interruption to the read intended to exercise expiry. Preserved the earlier successful cookie observation. Strengthened loop membership checks and raw, multipart and binary screening. The CSV parser unit covered quoted and empty cells and malformed input.
+
+**Clients** — [Management MCP](checks/mcp-client/services.mjs) tested discovery, rejected stale revisions and missing authority, read resumption, selected rows, comparison and export with 279 scoped connections. [Chromium](studio/collections.mjs) checked the two-row checkout, receipt recovery, 12 passed steps, selective rerun, wrong expected status, environment restore without a binding, project version 2, file import refusal and HTTP request reuse down to 320 px. All traffic used private synthetic instances.
+
+**Accepted** — Full executable SHA-256 `5052cc5b810e30e899e3bd05655686adac235cef69cf82836fc18f592a11e7b0`. The handbook CLI returned the exact inventory definition using six scoped connections. `bash checks/offline.sh` passed 183 Rust test executions, independent peers, service cases, distribution and D04 with 153,996 initial and 473,020 total bytes. The full M54A wire exercise used 614 scoped connections. `bash checks/sdk.sh <pinned-module-directory>`, `OBSERVE=1 CHROMIUM=<local-headless-shell> bash checks/studio.sh`, `bash checks/large.sh` and `bash checks/conversations.sh` passed including observed L03–L05 and paired L01–L07. SDK, large and conversation observers measured 187 and 159, 135 and 11,204 scoped connections. No outside attempt or real spend.
+
+**Scope and recovery** — One synthetic HTTP service per collection. Each test row starts from a seed or fork. Use keep_runs for deliberate retention. Private checkpoints and bindings end with the process. Cancel or abandon the job and inspect uncertain writes in the isolated copy. Restore the public collection from a reviewed file and rebind. Prior source 17f705c needs projects using the earlier single request format.
+
 ## Template for phase results
 
 - **Identity** — Stable evidence ID, date, phase and step IDs, target OS and architecture, build features, candidate digest, dependency versions, profile and client versions.

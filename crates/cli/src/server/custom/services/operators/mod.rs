@@ -29,7 +29,17 @@ pub fn permission(action: &str) -> Option<&'static str> {
         "validate" | "cases" | "project_validate" | "client_preview" | "client_ws_preview" => {
             "test"
         }
-        "client_history" => "read",
+        "client_history" | "client_collection_list" | "client_collection_template" => "read",
+        "client_collection_validate" => "test",
+        "client_collection_export" => "export",
+        "client_collection_bind"
+        | "client_collection_unbind"
+        | "client_collection_run"
+        | "client_collection_status"
+        | "client_collection_compare"
+        | "client_collection_resume"
+        | "client_collection_cancel"
+        | "client_collection_rerun" => "state",
         "client_send"
         | "client_cancel"
         | "client_clear"
@@ -70,6 +80,8 @@ impl Desk {
         for grant in self.access.lock().unwrap().grants.values() {
             if grant.until <= Instant::now() {
                 grant.client.clear()
+            } else {
+                grant.client.sweep()
             }
         }
     }
@@ -276,6 +288,7 @@ fn template(name: &str) -> Result<Value> {
         "shop" => include_bytes!("../../../../../../../examples/service-data.json"),
         "booking" => include_bytes!("../../../../../../../examples/service-contracts.json"),
         "pricing" => include_bytes!("../../../../../../../examples/service-behavior.json"),
+        "buyers" => include_bytes!("../../../../../../../examples/service-collection-shop.json"),
         "login" => include_bytes!("../../../../../../../examples/service-identities.json"),
         "uploads" => include_bytes!("../../../../../../../examples/service-uploads.json"),
         "sockets" => include_bytes!("../../../../../../../examples/service-sockets.json"),
@@ -285,7 +298,7 @@ fn template(name: &str) -> Result<Value> {
     decode(bytes, Format::Json)
 }
 
-async fn run(s: &State, name: &str, until: Instant, op: &Value) -> Reply {
+async fn run(s: &std::sync::Arc<State>, name: &str, until: Instant, op: &Value) -> Reply {
     let data = op.to_string().into_bytes();
     match op["action"].as_str().unwrap_or_default() {
         key if key.starts_with("client_") && permission(key).is_some() => {
@@ -320,7 +333,7 @@ async fn run(s: &State, name: &str, until: Instant, op: &Value) -> Reply {
         _ => fail_op(DENY),
     }
 }
-pub(in crate::server) async fn control(s: &State, bytes: &[u8]) -> Reply {
+pub(in crate::server) async fn control(s: &std::sync::Arc<State>, bytes: &[u8]) -> Reply {
     if s.services.is_none() {
         return error(404, "unknown_route");
     }

@@ -406,3 +406,41 @@ fn save(sql: &Connection, model: &Model, key: Key<'_>, records: &Records) -> Res
     }
     Ok(())
 }
+
+impl Store {
+    // Recovery is a lookup only. An absent or expired receipt never runs the operation.
+    pub fn receipt(&self, model: &Model, actor: &Actor, key: &str, now: u64) -> Result<Value> {
+        let db = &self.db.as_ref().ok_or(STORE)?.sql;
+        let slot = Key {
+            service: &actor.service,
+            tenant: &actor.tenant,
+            run: &actor.run,
+            snapshot: "",
+        };
+        let state = load(db, model, slot)?.ok_or(EMPTY)?;
+        let receipt = state
+            .receipts
+            .get(&actor.receipt_key(&state, key))
+            .filter(|v| v.expires > self.epoch.saturating_add(now).max(state.clock))
+            .ok_or(EMPTY)?;
+        Ok(json!(receipt.result))
+    }
+    pub fn remove_case(&mut self, actor: &Actor) -> Result<()> {
+        if self.readonly {
+            return Ok(());
+        }
+        if !actor.run.starts_with("case-") {
+            return Err(DENIED);
+        }
+        self.db
+            .as_mut()
+            .ok_or(STORE)?
+            .sql
+            .execute(
+                "DELETE FROM datasets WHERE service=? AND tenant=? AND run=? AND snapshot=''",
+                params![actor.service, actor.tenant, actor.run],
+            )
+            .map_err(|_| STORE)?;
+        Ok(())
+    }
+}

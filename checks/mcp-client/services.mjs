@@ -108,6 +108,11 @@ try {
   const raw = Buffer.from(await res.arrayBuffer())
   assert.equal(raw.toString("base64"),draft.response.base64)
   assert.deepEqual(JSON.parse(raw),{item:"p1",available:true})
+  const inventoryCase=(await tool(inspect,"client_collection_template",{name:"inventory"})).collection
+  const casePlan={collection:inventoryCase,environment:"local",csv:"sku\np2\np7"}
+  assert.equal((await tool(inspect,"client_collection_validate",casePlan)).rows,2)
+  await assert.rejects(inspect.callTool({name:"service_client_collection_run",arguments:{batch:{...casePlan,expected:1}}}))
+  assert.equal((await tool(author,"client_collection_run",{batch:{...casePlan,expected:0}},true)).error.code,"service_revision")
   const localRequest={request:{method:"GET",url:sample.target,keep:true}}
   const pollTool=async(name,args,test)=>{
     for(let i=0;i<100;i++){
@@ -117,6 +122,21 @@ try {
     }
     throw Error("operator client timeout")
   }
+  const firstRun=await tool(author,"client_collection_run",{batch:{...casePlan,expected:1,interrupt_after:"find"}})
+  const progress=id=>pollTool("client_collection_status",{id},r=>r.state!=="running")
+  const pausedRead=await progress(firstRun.id)
+  assert.equal(pausedRead.state,"paused")
+  await tool(author,"client_collection_resume",{id:firstRun.id,checkpoint:pausedRead.checkpoint})
+  const verified=await progress(firstRun.id)
+  assert.equal(verified.passed,true)
+  assert.deepEqual(verified.results.map(row=>row.observed.seen),["p2","p7"])
+  const repeat=await tool(author,"client_collection_rerun",{id:firstRun.id,select:[1,0]})
+  assert((await progress(repeat.id)).passed)
+  assert((await tool(author,"client_collection_compare",{first:firstRun.id,second:repeat.id})).identical)
+  const sanitized=await tool(author,"client_collection_export",{collection:inventoryCase})
+  assert.deepEqual(sanitized.collection,inventoryCase)
+  assert(!sanitized.collection.handle)
+  console.log("M54A: operator import, read checkpoint, CSV ordering, result comparison and clean export passed")
   assert(available.includes("service_client_preview")&&!available.includes("service_client_send"))
   assert.equal((await tool(inspect,"client_preview",localRequest)).url,info.data+sample.target)
   await assert.rejects(inspect.callTool({name:"service_client_send",arguments:localRequest}))

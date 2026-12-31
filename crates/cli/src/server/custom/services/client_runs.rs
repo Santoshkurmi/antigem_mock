@@ -1,0 +1,180 @@
+//! A collection case owns one new run, a specific service revision and a
+//! private fixture identity. The caller cannot select an existing run for writes.
+use super::*;
+use std::sync::Weak;
+
+pub(in crate::server) struct CaseRun {
+    host: Weak<State>,
+    service: String,
+    revision: u64,
+    pub run: String,
+    pub key_id: u64,
+    pub credentials: Option<Value>,
+    handle: Option<String>,
+    actor: Option<data::Actor>,
+    keep: bool,
+    pub preserve: bool,
+    retired: bool,
+}
+#[derive(Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(in crate::server) struct Source {
+    pub run: String,
+    pub expected: String,
+    pub snapshot: Option<String>,
+}
+pub(in crate::server) struct Launch<'a> {
+    pub service: &'a str,
+    pub expected: u64,
+    pub key_id: u64,
+    pub subject: Option<&'a str>,
+    pub source: Option<&'a Source>,
+    pub keep: bool,
+}
+
+pub(in crate::server) fn check(
+    s: &State,
+    service: &str,
+    expected: u64,
+    key_id: u64,
+    subject: Option<&str>,
+) -> Result<()> {
+    let grant = s.keys.lock().unwrap().by_id(key_id).ok_or(SCOPE)?;
+    if grant.scopes != Some([Scope::Service].into())
+        || grant.provider.is_some()
+        || grant.models.is_some()
+    {
+        return Err(SCOPE);
+    }
+    let registry = s.services.as_ref().ok_or(MISS)?.lock().unwrap();
+    if registry.revision != expected {
+        return Err(STALE_PROJECT);
+    }
+    let Some(Service::Http { identity, .. }) =
+        registry.active.as_ref().and_then(|p| p.lookup(service))
+    else {
+        return Err(MISS);
+    };
+    if let Some(subject) = subject {
+        let policy = identity.as_ref().ok_or(SCOPE)?;
+        policy.data_identity(subject)?;
+        if !policy.accepts(grant.hints.account.as_deref()) {
+            return Err(SCOPE);
+        }
+    }
+    Ok(())
+}
+
+impl CaseRun {
+    pub fn begin(s: &Arc<State>, args: Launch<'_>) -> Result<Self> {
+        let Launch {
+            service,
+            expected,
+            key_id,
+            subject,
+            source,
+            keep,
+        } = args;
+        check(s, service, expected, key_id, subject)?;
+        let new_run = crate::server::auth::random_id("case-")?;
+        let mut grant = s.keys.lock().unwrap().by_id(key_id).ok_or(SCOPE)?;
+        grant.hints.run = Some(new_run.clone());
+        grant.hints.actor = Some("collection".into());
+        let mut case = Self {
+            host: Arc::downgrade(s),
+            service: service.to_owned(),
+            revision: expected,
+            run: new_run,
+            key_id,
+            credentials: None,
+            handle: None,
+            actor: None,
+            keep,
+            preserve: false,
+            retired: false,
+        };
+        let mut book = s.services.as_ref().ok_or(MISS)?.lock().unwrap();
+        let Registry {
+            active,
+            identities,
+            database,
+            ..
+        } = &mut *book;
+        let plan = active.as_ref().ok_or(MISS)?;
+        let Some(Service::Http { identity, .. }) = plan.lookup(service) else {
+            return Err(MISS);
+        };
+        if plan.models.contains_key(service) && (identity.is_none() || subject.is_some()) {
+            let principal = subject.map(identity::Principal::fixture);
+            let actor = data::Actor::new(service, &grant, identity.as_deref(), principal.as_ref())?;
+            if let Some(fork) = source {
+                database.admin(
+                    &plan.models,
+                    actor.fork(&fork.run, &fork.expected, fork.snapshot.clone()),
+                    s.clock.now(),
+                )?;
+            }
+            case.actor = Some(actor);
+        } else if source.is_some() {
+            return Err(SCOPE);
+        }
+        if let Some(subject) = subject {
+            let (handle, secret) =
+                identities.temporary(plan, expected, service, subject, key_id, s.clock.now())?;
+            case.handle = Some(handle);
+            case.credentials = Some(secret);
+        }
+        drop(book);
+        Ok(case)
+    }
+    pub fn receipt(&self, id: &str) -> Result<Value> {
+        let s = self.host.upgrade().ok_or(STALE_PROJECT)?;
+        if !s.keys.lock().unwrap().is_live(self.key_id) {
+            return Err(SCOPE);
+        }
+        let book = s.services.as_ref().ok_or(MISS)?.lock().unwrap();
+        if book.revision != self.revision {
+            return Err(STALE_PROJECT);
+        }
+        let actor = self.actor.as_ref().ok_or(MISS)?;
+        let model = book
+            .active
+            .as_ref()
+            .and_then(|p| p.models.get(&self.service))
+            .ok_or(MISS)?;
+        book.database.receipt(model, actor, id, s.clock.now())
+    }
+    pub fn retire(&mut self) -> Result<()> {
+        if self.retired {
+            return Ok(());
+        }
+        self.retired = true;
+        self.credentials = None;
+        let Some(s) = self.host.upgrade() else {
+            return Ok(());
+        };
+        let mut book = s.services.as_ref().ok_or(MISS)?.lock().unwrap();
+        if book.revision != self.revision {
+            return Err(STALE_PROJECT);
+        }
+        if let Some(handle) = self.handle.take() {
+            book.identities.retire(&handle)
+        }
+        if self.keep || self.preserve {
+            return Ok(());
+        }
+        book.runs.remove(&(self.key_id, self.run.clone()));
+        book.histories
+            .retain(|owner, _| !owner.in_run(self.key_id, &self.run));
+        book.storage.purge(self.key_id, &self.service, &self.run);
+        if let Some(actor) = &self.actor {
+            book.database.remove_case(actor)?
+        }
+        Ok(())
+    }
+}
+impl Drop for CaseRun {
+    fn drop(&mut self) {
+        let _ = self.retire();
+    }
+}

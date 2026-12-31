@@ -16,6 +16,7 @@ export const methods=["GET","POST","PUT","PATCH","DELETE","HEAD","OPTIONS"]
 export const templates:Example[]=[
   {name:"pricing",title:"Order pricing",detail:"Conditional responses, retry & latency"},
   {name:"shop",title:"Persistent shop",detail:"SQLite, products, favorites & checkout"},
+  {name:"buyers",title:"Buyer checkout",detail:"Login, inventory, cookies & order tests"},
   {name:"booking",title:"Delivery booking",detail:"Validation, defaults & errors"},
   {name:"forms",title:"Product search",detail:"Filters, forms, headers & cookies"},
   {name:"login",title:"Buyer accounts",detail:"Roles, tokens & protected orders"},

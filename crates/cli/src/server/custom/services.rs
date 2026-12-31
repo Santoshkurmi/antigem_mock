@@ -1,5 +1,6 @@
 //! Opt-in service projects. The fixture MCP peer never receives this authority.
 pub(in crate::server) mod behavior;
+pub(in crate::server) mod client_runs;
 mod contracts;
 mod data;
 pub mod files;

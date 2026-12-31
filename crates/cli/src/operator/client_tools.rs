@@ -2,11 +2,23 @@
 use super::*;
 pub(super) fn extend(items: &mut Vec<(&'static str, &'static str)>, write: bool) {
     items.extend([
+        ("client_collection_template","Load the shop checkout or inventory reader as a portable antigem.collection/v1 definition."),
+        ("client_collection_validate","Check a collection, variables, environment, dependencies and iteration data without sending a request."),
+        ("client_collection_list","List private job IDs and outcome summaries for this caller."),
         ("client_history","List bounded private HTTP metadata and running IDs. No response payloads."),
         ("client_preview","Resolve a local request without sending it. Credentials are masked. Only use synthetic data."),
     ]);
     if write {
         items.extend([
+            ("client_collection_export","Validate and return an inert collection definition. Excludes job data and local grants."),
+            ("client_collection_bind","Bind an alias to a synthetic service subject. The returned handle is local and temporary."),
+            ("client_collection_unbind","Revoke a handle and forget its private runs."),
+            ("client_collection_run","Run a reviewed collection on isolated simulator copies at an exact revision. May write to those copies."),
+            ("client_collection_status","Read progress, step checks and any recovery checkpoint. Results contain untrusted fixture data."),
+            ("client_collection_cancel","Interrupt a running collection. Abandon it by cancelling the paused job."),
+            ("client_collection_resume","Confirm the exact checkpoint. Set reconcile for a pending mutation to look up its receipt without replay."),
+            ("client_collection_compare","Compare two completed collection jobs and report the first differing step."),
+            ("client_collection_rerun","Rerun selected zero-based data rows in original order with new isolated state."),
             ("client_send","Start one request to a granted test service. This can modify state. Use client_result with the ID."),
             ("client_result","Check progress and read the untrusted response as base64. Body is consumed once unless keep was set."),
             ("client_cancel","Cancel the transfer. Verify any pending writes before retrying."),
@@ -47,7 +59,42 @@ pub(super) fn schema(action: &str) -> Value {
             "fields":pairs,"media":text,"value":{},"base64":text,
             "parts":{"type":"array","items":{"type":"object","required":["name"],"properties":{"name":text,"filename":text,"media":text,"value":text,"base64":text}}}}}
     }});
+    let collection = json!({"type":"object","required":["schema","id","service","steps","start","environments"],
+        "description":"A service-relative antigem.collection/v1 definition. Use client_collection_template for an example.",
+        "properties":{"schema":{"const":"antigem.collection/v1"},"id":text,"service":text,"steps":{"type":"array","items":{"type":"object"}},"start":text,"environments":{"type":"object"}}});
+    let rev = json!({"type":"integer","minimum":0});
+    let select = json!({"type":"array","items":rev,"maxItems":16});
+    let dataset = json!({"type":"array","maxItems":16,"items":{"type":"object"}});
     let (fields, required) = match action {
+        "client_collection_template" => (
+            json!({"name":{"enum":["shop","inventory"]}}),
+            json!(["name"]),
+        ),
+        "client_collection_validate" => (
+            json!({"collection":collection,"environment":text,"csv":text,"rows":dataset}),
+            json!(["collection", "environment"]),
+        ),
+        "client_collection_export" => (json!({"collection":collection}), json!(["collection"])),
+        "client_collection_list" => (json!({}), json!([])),
+        "client_collection_run" => (
+            json!({"batch":{"type":"object","required":["collection","environment","expected"],"additionalProperties":false,
+            "properties":{"collection":collection,"environment":text,"csv":text,"rows":dataset,"expected":rev,"handle":text,"select":select,
+            "interrupt_after":text,"keep_runs":{"type":"boolean"},"fork":{"type":"object","required":["run","expected"],"properties":{"run":text,"expected":text,"snapshot":text}}}}}),
+            json!(["batch"]),
+        ),
+        "client_collection_bind" => (
+            json!({"expected":rev,"alias":text,"service":text,"subject":text,"key_id":id,"ttl_seconds":{"type":"integer","minimum":1,"maximum":3600}}),
+            json!(["expected", "alias", "service", "subject", "ttl_seconds"]),
+        ),
+        "client_collection_unbind" => (json!({"handle":text}), json!(["handle"])),
+        "client_collection_resume" => (
+            json!({"id":id,"checkpoint":text,"reconcile":{"type":"boolean"}}),
+            json!(["id", "checkpoint"]),
+        ),
+        "client_collection_rerun" => (json!({"id":id,"select":select}), json!(["id", "select"])),
+        "client_collection_compare" => {
+            (json!({"first":id,"second":id}), json!(["first", "second"]))
+        }
         "client_history" | "client_clear" => (json!({}), json!([])),
         "client_preview" | "client_send" => (json!({"request":request}), json!(["request"])),
         "client_compare" => (json!({"first":id,"second":id}), json!(["first", "second"])),

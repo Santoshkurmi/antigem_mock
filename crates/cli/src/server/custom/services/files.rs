@@ -144,6 +144,9 @@ fn identifier(name: &str) -> Result<()> {
 // Route and client targets have a leading slash by design. Exempt only the
 // syntactic prefix in these two positions. Fixture values receive full screening.
 fn screen_object(group: &str, value: &Value) -> Result<()> {
+    if group == "collections" && value["schema"] == "antigem.collection/v1" {
+        return crate::server::client::collection::portable(value);
+    }
     let mut row = value.clone();
     fn target(value: &mut Value) -> Result<()> {
         let path = value.get_mut("path").ok_or(BAD_FILE)?;
@@ -371,6 +374,15 @@ impl Tree {
         decode(bytes.as_bytes(), Format::Json)?;
         let plan = Plan::compile(from(&self.project())?)?;
         for row in self.objects["collections"].values() {
+            if row["schema"] == "antigem.collection/v1" {
+                if !matches!(
+                    plan.lookup(row["service"].as_str().ok_or(REF)?),
+                    Some(Service::Http { .. })
+                ) {
+                    return Err(REF);
+                }
+                continue;
+            }
             let req: Request = from(row)?;
             if !matches!(plan.lookup(&req.service), Some(Service::Http { .. }))
                 || !req.path.starts_with('/')
@@ -408,7 +420,9 @@ impl Tree {
         }
         for row in self.objects["tests"].values() {
             let case: Case = from(row)?;
-            if !self.objects["collections"].contains_key(&case.request)
+            if self.objects["collections"]
+                .get(&case.request)
+                .is_none_or(|v| v["schema"] == "antigem.collection/v1")
                 || !(100..=599).contains(&case.status)
             {
                 return Err(REF);
@@ -807,7 +821,7 @@ impl Folder {
         let _guard = self.lock()?;
         match command {
             Command::Capabilities {} => Ok(
-                json!({"schema":SCHEMA,"formats":["antigem.services/v1","antigem.routes/v1","antigem.routes/v2"],"folders":FOLDERS,
+                json!({"schema":SCHEMA,"formats":["antigem.services/v1","antigem.routes/v1","antigem.routes/v2","antigem.collection/v1"],"folders":FOLDERS,
                 "limits":{"objects":MAX_FILES,"bytes":LIMIT_BYTES,"changes":64},"live":false,
                 "operations":{"read":["project_open","project_read","project_draft","project_validate","project_capabilities"],
                     "write":["project_create","project_save","project_recover","project_clone"]}}),

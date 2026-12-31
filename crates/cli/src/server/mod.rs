@@ -537,6 +537,7 @@ async fn serve(mut config: Config, packed: Option<mock_core::rules::Scenario>) -
             _=housekeeping.tick()=>{
                 state.inspector.lock().unwrap().prune();
                 state.service_ops.sweep_clients();
+                state.client.sweep();
                 state.keys.lock().unwrap().expire();
                 {
                     let keys=state.keys.lock().unwrap();

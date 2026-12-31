@@ -17,3 +17,11 @@
 .client .paneltop{flex-wrap:wrap}
 @media(max-width:860px){.client .two{grid-template-columns:1fr}.client-bar>.client-address{flex-basis:100%}}
 @media(max-width:530px){.client .client-address .svc-path{min-width:100%}.client .svc-nav button{font-size:12px}.client-pair{gap:3px}.client-pair input{padding-inline:6px}}
+.client-collections{display:grid;grid-template-columns:minmax(222px,.55fr) minmax(0,1fr);gap:17px;align-items:start}
+.client-align{align-self:end}
+.client .client-outcome{padding:8px 1px}
+.client .client-outcome+.client-outcome{border-top:1px solid var(--line)}
+.client-outcome .badge{min-width:50px;justify-content:center;margin-right:6px}
+.client-outcomes{max-height:315px;overflow:auto}
+.client .cluster>label.stretch{min-width:min(125px,100%)}
+@media(max-width:930px){.client-collections{grid-template-columns:1fr}.client-collections>.card:first-child .inset{max-height:310px;overflow:auto}}

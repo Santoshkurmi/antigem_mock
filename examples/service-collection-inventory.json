@@ -1,0 +1,14 @@
+{
+  "schema":"antigem.collection/v1","id":"availability","service":"inventory",
+  "description":"Read an inventory item with an environment and an iteration override.",
+  "tags":["inventory","smoke"],"variables":{"sku":"p1","region":"north"},
+  "environments":{"local":{"sku":"p2"},"alternate":{"sku":"p3"}},
+  "folders":[{"id":"browse","title":"Browse products","tags":["read"]}],
+  "start":"find","steps":[
+    {"id":"find","folder":"browse","status":200,
+     "request":{"method":"GET","url":"/items/{id}","path":{"id":"{{sku}}"},"query":[["region","{{region}}"]]},
+     "capture":{"seen":{"source":"json","field":"item"}},
+     "checks":[{"select":{"source":"json","field":"available"},"equals":true}],
+     "examples":[{"status":200,"body":{"item":"p2","available":true}}]}
+  ]
+}

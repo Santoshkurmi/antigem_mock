@@ -12,6 +12,9 @@ pub(in crate::server::custom::services) struct Owner {
     subject: Option<String>,
 }
 impl Owner {
+    pub fn in_run(&self, key: u64, run: &str) -> bool {
+        self.key == key && self.run == run
+    }
     pub fn host(&self) -> u64 {
         self.key
     }

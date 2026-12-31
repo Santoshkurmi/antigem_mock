@@ -546,3 +546,55 @@ impl Directory {
         }
     }
 }
+
+impl Policy {
+    pub(super) fn accepts(&self, label: Option<&str>) -> bool {
+        label == Some(self.account.as_str())
+    }
+}
+impl Principal {
+    pub(super) fn fixture(subject: &str) -> Self {
+        Self {
+            subject: subject.into(),
+            scheme: Scheme::Basic,
+        }
+    }
+}
+impl Directory {
+    pub(super) fn temporary(
+        &mut self,
+        plan: &Plan,
+        revision: u64,
+        service: &str,
+        subject: &str,
+        key_id: u64,
+        now: u64,
+    ) -> Result<(String, Value)> {
+        let grant = self.update(
+            Admin::Provision {
+                expected: revision,
+                service: service.into(),
+                subject: subject.into(),
+                key_id,
+                ttl_ms: 300000,
+            },
+            plan,
+            revision,
+            now,
+        )?;
+        let handle = grant["handle"].as_str().ok_or(INVALID)?.to_owned();
+        let secret = self.update(
+            Admin::Reveal {
+                expected: revision,
+                handle: handle.clone(),
+            },
+            plan,
+            revision,
+            now,
+        )?;
+        Ok((handle, secret))
+    }
+    pub(super) fn retire(&mut self, handle: &str) {
+        self.entries.remove(handle);
+    }
+}

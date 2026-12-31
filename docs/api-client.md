@@ -1,6 +1,6 @@
 # Send HTTP requests and WebSocket messages
 
-[API Studio](api-studio.md) · [Inventory example](../examples/services.json) · [Realtime example](service-sockets.md) · [Wire checks](../checks/service_client.py) · [Browser walkthrough](../studio/client.mjs)
+[API Studio](api-studio.md) · [Collections](collections.md) · [Inventory example](../examples/services.json) · [Realtime example](service-sockets.md) · [Wire checks](../checks/service_client.py) · [Browser walkthrough](../studio/client.mjs)
 
 ## First response
 

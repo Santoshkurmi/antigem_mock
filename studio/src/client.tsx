@@ -1,4 +1,4 @@
-import {For,Show,Switch,Match,createMemo,createSignal,onMount,onCleanup} from "solid-js"
+import {For,Show,Switch,Match,createMemo,createSignal,onMount,onCleanup,lazy,Suspense} from "solid-js"
 import {type Context,Panel} from "./sections"
 import {Failure,errorText,every,number,label} from "./api"
 import {Icon} from "./icons"
@@ -9,7 +9,9 @@ import {Response,Console,ms,type Book,type Channel,type Transfer,type Comparison
 import "./services.css"
 import "./client.css"
 
+const Collections=lazy(()=>import("./collections"))
 export default function Client(p:Context){
+  const [collection,collections]=createSignal(false)
   const [book,history]=createSignal<Book>()
   const [project,service]=createSignal<View>()
   const [generated,setRoutes]=createSignal<Review["generated_routes"]>()
@@ -34,7 +36,7 @@ export default function Client(p:Context){
     else edit({...http(),...update})
     wire(undefined);say("")
   }
-  function mode(ws:boolean){choose(ws);wire(undefined);say("")}
+  function mode(ws:boolean){collections(false);choose(ws);wire(undefined);say("")}
   const fields={get draft(){return draft()},get socket(){return socket()},set,issue:say}
   const call=<T,>(action:string,args:Dict={})=>p.api.post<T>("service-client",{action:"client_"+action,...args})
   const refresh=async()=>history(await call<Book>("history"))
@@ -143,11 +145,15 @@ export default function Client(p:Context){
       <div class="svc-strip">
         <div class="cluster"><div class="svc-emblem"><Icon name="terminal" size={23}/></div>
           <div><b>{project()?.active?.id??"Local simulator"}</b><small>{book()?.local}{book()?.peer?" · Peer on "+book()!.peer:""}</small></div></div>
-        <div class="svc-switch"><button aria-pressed={!socket()} onClick={()=>mode(false)}><Icon name="arrow"/>HTTP</button>
-          <button aria-pressed={socket()} disabled={!book()?.websocket} onClick={()=>mode(true)}><Icon name="stream"/>WebSocket</button></div>
+        <div class="svc-switch"><button aria-pressed={!collection()&&!socket()} onClick={()=>mode(false)}><Icon name="arrow"/>HTTP</button>
+          <button aria-pressed={!collection()&&socket()} disabled={!book()?.websocket} onClick={()=>mode(true)}><Icon name="stream"/>WebSocket</button>
+          <button aria-pressed={collection()} disabled={!project()} onClick={()=>collections(true)}><Icon name="files"/>Collections</button></div>
         <button class="bare" onClick={()=>p.go("API Studio")}>API Studio <Icon name="right"/></button>
       </div>
       <Show when={book()&&!project()?.active}><p class="banner">Activate a project in API Studio to use the simulator’s routes.</p></Show>
+      <Show when={!collection()} fallback={<Suspense fallback={<p>Loading collections…</p>}>
+        <Collections {...p} project={project()!} draft={http()} onRequest={v=>{edit(v);mode(false)}}/>
+      </Suspense>}>
       <div class="client-bar box">
         <Address {...fields}/>
         <div class="cluster">
@@ -217,6 +223,7 @@ export default function Client(p:Context){
           </For>
         </div>
       </Panel>
+      </Show>
     </Show>
   </div>
 }

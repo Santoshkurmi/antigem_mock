@@ -174,7 +174,7 @@ fn schema(action: &str) -> Value {
         "additionalProperties":false});
     let (props, required) = match action {
         "templates" => (
-            json!({"name":{"enum":["inventory","sockets","forms","pricing","booking","shop","login","uploads","manual"]}}),
+            json!({"name":{"enum":["inventory","buyers","sockets","forms","pricing","booking","shop","login","uploads","manual"]}}),
             json!(["name"]),
         ),
         "socket_status" => (json!({}), json!([])),

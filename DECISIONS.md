@@ -261,6 +261,12 @@ Store bounded run images with counters, visible records, receipts and event grou
 
 **31 December 2026.** Give the owner and each named grant generation an isolated, bounded [client](docs/api-client.md). The owner chooses an optional disposable peer at startup. Delegates can use only service routes on the simulator. Keep previews free of network effects and use the same prepared request for the actual transport. Return raw bytes as base64, consume the default response once and compare only explicitly kept results. Use a shared CLI, Studio and management MCP surface for cancellation and cleanup. Revisit destination policy before adding development services. [Evidence](evidence.md#run-m54).
 
+<a id="m54a"></a>
+
+## M54A portable collections and local execution
+
+**31 December 2026.** Store inert [v1 collections](docs/collections.md) alongside existing request examples. Use stable IDs, explicit loop budgets and synthetic per-case identity bindings. Resolve public string variables separately from private credential handles. Keep each iteration on a fresh database copy unless it explicitly starts from a fork. Retain copies on request or for unresolved mutations. Refuse to replay a write after an interrupted transfer. Use only an existing actor-scoped receipt to continue. Keep jobs and checkpoints in memory. [Evidence](evidence.md#run-m54a).
+
 ## Decisions still needed
 
 | When | Question | Evidence to gather |
