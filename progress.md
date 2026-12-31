@@ -4,6 +4,8 @@
 
 ## Resume here
 
+**31 December 2026 · [M54C](phases/09-workflows.md#m54c) accepted.** [Evidence](evidence.md#run-m54c) · [Handoff](#handoff-m54c) · [Next M54D](phases/09-workflows.md#m54d).
+
 **31 December 2026 · [M54B](phases/09-workflows.md#m54b) accepted.** [Evidence](evidence.md#run-m54b) · [Handoff](#handoff-m54b) · [Next M54C](phases/09-workflows.md#m54c).
 
 **31 December 2026 · [M54A](phases/09-workflows.md#m54a) accepted.** [Evidence](evidence.md#run-m54a) · [Handoff](#handoff-m54a) · [Next M54B](phases/09-workflows.md#m54b).
@@ -42,10 +44,10 @@
 
 | Measure | Completed | Total |
 | --- | ---: | ---: |
-| Accepted phases | 67 | 93 |
-| Numbered work items | 201 | 279 |
-| Phase test gates | 67 | 93 |
-| Exit reviews | 67 | 93 |
+| Accepted phases | 68 | 93 |
+| Numbered work items | 204 | 279 |
+| Phase test gates | 68 | 93 |
+| Exit reviews | 68 | 93 |
 | SDK-verified discovery profiles | 3 | 3 in first preview |
 
 ## Phase ledger
@@ -62,13 +64,23 @@ Each milestone links to the authoritative checkboxes. Counts refer to accepted p
 | [6 · Extended ecosystem](phases/06-ecosystem.md) | M36, M37, M38, M39, M40, M41, M42, M43 | 8/8 | Accepted |
 | [7 · Verification and delivery](phases/07-delivery.md) | M44, M45, M45A, M46, M47, M48, M49 | 7/7 | Accepted |
 | [8 · API and socket simulation](phases/08-services.md) | M50, M50A, M51, M51A, M51B, M51C, M51D, M52, M52A, M52B, M53 | 11/11 | Accepted |
-| [9 · API client and programmable workflows](phases/09-workflows.md) | M54, M54A, M54B, M54C, M54D, M55, M55A, M55B, M55C, M56, M56A, M56B | 3/12 | In progress |
+| [9 · API client and programmable workflows](phases/09-workflows.md) | M54, M54A, M54B, M54C, M54D, M55, M55A, M55B, M55C, M56, M56A, M56B | 4/12 | In progress |
 | [10 · Protocol adapters and interoperability](phases/10-protocols.md) | M57, M57A, M57B, M57C, M57D, M57E, M57F, M58 | 0/8 | Planned |
 | [11 · Documentation, Git and qualification](phases/11-collaboration.md) | M59, M60, M61, M62, M63, M64, M65, M66, M67 | 0/9 | Planned |
 
 Lettered phases have the same weight as a numbered phase. Count one phase only after its numbered work, required checks, exit review, evidence update and local commit succeed. Keep commit pending visible if a local commit fails. Use Git history to recover the final hash. Keep the test and exit columns separate from work counts.
 
 ## Handoff history
+
+<a id="handoff-m54c"></a>
+
+### 2026-12-31 · M54C · Scope development requests to owner-approved target grants
+
+- **Completed** — M54C.1–M54C.3, M54C.T and M54C.E. Added private host profiles, separate TLS and capture controls, reviewed sends, masked receipts, bounded targets, immediate revocation and host approvals for MCP requests. Retention on the one-port peer now needs its own flag. [Decision](DECISIONS.md#m54c) · [Evidence](evidence.md#run-m54c). 68/93 phases and 204/279 items.
+- **Limits** — The Linux x86-64 development client requires an explicit opt-in, pinned numeric address and private CA. Loopback TLS and local fixtures tested. No real development host or live interoperability claim.
+- **Recovery** — Revoke grants, inspect uncertain writes, then restart without target options. Prior source 2a983f8 lacks the profile and capture controls.
+- **Subject** — `M54C: Scope development requests to owner-approved target grants`.
+- **Next** — M54D. Compile typed service workflows with visual and source edits, review and transaction recovery.
 
 <a id="handoff-m54b"></a>
 

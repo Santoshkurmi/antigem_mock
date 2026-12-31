@@ -48,11 +48,11 @@ After [M54A](../phases/09-workflows.md#m54a). Bring existing request collections
 
 After [M54B](../phases/09-workflows.md#m54b). Keep a testing client independent from mock routing.
 
-- [ ] **M54C.1** Build target profiles for owned ephemeral peers and separately opted-in development services. Specify transport, TLS trust, allowed host, port, method, path, rate, data classification, expiry and cancellation policy.
-- [ ] **M54C.2** Isolate outgoing requests from server handlers. Recheck redirects and resolved destinations, scope cookies and secret injection, disable ambient proxies and retries for uncertain writes. No simulator miss can trigger the client.
-- [ ] **M54C.3** Show the effective destination, redacted payload, grant and expected effects before sending. Add per-run counters, immediate stop and auditable receipts. Require a separate grant for capture.
-- [ ] **M54C.T** Use isolated synthetic peers and local test certificates. Test denied redirects, certificate failure, origin changes, stale grants, cancellation and a lost mutation reply. Verify zero off-target attempts independently. No real destination is mandatory.
-- [ ] **M54C.E** Document the approved target matrix. Revoke every grant, close idle connections and retain loopback-only operation on hosts without the required protections.
+- [x] **M54C.1** Build target profiles for owned ephemeral peers and separately opted-in development services. Specify transport, TLS trust, allowed host, port, method, path, rate, data classification, expiry and cancellation policy.
+- [x] **M54C.2** Isolate outgoing requests from server handlers. Recheck redirects and resolved destinations, scope cookies and secret injection, disable ambient proxies and retries for uncertain writes. No simulator miss can trigger the client.
+- [x] **M54C.3** Show the effective destination, redacted payload, grant and expected effects before sending. Add per-run counters, immediate stop and auditable receipts. Require a separate grant for capture.
+- [x] **M54C.T** Use isolated synthetic peers and local test certificates. Test denied redirects, certificate failure, origin changes, stale grants, cancellation and a lost mutation reply. Verify zero off-target attempts independently. No real destination is mandatory.
+- [x] **M54C.E** Document the approved target matrix. Revoke every grant, close idle connections and retain loopback-only operation on hosts without the required protections.
 
 <a id="m54d"></a>
 

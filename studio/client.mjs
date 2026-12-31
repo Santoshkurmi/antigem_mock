@@ -174,5 +174,5 @@ try{
     assert.equal(await field("Request URL").inputValue(),"/services/v1/shop/api/products/{id}")
     assert.equal(await page.getByText("DELETE /services/v1/shop/api/orders/{id}",{exact:true}).count(),0)
     console.log("M54: browser preview, wire data, comparisons, binary, multipart, inert content, cancellation, socket and cleanup passed")
-  },["--services","--client-peer",String(port)])
+  },["--services","--client-peer",String(port),"--client-peer-capture"])
 }finally{peer.closeAllConnections();peer.close()}

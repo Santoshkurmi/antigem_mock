@@ -65,7 +65,7 @@ use std::{
 };
 use tokio::{net::TcpListener, sync::Notify, task::JoinSet, time::timeout};
 
-pub const HELP: &str = "antigem-mock serve [--services [--client-peer PORT] [--service-root DIRECTORY [--service-project SLOT]] [--service-storage persistent|memory|seeded|readonly]] [--host 127.0.0.1|0.0.0.0] [--require-key] [--ready NEW_FILE] [--port N] [--control-port N] [--credentials NEW_FILE] [--allow-query-key] [--catalog SNAPSHOT.json] [--scenario RULES] [--faults POLICY] [--state PRIVATE_DB] [--ledger PRIVATE_DB] [--team PRIVATE_DB] [--no-stream] [--response-ttl SECONDS] [--connection-timeout SECONDS] [--gemini-api v1|v1beta|both]";
+pub const HELP: &str = "antigem-mock serve [--services [--client-peer PORT [--client-peer-capture]] [--client-targets PRIVATE.json [--allow-development]] [--service-root DIRECTORY [--service-project SLOT]] [--service-storage persistent|memory|seeded|readonly]] [--host 127.0.0.1|0.0.0.0] [--require-key] [--ready NEW_FILE] [--port N] [--control-port N] [--credentials NEW_FILE] [--allow-query-key] [--catalog SNAPSHOT.json] [--scenario RULES] [--faults POLICY] [--state PRIVATE_DB] [--ledger PRIVATE_DB] [--team PRIVATE_DB] [--no-stream] [--response-ttl SECONDS] [--connection-timeout SECONDS] [--gemini-api v1|v1beta|both]";
 
 #[derive(Default)]
 struct Config {
@@ -73,6 +73,9 @@ struct Config {
     services: bool,
     service_project: Option<String>,
     client_peer: Option<u16>,
+    peer_capture: bool,
+    client_targets: Option<PathBuf>,
+    development: bool,
     service_storage: Option<String>,
     service_root: Option<PathBuf>,
     local_studio: bool,
@@ -108,6 +111,9 @@ impl Config {
                 return Err(bad);
             }
             match key.as_str() {
+                "--client-targets" => config.client_targets = Some(iter.next().ok_or(bad)?.into()),
+                "--allow-development" => config.development = true,
+                "--client-peer-capture" => config.peer_capture = true,
                 "--client-peer" => {
                     config.client_peer = Some(
                         iter.next()
@@ -183,7 +189,12 @@ impl Config {
                 _ => return Err(bad),
             }
         }
-        if (config.services && (config.lan || config.allow_query))
+        if (config.peer_capture && config.client_peer.is_none())
+            || (config.development
+                && (!cfg!(feature = "development") || config.client_targets.is_none()))
+            || (config.client_targets.is_some()
+                && (!config.services || config.client_peer.is_some()))
+            || (config.services && (config.lan || config.allow_query))
             || ((config.service_root.is_some()
                 || config.service_storage.is_some()
                 || config.client_peer.is_some())
@@ -192,7 +203,10 @@ impl Config {
         {
             return Err(bad);
         }
-        if config.service_root.is_some() || config.client_peer.is_some() {
+        if config.service_root.is_some()
+            || config.client_peer.is_some()
+            || config.client_targets.is_some()
+        {
             config.local_studio = false;
         }
         Ok(config)
@@ -216,6 +230,7 @@ struct State {
     services: Option<Mutex<services::Registry>>,
     service_ops: services::operators::Desk,
     client: Arc<client::Lab>,
+    targets: client::targets::Host,
     service_root: Option<Arc<services::files::Folder>>,
     custom: Mutex<custom::Registry>,
     #[cfg(feature = "realtime")]
@@ -367,7 +382,8 @@ fn initialize(
         runner: Mutex::default(),
         services,
         service_ops: Default::default(),
-        client: Arc::new(client::Lab::new(config.client_peer)),
+        client: Arc::new(client::Lab::new(config.client_peer, config.peer_capture)),
+        targets: client::targets::Host::load(config.client_targets.as_deref(), config.development)?,
         service_root,
         custom: Mutex::default(),
         #[cfg(feature = "realtime")]
@@ -488,6 +504,14 @@ async fn serve(mut config: Config, packed: Option<mock_core::rules::Scenario>) -
         registry,
         clock::Clock::default(),
     )?;
+    state.targets.check(
+        port,
+        owner
+            .local_addr()
+            .map_err(|_| Diagnostic("bind_failed"))?
+            .port(),
+        config.client_peer,
+    )?;
     let _ = state.endpoint.set(format!("http://{data_host}"));
     let _file = private::Handoff::create(&path, secrets.to_string().as_bytes())?;
     let ready = json!({"ready":true,"instance":id,"credentials":path,
@@ -538,6 +562,7 @@ async fn serve(mut config: Config, packed: Option<mock_core::rules::Scenario>) -
                 state.inspector.lock().unwrap().prune();
                 state.service_ops.sweep_clients();
                 state.client.sweep();
+                state.targets.sweep();
                 state.keys.lock().unwrap().expire();
                 {
                     let keys=state.keys.lock().unwrap();

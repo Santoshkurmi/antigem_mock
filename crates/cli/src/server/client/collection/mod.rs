@@ -20,6 +20,9 @@ const BUSY: Diagnostic = Diagnostic("collection_busy");
 const UNKNOWN: Diagnostic = Diagnostic("collection_receipt_unknown");
 const MAX_JOBS: usize = 8;
 
+pub(super) fn screen_target(bytes: &[u8]) -> Result<()> {
+    plan::check_content(bytes).map_err(|_| DENIED)
+}
 pub(in crate::server) fn portable(v: &Value) -> Result<()> {
     compile(v).map(|_| ())
 }

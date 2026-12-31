@@ -279,7 +279,13 @@ if __name__ == "__main__":
         try:
             port = str(http.server_address[1])
             ready = Path(tmp) / "ready.json"
-            with Server(EXE, "--services", "--client-peer", port, "--ready", str(ready)) as service:
+            with Server(EXE,"--services","--client-peer",port) as limited:
+                req=dict(method="GET",url="http://127.0.0.1:"+port+"/read",keep=True)
+                client(limited,"send",403,request=req)
+                assert not client(limited,"history")["peer_capture"]
+                if client(limited,"history")["websocket"]:
+                    client(limited,"ws_open",403,request=dict(req,keep=False,url="ws://127.0.0.1:"+port+"/ws"),protocol="test")
+            with Server(EXE, "--services", "--client-peer", port, "--client-peer-capture", "--ready", str(ready)) as service:
                 exercise(service, "http://127.0.0.1:" + port, ready)
         finally:
             http.shutdown()

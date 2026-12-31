@@ -411,6 +411,9 @@ impl Spec {
             }
             (port, format!("/{path}"))
         };
+        if port != local && (websocket || self.keep) && !s.client.peer_capture {
+            return Err(DENIED);
+        }
         if tail.starts_with("//") || tail.contains(['#', '\\']) || tail.len() > 8192 {
             return Err(DENIED);
         }

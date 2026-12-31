@@ -44,7 +44,7 @@ function Overview(p:Context){
   return <><Stats rows={p.rows} total={p.total}/>
     <div class="two">
       <Panel title="Local service">
-        <div class="cluster"><Icon name="shield"/><b>Offline simulation</b></div>
+        <div class="cluster"><Icon name="shield"/><b>{p.workspace.offline===false?"Development targets configured":"Offline simulation"}</b></div>
         <p>Provider requests stay on this machine. Keep any client-side tools isolated.</p>
         <dl><dt>Project</dt><dd>{p.workspace.project.id??"Untitled"}</dd>
           <dt>Catalog revision</dt><dd>{p.workspace.catalog}</dd>

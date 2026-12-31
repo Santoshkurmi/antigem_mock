@@ -273,6 +273,12 @@ Store bounded run images with counters, visible records, receipts and event grou
 
 **31 December 2026.** Target an explicit [Postman 2.1.0, environment, cURL and OpenAPI subset](docs/collection-exchange.md#version-and-conversion-matrix). Stage conversion in the caller's private client with a bounded source, conversion report and field changes. Require an unchanged draft and review digest to accept. Treat cURL as data, deny implicit files and credential import, and preserve scripts only as inert source. Keep project saving, testing and service activation separate. [Evidence](evidence.md#run-m54b).
 
+<a id="m54c"></a>
+
+## M54C owner-granted development targets
+
+**31 December 2026.** Keep the [approved target client](docs/client-targets.md) separate from simulator handlers. Use an owner-only startup file and two distinct approvals for access and capture. Restrict development profiles to explicitly opted-in TLS with private CA and numeric address pins. Use the existing rustls provider and add tokio-rustls 0.26.4 as an optional async adapter. Bind short-lived reviews to exact payloads. Reject all redirects and never retry uncertain writes. Leave private target files disabled on unqualified hosts. Keep single-peer inspection and retention opt-in too. [Evidence](evidence.md#run-m54c).
+
 ## Decisions still needed
 
 | When | Question | Evidence to gather |

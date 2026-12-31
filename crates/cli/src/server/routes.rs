@@ -836,7 +836,7 @@ fn control(parts: &Parts, body: &[u8], state: &State) -> Reply {
         }
         ("GET", "/control/v1/capabilities") => json_reply(
             200,
-            json!({"instance":state.id,"offline":true,"studio":cfg!(feature="studio"),"streaming":!state.no_stream,
+            json!({"instance":state.id,"offline":!state.targets.external(),"client_targets":state.targets.configured(),"studio":cfg!(feature="studio"),"streaming":!state.no_stream,
             "features":["manual","live_metadata","mock_oauth","virtual_billing","faults","virtual_clock","test_keys","health","metrics","shutdown","model_discovery","catalog_revisions","request_inspection","scenario_rules","chat_completions","responses","openresponses","messages","generate_content","gemini_interactions"],"query_keys":state.allow_query}),
         ),
         ("GET", "/control/v1/catalog") => {

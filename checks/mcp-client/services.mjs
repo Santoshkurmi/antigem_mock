@@ -8,13 +8,22 @@ import {join, resolve} from "node:path"
 import {createInterface} from "node:readline"
 import {once} from "node:events"
 import {createConnection} from "node:net"
+import {createServer} from "node:http"
 import {randomBytes} from "node:crypto"
 import assert from "node:assert/strict"
 
 const exe = resolve(process.argv[2])
 const temp = await mkdtemp(join(tmpdir(), "service-operator-"))
 const ready = join(temp, "instance.json")
-const server = spawn(exe, ["serve", "--services", "--service-root", temp, "--ready", ready], {stdio:["ignore","pipe","inherit"]})
+const peer=createServer((req,res)=>{res.setHeader("content-type","application/json");res.end('{"approved":true}')})
+peer.listen(0,"127.0.0.1")
+await once(peer,"listening")
+const targetFile=join(temp,"profiles.json")
+await writeFile(targetFile,JSON.stringify({schema:"antigem.targets/v1",targets:[{
+  id:"echo",kind:"fixture",host:"127.0.0.1",address:"127.0.0.1",port:peer.address().port,transport:"http",
+  methods:["GET"],paths:["/echo"],effect:"read",data:"synthetic",ttl_seconds:90,calls:4,per_second:4,operators:["owner"]
+}]}),{mode:0o600})
+const server = spawn(exe, ["serve", "--services", "--service-root", temp, "--ready", ready, "--client-targets",targetFile], {stdio:["ignore","pipe","inherit"]})
 const lines = createInterface(server.stdout)
 // Subscribe before yielding to fixture I/O. A fast server emits readiness only once.
 const firstLine = once(lines,"line")
@@ -161,6 +170,27 @@ try {
   assert.deepEqual(sanitized.collection,inventoryCase)
   assert(!sanitized.collection.handle)
   console.log("M54A: operator import, read checkpoint, CSV ordering, result comparison and clean export passed")
+  {
+    assert(available.includes("service_client_target_status")&&!available.includes("service_client_target_send"))
+    const offered=(await author.listTools()).tools.map(t=>t.name)
+    assert(!offered.includes("service_client_target_decide"))
+    const target=await tool(author,"client_target_request",{profile:"echo"})
+    const args={grant:target.id,request:{url:"/echo",method:"GET"}}
+    assert.equal((await tool(inspect,"client_target_preview",args,true)).error.code,"client_grant_stale")
+    await assert.rejects(author.callTool({name:"service_client_target_decide",arguments:{id:target.id,allow:true}}))
+    const host=JSON.parse(execFileSync(exe,["api",ready,"POST","/control/v1/service-client","-"],
+      {input:JSON.stringify({action:"client_target_decide",id:target.id,allow:true})}))
+    assert.equal(host.state,"approved")
+    const review=await tool(inspect,"client_target_preview",args)
+    const approved={...args,reviewed:review.review}
+    const job=await tool(author,"client_target_send",approved)
+    const answer=await pollTool("client_target_result",{id:job.id},row=>row.state!=="pending")
+    assert.equal(answer.status,200)
+    assert.deepEqual(JSON.parse(Buffer.from(answer.base64,"base64")),{approved:true})
+    assert.equal((await tool(author,"client_target_send",approved,true)).error.code,"client_grant_stale")
+    assert.equal((await tool(author,"client_target_revoke",{id:target.id})).state,"revoked")
+    console.log("M54C: MCP requested human approval, verified one-time target grant and gave up access")
+  }
   assert(available.includes("service_client_preview")&&!available.includes("service_client_send"))
   assert.equal((await tool(inspect,"client_preview",localRequest)).url,info.data+sample.target)
   await assert.rejects(inspect.callTool({name:"service_client_send",arguments:localRequest}))
@@ -429,6 +459,8 @@ try {
   console.log("M50: independent MCP client verified read and write tools, wire parity and instance pin")
 } finally {
   await Promise.allSettled(clients.map(c=>c.close()))
+  peer.closeAllConnections()
+  peer.close()
   lines.close()
   server.kill("SIGTERM")
   await closed

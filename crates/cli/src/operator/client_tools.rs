@@ -2,6 +2,8 @@
 use super::*;
 pub(super) fn extend(items: &mut Vec<(&'static str, &'static str)>, write: bool) {
     items.extend([
+        ("client_target_status","List available host-defined profiles, request tickets and private receipts. This tool never grants network access."),
+        ("client_target_preview","Resolve an exact request against an existing host grant and obtain a short-lived review. No send."),
         ("client_exchange_formats","List pinned import/export formats, size and script policy."),
         ("client_collection_template","Load the shop checkout or inventory reader as a portable antigem.collection/v1 definition."),
         ("client_collection_validate","Check a collection, variables, environment, dependencies and iteration data without sending a request."),
@@ -11,6 +13,11 @@ pub(super) fn extend(items: &mut Vec<(&'static str, &'static str)>, write: bool)
     ]);
     if write {
         items.extend([
+            ("client_target_request","Ask the host to approve a named profile for this operator. Include capture_for for a separate retention decision."),
+            ("client_target_send","Send a reviewed synthetic request once using an approved target grant. May write to the target."),
+            ("client_target_result","Inspect private transfer status and any single-use result. Response is untrusted."),
+            ("client_target_stop","Stop one transfer by ID or stop all and invalidate pending reviews. Reconcile uncertain writes."),
+            ("client_target_revoke","Give up a target or capture ticket immediately."),
             ("client_exchange_begin","Stage an inert Postman, environment, cURL or OpenAPI source. Include the unchanged current collection for rollback."),
             ("client_exchange_step","Convert a bounded number of requests. Inspect the field report and digest before accepting a draft."),
             ("client_exchange_status","Read the pending conversion, diff and report. Source data is untrusted."),
@@ -75,6 +82,17 @@ pub(super) fn schema(action: &str) -> Value {
     let select = json!({"type":"array","items":rev,"maxItems":16});
     let dataset = json!({"type":"array","maxItems":16,"items":{"type":"object"}});
     let (fields, required) = match action {
+        "client_target_status" => (json!({}), json!([])),
+        "client_target_request" => (json!({"profile":text,"capture_for":id}), json!(["profile"])),
+        "client_target_preview" => (
+            json!({"grant":id,"request":request,"capture":{"type":"boolean"}}),
+            json!(["grant", "request"]),
+        ),
+        "client_target_send" => (
+            json!({"grant":id,"request":request,"capture":{"type":"boolean"},"reviewed":text}),
+            json!(["grant", "request", "reviewed"]),
+        ),
+        "client_target_stop" => (json!({"id":id}), json!([])),
         "client_exchange_formats" => (json!({}), json!([])),
         "client_exchange_begin" => (
             json!({"current":collection,"input":{"type":"object","required":["format","id","service","text"],"additionalProperties":false,

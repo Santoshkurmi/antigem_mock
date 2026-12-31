@@ -68,7 +68,7 @@ export function resolveDraft(d:Draft,ws:boolean){
   }
   return ws?{request,protocol:d.protocol}:{request}
 }
-type Edit={draft:Draft;set:(update:Partial<Draft>)=>void;socket:boolean;issue:(text:string)=>void}
+type Edit={target?:boolean;draft:Draft;set:(update:Partial<Draft>)=>void;socket:boolean;issue:(text:string)=>void}
 function Pairs(p:Edit&{field:Fields;title:string;example:string}){
   const rows=()=>p.draft[p.field]
   function change(index:number,k:number,text:string){
@@ -153,17 +153,17 @@ export function RequestFields(p:Edit){
   const [tab,open]=createSignal("Params")
   const selected=()=>p.socket&&tab()==="Body"?"Params":tab()
   return <>
-    <div class="svc-nav"><For each={["Params",...(p.socket?[]:["Body"]),"Headers","Auth","Variables"]}>{name=>
+    <div class="svc-nav"><For each={["Params",...(p.socket?[]:["Body"]),"Headers",...(p.target?[]:["Auth"]),"Variables"]}>{name=>
       <button aria-pressed={selected()===name} onClick={()=>open(name)}>{name}</button>}</For></div>
     <Switch>
       <Match when={selected()==="Params"}>
-        <Pairs {...p} field="path" title="Path parameter" example="Insert {id} in the URL, then set its value here."/>
+        <Show when={!p.target}><Pairs {...p} field="path" title="Path parameter" example="Insert {id} in the URL, then set its value here."/></Show>
         <div class="svc-base"><Pairs {...p} field="query" title="Query" example="Add filters, sort order or pagination. Repeat names to send a list."/></div>
       </Match>
       <Match when={selected()==="Body"}><Body {...p}/></Match>
       <Match when={selected()==="Headers"}>
-        <Pairs {...p} field="headers" title="Header" example="For example, send X-Client-Locale with the value en."/>
-        <div class="svc-base"><Pairs {...p} field="cookies" title="Cookie" example="Cookies are scoped to this request. Values stay masked."/></div>
+        <Pairs {...p} field="headers" title="Header" example={p.target?"Use approved request headers or X-Fixture fields.":"For example, send X-Client-Locale with the value en."}/>
+        <Show when={!p.target}><div class="svc-base"><Pairs {...p} field="cookies" title="Cookie" example="Cookies are scoped to this request. Values stay masked."/></div></Show>
       </Match>
       <Match when={selected()==="Auth"}>
         <label>Service test key ID<input type="number" min="1" placeholder="1 on the simulator" value={p.draft.key_id??""} onInput={e=>p.set({key_id:e.currentTarget.value?e.currentTarget.valueAsNumber:undefined})}/></label>

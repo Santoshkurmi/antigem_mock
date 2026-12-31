@@ -2,6 +2,7 @@
 //! from all data handlers. An unmatched route can never start a client call.
 pub(super) mod collection;
 mod request;
+pub(super) mod targets;
 #[cfg(feature = "realtime")]
 mod websocket;
 use super::{
@@ -84,6 +85,8 @@ fn safe_result(raw: &[u8], secrets: &[String]) -> bool {
 
 pub(super) struct Lab {
     pub peer: Option<u16>,
+    peer_capture: bool,
+    target: Arc<targets::Session>,
     http: Mutex<History>,
     collections: Mutex<collection::Desk>,
     #[cfg(feature = "realtime")]
@@ -95,14 +98,23 @@ impl Lab {
     }
     pub fn clear(&self) {
         let mut h = self.http.lock().unwrap();
+        self.target.clear();
         h.results.clear();
         h.pending.clear();
         self.collections.lock().unwrap().clear();
         #[cfg(feature = "realtime")]
         self.sockets.lock().unwrap().clear();
     }
-    pub fn new(peer: Option<u16>) -> Self {
+    pub fn new(peer: Option<u16>, peer_capture: bool) -> Self {
         Self {
+            peer_capture,
+            ..Self::for_actor(peer, "owner")
+        }
+    }
+    pub fn for_actor(peer: Option<u16>, actor: &str) -> Self {
+        Self {
+            target: Arc::new(targets::Session::new(actor)),
+            peer_capture: false,
             peer,
             http: Mutex::default(),
             collections: Mutex::default(),
@@ -167,6 +179,16 @@ impl Drop for Driver {
 }
 async fn exchange(p: &Prepared, started: Instant, progress: &Mutex<Value>) -> Result<Transfer> {
     let socket = TcpStream::connect(p.address).await.map_err(|_| NETWORK)?;
+    transmit(socket, p, &p.address.to_string(), started, progress, None).await
+}
+async fn transmit<T: tokio::io::AsyncRead + tokio::io::AsyncWrite + Unpin + Send + 'static>(
+    socket: T,
+    p: &Prepared,
+    authority: &str,
+    started: Instant,
+    progress: &Mutex<Value>,
+    guard: Option<(&std::sync::atomic::AtomicBool, Instant)>,
+) -> Result<Transfer> {
     let connected = micros(started);
     let (mut sender, connection) = http1::handshake(TokioIo::new(socket))
         .await
@@ -177,12 +199,18 @@ async fn exchange(p: &Prepared, started: Instant, progress: &Mutex<Value>) -> Re
     let mut request = Request::builder()
         .method(p.method.as_str())
         .uri(&p.target)
-        .header("host", p.address.to_string())
+        .header("host", authority)
         .header("connection", "close")
         .body(Full::new(p.data.clone()))
         .map_err(|_| INVALID)?;
     for (name, value) in &p.headers {
         request.headers_mut().append(name, value.clone());
+    }
+    if let Some((sent, until)) = guard {
+        if Instant::now() >= until {
+            return Err(targets::STALE);
+        }
+        sent.store(true, std::sync::atomic::Ordering::Release);
     }
     let response = sender.send_request(request).await.map_err(|_| NETWORK)?;
     let first = micros(started);
@@ -419,7 +447,7 @@ impl Lab {
                     "elapsed_us":item.meta["elapsed_us"],"available":item.body.is_some()&&item.keep})).collect::<Vec<_>>();
                 Ok(
                     json!({"entries":entries,"running":h.pending.keys().collect::<Vec<_>>(),
-                    "local":s.endpoint.get(),"peer":self.peer,"websocket":cfg!(feature="realtime")}),
+                    "local":s.endpoint.get(),"peer":self.peer,"peer_capture":self.peer_capture,"websocket":cfg!(feature="realtime")}),
                 )
             }
             Command::Compare { first, second } => {
@@ -452,7 +480,13 @@ impl Lab {
     }
 }
 
-pub(super) fn proposal(s: &State, op: &Value) -> Result<Value> {
+pub(super) fn proposal(s: &State, lab: &Lab, op: &Value) -> Result<Value> {
+    if op["action"]
+        .as_str()
+        .is_some_and(|name| name.starts_with("client_target_"))
+    {
+        return targets::proposal(s, lab, op);
+    }
     if op["action"]
         .as_str()
         .is_some_and(|op| op.starts_with("client_collection_"))
@@ -484,6 +518,9 @@ pub(super) fn control(s: &Arc<State>, lab: &Arc<Lab>, bytes: &[u8]) -> Reply {
     let result = (|| {
         let input = mock_core::decode(bytes, Format::Json)?;
         let op = input["action"].as_str().ok_or(INVALID)?;
+        if op.starts_with("client_target_") {
+            return targets::command(s, lab, input);
+        }
         if op.starts_with("client_collection_") || op.starts_with("client_exchange_") {
             return collection::command(s, lab, input);
         }
@@ -500,7 +537,8 @@ pub(super) fn control(s: &Arc<State>, lab: &Arc<Lab>, bytes: &[u8]) -> Reply {
                 DENIED => 403,
                 LIMIT => 413,
                 MISSING => 404,
-                collection::STALE | Diagnostic("service_revision") => 409,
+                targets::RATE => 429,
+                targets::STALE | collection::STALE | Diagnostic("service_revision") => 409,
                 _ => 400,
             },
             e.0,

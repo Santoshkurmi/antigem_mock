@@ -12,6 +12,7 @@ docs/assertions.md
 docs/authoring.md
 docs/boundary-review.md
 docs/catalog.md
+docs/client-targets.md
 docs/clients.md
 docs/cloud.md
 docs/collection-exchange.md

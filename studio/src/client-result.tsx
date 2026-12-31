@@ -7,13 +7,13 @@ export type Transfer={id:number;state:string;status?:number;method:string;availa
   chunks?:number;frame_sizes?:number[];redacted?:boolean;progress?:{bytes:number;chunks:number};timing_us?:{connect:number;headers:number;first_data:number};
   headers?:[string,string][];cookies?:string[];base64?:string
 }
-export type Book={running:number[];entries:Transfer[];peer?:number;local:string;websocket:boolean}
+export type Book={running:number[];entries:Transfer[];peer?:number;peer_capture?:boolean;local:string;websocket:boolean}
 export type Channel={state:string;id:number;code?:number;acked:number;protocol:string;resumable:boolean;paused:boolean;total:number;
   messages:{id:number;direction:string;bytes:number;at_us:number;text?:string;base64?:string;redacted?:boolean}[]}
 export type Comparison={same_body:boolean;same_status:boolean;same_headers:boolean;bytes:number[];first_byte?:number}
 export const ms=(us?:number)=>us===undefined?"—":(us/1000).toFixed(2)+" ms"
 function content(row:Transfer,format:string){
-  if(row.base64===undefined)return row.redacted?"This response contained private fields and was withheld.":"Body unavailable. Enable Keep response before sending to view it again."
+  if(row.base64===undefined)return row.redacted?"The response was withheld by the client policy.":"No response body is available for this result."
   if(format==="Base64")return row.base64
   if(!row.base64)return "Empty body"
   const bytes=Uint8Array.from(atob(row.base64),ch=>ch.charCodeAt(0))

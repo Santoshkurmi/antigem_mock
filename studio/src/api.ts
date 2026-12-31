@@ -2,7 +2,7 @@ import {onCleanup} from "solid-js"
 
 export type Role = "viewer" | "owner" | "sample"
 export type Clock = {now_ms:number;paused:boolean;revision:number;waiting:number;next_ms?:number}
-export type Workspace = {role:Role;services?:boolean;files?:boolean;service:string;lan?:boolean;version:string;instance:string;project:{id?:string;revision:number;lint?:string[]};catalog:number;models:number;sessions:number;active:number;clock:Clock}
+export type Workspace = {role:Role;offline?:boolean;client_targets?:boolean;services?:boolean;files?:boolean;service:string;lan?:boolean;version:string;instance:string;project:{id?:string;revision:number;lint?:string[]};catalog:number;models:number;sessions:number;active:number;clock:Clock}
 export type Provider = "openai" | "anthropic" | "gemini"
 export type Model = {provider:Provider;id:string;context:number;output:number;aliases?:string[];modalities:string[];lifecycle:string;tools:boolean;stream:boolean;thinking:boolean;temperature_milli?:number;input_micros_per_million?:number;output_micros_per_million?:number}
 export type Catalog = {revision:number;catalog:{schema:"antigem.catalog/v1";models:Model[]}}

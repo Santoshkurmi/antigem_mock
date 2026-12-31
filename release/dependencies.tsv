@@ -110,6 +110,7 @@ thiserror-impl	2.0.27	MIT OR Apache-2.0
 tinyvec	1.13.3	Zlib OR Apache-2.0 OR MIT
 tokio	1.55.1	MIT
 tokio-macros	2.7.2	MIT
+tokio-rustls	0.26.4	MIT OR Apache-2.0
 tokio-tungstenite	0.30.0	MIT
 try-lock	0.2.5	MIT
 tungstenite	0.30.0	MIT OR Apache-2.0

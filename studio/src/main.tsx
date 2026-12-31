@@ -127,7 +127,7 @@ function Studio(p:{login:Login;lock:()=>void}){
           </div>
         </Show>}</For>
       </nav>
-      <div class="side-end"><div class="cluster"><Icon name="shield" size={18}/><b>{sample?"Sample workspace":workspace().lan?"LAN provider":"Local only"}</b></div>
+      <div class="side-end"><div class="cluster"><Icon name="shield" size={18}/><b>{sample?"Sample workspace":workspace().lan?"LAN provider":workspace().offline===false?"Dev targets":"Local only"}</b></div>
         <span>{sample?"No live connection":"Version "+workspace().version+" · HTTP"}</span>
       </div>
     </aside>

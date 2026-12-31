@@ -1,6 +1,6 @@
 # Send HTTP requests and WebSocket messages
 
-[API Studio](api-studio.md) · [Collections](collections.md) · [Inventory example](../examples/services.json) · [Realtime example](service-sockets.md) · [Wire checks](../checks/service_client.py) · [Browser walkthrough](../studio/client.mjs)
+[API Studio](api-studio.md) · [Approved development targets](client-targets.md) · [Collections](collections.md) · [Inventory example](../examples/services.json) · [Realtime example](service-sockets.md) · [Wire checks](../checks/service_client.py) · [Browser walkthrough](../studio/client.mjs)
 
 ## First response
 
@@ -82,6 +82,6 @@ Disconnect before sending an acknowledgment and choose **Resume session**. The s
 
 ## Scope and limits
 
-This profile uses HTTP/1.1 and, in realtime builds, WebSocket version 13 with one application subprotocol. The optional startup flag `--client-peer PORT` pins one extra **trusted disposable test peer** on numeric IPv4 loopback for the owner. It requires service mode, turns off automatic Studio login and excludes both simulator ports. Start the peer first and stop this server before releasing that port. Port selection alone cannot authenticate a replacement listener. Never point it at a personal or production service. There is no DNS, proxy inheritance, redirect following or upstream fallback. Simulator route handling cannot start the client.
+This profile uses HTTP/1.1 and, in realtime builds, WebSocket version 13 with one application subprotocol. The optional startup flag `--client-peer PORT` pins one extra **trusted disposable test peer** on numeric IPv4 loopback for the owner. It requires service mode, turns off automatic Studio login and excludes both simulator ports. This peer permits one-time HTTP results. Add the separate startup flag `--client-peer-capture` to enable kept bodies and WebSocket inspection for that peer. Start the peer first and stop this server before releasing that port. Port selection alone cannot authenticate a replacement listener. Never point it at a personal or production service. There is no DNS, proxy inheritance, redirect following or upstream fallback. Simulator route handling cannot start the client.
 
 Each client admits eight HTTP transfers, 24 recent results, eight retained socket sessions and 16 queued socket controls per session. HTTP request and response bodies are bounded at 256 KiB each. Transfers report interruption, truncation, unsupported trailers or a chunk limit at 8,192. Text substitutions and individual raw text values are limited to 64 KiB. The timeout range is 20–60,000 ms with a five-second default. Socket messages have a 16 KiB limit and the visible window holds up to 32 messages or 192 KiB of encoded records. A socket expires after one real hour or earlier under the service's policy. Private handshake data remains in memory for reconnect until clear, eviction, grant retirement or process exit. Use synthetic data. The masking rules cannot detect arbitrary encoded secrets.

@@ -30,6 +30,13 @@ pub fn permission(action: &str) -> Option<&'static str> {
             "test"
         }
         "client_history" | "client_collection_list" | "client_collection_template" => "read",
+        "client_target_status" => "read",
+        "client_target_preview" => "test",
+        "client_target_send"
+        | "client_target_request"
+        | "client_target_revoke"
+        | "client_target_result"
+        | "client_target_stop" => "state",
         "client_exchange_formats" => "read",
         "client_exchange_begin"
         | "client_exchange_step"
@@ -201,10 +208,11 @@ impl Access {
                 }
                 queue.revoke(&name);
                 self.revision += 1;
+                let client = std::sync::Arc::new(client::Lab::for_actor(None, &name));
                 self.grants.insert(
                     name,
                     GrantSpec {
-                        client: std::sync::Arc::new(client::Lab::new(None)),
+                        client,
                         generation: self.revision,
                         scopes,
                         until: Instant::now() + Duration::from_secs(ttl_seconds),
@@ -265,7 +273,7 @@ impl Access {
             let digest = hash(json!([name, generation, op]).to_string().as_bytes());
             if grant.approved.take().as_deref() != Some(&digest) {
                 let proposal = if action.starts_with("client_") {
-                    client::proposal(s, op)?
+                    client::proposal(s, &grant.client, op)?
                 } else {
                     op.clone()
                 };

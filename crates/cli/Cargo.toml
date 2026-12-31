@@ -11,11 +11,12 @@ workspace = true
 
 [features]
 default = ["yaml", "server"]
-server = ["dep:jpeg-decoder","dep:png","dep:ureq","dep:base64","dep:tokio", "dep:hyper", "dep:hyper-util", "dep:http-body-util", "dep:getrandom", "dep:serde", "dep:form_urlencoded", "dep:socket2", "dep:rusqlite", "dep:sha2"]
+server = ["dep:rustix","dep:jpeg-decoder","dep:png","dep:ureq","dep:base64","dep:tokio", "dep:hyper", "dep:hyper-util", "dep:http-body-util", "dep:getrandom", "dep:serde", "dep:form_urlencoded", "dep:socket2", "dep:rusqlite", "dep:sha2"]
 yaml = ["mock-core/yaml"]
 studio = ["server"]
 updates = ["server", "ureq/rustls-no-provider", "ureq/rustls-webpki-roots", "dep:rustls", "dep:self-replace", "dep:tempfile"]
-distribution = ["yaml", "studio", "updates", "extensions", "realtime", "rusqlite/bundled"]
+development = ["server","dep:rustls","dep:tokio-rustls"]
+distribution = ["development", "yaml", "studio", "updates", "extensions", "realtime", "rusqlite/bundled"]
 extensions = ["server","dep:wasmi"]
 realtime = ["server", "dep:tokio-tungstenite", "dep:futures-util"]
 effects = ["dep:rustix","dep:seccompiler","dep:libc","dep:serde","dep:sha2","dep:getrandom"]
@@ -28,6 +29,7 @@ rustls = { version = "0.23", features = ["ring", "std", "tls12"], default-featur
 self-replace = { version = "=1.5.1", optional = true }
 tempfile = { version = "3", optional = true }
 wasmi = { version = "=2.0.6", default-features=false, features=["std","stable","validate","portable-dispatch"], optional=true }
+tokio-rustls = { version = "=0.26.4", default-features = false, features = ["ring","tls12"], optional = true }
 tokio-tungstenite = { version = "=0.30.0", default-features = false, features = ["handshake"], optional = true }
 futures-util = { version = "=0.3.34", default-features = false, features = ["sink","std"], optional = true }
 mock-core.workspace = true

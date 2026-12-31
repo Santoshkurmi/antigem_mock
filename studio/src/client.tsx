@@ -9,8 +9,10 @@ import {Response,Console,ms,type Book,type Channel,type Transfer,type Comparison
 import "./services.css"
 import "./client.css"
 
+const Targets=lazy(()=>import("./client-targets"))
 const Collections=lazy(()=>import("./collections"))
 export default function Client(p:Context){
+  const [target,targets]=createSignal(false)
   const [collection,collections]=createSignal(false)
   const [book,history]=createSignal<Book>()
   const [project,service]=createSignal<View>()
@@ -29,14 +31,15 @@ export default function Client(p:Context){
   const [busy,lock]=createSignal(false)
   const draft=()=>socket()?upgrade():http()
   const options=createMemo(()=>presets(project()?.active?.services??[],socket(),generated()))
+  const peerLimited=()=>book()?.peer&&!book()?.peer_capture&&draft().url.startsWith((socket()?"ws":"http")+"://127.0.0.1:"+book()?.peer+"/")
   const connected=()=>["open","connecting"].includes(channel()?.state??"")
   let polling=false,closed=false
   function set(update:Partial<Draft>){
     if(socket())configure({...upgrade(),...update})
-    else edit({...http(),...update})
+    else {edit({...http(),...update});if(peerLimited())edit({...http(),keep:false})}
     wire(undefined);say("")
   }
-  function mode(ws:boolean){collections(false);choose(ws);wire(undefined);say("")}
+  function mode(ws:boolean){targets(false);collections(false);choose(ws);wire(undefined);say("")}
   const fields={get draft(){return draft()},get socket(){return socket()},set,issue:say}
   const call=<T,>(action:string,args:Dict={})=>p.api.post<T>("service-client",{action:"client_"+action,...args})
   const refresh=async()=>history(await call<Book>("history"))
@@ -145,11 +148,14 @@ export default function Client(p:Context){
       <div class="svc-strip">
         <div class="cluster"><div class="svc-emblem"><Icon name="terminal" size={23}/></div>
           <div><b>{project()?.active?.id??"Local simulator"}</b><small>{book()?.local}{book()?.peer?" · Peer on "+book()!.peer:""}</small></div></div>
-        <div class="svc-switch"><button aria-pressed={!collection()&&!socket()} onClick={()=>mode(false)}><Icon name="arrow"/>HTTP</button>
-          <button aria-pressed={!collection()&&socket()} disabled={!book()?.websocket} onClick={()=>mode(true)}><Icon name="stream"/>WebSocket</button>
-          <button aria-pressed={collection()} disabled={!project()} onClick={()=>collections(true)}><Icon name="files"/>Collections</button></div>
+        <div class="svc-switch"><button aria-pressed={!target()&&!collection()&&!socket()} onClick={()=>mode(false)}><Icon name="arrow"/>HTTP</button>
+          <button aria-pressed={!target()&&!collection()&&socket()} disabled={!book()?.websocket} onClick={()=>mode(true)}><Icon name="stream"/>WebSocket</button>
+          <button aria-pressed={collection()} disabled={!project()} onClick={()=>{targets(false);collections(true)}}><Icon name="files"/>Collections</button>
+          <Show when={p.workspace.client_targets}><button aria-pressed={target()} onClick={()=>{collections(false);targets(true)}}><Icon name="shield"/>Targets</button></Show>
+        </div>
         <button class="bare" onClick={()=>p.go("API Studio")}>API Studio <Icon name="right"/></button>
       </div>
+      <Show when={!target()} fallback={<Suspense fallback={<p>Loading target grants…</p>}><Targets api={p.api}/></Suspense>}>
       <Show when={book()&&!project()?.active}><p class="banner">Activate a project in API Studio to use the simulator’s routes.</p></Show>
       <Show when={!collection()} fallback={<Suspense fallback={<p>Loading collections…</p>}>
         <Collections {...p} project={project()!} draft={http()} onRequest={v=>{edit(v);mode(false)}}/>
@@ -163,6 +169,7 @@ export default function Client(p:Context){
           </Show>
         </div>
       </div>
+      <Show when={peerLimited()}><p class="banner">This peer permits one-time HTTP results. The host can enable retention and socket inspection with --client-peer-capture.</p></Show>
       <Show when={issue()}><p class="warning" role="alert">{issue()}</p></Show>
       <div class="two">
         <Panel title={socket()?"Handshake":"Request"} tools={<span class="tag">Local only</span>}>
@@ -176,7 +183,7 @@ export default function Client(p:Context){
           <RequestFields {...fields}/>
           <div class="svc-base">
             <Show when={!socket()} fallback={<small>Use a service path and one subprotocol. Reconnect uses the original handshake.</small>}>
-              <label class="svc-check"><input type="checkbox" checked={draft().keep} onChange={e=>set({keep:e.currentTarget.checked})}/>Keep response for comparison</label>
+              <label class="svc-check"><input type="checkbox" checked={draft().keep} disabled={!!peerLimited()} onChange={e=>set({keep:e.currentTarget.checked})}/>Keep response for comparison</label>
               <small>Only synthetic data. Kept responses stay in this process until cleared or evicted.</small>
             </Show>
           </div>
@@ -223,6 +230,7 @@ export default function Client(p:Context){
           </For>
         </div>
       </Panel>
+      </Show>
       </Show>
     </Show>
   </div>

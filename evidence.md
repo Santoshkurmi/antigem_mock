@@ -1029,6 +1029,22 @@ The first expiry test discarded a cookie-authenticated read and expected its pre
 
 **Scope and recovery** — Explicit Postman 2.1.0 JSON, cURL data and OpenAPI 3.1 subsets. No script execution or active destination import. No claim of native Postman runtime compatibility. Cancel a staged change or restore the exact prior draft. Retain original source files separately. Prior source df14837.
 
+<a id="run-m54c"></a>
+
+## RUN-M54C · 2026-12-31 · Grant and revoke scoped test targets
+
+**Target** — Linux x86-64, baseline `2a983f8`, Rust 1.97.0, rustls 0.23.49, tokio-rustls 0.26.4, OpenSSL 3.6.4, Python 3.14, Node 26.8.1, pnpm 11.3.0 and Chromium 156.0.8078.4. [Phase](phases/09-workflows.md#m54c) · [Decision](DECISIONS.md#m54c) · [Matrix](docs/client-targets.md#target-matrix).
+
+**Dependency review** — The only added package is tokio-rustls 0.26.4 with MIT or Apache-2.0 terms. Compared the cached archive SHA-256 `1729aa945f29d91ba541258c8df89027d5792d85a8841fb65e8bf0f4ede4ef61` to the lock. Reviewed both shipped license files and regenerated the 154-package inventory. `release.package.notices()` returned 1,576,817 bytes. Kept the existing explicit ring provider, which rustls marks deprecated for its lack of post-quantum support. The target client uses its own CA store, verified name, explicit addresses and no resumption or ambient proxy.
+
+**Focused checks** — [Independent HTTP and TLS exercise](checks/service_targets.py) with local ephemeral certificates observed 166 scoped connections on studio,realtime,development and 125 on server only. The observer and the forbidden server saw no off-target attempts. Checked startup permissions and links, independent host approval, replay and altered paths, rate and expiry, no send on a simulator miss, no HTTP request on CA or hostname failure, redacted reflection, one-use results, capture withdrawal, stalled connection cleanup, dropped write with one delivery, named operator revocation and global withdrawal. Corrected a test module alias and a TLS peer which initially closed without an explicit body length. The [ordinary client](checks/service_client.py) passed with and without realtime on 215 and 169 scoped connections, including denial of ungranted temporary peer capture.
+
+**Clients** — [Independent operator](checks/mcp-client/services.mjs) observed 324 scoped connections including a human approval request, rejection of self-approval, CLI grant, byte comparison, one-use review and revocation. [Studio](studio/targets.mjs) passed request, approve, separate capture, path change, send, masked receipt, stalled transfer, stop and revoke across desktop and narrow screens. The real handbook profile with an assigned ephemeral port, CLI decision, one accepted GET and owner halt passed on 11 scoped connections. No external destination was contacted.
+
+**Accepted** — Full executable SHA-256 `2bd65c0498a59b8037853251f649777c730a990bbe6db950ada6d2a90aa17a26`. The handbook exercise passed on this build. `bash checks/offline.sh` passed 184 Rust test executions, distribution, isolation, 154-package inventory and D04 with 154,274 initial and 494,662 total bytes. Target policy and management MCP traces counted 162 and 324 connections. `bash checks/sdk.sh <pinned-module-directory>`, `OBSERVE=1 CHROMIUM=<local-headless-shell> bash checks/studio.sh`, `bash checks/large.sh` and `bash checks/conversations.sh` passed, covering observed L03–L05 and paired L01–L07. SDK, large and conversation traces counted 187 and 159, 135 and 11,198 connections. No outside attempts or real spend.
+
+**Scope and recovery** — The Linux x86-64 development client requires an explicit opt-in, pinned numeric address and private CA. Loopback TLS and local fixtures tested. No real development host or live interoperability claim. Revoke grants, inspect uncertain writes, then restart without target options. Prior source 2a983f8 lacks the profile and capture controls.
+
 ## Template for phase results
 
 - **Identity** — Stable evidence ID, date, phase and step IDs, target OS and architecture, build features, candidate digest, dependency versions, profile and client versions.
