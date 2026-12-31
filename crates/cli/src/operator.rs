@@ -163,7 +163,7 @@ fn schema(action: &str) -> Value {
     let project = json!({"type":"object","required":["schema","id","services"],
         "properties":{"schema":{"const":"antigem.services/v1"},"id":{"type":"string"},
         "services":{"type":"array","minItems":1,"maxItems":16,"items":{"type":"object",
-            "required":["kind","id"],"properties":{"kind":{"enum":["ai","http","socket","journey"]},"id":{"type":"string"},
+            "required":["kind","id"],"properties":{"kind":{"enum":["ai","http","socket","socket_io","journey"]},"id":{"type":"string"},
             "document":{"type":"object","description":"antigem.routes/v1 fixtures or antigem.routes/v2 typed HTTP"},
             "database":{"type":"object"},"workflows":{"type":"object"},"scheduler":{"type":"object"},"behaviors":{"type":"object"},"contracts":{"type":"object"},"identity":{"type":"object"},"uploads":{"type":"object"},"conditions":{"type":"object","description":"Route ID to a field and scalar equals value"}}}}},
         "additionalProperties":false});
@@ -174,6 +174,31 @@ fn schema(action: &str) -> Value {
         "additionalProperties":false});
     let scope = json!({"type":"object","required":["service","tenant","run"],"properties":{"service":{"type":"string"},"tenant":{"type":"string"},"run":{"type":"string"}},"additionalProperties":false});
     let (props, required) = match action {
+        "io_status" => (json!({}), json!([])),
+        "io_control" => (
+            json!({"expected":revision,"service":{"type":"string"},"op":{"enum":["disconnect","release","drain","resume"]},"sid":{"type":"string"}}),
+            json!(["expected", "service", "op"]),
+        ),
+        "io_client" => (
+            json!({"expected":revision,"probe":{"type":"object","required":["service","namespace","role","event"],"properties":{"service":{"type":"string"},"namespace":{"type":"string"},"role":{"type":"string"},"event":{"type":"string"},"data":{},"equals":{},"base64":{"type":"string"},"key_id":revision,"run":{"type":"string"}}}}),
+            json!(["expected", "probe"]),
+        ),
+        "io_ask" => (
+            json!({"expected":revision,"service":{"type":"string"},"sid":{"type":"string"},"namespace":{"type":"string"},"event":{"type":"string"},"data":{},"equals":{}}),
+            json!([
+                "expected",
+                "service",
+                "sid",
+                "namespace",
+                "event",
+                "data",
+                "equals"
+            ]),
+        ),
+        "io_send" => (
+            json!({"expected":revision,"service":{"type":"string"},"run":{"type":"string"},"namespace":{"type":"string"},"room":{"type":"string"},"event":{"type":"string"},"data":{},"exclude":{"type":"string"}}),
+            json!(["expected", "service", "namespace", "event", "data"]),
+        ),
         "trace_status" => (json!({}), json!([])),
         "trace_review" => (
             json!({"expected":revision,"policy":{"type":"object","required":["service","run","actor","key_id","synthetic","routes","request","response","limit","ttl_ms"],
@@ -276,7 +301,7 @@ fn schema(action: &str) -> Value {
             json!(["scope", "expected", "version", "task"]),
         ),
         "templates" => (
-            json!({"name":{"enum":["inventory","buyers","workflow","journey","jobs","sockets","forms","pricing","drift","booking","shop","login","uploads","manual"]}}),
+            json!({"name":{"enum":["inventory","buyers","workflow","journey","jobs","sockets","socketio","forms","pricing","drift","booking","shop","login","uploads","manual"]}}),
             json!(["name"]),
         ),
         "flow_status" => (json!({}), json!([])),
@@ -449,6 +474,13 @@ impl Peer<'_> {
             })
         }
         if self.projects && cfg!(feature = "realtime") {
+            entries.push(("io_status","Inspect Socket.IO namespaces, rooms, pending acknowledgments and bounded packet metadata."));
+            if self.write {
+                entries.extend([("io_client","Use one local Socket.IO WebSocket connection to emit a typed event and await its acknowledgment."),
+                ("io_ask","Request a Socket.IO acknowledgment from a connected client. Supply the exact expected JSON value."),
+                ("io_send","Send a local event to one namespace, optionally limiting room, run and excluded socket."),
+                ("io_control","Release acknowledgments, disconnect a transport, drain a service or resume it.")])
+            }
             entries.push(("journey_status","Read a correlated timeline, committed order ID, state changes and missing effects. Omit run for a summary."));
             entries.push((
                 "journey_compare",
@@ -612,7 +644,8 @@ impl Peer<'_> {
                 cmd["action"] = json!(action);
                 if let Some(delegate) = &self.delegate {
                     cmd = json!({"command":"invoke","name":delegate.name,"generation":delegate.generation,"operation":cmd});
-                } else if action.starts_with("trace_")
+                } else if action.starts_with("io_")
+                    || action.starts_with("trace_")
                     || action.starts_with("action_")
                     || action.starts_with("script_")
                     || matches!(action, "templates" | "queue" | "intervene" | "capture")

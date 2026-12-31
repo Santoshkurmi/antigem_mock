@@ -199,6 +199,9 @@ async fn handle(
         && parts.uri.path().starts_with("/services/v1/")
         && parts.headers.contains_key(header::UPGRADE)
     {
+        if super::services::socketio::matches(state, parts.uri.path()) {
+            return super::services::socketio::open(state, parts);
+        }
         return super::services::socket::open(state, parts);
     }
     if parts.headers.contains_key(header::UPGRADE) {
@@ -326,6 +329,7 @@ async fn handle(
         && path != "/control/v1/services"
         && path != "/control/v1/service-journeys"
         && path != "/control/v1/service-jobs"
+        && path != "/control/v1/service-io"
         && path != "/control/v1/service-traces"
         && path != "/control/v1/service-actions"
         && path != "/control/v1/service-scripts"
@@ -393,6 +397,10 @@ async fn handle(
         #[cfg(feature = "realtime")]
         if path == "/control/v1/service-journeys" && method == "POST" {
             return super::services::journey::control(state, &bytes).await;
+        }
+        #[cfg(feature = "realtime")]
+        if path == "/control/v1/service-io" && method == "POST" {
+            return super::services::socketio::manage(state, &bytes).await;
         }
         if path == "/control/v1/service-traces" && method == "POST" {
             return super::services::traces::manage(state, &bytes, true);
@@ -527,6 +535,10 @@ async fn handle(
         grant.tool_offer = Some(id);
     }
     if path.starts_with("/services/v1/") {
+        #[cfg(feature = "realtime")]
+        if super::services::socketio::matches(state, path) {
+            return super::services::socketio::poll(state, &grant, parts, &bytes).await;
+        }
         if let Some(reply) = super::services::actions::route(state, &grant, parts, &bytes).await {
             return reply;
         }

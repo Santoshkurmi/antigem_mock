@@ -658,6 +658,37 @@ try {
     await tool(author,"job_clock",{change:{expected:nextTick.revision,id:"resume-jobs",op:"resume"}})
     console.log("M55A: MCP queue, stale refusal, poll, cancel, inert replay and wire readback passed")
   }
+  if(last.websocket){
+    const initial=await tool(inspect,"status")
+    const empty=initial.active?await tool(writer,"drain",{expected:initial.revision}):initial
+    const config=JSON.parse(await readFile("examples/service-socketio.json"))
+    const args={expected:empty.revision,project:config}
+    const staged=await tool(inspect,"preview",args)
+    const live=await tool(writer,"activate",{...args,reviewed:staged.review})
+    const expected=live.revision
+    const probe={service:"events",namespace:"root",role:"buyer",event:"echo",data:{n:1},equals:{n:1}}
+    const cmd={expected,probe}
+    const status=await tool(inspect,"io_status")
+    assert.equal(status.protocol.engine_io,4)
+    await assert.rejects(inspect.callTool({name:"service_io_client",arguments:cmd}))
+    assert.equal((await tool(author,"io_client",{...cmd,expected:0},true)).error.code,"socket_io_revision")
+    assert((await tool(author,"io_client",cmd)).passed)
+    const headers={Authorization:"Bearer "+keys.test,"content-type":"text/plain"}
+    const path=info.data+"/services/v1/events/socket.io/?EIO=4&transport=polling"
+    const sid=JSON.parse((await (await fetch(path,{headers})).text()).slice(1)).sid
+    const exchange=async body=>(await fetch(path+"&sid="+sid,{headers,method:body?"POST":"GET",body})).text()
+    await exchange('40{"role":"buyer"}')
+    assert((await exchange()).startsWith("40"))
+    const action={expected,service:"events",namespace:"root",event:"confirm",data:{sum:25}}
+    const id=(await tool(author,"io_ask",{...action,sid,equals:{ok:true}})).id
+    assert((await exchange()).startsWith("42"+id))
+    await exchange("43"+id+'[{"ok":true}]')
+    assert((await tool(inspect,"io_status")).acknowledgments.some(v=>v.id===id&&v.state==="passed"))
+    assert((await tool(author,"io_send",action)).accepted>=1)
+    assert((await exchange()).includes("confirm"))
+    assert.equal((await tool(author,"io_control",{expected,service:"events",op:"drain"})).engines.length,0)
+    console.log("M57: MCP client, role denial, server acknowledgment predicate, polling delivery and drain passed")
+  }
   console.log("M50: independent MCP client verified read and write tools, wire parity and instance pin")
 } finally {
   await Promise.allSettled(clients.map(c=>c.close()))

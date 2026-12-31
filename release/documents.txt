@@ -70,6 +70,7 @@ docs/service-journeys.md
 docs/service-performance.md
 docs/service-scenarios.md
 docs/service-scripts.md
+docs/service-socketio.md
 docs/service-sockets.md
 docs/service-suites.md
 docs/service-traces.md

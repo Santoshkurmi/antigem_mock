@@ -14,6 +14,8 @@ pub mod operators;
 pub mod scripts;
 #[cfg(feature = "realtime")]
 pub(in crate::server) mod socket;
+#[cfg(feature = "realtime")]
+pub(in crate::server) mod socketio;
 pub(in crate::server) mod traces;
 pub(in crate::server) mod uploads;
 use super::*;
@@ -66,6 +68,10 @@ enum Service {
         #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
         conditions: BTreeMap<String, Condition>,
     },
+    SocketIo {
+        id: String,
+        config: Value,
+    },
     Socket {
         id: String,
         #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -86,6 +92,7 @@ impl Service {
             Self::Ai { id }
             | Self::Journey { id, .. }
             | Self::Http { id, .. }
+            | Self::SocketIo { id, .. }
             | Self::Socket { id, .. } => id,
         }
     }
@@ -105,6 +112,8 @@ struct Plan {
     models: BTreeMap<String, data::Model>,
     #[cfg(feature = "realtime")]
     socket_profiles: BTreeMap<String, Arc<socket::Profile>>,
+    #[cfg(feature = "realtime")]
+    io_profiles: BTreeMap<String, Arc<socketio::Profile>>,
     #[cfg(feature = "realtime")]
     link: Option<Arc<journey::Link>>,
 }
@@ -127,6 +136,8 @@ impl Plan {
         let mut models = BTreeMap::new();
         #[cfg(feature = "realtime")]
         let mut socket_profiles = BTreeMap::new();
+        #[cfg(feature = "realtime")]
+        let mut io_profiles = BTreeMap::new();
         for (index, service) in source.services.iter().enumerate() {
             let id = service.id();
             if !safe(id) || by_id.insert(id.to_owned(), index).is_some() {
@@ -142,6 +153,13 @@ impl Plan {
                 }
                 #[cfg(not(feature = "realtime"))]
                 Service::Journey { .. } => return Err(UNSUPPORTED),
+                #[cfg(feature = "realtime")]
+                Service::SocketIo { config, .. } => {
+                    io_profiles
+                        .insert(id.to_owned(), Arc::new(socketio::Profile::compile(config)?));
+                }
+                #[cfg(not(feature = "realtime"))]
+                Service::SocketIo { .. } => return Err(UNSUPPORTED),
                 Service::Ai { .. } if ai => return Err(COLLISION),
                 Service::Ai { .. } => ai = true,
                 #[cfg(feature = "realtime")]
@@ -253,11 +271,16 @@ impl Plan {
             #[cfg(feature = "realtime")]
             socket_profiles,
             #[cfg(feature = "realtime")]
+            io_profiles,
+            #[cfg(feature = "realtime")]
             link: None,
         };
         #[cfg(feature = "realtime")]
         let plan = {
             let mut plan = plan;
+            for profile in plan.io_profiles.values() {
+                profile.validate_links(&plan)?;
+            }
             if let Some(spec) = link_spec {
                 plan.link = Some(Arc::new(journey::Link::compile(&spec, &plan)?))
             }
@@ -668,6 +691,8 @@ pub struct Registry {
     #[cfg(feature = "realtime")]
     sockets: socket::Hub,
     #[cfg(feature = "realtime")]
+    io: socketio::Hub,
+    #[cfg(feature = "realtime")]
     journeys: journey::Desk,
     identities: identity::Directory,
     storage: uploads::Store,
@@ -794,6 +819,8 @@ impl Registry {
                     self.histories.clear();
                     #[cfg(feature = "realtime")]
                     self.sockets.reset();
+                    #[cfg(feature = "realtime")]
+                    self.io.reset();
                     #[cfg(feature = "realtime")]
                     self.journeys.reset();
                     self.flows.drain();
@@ -1001,6 +1028,8 @@ impl Registry {
                 #[cfg(feature = "realtime")]
                 self.sockets.reset();
                 #[cfg(feature = "realtime")]
+                self.io.reset();
+                #[cfg(feature = "realtime")]
                 self.journeys.reset();
                 self.identities = identity::Directory::default();
                 self.storage = uploads::Store::default();
@@ -1020,6 +1049,8 @@ impl Registry {
                 self.histories.clear();
                 #[cfg(feature = "realtime")]
                 self.sockets.reset();
+                #[cfg(feature = "realtime")]
+                self.io.reset();
                 #[cfg(feature = "realtime")]
                 self.journeys.reset();
                 self.identities = identity::Directory::default();
@@ -1043,6 +1074,8 @@ impl Registry {
                 #[cfg(feature = "realtime")]
                 self.sockets.reset();
                 #[cfg(feature = "realtime")]
+                self.io.reset();
+                #[cfg(feature = "realtime")]
                 self.journeys.reset();
                 self.identities = identity::Directory::default();
                 self.storage = uploads::Store::default();
@@ -1056,6 +1089,8 @@ impl Registry {
     pub(in crate::server) fn sweep(&mut self, now: u64, live: impl Fn(u64) -> bool) {
         #[cfg(feature = "realtime")]
         self.sockets.sweep(now, &live);
+        #[cfg(feature = "realtime")]
+        self.io.sweep(&live);
         #[cfg(feature = "realtime")]
         self.journeys.sweep(&mut self.sockets, now, &live);
         if let Some(plan) = &self.active {
@@ -1394,6 +1429,11 @@ pub(in crate::server) async fn deliver(s: &State, g: &Grant, reply: Reply) -> Re
     #[cfg(feature = "realtime")]
     let reply = {
         let mut response = reply;
+        if let Some(note) = response.extensions_mut().remove::<socketio::Commit>()
+            && let Some(b) = &s.services
+        {
+            socketio::workflow(&mut b.lock().unwrap(), g.id, note)
+        }
         if let Some(n) = response.extensions_mut().remove::<journey::Notice>()
             && let Some(run) = g.hints.run.as_deref()
             && let Some(b) = &s.services

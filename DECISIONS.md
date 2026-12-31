@@ -327,6 +327,12 @@ Store bounded run images with counters, visible records, receipts and event grou
 
 **1 January 2027.** Pin [service workloads](docs/service-performance.md) separately from long-run qualification. Measure client completion and actual server response readiness in a reviewed suite. Require a full count before comparing rates. Keep warmup samples separate and disable load profiles where a host action policy is installed. Verify process, storage, peer, queue and observer costs with independent synthetic clients and an isolated disk-backed workload. [Evidence](evidence.md#run-m56b).
 
+<a id="m57"></a>
+
+## M57 Socket.IO messages and transport recovery
+
+**1 January 2027.** Layer a bounded [Socket.IO protocol 5 service](docs/service-socketio.md) on Engine.IO 4 within the authenticated data listener. Keep the raw WebSocket adapter independent. Bind recovery to the role, service key, run, actor, revision, private namespace ID and retained offset. Deduplicate only explicitly keyed events. Fan out committed workflow messages independently of database receipts. Use the official client solely as a separately pinned test dependency. [Evidence](evidence.md#run-m57).
+
 ## Decisions still needed
 
 | When | Question | Evidence to gather |

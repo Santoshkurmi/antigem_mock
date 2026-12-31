@@ -30,6 +30,10 @@ pub fn permission(action: &str) -> Option<&'static str> {
             "test"
         }
         "client_history" | "client_collection_list" | "client_collection_template" => "read",
+        #[cfg(feature = "realtime")]
+        "io_status" => "read",
+        #[cfg(feature = "realtime")]
+        "io_send" | "io_ask" | "io_control" | "io_client" => "state",
         "trace_status" | "trace_summary" => "read",
         "trace_review" => "draft",
         "trace_stop" | "trace_purge" => "state",
@@ -335,6 +339,7 @@ fn template(name: &str) -> Result<Value> {
         "forms" => include_bytes!("../../../../../../../examples/http-service.json"),
         "shop" => include_bytes!("../../../../../../../examples/service-data.json"),
         "booking" => include_bytes!("../../../../../../../examples/service-contracts.json"),
+        "socketio" => include_bytes!("../../../../../../../examples/service-socketio.json"),
         "drift" => include_bytes!("../../../../../../../examples/service-drift.json"),
         "pricing" => include_bytes!("../../../../../../../examples/service-behavior.json"),
         "jobs" => include_bytes!("../../../../../../../examples/service-jobs.json"),
@@ -356,6 +361,10 @@ async fn run(s: &std::sync::Arc<State>, name: &str, until: Instant, op: &Value) 
         #[cfg(feature = "realtime")]
         key if key.starts_with("journey_") && permission(key).is_some() => {
             journey::control(s, &data).await
+        }
+        #[cfg(feature = "realtime")]
+        key if key.starts_with("io_") && permission(key).is_some() => {
+            socketio::manage(s, &data).await
         }
         key if key.starts_with("trace_") && permission(key).is_some() => {
             traces::manage(s, &data, false)

@@ -39,6 +39,14 @@ fn response(_job: &Job, result: Outcome) -> Result<Reply> {
     #[cfg(feature = "realtime")]
     let reply = {
         let mut reply = reply;
+        if !result.replay && !result.events.is_empty() && reply.status().is_success() {
+            reply.extensions_mut().insert(socketio::Commit {
+                service: _job.actor.service.clone(),
+                run: _job.actor.run.clone(),
+                revision: _job.revision,
+                events: result.events.clone(),
+            });
+        }
         if let Some(correlation) = &_job.link
             && reply.status().is_success()
         {

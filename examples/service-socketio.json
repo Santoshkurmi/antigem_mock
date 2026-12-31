@@ -1,0 +1,26 @@
+{
+  "schema":"antigem.services/v1","id":"live-shop",
+  "services":[{
+    "kind":"socket_io","id":"events","config":{
+      "schema":"antigem.socket-io/v1","auth":"default","heartbeat_ms":500,
+      "timeout_ms":2500,"recovery_ms":5000,"replay":12,"capacity":32,
+      "namespaces":[
+        {"id":"root","role":"buyer","rooms":["north","south"],"events":[
+          {"name":"subscribe","action":"join"},
+          {"name":"unsubscribe","action":"leave"},
+          {"name":"echo","action":"echo"},
+          {"name":"picture","action":"echo","binary":true},
+          {"name":"announce","action":"room","output":"news","exclude_sender":true,
+           "schema":{"type":"object","required":["room","message"],"properties":{"room":{"type":"string"},"message":{"type":"string","maxLength":80}}}},
+          {"name":"submit","action":"room","output":"purchase","deduplicate":true,"hold_ack":true,
+           "schema":{"type":"object","required":["room","request"]}}
+        ]},
+        {"id":"staff","role":"agent","rooms":["stock"],"events":[
+          {"name":"subscribe","action":"join"},
+          {"name":"inventory","action":"reply","body":{"available":true}},
+          {"name":"broadcast","action":"broadcast","output":"update"}
+        ]}
+      ]
+    }
+  }]
+}

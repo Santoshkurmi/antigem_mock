@@ -26,6 +26,7 @@ export const templates:Example[]=[
   {name:"forms",title:"Product search",detail:"Filters, forms, headers & cookies"},
   {name:"login",title:"Buyer accounts",detail:"Roles, tokens & protected orders"},
   {name:"uploads",title:"Image upload",detail:"Multipart, images & receipts"},
+  {name:"socketio",title:"Socket.IO rooms",detail:"Polling, upgrades, namespaces and recovery"},
   {name:"sockets",title:"WebSocket rooms",detail:"Live messages, delivery and reconnect"},
   {name:"manual",title:"Live support",detail:"Manual text and handoff"},
   {name:"inventory",title:"Inventory",detail:"Simple parameter matching"}

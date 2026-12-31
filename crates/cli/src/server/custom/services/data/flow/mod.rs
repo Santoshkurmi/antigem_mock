@@ -231,6 +231,16 @@ pub(in crate::server::custom::services) struct Program {
     effects: BTreeMap<String, Effects>,
     digest: String,
 }
+#[cfg(feature = "realtime")]
+impl Program {
+    pub(in crate::server::custom::services) fn emits(&self, event: &str) -> bool {
+        self.graph.functions.values().any(|f| {
+            f.nodes
+                .values()
+                .any(|node| matches!(node,Node::Event{name,..} if name==event))
+        })
+    }
+}
 pub(in crate::server::custom::services) struct Request {
     route: usize,
     body: Value,

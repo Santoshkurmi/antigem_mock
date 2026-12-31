@@ -51,6 +51,7 @@ examples/service-journey.json
 examples/service-manual.json
 examples/service-openapi.json
 examples/service-performance.json
+examples/service-socketio.json
 examples/service-sockets.json
 examples/service-suite-inventory.json
 examples/service-suite.json

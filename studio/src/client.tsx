@@ -8,11 +8,13 @@ import {Address,RequestFields,blank,presets,resolveDraft,type Draft} from "./cli
 import {Response,Console,ms,type Book,type Channel,type Transfer,type Comparison} from "./client-result"
 import "./services.css"
 import "./client.css"
+import {protocols,ProtocolClient} from "./protocols"
 
 const Suites=lazy(()=>import("./service-suites"))
 const Targets=lazy(()=>import("./client-targets"))
 const Collections=lazy(()=>import("./collections"))
 export default function Client(p:Context){
+  const [protocol,use]=createSignal("")
   const [suite,suites]=createSignal(false)
   const [target,targets]=createSignal(false)
   const [collection,collections]=createSignal(false)
@@ -41,7 +43,7 @@ export default function Client(p:Context){
     else {edit({...http(),...update});if(peerLimited())edit({...http(),keep:false})}
     wire(undefined);say("")
   }
-  function mode(ws:boolean){suites(false);targets(false);collections(false);choose(ws);wire(undefined);say("")}
+  function mode(ws:boolean){use("");suites(false);targets(false);collections(false);choose(ws);wire(undefined);say("")}
   const fields={get draft(){return draft()},get socket(){return socket()},set,issue:say}
   const call=<T,>(action:string,args:Dict={})=>p.api.post<T>("service-client",{action:"client_"+action,...args})
   const refresh=async()=>history(await call<Book>("history"))
@@ -64,7 +66,10 @@ export default function Client(p:Context){
         setRoutes(routes.generated_routes)
       }
       service(live)
-      if(p.api.drafts.has("suite-offer-"+live.active?.id))suites(true)
+      const requested=String(p.api.drafts.get("client-protocol")??"")
+      p.api.drafts.delete("client-protocol")
+      if(protocols[requested]&&live.active?.services.some(v=>v.kind===requested))use(requested)
+      if(!protocol()&&p.api.drafts.has("suite-offer-"+live.active?.id))suites(true)
       const sample=presets(profiles,false,generated())[0]
       const ws=presets(profiles,true)[0]
       if(sample)edit(sample)
@@ -151,14 +156,17 @@ export default function Client(p:Context){
       <div class="svc-strip">
         <div class="cluster"><div class="svc-emblem"><Icon name="terminal" size={23}/></div>
           <div><b>{project()?.active?.id??"Local simulator"}</b><small>{book()?.local}{book()?.peer?" · Peer on "+book()!.peer:""}</small></div></div>
-        <div class="svc-switch"><button aria-pressed={!suite()&&!target()&&!collection()&&!socket()} onClick={()=>mode(false)}><Icon name="arrow"/>HTTP</button>
-          <button aria-pressed={!suite()&&!target()&&!collection()&&socket()} disabled={!book()?.websocket} onClick={()=>mode(true)}><Icon name="stream"/>WebSocket</button>
-          <button aria-pressed={collection()} disabled={!project()} onClick={()=>{suites(false);targets(false);collections(true)}}><Icon name="files"/>Collections</button>
-          <button aria-pressed={suite()} disabled={!project()} onClick={()=>{targets(false);collections(false);suites(true)}}><Icon name="check"/>Suites</button>
-          <Show when={p.workspace.client_targets}><button aria-pressed={target()} onClick={()=>{suites(false);collections(false);targets(true)}}><Icon name="shield"/>Targets</button></Show>
+        <div class="svc-switch"><button aria-pressed={!protocol()&&!suite()&&!target()&&!collection()&&!socket()} onClick={()=>mode(false)}><Icon name="arrow"/>HTTP</button>
+          <button aria-pressed={!protocol()&&!suite()&&!target()&&!collection()&&socket()} disabled={!book()?.websocket} onClick={()=>mode(true)}><Icon name="stream"/>WebSocket</button>
+          <button aria-pressed={collection()} disabled={!project()} onClick={()=>{use("");suites(false);targets(false);collections(true)}}><Icon name="files"/>Collections</button>
+          <button aria-pressed={suite()} disabled={!project()} onClick={()=>{use("");targets(false);collections(false);suites(true)}}><Icon name="check"/>Suites</button>
+          <For each={Object.keys(protocols).filter(k=>project()?.active?.services.some(v=>v.kind===k))}>{k=>
+            <button aria-pressed={protocol()===k} onClick={()=>{mode(false);use(k)}}>{protocols[k]}</button>}</For>
+          <Show when={p.workspace.client_targets}><button aria-pressed={target()} onClick={()=>{use("");suites(false);collections(false);targets(true)}}><Icon name="shield"/>Targets</button></Show>
         </div>
         <button class="bare" onClick={()=>p.go("API Studio")}>API Studio <Icon name="right"/></button>
       </div>
+      <Show when={!protocol()} fallback={<ProtocolClient kind={protocol()} api={p.api} project={project()!} base={p.workspace.service}/>}>
       <Show when={!suite()} fallback={<Suspense fallback={<p>Loading suites…</p>}><Suites {...p} project={project()!} draft={http()}/></Suspense>}>
       <Show when={!target()} fallback={<Suspense fallback={<p>Loading target grants…</p>}><Targets api={p.api}/></Suspense>}>
       <Show when={book()&&!project()?.active}><p class="banner">Activate a project in API Studio to use the simulator’s routes.</p></Show>
@@ -235,6 +243,7 @@ export default function Client(p:Context){
           </For>
         </div>
       </Panel>
+      </Show>
       </Show>
       </Show>
       </Show>

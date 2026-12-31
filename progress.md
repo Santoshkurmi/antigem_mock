@@ -4,6 +4,8 @@
 
 ## Resume here
 
+**1 January 2027 · [M57](phases/10-protocols.md#m57) accepted.** [Evidence](evidence.md#run-m57) · [Handoff](#handoff-m57) · [Next M57A](phases/10-protocols.md#m57a).
+
 **1 January 2027 · [M56B](phases/09-workflows.md#m56b) accepted.** [Evidence](evidence.md#run-m56b) · [Handoff](#handoff-m56b) · [Next M57](phases/10-protocols.md#m57).
 
 **1 January 2027 · [M56A](phases/09-workflows.md#m56a) accepted.** [Evidence](evidence.md#run-m56a) · [Handoff](#handoff-m56a) · [Next M56B](phases/09-workflows.md#m56b).
@@ -60,10 +62,10 @@
 
 | Measure | Completed | Total |
 | --- | ---: | ---: |
-| Accepted phases | 76 | 93 |
-| Numbered work items | 228 | 279 |
-| Phase test gates | 76 | 93 |
-| Exit reviews | 76 | 93 |
+| Accepted phases | 77 | 93 |
+| Numbered work items | 231 | 279 |
+| Phase test gates | 77 | 93 |
+| Exit reviews | 77 | 93 |
 | SDK-verified discovery profiles | 3 | 3 in first preview |
 
 ## Phase ledger
@@ -81,12 +83,22 @@ Each milestone links to the authoritative checkboxes. Counts refer to accepted p
 | [7 · Verification and delivery](phases/07-delivery.md) | M44, M45, M45A, M46, M47, M48, M49 | 7/7 | Accepted |
 | [8 · API and socket simulation](phases/08-services.md) | M50, M50A, M51, M51A, M51B, M51C, M51D, M52, M52A, M52B, M53 | 11/11 | Accepted |
 | [9 · API client and programmable workflows](phases/09-workflows.md) | M54, M54A, M54B, M54C, M54D, M55, M55A, M55B, M55C, M56, M56A, M56B | 12/12 | Accepted |
-| [10 · Protocol adapters and interoperability](phases/10-protocols.md) | M57, M57A, M57B, M57C, M57D, M57E, M57F, M58 | 0/8 | Planned |
+| [10 · Protocol adapters and interoperability](phases/10-protocols.md) | M57, M57A, M57B, M57C, M57D, M57E, M57F, M58 | 1/8 | In progress |
 | [11 · Documentation, Git and qualification](phases/11-collaboration.md) | M59, M60, M61, M62, M63, M64, M65, M66, M67 | 0/9 | Planned |
 
 Lettered phases have the same weight as a numbered phase. Count one phase only after its numbered work, required checks, exit review, evidence update and local commit succeed. Keep commit pending visible if a local commit fails. Use Git history to recover the final hash. Keep the test and exit columns separate from work counts.
 
 ## Handoff history
+
+<a id="handoff-m57"></a>
+
+### 2027-01-01 · M57 · Simulate Engine.IO upgrades and Socket.IO event recovery
+
+- **Completed** — M57.1–M57.3, M57.T and M57.E. Added independent polling, WebSocket, namespaces, room events, binary acknowledgment, replay and deduplication logic, typed contracts, post-commit links, client and management controls. [Decision](DECISIONS.md#m57) · [Evidence](evidence.md#run-m57). 77/93 phases and 231/279 items.
+- **Limits** — Engine.IO 4 and a Socket.IO 5 subset. The independent Node client uses a service bearer header. Recovery is session-local and bounded. See the host and protocol exclusions.
+- **Recovery** — Drain the Socket.IO profile and reconnect with a fresh handshake. Restore the earlier project or use prior source 7e5d7ef for standalone WebSockets.
+- **Subject** — `M57: Simulate Engine.IO upgrades and Socket.IO event recovery`.
+- **Next** — M57A. Bind dedicated local TCP and UDP fixtures and verify independent peer isolation, framing, impairment and cleanup.
 
 <a id="handoff-m56b"></a>
 

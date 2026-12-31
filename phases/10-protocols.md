@@ -12,11 +12,11 @@ Every phase requires the preceding phase's verified evidence, [operator MCP pari
 
 After [M56B](../phases/09-workflows.md#m56b). Test event-driven clients that require more than raw WebSockets.
 
-- [ ] **M57.1** Pin compatible client and framing versions. Implement polling, upgrade, heartbeat, namespace connection, auth and packet limits as explicit capabilities.
-- [ ] **M57.2** Add named events, acknowledgments, binary attachments, rooms, broadcast exclusions, reconnect policy and bounded recovery buffers. Explain default and configured delivery behavior.
-- [ ] **M57.3** Extend the message editor, client, workflow actions, contracts and trace viewer with native packet and application-event views.
-- [ ] **M57.T** Use a pinned independent client for polling and upgrade, two namespaces and a binary acknowledgment. Deny cross-room sends, malformed packets and expired recovery. Disconnect during upgrade and before an acknowledgment.
-- [ ] **M57.E** Record version and transport exclusions. Drain both transports, invalidate session handles and verify standalone WebSocket regressions.
+- [x] **M57.1** Pin compatible client and framing versions. Implement polling, upgrade, heartbeat, namespace connection, auth and packet limits as explicit capabilities.
+- [x] **M57.2** Add named events, acknowledgments, binary attachments, rooms, broadcast exclusions, reconnect policy and bounded recovery buffers. Explain default and configured delivery behavior.
+- [x] **M57.3** Extend the message editor, client, workflow actions, contracts and trace viewer with native packet and application-event views.
+- [x] **M57.T** Use a pinned independent client for polling and upgrade, two namespaces and a binary acknowledgment. Deny cross-room sends, malformed packets and expired recovery. Disconnect during upgrade and before an acknowledgment.
+- [x] **M57.E** Record version and transport exclusions. Drain both transports, invalidate session handles and verify standalone WebSocket regressions.
 
 <a id="m57a"></a>
 

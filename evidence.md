@@ -1177,6 +1177,20 @@ The median ratio of paired wave durations was 0.996. The spread of client latenc
 
 **Scope and recovery** — Measurements apply to the named Linux host, storage and workload only. Client time includes local scheduling. Network observation has nonuniform overhead. Stop the job, reconcile any interrupted mutation, restore the previous suite or profile and run a single failure. The host exercise drains queues and removes its private roots. Prior source 487e814 reads the base suite.
 
+<a id="run-m57"></a>
+
+## RUN-M57 · 2027-01-01 · Observe Engine.IO upgrades and Socket.IO event recovery
+
+**Target** — Linux x86-64 on baseline `7e5d7ef`, Rust 1.97.0, Python 3.14.7, Node 26.8.1, pnpm 11.3.0, Chromium 156.0.8078.4. Socket.IO client 4.8.4, Engine.IO client 6.6.9, parsers 4.2.8 and 5.2.3 and ws 8.23.4. Audited nine locked, test-only client packages with no excluded frontend dependencies. [Phase](phases/10-protocols.md#m57) · [Decision](DECISIONS.md#m57) · [Limits and recovery](docs/service-socketio.md#management-and-withdrawal).
+
+**Focused checks** — [Independent Node reader](checks/io-client/peer.mjs) passed three successive runs on 48, 50 and 49 scoped connections. Verified polling, probe and direct WebSocket, binary acknowledgments over both transports, heartbeat, two namespaces, cross-room refusal, sender exclusion, inbound and outbound ACKs, typed rejection and deliberate mismatch. Interrupted an acknowledgment, resumed rooms and a missed event, reconciled the same request and refused a conflicting reuse. A checkout emitted one event despite a repeated receipt.
+
+**Additional clients** — [Raw peer](checks/service_io.py) exercised an aborted upgrade with polling fallback, overlapping polls, malformed headers, attachment placeholders, oversized data, wrong actor/key, expired recovery, heartbeat timeout, revocation, 32-session capacity and drain on 130 connections. Server-only build refused activation and control on five connections. [MCP](checks/mcp-client/services.mjs) inspected, tested ACKs, sent to an independent poller, refused a read-only caller and drained on 552 connections. [Browser](studio/socketio.mjs) exercised event editing, schema, wrong and correct expectations, binary bytes, namespaces, packet filters, service stop and 320-pixel layout.
+
+**Accepted** — Full executable SHA-256 `863a8c7a98a06bfe608a283c869b237e80f0258113344446003e639ec22d07ff`. `bash checks/offline.sh` passed 184 Rust test executions and cumulative offline checks. D04 measured 155,179 initial and 629,371 total bytes. Raw Engine.IO, upstream client and management MCP checks counted 129, 48 and 556 scoped connections. `bash checks/service_load.sh target/release/antigem-mock` repeated the disk-backed service and raw socket workloads on 2,032 observed connections with no lost effects. `bash checks/sdk.sh <pinned-module-directory>`, `OBSERVE=1 CHROMIUM=<local-headless-shell> bash checks/studio.sh`, `bash checks/large.sh` and `bash checks/conversations.sh` passed with observed L03–L05 and paired L01–L07. SDK, large and conversation traces counted 187 and 159, 135 and 11,201 scoped connections. No outside attempts or live spend.
+
+**Scope and recovery** — Engine.IO 4 and a Socket.IO 5 subset. The independent Node client uses a service bearer header. Recovery is session-local and bounded. See the host and protocol exclusions. Drain the Socket.IO profile and reconnect with a fresh handshake. Restore the earlier project or use prior source 7e5d7ef for standalone WebSockets.
+
 ## Template for phase results
 
 - **Identity** — Stable evidence ID, date, phase and step IDs, target OS and architecture, build features, candidate digest, dependency versions, profile and client versions.

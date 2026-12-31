@@ -8,6 +8,7 @@ import {Endpoints,blank} from "./service-editor"
 import {templates,operation,sampleFor,type Dict,type Endpoint,type Job,type Profile,type Project,type Review,type Rule,type View} from "./service-types"
 import "./services.css"
 import Database from "./service-database"
+import {ProtocolEditor,protocols} from "./protocols"
 import {SocketEditor,SocketConsole} from "./service-sockets"
 
 const Analysis=lazy(()=>import("./service-traces"))
@@ -289,9 +290,13 @@ export default function Services(p:Context){
                   <code>/{profile()?.database?.mount}/{String(tables()[id]?.path??id)}</code></div>}</For>
                 <button onClick={()=>tab("Test")}>Inspect saved rows</button>
               </Panel>}</Show>
+              <Show when={profile()&&protocols[profile()!.kind]}>
+                <ProtocolEditor service={profile()!} base={p.workspace.service} issue={issue} change={config=>change(s=>{s.config=config})}
+                  open={()=>{p.api.drafts.set("client-protocol",profile()!.kind);p.go("API Client")}}/>
+              </Show>
               <Show when={profile()?.kind==="socket"}><SocketEditor service={profile()!} base={p.workspace.service}
                 issue={issue} change={config=>change(s=>{s.config=config})} show={()=>tab("Sockets")}/></Show>
-              <Show when={endpoint()&&profile()} fallback={<Show when={!fields()&&profile()?.kind!=="socket"}><Panel title="Service"><p>Add an HTTP endpoint or edit this service in Source.</p></Panel></Show>}>
+              <Show when={endpoint()&&profile()} fallback={<Show when={!fields()&&profile()?.kind!=="socket"&&!protocols[profile()?.kind??""]}><Panel title="Service"><p>Add an HTTP endpoint or edit this service in Source.</p></Panel></Show>}>
                 <Panel title={endpoint()?.id??"Endpoint"} tools={<span class="tag">{profile()?.document?.schema}</span>}>
                   <fieldset class="svc-unset" disabled={busy()||stale()}><Endpoints service={profile()!} route={endpoint()!} change={change} select={selectRoute} issue={issue}/></fieldset>
                   <div class="cluster"><button class="primary" onClick={()=>tab("Test")}><Icon name="scenarios"/>Try request</button><small>Dry runs leave service state unchanged.</small></div>

@@ -1,0 +1,10 @@
+{
+  "name": "antigem-engine-client-checks",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "packageManager": "pnpm@11.3.0",
+  "devDependencies": {
+    "socket.io-client": "4.8.4"
+  }
+}

@@ -1,6 +1,6 @@
 # Simulate a WebSocket service
 
-[Room example](../examples/service-sockets.json) · [Raw peer](../checks/service_sockets.py) · [Browser client](../studio/sockets.mjs) · [AI realtime](realtime.md)
+[Room example](../examples/service-sockets.json) · [Socket.IO namespaces](service-socketio.md) · [Raw peer](../checks/service_sockets.py) · [Browser client](../studio/sockets.mjs) · [AI realtime](realtime.md)
 
 Use a build with the realtime feature. The distribution feature includes it. Start [API Studio](api-studio.md), select **WebSocket rooms** and choose **Use template**. Review and activate the project. Open **Sockets** for the actual local URL. With the example, the path is `/services/v1/updates/events` and the subprotocol is `shop-v1`. A build without realtime refuses the socket profile and keeps HTTP available.
 

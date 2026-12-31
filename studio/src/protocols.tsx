@@ -1,0 +1,19 @@
+import {Show,lazy,Suspense} from "solid-js"
+import type {Api} from "./api"
+import type {Dict,Profile,View} from "./service-types"
+
+export type EditorProps={service:Profile;base:string;change:(v:Dict)=>void;issue:(s:string)=>void;open:()=>void}
+export type ClientProps={api:Api;project:View;base:string}
+export const protocols:Record<string,string>={socket_io:"Socket.IO"}
+const SocketIO=lazy(()=>import("./socketio"))
+const IOEditor=lazy(()=>import("./socketio").then(m=>({default:m.Editor})))
+export function ProtocolEditor(p:EditorProps){
+  return <Suspense fallback={<small>Loading editor…</small>}>
+    <Show when={p.service.kind==="socket_io"}><IOEditor {...p}/></Show>
+  </Suspense>
+}
+export function ProtocolClient(p:ClientProps&{kind:string}){
+  return <Suspense fallback={<small>Loading client…</small>}>
+    <Show when={p.kind==="socket_io"}><SocketIO {...p}/></Show>
+  </Suspense>
+}
