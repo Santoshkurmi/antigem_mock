@@ -35,6 +35,25 @@ const TOOLS: [(&str, &str); 6] = [
     ),
 ];
 
+const CONTRACT_TOOLS: [(&str, &str); 4] = [
+    (
+        "validate",
+        "Check an input context or event and optional output against an antigem.contract/v1 contract. No state changes.",
+    ),
+    (
+        "cases",
+        "Draft boundary cases from one reviewed object example and a schema.",
+    ),
+    (
+        "openapi_import",
+        "Read an OpenAPI 3.1 JSON example subset as an inert project draft.",
+    ),
+    (
+        "openapi_export",
+        "Export one compatible HTTP service and verify a lossless schema round trip.",
+    ),
+];
+
 const IDENTITY_TOOLS: [(&str, &str); 4] = [
     (
         "identities",
@@ -141,7 +160,7 @@ fn schema(action: &str) -> Value {
         "services":{"type":"array","minItems":1,"maxItems":16,"items":{"type":"object",
             "required":["kind","id"],"properties":{"kind":{"enum":["ai","http"]},"id":{"type":"string"},
             "document":{"type":"object","description":"antigem.routes/v1 fixtures or antigem.routes/v2 typed HTTP"},
-            "identity":{"type":"object"},"uploads":{"type":"object"},"conditions":{"type":"object","description":"Route ID to a field and scalar equals value"}}}}},
+            "contracts":{"type":"object"},"identity":{"type":"object"},"uploads":{"type":"object"},"conditions":{"type":"object","description":"Route ID to a field and scalar equals value"}}}}},
         "additionalProperties":false});
     let sample = json!({"type":"object","required":["method","target","account"],
         "properties":{"method":{"type":"string"},"target":{"type":"string"},"account":{"type":"string"},
@@ -152,6 +171,22 @@ fn schema(action: &str) -> Value {
         "purge_uploads" => (
             json!({"expected":revision,"service":{"type":"string"},"key_id":{"type":"integer"},"run":{"type":"string"}}),
             json!(["expected", "service", "key_id", "run"]),
+        ),
+        "validate" => (
+            json!({"contract":{"type":"object"},"context":{"type":"object"},"output":{},"language":{"type":"string"}}),
+            json!(["contract", "context"]),
+        ),
+        "cases" => (
+            json!({"schema":{"type":"object"},"sample":{"type":"object"}}),
+            json!(["schema", "sample"]),
+        ),
+        "openapi_import" => (
+            json!({"service":{"type":"string"},"id":{"type":"string"},"auth":{"type":"string"},"document":{"type":"object"}}),
+            json!(["id", "service", "auth", "document"]),
+        ),
+        "openapi_export" => (
+            json!({"project":project,"service":{"type":"string"},"samples":{"type":"object"}}),
+            json!(["project", "service"]),
         ),
         "status" | "identities" | "attachments" => (json!({}), json!([])),
         "provision" => (
@@ -196,6 +231,7 @@ struct Peer<'a> {
 impl Peer<'_> {
     fn tools(&self) -> Vec<(&'static str, &'static str)> {
         let mut entries = if self.write { &TOOLS[..] } else { &TOOLS[..3] }.to_vec();
+        entries.extend_from_slice(&CONTRACT_TOOLS);
         if self.identities {
             entries.extend_from_slice(if self.write {
                 &IDENTITY_TOOLS[..]

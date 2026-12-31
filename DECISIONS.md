@@ -215,6 +215,14 @@ Prefer explicit invalidation on a revision change to accidentally carrying autho
 
 Adopt PNG 0.18.1 and jpeg-decoder 0.3.2 without parallel JPEG workers. Limit image dimensions, decoded memory, bytes and count independently. Revisit workloads and preservation when connecting uploaded records to M52. The initial store is process-local. [Evidence](evidence.md#run-m51b).
 
+<a id="m51c"></a>
+
+## M51C request and response contracts
+
+**31 December 2026.** Keep [service validation](docs/service-contracts.md) separate from model output generation. Use one bounded schema compiler for input, output and inert event checks. Preserve null presence and report ordered paths without echoing unknown names. Validate input before extraction and output before committing application changes. Require an explicit negative fixture for deliberate output violations. Keep normalization opt-in.
+
+Accept only the [documented OpenAPI profile](docs/service-contracts.md#openapi-feature-matrix) and reject an export that loses supported constraints. Emit examples as review drafts and compare against independent cases. Revisit the restricted exchange at M59. [Evidence](evidence.md#run-m51c).
+
 ## Decisions still needed
 
 | When | Question | Evidence to gather |

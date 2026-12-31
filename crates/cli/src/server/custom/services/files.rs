@@ -45,6 +45,7 @@ struct Request {
     method: String,
     path: String,
     account: String,
+    #[serde(default, deserialize_with = "present_json")]
     body: Option<Value>,
     #[serde(default)]
     headers: Vec<(String, String)>,
@@ -162,6 +163,35 @@ fn screen_object(group: &str, value: &Value) -> Result<()> {
             .ok_or(BAD_FILE)?
         {
             target(route)?;
+        }
+    }
+    // Exempt only validated schema pointers. Check literal operands and
+    // defaults as user data even when adjacent to a pointer.
+    if group == "services"
+        && let Some(defs) = row.get_mut("contracts").and_then(Value::as_object_mut)
+    {
+        for spec in defs.values_mut() {
+            if let Some(table) = spec.get_mut("coerce").and_then(Value::as_object_mut) {
+                if !table.keys().all(|k| contracts::pointer(k)) {
+                    return Err(BAD_FILE);
+                }
+                for v in table.values() {
+                    screen(v)?
+                }
+                table.clear();
+            }
+            if let Some(rules) = spec.get_mut("checks").and_then(Value::as_array_mut) {
+                for rule in rules {
+                    for field in ["/path", "/right", "/when/path"] {
+                        if let Some(p) = rule.pointer_mut(field) {
+                            if !p.as_str().is_some_and(contracts::pointer) {
+                                return Err(BAD_FILE);
+                            }
+                            *p = Value::Null;
+                        }
+                    }
+                }
+            }
         }
     }
     // This enum spelling overlaps a secret marker. Keep the exception
@@ -400,7 +430,7 @@ impl Tree {
                 content_type: req.content_type,
             };
             let passed = sample.evaluate(&plan).is_ok_and(|result| {
-                result.route.response.status == case.status
+                result.status == case.status
                     && result.mime == "application/json"
                     && serde_json::from_slice::<Value>(&result.payload)
                         .is_ok_and(|v| v == case.json)

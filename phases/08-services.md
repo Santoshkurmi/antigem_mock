@@ -72,11 +72,11 @@ After [M51A](../phases/08-services.md#m51a). Let files influence decisions witho
 
 After [M51B](../phases/08-services.md#m51b). Explain precisely why a request, response or event is invalid.
 
-- [ ] **M51C.1** Define a versioned schema subset for path, query, headers, cookies, nested bodies, files, responses and message payloads. Include required and nullable fields, types, formats, ranges, patterns, enums, array and object constraints, alternatives and unknown-field policy.
-- [ ] **M51C.2** Add reusable cross-field, conditional, collection and identity checks, explicit defaults and coercions, error ordering, fail-fast or bounded aggregation, localized messages and status mappings. Validate output before commit. Allow clearly labeled invalid application fixtures for negative tests.
-- [ ] **M51C.3** Extend reviewed OpenAPI import and export with a version and feature matrix, local references, examples and round-trip diagnostics. Show unsupported or lost constraints before activation. Generate positive, boundary and one-error-at-a-time test drafts for independent review.
-- [ ] **M51C.T** Compare a valid request with omissions, nulls, empty values, unknown fields, invalid file combinations and cross-field failures. Assert ordered codes and paths. Block a bad response, remote or cyclic reference, unsafe pattern and unsupported constraint. Cancel import without changing active rules.
-- [ ] **M51C.E** Record supported keywords and deliberate deviations. Show a hand-authored case catches a weakened imported schema. Restore the previous contract and rerun both versions.
+- [x] **M51C.1** Define a versioned schema subset for path, query, headers, cookies, nested bodies, files, responses and message payloads. Include required and nullable fields, types, formats, ranges, patterns, enums, array and object constraints, alternatives and unknown-field policy.
+- [x] **M51C.2** Add reusable cross-field, conditional, collection and identity checks, explicit defaults and coercions, error ordering, fail-fast or bounded aggregation, localized messages and status mappings. Validate output before commit. Allow clearly labeled invalid application fixtures for negative tests.
+- [x] **M51C.3** Extend reviewed OpenAPI import and export with a version and feature matrix, local references, examples and round-trip diagnostics. Show unsupported or lost constraints before activation. Generate positive, boundary and one-error-at-a-time test drafts for independent review.
+- [x] **M51C.T** Compare a valid request with omissions, nulls, empty values, unknown fields, invalid file combinations and cross-field failures. Assert ordered codes and paths. Block a bad response, remote or cyclic reference, unsafe pattern and unsupported constraint. Cancel import without changing active rules.
+- [x] **M51C.E** Record supported keywords and deliberate deviations. Show a hand-authored case catches a weakened imported schema. Restore the previous contract and rerun both versions.
 
 <a id="m51d"></a>
 

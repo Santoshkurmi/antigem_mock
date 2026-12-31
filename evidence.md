@@ -903,6 +903,18 @@ A local Git clone reproduced the selected tree byte for byte. Renamed a service 
 
 **Scope and recovery** — Trusted Linux loopback. PNG and JPEG dimensions are checked by decoding. PDF recognition is by signature only. Files are temporary and excluded from project exports. Use the receipt before resending, purge the run or return to ace3aaa and a reviewed route list without uploads.
 
+<a id="run-m51c"></a>
+
+## RUN-M51C · 2026-12-31 · Validate service contracts and review OpenAPI exchange
+
+**Target** — Linux x86-64, baseline `5d7ef5e`, Rust 1.97.0, Python 3.14, Node 26.8.1 and pnpm 11.3.0. [Phase](phases/08-services.md#m51c) · [Decision](DECISIONS.md#m51c) · [Schema matrix](docs/service-contracts.md#supported-schema-subset).
+
+**Focused checks** — `cargo test -p antigem-mock-core --offline --locked --lib validation::` passed both tests after correcting a module naming conflict and declaring the required property in the positive fixture. The existing core contract file was restored unchanged. The [independent HTTP client](checks/service_contracts.py) verified S03, conditional and cross-field errors, missing and explicit null values, defaults, integer conversion, literal collection and identity checks, localization, ordering, fail-fast, output refusal, intentional negative fixture and zero committed files on rejection. An authenticated upload interrupted during import left the active revision unchanged. A hand-authored quantity 11 failed at maximum 10, passed when changed to 20 and failed again after restore. The [MCP client](checks/mcp-client/services.mjs) reviewed an inert project, verified expected field issues, round-tripped supported OpenAPI input and generated draft boundary cases on 111 scoped connections.
+
+**Accepted** — The full executable SHA-256 was `611bf9ebdc4046d4b13009a445fde1bc5aa0f0a736e1f7ed76af4eeff854fef9`. The handbook example matched on seven isolated connections. `bash checks/offline.sh` passed 181 Rust executions with zero failures or skips, all wire cases, distribution, isolation and D04. The HTTP contract and operator cases observed 77 and 111 scoped connections. `bash checks/sdk.sh <pinned-module-directory>` passed with 177 and 159 scoped connections. `OBSERVE=1 CHROMIUM=<local-headless-shell> bash checks/studio.sh` passed with observed L03–L05. No changes to shared streaming, generation, conversation storage or scheduling. Zero unauthorized connections or spend.
+
+**Scope and recovery** — Linux loopback. Typed exchange covers a declared OpenAPI 3.1 example subset. Standalone event validation does not establish a socket transport claim. Inspect diagnostics, restore the previous service revision and rerun independent cases. Keep the original OpenAPI document and the prior 5d7ef5e checkout.
+
 ## Template for phase results
 
 - **Identity** — Stable evidence ID, date, phase and step IDs, target OS and architecture, build features, candidate digest, dependency versions, profile and client versions.

@@ -4,6 +4,8 @@
 
 ## Resume here
 
+**31 December 2026 · [M51C](phases/08-services.md#m51c) accepted.** [Evidence](evidence.md#run-m51c) · [Handoff](#handoff-m51c) · [Next M51D](phases/08-services.md#m51d).
+
 **31 December 2026 · [M51B](phases/08-services.md#m51b) accepted.** [Evidence](evidence.md#run-m51b) · [Handoff](#handoff-m51b) · [Next M51C](phases/08-services.md#m51c).
 
 **31 December 2026 · [M51A](phases/08-services.md#m51a) accepted.** [Evidence](evidence.md#run-m51a) · [Handoff](#handoff-m51a) · [Next M51B](phases/08-services.md#m51b).
@@ -24,10 +26,10 @@
 
 | Measure | Completed | Total |
 | --- | ---: | ---: |
-| Accepted phases | 58 | 93 |
-| Numbered work items | 174 | 279 |
-| Phase test gates | 58 | 93 |
-| Exit reviews | 58 | 93 |
+| Accepted phases | 59 | 93 |
+| Numbered work items | 177 | 279 |
+| Phase test gates | 59 | 93 |
+| Exit reviews | 59 | 93 |
 | SDK-verified discovery profiles | 3 | 3 in first preview |
 
 ## Phase ledger
@@ -43,7 +45,7 @@ Each milestone links to the authoritative checkboxes. Counts refer to accepted p
 | [5 · Agents and environments](phases/05-agents.md) | M28, M29, M30, M31, M32, M33, M34, M35 | 8/8 | Accepted |
 | [6 · Extended ecosystem](phases/06-ecosystem.md) | M36, M37, M38, M39, M40, M41, M42, M43 | 8/8 | Accepted |
 | [7 · Verification and delivery](phases/07-delivery.md) | M44, M45, M45A, M46, M47, M48, M49 | 7/7 | Accepted |
-| [8 · API and socket simulation](phases/08-services.md) | M50, M50A, M51, M51A, M51B, M51C, M51D, M52, M52A, M52B, M53 | 5/11 | In progress |
+| [8 · API and socket simulation](phases/08-services.md) | M50, M50A, M51, M51A, M51B, M51C, M51D, M52, M52A, M52B, M53 | 6/11 | In progress |
 | [9 · API client and programmable workflows](phases/09-workflows.md) | M54, M54A, M54B, M54C, M54D, M55, M55A, M55B, M55C, M56, M56A, M56B | 0/12 | Planned |
 | [10 · Protocol adapters and interoperability](phases/10-protocols.md) | M57, M57A, M57B, M57C, M57D, M57E, M57F, M58 | 0/8 | Planned |
 | [11 · Documentation, Git and qualification](phases/11-collaboration.md) | M59, M60, M61, M62, M63, M64, M65, M66, M67 | 0/9 | Planned |
@@ -51,6 +53,16 @@ Each milestone links to the authoritative checkboxes. Counts refer to accepted p
 Lettered phases have the same weight as a numbered phase. Count one phase only after its numbered work, required checks, exit review, evidence update and local commit succeed. Keep commit pending visible if a local commit fails. Use Git history to recover the final hash. Keep the test and exit columns separate from work counts.
 
 ## Handoff history
+
+<a id="handoff-m51c"></a>
+
+### 2026-12-31 · M51C · Validate service contracts and review OpenAPI exchange
+
+- **Completed** — M51C.1–M51C.3, M51C.T and M51C.E. Added bounded schema checks, localized errors, field comparisons, generated case drafts, negative outputs and reviewed OpenAPI import and export. [Decision](DECISIONS.md#m51c) · [Evidence](evidence.md#run-m51c). 59/93 phases and 177/279 items.
+- **Limits** — Linux loopback. Typed exchange covers a declared OpenAPI 3.1 example subset. Standalone event validation does not establish a socket transport claim.
+- **Recovery** — Inspect diagnostics, restore the previous service revision and rerun independent cases. Keep the original OpenAPI document and the prior 5d7ef5e checkout.
+- **Subject** — `M51C: Validate service contracts and review OpenAPI exchange`.
+- **Next** — M51D. Add conditional and weighted response plans, stream control, delivery faults and deterministic replay.
 
 <a id="handoff-m51b"></a>
 

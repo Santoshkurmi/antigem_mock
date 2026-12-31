@@ -280,6 +280,29 @@ impl Batch {
         });
         Ok(())
     }
+    pub fn contract_values(&self) -> (Value, Value) {
+        let mut files = json!({});
+        for item in &self.files {
+            if let Some(field) = item.meta["field"].as_str() {
+                if files.get(field).is_none() {
+                    files[field] = json!([])
+                }
+                if let Some(items) = files[field].as_array_mut() {
+                    items.push(item.meta.clone())
+                }
+            }
+        }
+        let mut fields = json!({});
+        for (key, val) in &self.fields {
+            if fields.get(key).is_none() {
+                fields[key] = json!([])
+            }
+            if let Some(items) = fields[key].as_array_mut() {
+                items.push(val.clone())
+            }
+        }
+        (files, fields)
+    }
     pub fn values(&self, source: &str, key: &str) -> Result<Vec<Value>> {
         let (field, attr) = key.split_once('.').unwrap_or((key, ""));
         if source == "file" {

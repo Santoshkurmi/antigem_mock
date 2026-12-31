@@ -1,4 +1,5 @@
 //! Opt-in service projects. The fixture MCP peer never receives this authority.
+mod contracts;
 pub mod files;
 mod http;
 pub(in crate::server) mod identity;
@@ -36,6 +37,8 @@ enum Service {
         identity: Option<Box<identity::Policy>>,
         #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
         uploads: BTreeMap<String, uploads::Policy>,
+        #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+        contracts: BTreeMap<String, Value>,
         #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
         conditions: BTreeMap<String, Condition>,
     },
@@ -96,6 +99,7 @@ impl Plan {
                     conditions,
                     identity,
                     uploads,
+                    contracts,
                     ..
                 } => {
                     for (key, settings) in uploads {
@@ -113,8 +117,11 @@ impl Plan {
                         policy.validate(document)?;
                     }
                     if document.schema == "antigem.routes/v2" {
-                        routers.insert(id.to_owned(), http::Router::compile(document)?);
+                        routers.insert(id.to_owned(), http::Router::compile(document, contracts)?);
                     } else {
+                        if !contracts.is_empty() {
+                            return Err(INVALID);
+                        }
                         document.validate()?;
                     }
                     if document
@@ -284,6 +291,10 @@ impl Plan {
                 payload,
                 conditional: condition.is_some(),
                 head_length: None,
+                status: route.response.status,
+                invalid: false,
+                negative: false,
+                validation: None,
                 batch: None,
                 fields,
                 origins: BTreeMap::new(),
@@ -299,19 +310,37 @@ struct Decision<'a> {
     payload: Vec<u8>,
     conditional: bool,
     head_length: Option<usize>,
+    status: u16,
+    negative: bool,
+    invalid: bool,
+    validation: Option<Value>,
     batch: Option<uploads::Batch>,
     fields: BTreeMap<String, Value>,
     origins: BTreeMap<String, Value>,
 }
 impl Decision<'_> {
     fn record(&self) -> Value {
-        let mut result = json!({"route":self.route.id,"status":self.route.response.status,"media":self.mime,
+        let mut result = json!({"route":self.route.id,"status":self.status,"media":self.mime,
             "bytes":self.payload.len(),"conditional":self.conditional});
+        if self.negative {
+            result["negative_fixture"] = json!(true)
+        }
+        if self.invalid {
+            result["rejected"] = json!(true)
+        }
         if !self.origins.is_empty() {
             result["fields"] = json!(self.origins)
         }
         result
     }
+}
+
+// Option<Value> normally collapses an explicit JSON null into absence.
+// Presence matters for both a wire body and a requested output check.
+fn present_json<'de, D: serde::Deserializer<'de>>(
+    d: D,
+) -> std::result::Result<Option<Value>, D::Error> {
+    Value::deserialize(d).map(Some)
 }
 
 #[derive(Deserialize)]
@@ -320,6 +349,7 @@ struct Sample {
     method: String,
     target: String,
     account: String,
+    #[serde(default, deserialize_with = "present_json")]
     body: Option<Value>,
     #[serde(default)]
     headers: Vec<(String, String)>,
@@ -385,6 +415,29 @@ impl Sample {
 #[serde(tag = "action", rename_all = "snake_case", deny_unknown_fields)]
 enum Operation {
     Status {},
+    Validate {
+        contract: Value,
+        context: Value,
+        #[serde(default, deserialize_with = "present_json")]
+        output: Option<Value>,
+        language: Option<String>,
+    },
+    Cases {
+        schema: Value,
+        sample: Value,
+    },
+    OpenapiImport {
+        id: String,
+        service: String,
+        auth: String,
+        document: Value,
+    },
+    OpenapiExport {
+        project: Project,
+        service: String,
+        #[serde(default)]
+        samples: Value,
+    },
     Attachments {},
     PurgeUploads {
         expected: u64,
@@ -435,6 +488,24 @@ impl Registry {
         let operation: Operation = parse(bytes, Format::Json)?;
         match operation {
             Operation::Status {} => (),
+            Operation::Validate {
+                contract,
+                context,
+                output,
+                language,
+            } => return contracts::validate(&contract, context, output, language),
+            Operation::Cases { schema, sample } => return contracts::cases(&schema, sample),
+            Operation::OpenapiImport {
+                id,
+                service,
+                auth,
+                document,
+            } => return contracts::import(id, service, auth, document),
+            Operation::OpenapiExport {
+                project,
+                service,
+                samples,
+            } => return contracts::export(project, service, samples),
             Operation::Attachments {} => return Ok(self.storage.summary()),
             Operation::PurgeUploads {
                 expected,
@@ -464,6 +535,7 @@ impl Registry {
                         conditions: BTreeMap::new(),
                         identity: None,
                         uploads: BTreeMap::new(),
+                        contracts: BTreeMap::new(),
                     }],
                 };
                 return Ok(
@@ -485,6 +557,9 @@ impl Registry {
                 if let Some(sample) = sample {
                     let decision = sample.evaluate(&plan)?;
                     result["decision"] = decision.record();
+                    if let Some(report) = &decision.validation {
+                        result["validation"] = report.clone();
+                    }
                     if let Some(other) = versus {
                         let second = other.evaluate(&plan)?;
                         let changed: BTreeSet<_> = decision
@@ -614,6 +689,12 @@ impl Registry {
                 store: Some((&self.storage, &owner)),
             },
         )?;
+        if decision.invalid {
+            return Ok(json_reply(
+                decision.status,
+                decision.validation.unwrap_or(Value::Null),
+            ));
+        }
         if run
             .as_ref()
             .is_some_and(|r| self.runs.len() >= MAX_RUNS && !self.runs.contains_key(r))
@@ -621,7 +702,8 @@ impl Registry {
             return Err(LIMIT);
         }
         let operation = if let Some(batch) = decision.batch.take()
-            && decision.route.response.status < 300
+            && !decision.negative
+            && decision.status < 300
         {
             Some(self.storage.publish(owner, parts, batch, now)?)
         } else {
@@ -640,6 +722,11 @@ impl Registry {
             .route
             .response
             .reply(decision.mime, decision.payload)?;
+        if decision.negative {
+            reply
+                .headers_mut()
+                .insert("x-service-negative", "invalid_output".parse().unwrap());
+        }
         if let Some(id) = operation {
             reply
                 .headers_mut()

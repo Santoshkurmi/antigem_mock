@@ -25,6 +25,7 @@ pub mod team;
 pub mod template;
 pub mod timeline;
 pub mod toolbox;
+pub mod validation;
 #[cfg(feature = "yaml")]
 mod yaml;
 

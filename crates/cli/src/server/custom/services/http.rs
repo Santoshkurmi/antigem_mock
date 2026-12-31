@@ -89,7 +89,7 @@ impl Part {
         }
     }
 }
-fn integer(raw: &str) -> Option<i64> {
+pub(super) fn integer(raw: &str) -> Option<i64> {
     raw.parse()
         .ok()
         .filter(|v: &i64| v.unsigned_abs() <= 9007199254740991 && v.to_string() == raw)
@@ -126,7 +126,7 @@ struct Selector {
     optional: bool,
     convert: Convert,
 }
-fn allowed_header(name: &str) -> bool {
+pub(super) fn allowed_header(name: &str) -> bool {
     matches!(
         name,
         "accept-language" | "content-language" | "x-request-id"
@@ -496,7 +496,51 @@ fn acceptable(headers: &HeaderMap, mime: &str) -> Result<()> {
     }
 }
 
+fn grouped(data: &Pairs) -> Value {
+    let mut grouped: BTreeMap<&str, Vec<&str>> = BTreeMap::new();
+    for (name, value) in data {
+        grouped.entry(name).or_default().push(value);
+    }
+    let mut row = json!({});
+    for (key, items) in grouped {
+        row[key] = if items.len() == 1 {
+            json!(items[0])
+        } else {
+            json!(items)
+        };
+    }
+    row
+}
+impl Input<'_> {
+    fn context(&self) -> Result<Value> {
+        let mut headers = vec![];
+        for (name, value) in self.headers {
+            if allowed_header(name.as_str()) {
+                headers.push((
+                    name.to_string(),
+                    value.to_str().map_err(|_| BAD)?.to_owned(),
+                ));
+            }
+        }
+        let mut context = json!({"path":self.path,"claim":self.claims,"query":grouped(&self.query),
+            "header":grouped(&headers),"cookie":grouped(&self.cookies)});
+        match &self.body {
+            Body::Json(v) => context["body"] = v.clone(),
+            Body::Form(pairs) => context["form"] = grouped(pairs),
+            Body::Upload(batch) => {
+                let (files, fields) = batch.contract_values();
+                context["files"] = files;
+                context["part"] = fields;
+            }
+            Body::Text(value) => context["body"] = json!(value),
+            Body::Binary(data) => context["body"] = json!({"size":data.len()}),
+            Body::Empty => (),
+        }
+        Ok(context)
+    }
+}
 struct Pattern {
+    contract: Option<Box<contracts::Program>>,
     method: String,
     path: Vec<Part>,
     selectors: BTreeMap<String, Selector>,
@@ -532,7 +576,14 @@ pub(super) struct Router {
     patterns: Vec<Pattern>,
 }
 impl Router {
-    pub fn compile(doc: &Document) -> Result<Self> {
+    pub fn compile(doc: &Document, contracts: &BTreeMap<String, Value>) -> Result<Self> {
+        if contracts
+            .keys()
+            .any(|id| !doc.routes.iter().any(|r| r.id == *id))
+        {
+            return Err(INVALID);
+        }
+
         if doc.routes.len() > 64 || json!(doc).to_string().len() > PROJECT_BYTES {
             return Err(LIMIT);
         }
@@ -583,7 +634,18 @@ impl Router {
                 selectors.insert(key.clone(), Selector::compile(value, &params)?);
             }
             route.response.validate(&names)?;
+            let contract = contracts
+                .get(&route.id)
+                .map(contracts::Program::compile)
+                .transpose()?
+                .map(Box::new);
+            if contract.as_ref().is_some_and(|c| c.checks_output())
+                && !matches!(route.response.framing, Framing::Json | Framing::Array)
+            {
+                return Err(INVALID);
+            }
             patterns.push(Pattern {
+                contract,
                 method: route.method.clone(),
                 path,
                 selectors,
@@ -660,7 +722,7 @@ impl Router {
             Value::Null
         };
         let query = pairs(uri.query().unwrap_or_default())?;
-        let input = Input {
+        let mut input = Input {
             claims,
             body: if let Some(settings) = uploads.get(&route.id) {
                 Body::Upload(settings.prepare(headers, body, context.store)?)
@@ -673,6 +735,21 @@ impl Router {
             filters: filters(&query)?,
             query,
         };
+        let language = headers
+            .get("accept-language")
+            .and_then(|h| h.to_str().ok())
+            .and_then(|h| h.split([',', ';']).next())
+            .map(str::trim)
+            .unwrap_or("default");
+        if let Some(contract) = &pattern.contract {
+            let mut context = input.context()?;
+            if let Some(problem) = contract.input(&mut context, language)? {
+                return Ok(problem.decision(route));
+            }
+            if let Body::Json(ref mut body) = input.body {
+                *body = context["body"].take();
+            }
+        }
         let mut vars = BTreeMap::new();
         let mut origins = BTreeMap::new();
         let mut budget = SIZE;
@@ -688,6 +765,20 @@ impl Router {
         }
         let fields = vars.clone();
         let (mime, mut payload) = route.response.encode(&mut vars)?;
+        let mut validation = None;
+        if let Some(contract) = &pattern.contract
+            && contract.checks_output()
+        {
+            let value = decode(&payload, Format::Json)?;
+            if let Some(problem) = contract.output(&value, language)? {
+                if !contract.intentional() {
+                    return Ok(problem.decision(route));
+                }
+                validation = Some(problem.error)
+            } else if contract.intentional() {
+                return Err(Diagnostic("negative_fixture_valid"));
+            }
+        }
         acceptable(headers, mime)?;
         let head_length = (method == "HEAD").then_some(payload.len());
         if method == "HEAD" {
@@ -699,6 +790,10 @@ impl Router {
             payload,
             conditional: condition.is_some(),
             head_length,
+            status: route.response.status,
+            invalid: false,
+            negative: validation.is_some(),
+            validation,
             batch: if let Body::Upload(batch) = input.body {
                 Some(batch)
             } else {

@@ -1,0 +1,42 @@
+{
+  "schema":"antigem.services/v1",
+  "id":"warehouse",
+  "services":[{
+    "kind":"http","id":"delivery",
+    "document":{"schema":"antigem.routes/v2","routes":[{
+      "id":"book","method":"POST","path":"/slots/{shop:int}","auth":"default",
+      "extract":{"start":"body.start","quantity":"body.quantity","unit":"body.unit"},
+      "response":{"status":201,"framing":"json","records":[
+        {"start":{"$get":"start"},"quantity":{"$get":"quantity"},"unit":{"$get":"unit"}}
+      ]}
+    }]},
+    "contracts":{"book":{
+      "schema":"antigem.contract/v1",
+      "inputs":{
+        "path":{"type":"object","properties":{"shop":{"type":"integer","minimum":1}}},
+        "body":{
+          "type":"object",
+          "required":["start","end","quantity","unit"],
+          "additionalProperties":false,
+          "properties":{
+            "start":{"type":"integer","minimum":0},
+            "end":{"type":"integer","minimum":1},
+            "quantity":{"type":"integer","minimum":1,"maximum":10},
+            "unit":{"enum":["box","bag"],"default":"box"},
+            "comment":{"type":["null","string"],"minLength":1,"maxLength":64},
+            "express":{"type":"boolean"},
+            "zone":{"type":"string","pattern":"^[A-Z]{2}$"}
+          }
+        }
+      },
+      "defaults":true,
+      "coerce":{"/body/quantity":"integer"},
+      "checks":[
+        {"op":"lt","path":"/body/start","right":"/body/end"},
+        {"op":"required","path":"/body/zone","when":{"path":"/body/express","equals":true}}
+      ],
+      "output":{"type":"object","required":["quantity"],"properties":{"quantity":{"type":"integer","minimum":1}}},
+      "messages":{"default":{"lt":"Choose a later end time."},"es":{"lt":"Elige una hora de fin posterior."}}
+    }}
+  }]
+}

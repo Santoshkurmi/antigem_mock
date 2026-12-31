@@ -33,7 +33,9 @@ examples/project.json
 examples/reasoning.json
 examples/repair.graph.json
 examples/retry.yaml
+examples/service-contracts.json
 examples/service-identities.json
+examples/service-openapi.json
 examples/service-uploads.json
 examples/services.json
 examples/slow-stream.yaml
