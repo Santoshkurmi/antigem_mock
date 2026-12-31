@@ -1,6 +1,6 @@
 import type {Row,Workspace} from "./api"
 
-export const demo:Workspace={role:"sample",service:"127.0.0.1",instance:"sample",version:"0.1.0",
+export const demo:Workspace={role:"sample",service:"127.0.0.1",instance:"sample",version:"sample",
   project:{id:"Support sandbox",revision:3},catalog:2,models:6,sessions:2,active:0,clock:{now_ms:5280,paused:true,revision:0,waiting:0}}
 export const exampleRows:Row[]=Array.from({length:28},(_,i)=>{
   const id=28-i

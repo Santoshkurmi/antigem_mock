@@ -1,51 +1,219 @@
-# AntiGem user guide
+# AntiGem Mock user guide
 
-[Quick start](quick_start.md) · [Requests](#read-a-request) · [Rules](#write-a-rule) · [Streams](#take-over-a-reply) · [Workflows](#follow-two-agents) · [Tests](#turn-a-failure-into-a-test) · [MCP](#connect-an-ai-client) · [Reference](#go-deeper)
+[First message](quick_start.md) · [Your own model](#make-your-first-model) · [Test keys](#give-your-app-a-test-key) · [Phone setup](#use-a-phone-on-the-same-wi-fi) · [curl and Python](#connect-your-own-app) · [Troubleshooting](#stop-and-recover)
 
-Start with a real client problem. What does your app display if a provider accepts a request, sends half an answer and disconnects? AntiGem lets you choose the failure, see which rule produced it and keep a reproducible case.
+AntiGem Mock pretends to be the AI model behind a chat window. It was built first for testing [AntiGem for Android](https://github.com/antigem/antigem). The same setup works with other apps, SDKs and test suites that can use a compatible provider URL.
+
+Want to see it work before configuring anything? [Install the executable](quick_start.md#install), run `antigem-mock ui` and open the printed **Studio** address. Press **Send request**. You can try the entire demo without creating a key.
+
+[Inspect requests](#read-a-request) · [Write rules](#write-a-rule) · [Stream replies](#take-over-a-reply) · [Replay tests](#turn-a-failure-into-a-test) · [MCP](#connect-an-ai-client) · [Reference](#go-deeper)
+
+## Make your first model
+
+Imagine you are testing a shop’s chat screen. When a customer sends `Hello`, you want the same reply every time so you can check the chat bubble, copy button and history. By the end, your app will display **Your order is ready for pickup.**
+
+| What your app needs | Where you set it in Studio | What it means |
+| --- | --- | --- |
+| Model ID | **Models** | `shop-bot` is the name the app asks for. You can invent it. |
+| API key | **Test keys** | A temporary pass that allows this app to use `shop-bot`. |
+| A reply | **Scenarios** | A rule that matches a message and decides what the model says. |
+| Base URL | **Providers** | The address where your app sends chat messages. |
+
+Start a fresh session. For a phone, use [the Wi-Fi command](#use-a-phone-on-the-same-wi-fi) from the start so you can keep your work.
+
+```sh
+antigem-mock ui
+```
+
+### Add the model
+
+1. Open **Models → Add model**. A new entry appears in the list.
+2. Enter `shop-bot` in **Model ID**. Leave **Provider** on **OpenAI** to use the Chat Completions format.
+3. Set **Context window** to `32768` and **Output limit** to `2048`. These describe the input and reply limits your app sees. Leave **stream** checked.
+4. Click **Review changes**. Confirm `shop-bot` appears under additions and select **Activate catalog**. Wait for **Catalog activated**.
+
+![Adding shop-bot with OpenAI selected, a 32768 context window and a 2048 output limit](images/add-model.png)
+
+You’ve named a model and described its capabilities. It currently uses the demo replies. To see it right away, open **Requests**, choose `shop-bot` in the form and send `Hello`. If there are already rows, click **Try a request** first.
+
+### Give your app a test key
+
+The built-in **default** key works inside Studio. Create a separate one for your app so you can test permissions and revoke it independently.
+
+1. Open **Test keys**. Use the **Issue a test key** form. If the right side shows an existing key, choose **New key**.
+2. Enter `shop-web` as **Key label**. This is a nickname for the key. Leave **Lifetime in seconds** at `3600` for one hour.
+3. Set **Provider scope** to `openai`. Keep **models** and **generate** checked. One lets the app find models and the other lets it chat.
+4. Check **Restrict model IDs**, then check **shop-bot**. An empty restriction hides every model.
+5. Click **Issue key**. Copy the generated value into the **API key** field of your test app. The value appears once for up to a minute. Click **Hide** when done.
+
+![Test key form for shop-web allowing only the shop-bot model](images/issue-key.png)
+
+Paste the generated value into the app. The label `shop-web` is only for identifying the key in Studio. Studio can use the key by label even after you hide it. Lost the value? Select the key, click **Rotate key → Confirm rotation** and replace the old value in the app. Never enter a paid provider key or share the owner file.
+
+### Choose the reply
+
+1. Open **Scenarios**. Choose **Hello** from **Example scenario**, then click **Load example**. This replaces the editor draft. Use a fresh session for this tutorial.
+2. In the `greet` rule, find the first condition, `model`. Change its **Value** from `demo-a` to `shop-bot`. Leave the other condition, `last_user.text`, equal to `Hello`.
+3. Scroll to **Reply**. Replace **Reply text** with `Your order is ready for pickup.` Leave **Finish** at `stop`.
+4. Choose **Review draft → Activate scenario**. Wait for **Scenario activated**. This replaces the demo rules for the running server. To get the original rate-limit demo back, start a fresh `ui` session.
+
+![The greet rule matches model shop-bot and last user text Hello, then returns the pickup message](images/custom-reply.png)
+
+### Try your model
+
+Open **Requests → Try a request**. If the form is already open, use it directly. Select **shop-bot** as **Model** and **shop-web** as **Test key**. Enter `Hello` in **Message** and click **Send request**.
+
+![Studio sends Hello to shop-bot using shop-web and shows the pickup reply and selected greet rule](images/shop-result.png)
+
+You should see **HTTP 200** and **Your order is ready for pickup.** The form makes a real local Chat Completions request. It uses the selected key’s permissions, rate limits and simulated balance. Click the row and open **Decision** to see `greet`.
+
+Try a change to learn which part controls the result.
+
+| Change just this | Expected result | Why |
+| --- | --- | --- |
+| Type `hello` in lowercase | HTTP 409 | The rule requires an exact match. |
+| Choose `demo-a` with `shop-web` | HTTP 404 | The key can see only `shop-bot`. |
+| Change the reply in the editor without activating | Old answer | Live requests use the last activated rules. |
+| Start a new server and reuse the old key | HTTP 401 | Keys belong to one running server. |
+
+### Save your work
+
+The running catalog and scenario live in memory. Export both before stopping. In **Models** click **Export draft** and save `catalog.json`. In **Scenarios** open **JSON → Export source** and save `scenario.json`. Keep both in a private project folder. From that folder, start again with the saved files.
+
+```sh
+antigem-mock ui --catalog catalog.json --scenario scenario.json
+```
+
+Create a fresh test key, then check the address under **Providers**. To use the same data port on each start, add `--port 8080`. For phone access also add `--host 0.0.0.0`.
+
+### Build the same chat from a terminal
+
+Prefer files and commands? Start in a fresh private folder with no running personal session. This Bash example defines one model and one rule. It writes two new JSON files and starts the mock.
+
+```bash
+cat > catalog.json <<'JSON'
+{
+  "schema": "antigem.catalog/v1",
+  "models": [
+    {"provider":"openai","id":"shop-bot","context":32768,"output":2048,"stream":true}
+  ]
+}
+JSON
+cat > scenario.json <<'JSON'
+{
+  "schema":"antigem.rules/v1", "id":"shop", "revision":1, "on_miss":"fail",
+  "rules":[{
+    "id":"greet", "priority":100,
+    "when":{"all":[
+      {"field":"model","eq":"shop-bot"},
+      {"field":"last_user.text","eq":"Hello"}
+    ]},
+    "actions":[{"text":"Your order is ready for pickup."},{"finish":"stop"}]
+  }]
+}
+JSON
+antigem-mock ui --catalog catalog.json --scenario scenario.json
+```
+
+In a second terminal list the models, then simulate a chat. The `api` command uses the session’s default test key. The simpler `ask` shortcut always addresses `demo-a`, which this one-model catalog leaves out.
+
+```sh
+antigem-mock api GET /openai/v1/models
+antigem-mock api POST /openai/v1/chat/completions '{"model":"shop-bot","messages":[{"role":"user","content":"Hello"}]}'
+```
+
+To give your app its own key, use this command in a private terminal. Copy just the `test` value to your app. Keep it out of screenshots and logs.
+
+```sh
+antigem-mock api POST /control/v1/keys '{"label":"shop-web","provider":"openai","ttl_seconds":3600,"scopes":["models","generate"],"models":["shop-bot"]}'
+```
+
+Use the [curl example](#send-a-chat-from-curl) to try that restricted key. For a second reply, duplicate the `greet` rule, assign a unique ID, change the expected message and text, then run `antigem-mock validate scenario.json` before starting with that file.
+
+## Use a phone on the same Wi-Fi
+
+Run the simulator on the computer. Run [AntiGem](https://github.com/antigem/antigem) or another chat app on the phone. You only need to install AntiGem Mock on the computer for this setup.
+
+1. Connect both devices to the same trusted private network. Start a new server on the PC.
+
+   ```sh
+   antigem-mock ui --host 0.0.0.0 --port 8080
+   ```
+
+2. Open **Studio** on the PC. Under **Test keys**, [issue a key](#give-your-app-a-test-key) for `openai` with **models** and **generate**. For simple chat allow `demo-a`. For an agent that sends tool definitions allow `demo-b`. If you followed the shop tutorial on this server, allow `shop-bot` instead.
+3. Find the computer’s Wi-Fi IPv4 address in network settings. On Windows use `ipconfig` and look under Wi-Fi. On Linux use `ip -4 addr`. On macOS open **System Settings → Wi-Fi → Details → TCP/IP**.
+4. In Studio, open **Providers → OpenAI · Chat Completions**. Under **App location** choose **Phone on the same Wi-Fi**. Enter the PC’s private IPv4 address. Copy the resulting **Base URL**.
+
+![Studio builds a phone provider URL from the computer’s private IPv4 address and active port](images/phone-provider.png)
+
+For example, a PC at `192.168.50.8` and port `8080` uses the following settings. Replace the example address with yours. The port in the screenshot was selected automatically.
+
+| Phone app field | Value for the fresh demo |
+| --- | --- |
+| Provider | OpenAI-compatible, Chat Completions |
+| Base URL | `http://192.168.50.8:8080/openai/v1` |
+| API key | The new test key you copied |
+| Model ID | `demo-a` |
+| Chat message | `Hello` |
+
+### In AntiGem for Android
+
+In builds with OpenCode, open **Settings → Agents → OpenCode → Providers → Manual**. Add an OpenAI-compatible provider with the settings above. Fetch its models or enter the model ID manually, connect, then select it in a new test chat. Open **Requests** on the PC and send `Hello` from the phone.
+
+**Using an agent that sends tools?** In the built-in demo, allow `demo-b` on the key and choose `demo-b` in the app. That model accepts tool definitions. We tested streaming with a synthetic tool offer over a simulated LAN. The on-device AntiGem steps follow its published settings guide and still need a physical phone test.
+
+The [AntiGem app guide](https://github.com/antigem/antigem/blob/main/app-guide/README.md) lists menu paths by release. Some builds call the action **Add a custom provider**. Other agents may use a different protocol or add tools and generation options. Start with text chat in an isolated test project. Disable external tools, fallbacks and automatic retries while checking the first message. See [supported request fields](inspection.md) if the client adds an unsupported option.
+
+### If the phone cannot connect
+
+- Open `http://192.168.50.8:8080/health` in the phone browser with your PC’s real address. A JSON response containing `"ready":true` confirms the network path. Once that works, check the key, model and base URL in the chat app.
+- `0.0.0.0` is the PC’s listen address. `127.0.0.1` on a phone points to the phone itself. Use the PC’s Wi-Fi address in the app. Give a **base URL** field the path ending in `/openai/v1`. Only a field asking for the full endpoint needs `/chat/completions` too.
+- Check guest Wi-Fi isolation, VPN routing and the computer’s firewall. If needed, allow only the data port from the phone on the private network. An app that requires HTTPS or browser cross-origin access may refuse a direct HTTP connection.
+- Studio and its control port stay on the PC. Only the provider routes and health check are reachable from private or link-local IPv4 peers. Test keys and messages travel over plain HTTP. Use synthetic data, avoid port forwarding, and press Ctrl+C when finished. Omit `--host` for computer-only access.
 
 ## Choose a starting point
 
-The examples below assume a standalone build named `antigem-mock` on PATH. Use `.\antigem-mock.exe` from a Windows download folder. Run shell examples in a fresh private directory. Commands using `>` write local files and replace existing files of the same name.
+The remaining chapters are independent recipes. Start fresh with the original demo before trying them. Examples assume `antigem-mock` on PATH. Use `.\antigem-mock.exe` in a Windows download folder. Commands using `>` overwrite files with the same name.
 
 | Goal | Command | Result |
 | --- | --- | --- |
-| Tour the interface | `antigem-mock ui` | Open the Studio address and click **Explore sample traffic** for a read-only tour. |
-| Make live requests | `antigem-mock ui --ready ready.json` | Start with demo rules. Use the credential file to unlock Studio. |
-| Use a reviewed scenario | `antigem-mock serve --scenario hello.json --ready ready.json` | Serve only your rules and show Studio on the control port. |
-| Start empty | `antigem-mock serve` | Check health and authentication. Generation needs an active scenario. |
-| Work without a listener | `antigem-mock docs list` | Read docs, validate rules, replay packs or run tests offline. |
-| Give a client the handbook | `antigem-mock mcp --stdio --docs` | Wait for MCP requests on stdin. |
+| Try demo chat | `antigem-mock ui` | Studio opens a personal workspace with sample rules. |
+| Use a shared computer | `antigem-mock ui --require-key` | Choose the printed credential file to open Studio. |
+| Start a second instance | `antigem-mock ui --ready second.json` | Target this one with `antigem-mock ask second.json Hello`. |
+| Serve only reviewed rules | `antigem-mock serve --scenario hello.json --ready ready.json` | Use your rules with explicit automation files. |
+| Start empty | `antigem-mock serve` | Generation needs an active scenario. |
+| Work offline | `antigem-mock docs list` | Read docs, validate rules, replay packs or run tests. |
+| Give an AI assistant the handbook | `antigem-mock mcp --stdio --docs` | Wait for MCP requests on stdin. |
 
-Choose one server command per session. Every new server creates new keys. A ready file is a temporary pointer to that session, so choose a new filename for a second concurrent server. `--port 8080 --control-port 8081` requests fixed loopback ports. Omitting the flags avoids conflicts.
+For a read-only tour, choose **Explore sample traffic** on the locked screen. **Exit** takes you back.
 
 ![Read-only sample workspace showing the request list and an inspector for the selected stream](images/sample.png)
 
 ## Read a request
 
-Start `antigem-mock ui --ready ready.json`. Open **Studio**, choose the credential file and keep the service running. Send each of these commands separately from a second terminal in the same folder.
+Start `antigem-mock ui`, open the printed **Studio** address and keep the service running. Send each of these commands separately from a second terminal.
 
 ```sh
-antigem-mock ask ready.json Hello --json
-antigem-mock ask ready.json Throttle
-antigem-mock ask ready.json Throttle
-antigem-mock ask ready.json Incomplete --json
+antigem-mock ask Hello --json
+antigem-mock ask Throttle
+antigem-mock ask Throttle
+antigem-mock ask Incomplete --json
 ```
 
 | In Studio | What to look for | Terminal equivalent |
 | --- | --- | --- |
-| **Requests → All** | Method, status, duration and output state | `antigem-mock api ready.json GET /control/v1/requests` |
-| Select a row → **Summary** | Rule, status, bytes and frames | `antigem-mock api ready.json GET /control/v1/requests/1` for request 1 |
+| **Requests → All** | Method, status, duration and output state | `antigem-mock api GET /control/v1/requests` |
+| Select a row → **Summary** | Rule, status, bytes and frames | `antigem-mock api GET /control/v1/requests/1` for request 1 |
 | **Input → Decision** | The winner and the conditions it matched | [Explain the request](#write-a-rule) |
 | **Timeline** | Where a stream stopped | [Inspect the raw stream](#take-over-a-reply) |
-| **Overview** | Project revision, catalog and service clock | `antigem-mock api ready.json GET /control/v1/workspace` |
-| **Settings → Provider clock** | Paused state, revision and pending waits | `antigem-mock api ready.json GET /control/v1/clock` |
+| **Overview** | Project revision, catalog and service clock | `antigem-mock api GET /control/v1/workspace` |
+| **Settings → Provider clock** | Paused state, revision and pending waits | `antigem-mock api GET /control/v1/clock` |
 
 ![Live requests with completed streams and a 429 response](images/traffic.png)
 
 **Throttle** alternates between a rate-limit response and success for the same key. The first exits 1 on purpose. **Incomplete** ends because of a length limit. Compare `finish_reason` with the greeting, which ends normally. Select **Errors** to include broken streams even when HTTP headers already said 200. **Pause** freezes the inspector while traffic continues. **Follow latest** returns to the newest row.
 
-The server retains a bounded window of request metadata. Read [inspection](inspection.md) and [capture controls](dashboard.md#opt-in-to-synthetic-text) before using synthetic text capture. **Lock** drops the browser session. To stop the process, use Ctrl+C or [shut down from the CLI](#stop-and-recover).
+The server retains a bounded window of request metadata. Read [inspection](inspection.md) and [capture controls](dashboard.md#opt-in-to-synthetic-text) before using synthetic text capture. **Lock** ends automatic access for this instance. See [personal and shared sessions](dashboard.md#connect-without-sharing-the-owner-key). To stop the process, use Ctrl+C or [shut down from the CLI](#stop-and-recover).
 
 ## Write a rule
 
@@ -70,28 +238,54 @@ antigem-mock preview hello.json --request request.json
 
 You should see `greet` in the explanation. Change only the message case in `request.json`, then repeat `explain`. Exit 1 signals a miss, tie or exhausted sequence. Exit 2 means invalid input. The strict example uses `on_miss: fail`. The built-in demo has an explicit catch-all. Neither forwards misses to a provider.
 
-To test the live catalog and key, restore the original request and send it to the current server.
+To test the live catalog and key, start a fresh `ui` session, restore the original `request.json` with `Hello` and send it to the current server.
 
 ```sh
-antigem-mock api ready.json POST /openai/v1/explain @request.json
-antigem-mock api ready.json POST /openai/v1/chat/completions @request.json
+antigem-mock api POST /openai/v1/explain @request.json
+antigem-mock api POST /openai/v1/chat/completions @request.json
 ```
 
 Use `@FILE` for JSON from disk or `-` to read stdin. In PowerShell, quote an argument such as `'@request.json'`. For JSON files use UTF-8 without a byte order mark. See [matching](matching.md), [templates](templates.md), [generators](generators.md) and [authoring](authoring.md).
 
 ## Connect your own app
 
-Use a separate test profile with remote fallbacks, telemetry, plugins and real tools disabled. Give an SDK only the temporary `test` value. Keep the owner key and credential file private. Isolate clients that can edit files or run commands.
+Open **Providers**, choose the chat format your client uses and select your model. Copy the **Base URL**. Your client uses this address for messages, even if the Studio tab is closed. Keep the server terminal open.
 
-| Setting | Value for the built-in Chat example |
-| --- | --- |
-| Base URL | The `data` address in `ready.json` plus `/openai/v1` |
-| API key | The `test` field in the credential file |
-| Model | `demo-a` |
-| First input | `Hello` |
-| Automatic retries | Zero while inspecting individual attempts |
+![Choosing Chat Completions and shop-bot in Providers, with a copyable base URL and Python example](images/connect-app.png)
 
-The following plain Python example reads the handoff locally and keeps keys out of command arguments. Run it in the same private directory while the demo is active.
+| Client setting | Shop tutorial | Fresh demo |
+| --- | --- | --- |
+| Provider | OpenAI-compatible Chat Completions | OpenAI-compatible Chat Completions |
+| Base URL | Displayed URL ending in `/openai/v1` | Displayed URL ending in `/openai/v1` |
+| API key | Value issued for `shop-web` | [Issue a key](#give-your-app-a-test-key) with access to `demo-a` |
+| Model | `shop-bot` | `demo-a` |
+| First message | `Hello` | `Hello` |
+| Expected response | **Your order is ready for pickup.** | **Hello, local client! 🌲** |
+
+For other clients choose **Messages** for Anthropic or **GenerateContent** for Gemini. Select the matching provider when you create the model and its key. Copy the corresponding Python example and replace `TEST_KEY` locally. See [base paths and versions](profiles.md#pick-a-protocol).
+
+Use a disposable project and a separate test profile. Disable remote fallbacks, telemetry, plugins and real tools. Set automatic retries to zero to see individual attempts. The simulator never forwards a miss to a real model. An agent on the other end may still run tools.
+
+### Send a chat from curl
+
+Run this in Bash after the shop tutorial. Paste the base URL when prompted, then paste the **test** key. The key prompt hides what you type. The command appends `/chat/completions` to the base URL.
+
+```bash
+read -r -p 'Base URL from Providers > ' BASE_URL
+read -r -s -p 'Test key > ' TEST_KEY
+printf '\n'
+printf 'Authorization: Bearer %s\n' "$TEST_KEY" |
+  curl -sS --noproxy '*' --header @- --header 'Content-Type: application/json' \
+    --data '{"model":"shop-bot","messages":[{"role":"user","content":"Hello"}]}' \
+    "$BASE_URL/chat/completions"
+unset TEST_KEY
+```
+
+Read `choices[0].message.content` in the JSON. To see the text arrive in chunks, add `"stream":true,` just before `"model"` and pass `-N` to curl. For the fresh demo use `demo-a` and a key that allows it.
+
+### Automate the demo in Python
+
+For a script that owns both the server and client, start `antigem-mock ui --ready ready.json` in a private folder. Run the following Python from that same folder. It reads the temporary default test key without a prompt. Only the server and your own trusted local automation should have access to the file.
 
 ```python
 import json
@@ -124,7 +318,7 @@ With **Automatic** routing and the original demo active, save the following as `
 ```
 
 ```sh
-antigem-mock api ready.json POST /openai/v1/chat/completions @stream.json
+antigem-mock api POST /openai/v1/chat/completions @stream.json
 ```
 
 The preview sends partial content and closes before the normal terminator. The command can report a transfer failure after printing bytes. Check that your client marks the response incomplete and offers a retry. Change `Interrupt` to `Hello` to compare a complete stream.
@@ -133,7 +327,7 @@ For a hands-on test, switch **Manual queue** to **Manual**, set a 45-second wait
 
 ![Manual queue with a claimed request, event preview, Play, Send one event and End early controls](images/compose-stream.png)
 
-To automate timing, export `antigem-mock example slow-stream.yaml > slow-stream.yaml` and start another instance with `antigem-mock ui --scenario slow-stream.yaml --ready slow.json`. Send the same stream to `slow.json`. See [manual leases](manual.md), [stream scheduling](streaming.md), [timeline](timeline.md) and [the visual editor](stream-editor.md).
+To automate timing, export `antigem-mock example slow-stream.yaml > slow-stream.yaml` and start another instance with `antigem-mock ui --scenario slow-stream.yaml --ready slow.json`. Send the same stream with `antigem-mock api slow.json POST /openai/v1/chat/completions @stream.json`. See [manual leases](manual.md), [stream scheduling](streaming.md), [timeline](timeline.md) and [the visual editor](stream-editor.md).
 
 ## Follow two agents
 
@@ -201,12 +395,22 @@ The first three return page metadata, up to 50 line matches and full Markdown re
 
 ## Stop and recover
 
+Press Ctrl+C in the server terminal or run the following command for the personal session. Add your ready filename after `api` if you supplied `--ready`.
+
 ```sh
-antigem-mock api ready.json POST /control/v1/shutdown
+antigem-mock api POST /control/v1/shutdown
 ```
 
 | Symptom | Action |
 | --- | --- |
+| The phone cannot connect | [Check the health URL](#if-the-phone-cannot-connect) before changing the model or key. |
+| Studio asks for a file | Check for `--require-key` or a previous **Lock**. Choose this instance’s credential file, or start a fresh `ui` session. |
+| HTTP 400 | Inspect the failed field. If your app offers tools, use `demo-b` or enable **tools** in your own model and activate the catalog. |
+| HTTP 401 or 403 | Issue a fresh test key with the right provider and **generate** permission. Use **models** for discovery. |
+| HTTP 404 | Check the URL path, active catalog, model ID and key restrictions. |
+| HTTP 409 | Open **Decision** and compare your last message and model with the active rule. |
+| HTTP 429 | Check the scripted reply and **Test keys → Quota & pricing** before retrying. |
+| Multiple local sessions | Pass the specific ready path after `ask` or `api`. Stop unused servers. After a crash remove only files from confirmed stopped instances. |
 | Startup refuses a file | Choose a new private filename. Check that no other instance is using it. |
 | The browser shows a missing route | Open `control`. The `data` address serves provider traffic. |
 | The model has no reply | Check for a loaded scenario, the exact message case and model ID. Start `ui` for a demo. |

@@ -2,7 +2,7 @@
 
 [Open the studio](dashboard.md) · [Model contract](catalog.md) · [Key scopes](oauth.md) · [Accounting](accounts.md)
 
-Start `pnpm --dir studio start` and unlock the owner view. Profile changes affect the current local service. Use **Export draft** to keep a catalog between server starts. Supply its path to `serve --catalog FILE` on the next launch. No profile forwards traffic to a provider.
+For the [illustrated walkthrough](user_guide.md#make-your-first-model), launch `antigem-mock ui` and open the Studio address. From source use `pnpm --dir studio start`. Profile changes affect the current local service. Use **Export draft** to keep a catalog between server starts. Supply its path to `serve --catalog FILE` on the next launch. No profile forwards traffic to a provider.
 
 ## Pick a protocol
 

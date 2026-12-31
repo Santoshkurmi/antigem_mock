@@ -45,6 +45,22 @@ fn body(arg: &str) -> Result<Vec<u8>> {
     Ok(bytes)
 }
 pub fn run(args: &[String]) -> Result<ExitCode> {
+    let mut expanded;
+    let implicit = match args {
+        [op, _] if op == "ask" => true,
+        [op, _, option] if op == "ask" && option == "--json" => true,
+        [op, method, ..] if op == "api" => {
+            matches!(method.as_str(), "GET" | "POST" | "PUT" | "PATCH" | "DELETE")
+        }
+        _ => false,
+    };
+    let args = if implicit {
+        expanded = args.to_vec();
+        expanded.insert(1, antigem_mock::local_session::default_ready()?);
+        &expanded[..]
+    } else {
+        args
+    };
     let (ready, method, path, bytes, plain) = match args {
         [op, ready, text, rest @ ..] if op == "ask" && (rest.is_empty() || rest == ["--json"]) => (
             ready,

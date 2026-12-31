@@ -2,7 +2,7 @@
 
 [Local server](server.md) · [Model discovery](catalog.md) · [Rules](rules.md) · [Example scenario](../examples/preview.yaml)
 
-With the [portable executable](quick_start.md), run `antigem-mock ui --ready ready.json` and then `antigem-mock ask ready.json Hello` from another terminal. The following instructions also support a checkout with the developer build.
+With the [portable executable](quick_start.md), run `antigem-mock ui` and then `antigem-mock ask Hello` from another terminal. The following instructions also support a checkout with the developer build.
 
 ## Start
 
@@ -14,7 +14,7 @@ pnpm --dir studio start
 
 That command compiles the SolidJS/TypeScript inspector, verifies the bundle, embeds the local entry, stylesheet and lazy modules in Rust and starts the local service with the preview rules. For a terminal-only build, run `cargo run --offline --locked --release -- serve --scenario examples/preview.yaml`. Use `--no-stream` to disable streaming independently. An explicit scenario is required to answer requests. Without one, the model API returns a scenario_missing error until the owner activates rules.
 
-Open the printed **control** URL, choose the private credential file from the readiness line or enter its owner key. Only the owner token goes to the local control listener. Nothing is persisted in browser storage. Pause stops refreshing this view. Lock forgets its key and clears its history view. The latest 64 requests remain in server memory. Closing the tab does not stop the server.
+Open the printed **control** URL. On a personal machine Studio connects automatically. For [shared access](dashboard.md#connect-without-sharing-the-owner-key) use `--require-key`. Nothing is persisted in browser storage. Pause stops refreshing this view. Lock forgets its key and clears its history view. The latest 64 requests remain in server memory. Closing the tab does not stop the server.
 
 In another terminal run `python3 -B examples/client.py` and paste the readiness JSON printed by your own instance. The [caller](../examples/client.py) reads the private file locally and uses only the test identity. Expect `Hello, local client! 🌲`. Keep the credential file in a trusted directory and never paste the file contents into a terminal history, project or hosted service. Stop the service with Ctrl+C.
 
@@ -26,7 +26,7 @@ See the [dashboard guide](dashboard.md) for viewer keys, redacted event subscrip
 | --- | --- |
 | No readiness line | Check process exit and stderr. Retry with free ports and a new credential filename in a private directory. Do not reuse a handoff from a stopped process. |
 | Health works but the UI is missing | Use the control URL from the Studio build. A default terminal build serves HTTP without the embedded inspector. Minimal has no listener. |
-| Cannot connect or see requests | Match the instance ID from both health endpoints with the current handoff. Unlock the control URL with an owner or viewer identity. Use the test key on the data URL and resume the request display. |
+| Cannot connect or see requests | Match the instance ID from both health endpoints with the current handoff. If locked, use the owner or viewer identity on the control URL. Use the test key on the data URL and resume the request display. |
 | Missing scenario or unexpected reply | Start with the [preview rules](../examples/preview.yaml) and use exact text `Hello`. The strict [hello rule](../examples/hello.json) has a different greeting and rejects mismatches. |
 | A client retries a 429 before you can inspect it | Set its retry count to zero for the first test. Use `Throttle` twice on the same identity to see the scripted rejection followed by success. |
 | A database upgrade stops | Preserve the database and its existing backup. Follow [recovery on a copy](sessions.md#optional-recovery-file). |

@@ -229,3 +229,17 @@ dt{color:var(--muted)}dd{text-align:right;font-weight:535}.pilltext:not(.bad){co
 .suite-row code{overflow-wrap:anywhere}
 .release-note{background:#f0edff;border:1px solid #d7cffb;border-radius:12px;padding:12px 16px;color:#423397;gap:12px;flex-wrap:wrap;margin-bottom:16px;overflow-wrap:anywhere}
 .release-note b{color:#382188}
+.trial{padding:18px 20px;display:grid;gap:13px;margin-bottom:18px;flex:none}
+.trial-icon{display:grid;place-items:center;border-radius:11px;color:var(--accent-ink);background:var(--soft);width:40px;height:40px}
+.trial form{display:grid;grid-template-columns:1fr 1fr 1.65fr auto;gap:12px;align-items:end}
+.trial label{display:grid;gap:5px;font-size:12px;font-weight:600;min-width:0}
+.trial input,.trial select,.trial .primary{height:39px;font-weight:500}
+.trial p{font-size:13px}
+.trial-result{display:flex;align-items:baseline;gap:12px;padding:11px 14px;background:var(--mint);border-radius:8px;max-height:140px;overflow:auto}
+.trial-result b{color:var(--green);font-size:12px;white-space:nowrap}
+.trial-result span{white-space:pre-wrap;overflow-wrap:anywhere}
+.trial-result.failed{background:var(--danger-bg)}
+.trial-result.failed b{color:var(--danger)}
+.trial>.cluster{border-top:1px solid var(--line);padding-top:9px}
+@media(max-width:980px){.trial form{grid-template-columns:1fr 1fr}}
+@media(max-width:550px){.trial{padding:14px}.trial form{grid-template-columns:100%}.trial-icon{display:none}.trial .pair{flex-wrap:nowrap}.trial-result{display:grid;gap:4px}}

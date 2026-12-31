@@ -162,6 +162,16 @@ async fn handle(
     if state.stopping.load(Ordering::Acquire) {
         return error(503, "stopping");
     }
+    // LAN clients may reach the AI providers and the readiness probe only.
+    // In particular, keep OAuth simulation and other non-provider tools local.
+    if channel == Channel::Data
+        && state.lan
+        && !host.starts_with("127.0.0.1:")
+        && parts.uri.path() != "/health"
+        && Provider::from_path(parts.uri.path()).is_none()
+    {
+        return error(404, "unknown_route");
+    }
     #[cfg(feature = "realtime")]
     if channel == Channel::Data && super::realtime::matches(parts.uri.path()) {
         return super::realtime::open(state, parts, body);
@@ -226,6 +236,10 @@ async fn handle(
             .unwrap()
             .handle(state, path, host, method, &bytes);
     }
+    #[cfg(feature = "studio")]
+    if channel == Channel::Owner && path == "/control/v1/local-session" {
+        return state.studio.connect(parts, host);
+    }
     let provider = Provider::from_path(path);
     let reject = |status, code| match (channel, provider) {
         (Channel::Data, Some(p)) => json_reply(status, discovery::problem(p, status, code)),
@@ -236,7 +250,10 @@ async fn handle(
     };
     let mut viewer = None;
     if channel == Channel::Owner {
-        if !state.keys.lock().unwrap().owner(&key) {
+        let owner = state.keys.lock().unwrap().owner(&key);
+        #[cfg(feature = "studio")]
+        let owner = owner || state.studio.accepts(&key, parts);
+        if !owner {
             viewer = state.live.lock().unwrap().lookup(&key);
             if viewer.is_none() {
                 return reject(401, "invalid_credentials");
@@ -319,6 +336,15 @@ async fn handle(
         }
         if viewer.is_some() {
             return error(403, "read_only");
+        }
+        #[cfg(feature = "studio")]
+        if path == "/control/v1/try-chat" && method == "POST" {
+            return super::studio::try_chat(state, &bytes).await;
+        }
+        #[cfg(feature = "studio")]
+        if path == "/control/v1/lock-studio" && method == "POST" {
+            state.studio.lock();
+            return json_reply(200, json!({"locked":true}));
         }
         if path == "/control/v1/updates" {
             #[cfg(feature = "updates")]
@@ -735,7 +761,14 @@ fn control(parts: &Parts, body: &[u8], state: &State) -> Reply {
         ("GET", "/control/v1/scenario") => json_reply(200, state.scenario.lock().unwrap().status()),
         ("POST", "/control/v1/scenario") => super::scenario::replace(body, state),
         ("POST", "/control/v1/inspect/synthetic") => super::inspect::synthetic(body, state),
-        ("POST", "/control/v1/viewers") => state.live.lock().unwrap().manage(body),
+        ("POST", "/control/v1/viewers") => {
+            let response = state.live.lock().unwrap().manage(body);
+            #[cfg(feature = "studio")]
+            if response.status() == 201 {
+                state.studio.stop_automatic();
+            }
+            response
+        }
         ("GET", "/control/v1/captures") => {
             json_reply(200, state.inspector.lock().unwrap().capture_status())
         }

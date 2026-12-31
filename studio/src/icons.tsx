@@ -49,7 +49,7 @@ export function Gem(){
     <path fill="#ffffff" d="M18 5 19.5 10.5 25 12 19.5 13.5 18 19 16.5 13.5 11 12 16.5 10.5Z"/>
   </svg>
 }
-export function Brand(){return <div class="brand"><Gem/><b>AntiGem</b><small>API MOCK</small></div>}
+export function Brand(){return <div class="brand"><Gem/><b>AntiGem</b><small>AI MOCK</small></div>}
 export function SignalArt(){
   return <svg viewBox="0 0 680 460" class="signal-art" aria-hidden="true">
     <defs>

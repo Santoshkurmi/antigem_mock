@@ -1,8 +1,10 @@
 {
-  "version": "0.1.0",
+  "version": "0.1.1",
   "changes": [
-    "Open Studio with built-in demo rules or use the CLI without a browser.",
-    "Read and search the complete offline handbook from the CLI or an MCP client.",
-    "Check for target-specific GitHub releases and choose an update policy."
+    "Install the standalone binary with curl and verify its SHA-256 checksum.",
+    "Open Studio locally without choosing a file. Use --require-key for a shared machine.",
+    "Test a phone app over trusted Wi-Fi with --host 0.0.0.0 while Studio stays on your computer.",
+    "Send a real local Chat request from Studio with a model, test key and message.",
+    "Follow the illustrated first-project guide to create a model, issue a key and test a reply."
   ]
 }

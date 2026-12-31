@@ -2,6 +2,8 @@
 
 [Interactive phases](../phases/04-studio.md) · [Owner decision D04](../DECISIONS.md#owner-direction) · [Runtime](architecture.md) · [Scenario semantics](scenarios.md)
 
+For the hands-on tour, start `antigem-mock ui` and follow [the illustrated guide](user_guide.md#make-your-first-model). The personal session opens **Requests** with a ready-to-send chat. **Providers** can prepare a base URL for a [phone](user_guide.md#use-a-phone-on-the-same-wi-fi). Use `--require-key` for a shared workstation.
+
 ## Reports
 
 [Run a suite](runner.md#studio-and-local-management), bookmark a case, compare reports, reduce failures and export a local report in Test runner.

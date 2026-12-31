@@ -4,6 +4,8 @@
 
 The reviewed target is a single-user x86_64 Linux host with an ordinary account, synthetic inputs and private directories. Tests prepare dependencies first and then start disposable processes with clean homes and explicit environments. The owner of the process is trusted. Another program under the same account can read its files. Separate independent trust domains using accounts or isolated guests.
 
+This record describes the original Linux review. The [personal Studio session and opt-in phone listener](safety.md#personal-computers-and-phones) were added later. Use `--require-key` and the default loopback binding to require explicit login.
+
 ## Controls and tests
 
 | Surface | Controls inspected | Independent checks |

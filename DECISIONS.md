@@ -20,6 +20,14 @@
 
 The initial [version file](version.json) and manual workflow dispatch rehearse builds. A subsequent reviewed version increase on main authorizes the [release workflow](docs/updates.md#cut-a-release) for that new version. Retain the original hold on the specific M49 archives. No signing or support commitment was made. Revisit this policy before adding another release source, privileged installer, platform target or signing service.
 
+## Personal Studio and phone testing
+
+**D07 · 31 December 2026.** The owner explicitly authorized publication of v0.1.1, an installer, automatic local sessions and a wildcard provider listener for phones. Use **AntiGem Mock** for the AI model simulator built primarily to test [AntiGem](https://github.com/antigem/antigem) chat. Retain the independent repository, executable and supported provider adapters. This updates the display name from the planning baseline.
+
+Personal mode trusts processes on the computer. Use a private per-instance handoff, a separate same-origin Studio session, an explicit lock and `--require-key` for shared machines. Keep loopback as the default. `--host 0.0.0.0` exposes the provider and health check to private and link-local IPv4 clients. Keep owner controls local. Revisit the [network boundary](docs/safety.md#personal-computers-and-phones) before supporting untrusted networks or remote administration.
+
+Ship the [six portable builds](docs/updates.md) with checksums, notices and a user-level installer. Verify the public installer after publication. This permission covers the new portable version only. Retain the M49 hold on the original archives and the experimental Android designation.
+
 ## M00 design freeze
 
 29 December 2026 · Adopt R01–R09 for the [Linux preview](research/first-target.md) following the [reuse comparison](research/prior-art.md#selection). The project is **AntiGem API Mock** and the executable is `antigem-mock`. This is a local naming decision, without a public registry reservation. D04 and D05 are binding. New evidence can reopen an engineering choice without changing the owner requirements.

@@ -16,6 +16,7 @@ await launch(async({open,command})=>{
   await click("Resume suite")
   await text("8/8 completed")
   await text("52/52 pairs covered")
+  await screenshot(p,"suite")
   await click("Keep baseline")
   await click("Bookmark case")
   await text("Bookmarks")

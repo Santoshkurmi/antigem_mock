@@ -3,7 +3,7 @@ import {spawn} from "node:child_process"
 import {once} from "node:events"
 import {createInterface} from "node:readline"
 import assert from "node:assert/strict"
-const server=spawn(process.env.EXE??"target/release/antigem-mock",["serve","--scenario","examples/preview.yaml"],{stdio:["ignore","pipe","inherit"]})
+const server=spawn(process.env.EXE??"target/release/antigem-mock",["serve","--require-key","--scenario","examples/preview.yaml"],{stdio:["ignore","pipe","inherit"]})
 const ready=createInterface(server.stdout)
 const {control,credentials}=JSON.parse((await once(ready,"line"))[0])
 let browser

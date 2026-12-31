@@ -1,14 +1,79 @@
 # Quick start
 
-[Home](../README.md) · [User guide](user_guide.md) · [Release and update guide](updates.md)
+[Home](../README.md) · [Make a model](user_guide.md#make-your-first-model) · [Use a phone](user_guide.md#use-a-phone-on-the-same-wi-fi) · [All downloads](#get-the-binary)
 
-Run a mock server, make a request, then see what your client would receive during a rate limit. The desktop commands work in a fresh private folder with just the executable.
+You’ll send a message to a pretend AI model, see its reply, then make the same model return a rate limit. Everything for this exercise runs on your computer. You can connect [AntiGem](https://github.com/antigem/antigem) or your own chat app later.
+
+## Install
+
+On Linux, macOS, Git Bash on Windows or 64-bit ARM Termux, run this once.
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/Santoshkurmi/antigem_mock/main/installer.sh | sh
+```
+
+The [installer](../installer.sh) downloads the matching release, verifies its SHA-256 and prints the installed path. On desktop it uses `~/.local/bin`. If the next command says “command not found”, run `export PATH="$HOME/.local/bin:$PATH"` in that terminal. See [installer options](updates.md#install-from-a-shell) for a specific version or directory.
+
+**Windows PowerShell** users can download [the x64 executable](https://github.com/Santoshkurmi/antigem_mock/releases/latest/download/antigem-mock-x86_64-pc-windows-msvc.exe), [verify the download](updates.md#verify-a-download) and rename it to `antigem-mock.exe`. In that folder run `.\antigem-mock.exe ui`.
+
+## Start Studio
+
+```sh
+antigem-mock ui
+```
+
+1. Leave this terminal open. Look for the line labeled **Studio**.
+2. Open that address in your browser on the same computer. The port changes each time.
+3. **Requests** opens with a model, test key and message already selected. The app creates its own private session in `~/.antigem_mock`.
+
+Use `antigem-mock ui --require-key` on a shared machine. For a fully offline session after installation, set `ANTIGEM_NO_UPDATE=1` before starting. [How startup works](server.md#standalone-commands)
+
+## Send your first message
+
+Click **Send request**. The model `demo-a` receives `Hello`. You should see a green **HTTP 200** and **Hello, local client! 🌲**. At the bottom, select the request and open **Decision** to see the rule that answered.
+
+![Studio after pressing Send request with the built-in model, default key and Hello message](images/first-request.png)
+
+If another app already sent a message, choose **Requests → Try a request** to reopen the form.
+
+## Reproduce a rate limit
+
+Replace `Hello` in **Message** with `Throttle`. Click **Send request**, wait a second, and click it again with the same key.
+
+| What you send | What you should see | What to test in your app |
+| --- | --- | --- |
+| `Throttle` once | HTTP 429 | Does the UI explain when to retry? |
+| `Throttle` again | **Retry accepted.** | Did it avoid adding the message twice? |
+| `Incomplete` | **Partial** with a length limit | Can you continue a truncated answer? |
+| `Hello` | The greeting again | Does normal chat recover? |
+
+The demo checks spelling and capitalization. If the app retries automatically, look in **Requests** for both attempts.
+
+## Prefer a terminal
+
+Leave `ui` running. Open a second terminal and run these separately. The first `Throttle` deliberately exits with status 1.
+
+```sh
+antigem-mock ask Hello
+antigem-mock ask Throttle
+antigem-mock ask Throttle
+antigem-mock api GET /control/v1/requests
+```
+
+The CLI finds one personal session automatically. For multiple servers, give each a different `--ready` filename and pass that filename after `ask` or `api`. [More CLI examples](user_guide.md#read-a-request)
+
+## Stop or keep exploring
+
+Press Ctrl+C in the server terminal to stop. This removes the temporary session files. Closing the browser leaves the mock running. To keep your changes, [export the model and reply](user_guide.md#save-your-work) first.
+
+- [Add your own model, issue a key and simulate a reply](user_guide.md#make-your-first-model).
+- [Connect AntiGem from a phone on Wi-Fi](user_guide.md#use-a-phone-on-the-same-wi-fi).
+- [Send a message from curl or Python](user_guide.md#connect-your-own-app).
+- [Control a live stream](user_guide.md#take-over-a-reply) or [give an AI assistant the handbook](user_guide.md#connect-an-ai-client).
 
 ## Get the binary
 
-Choose the asset for your platform from [GitHub Releases](https://github.com/Santoshkurmi/antigem_mock/releases). The initial 0.1.0 version is a build rehearsal.
-
-**Trying it before the first release?** Sign in to GitHub, open a successful [Portable releases run on main](https://github.com/Santoshkurmi/antigem_mock/actions/workflows/release.yml?query=branch%3Amain) and download the `release-bundle` artifact. Extract the ZIP and open `downloads` for the executables, notices and checksums. Review artifacts expire after five days. You can also [build from source](#build-from-source).
+Prefer a manual install? Get the executable and `SHA256SUMS` from the same [GitHub release](https://github.com/Santoshkurmi/antigem_mock/releases/latest). Each executable contains Studio, SQLite, the model simulator, examples and Markdown docs.
 
 | Platform | Download |
 | --- | --- |
@@ -31,62 +96,6 @@ antigem-mock --version
 ```
 
 Use that PATH in both terminals. On **Windows**, rename the executable to `antigem-mock.exe` and use `.\antigem-mock.exe` in PowerShell from its directory, or put its folder on PATH. Use a private local NTFS folder. For **Android**, see [Termux](updates.md#android-arm64).
-
-## Start Studio
-
-Open a terminal in a new private directory. To prevent every update request, set `ANTIGEM_NO_UPDATE=1` in the environment before starting. You can also make the preference permanent with `antigem-mock update auto off`.
-
-```sh
-antigem-mock ui --ready ready.json
-```
-
-Look for **Studio**, **Choose credential file** and **Data** in the terminal. In scripts, read the single JSON line on stdout.
-
-1. Open the printed Studio address in your browser. It uses the `control` port.
-2. Click **Choose credential file**. Choose the file named by `credentials`, separate from `ready.json`. To select a hidden temporary path, paste the path into the file chooser. On macOS use Command+Shift+G.
-3. Wait for **Requests** to show **Live**. The empty list fills when you send a message.
-
-![Studio entry screen with the Choose credential file and Explore sample traffic actions](images/welcome.jpg)
-
-For a read-only tour, click **Explore sample traffic**. Click **Exit** to return to the connection screen. Never paste a real provider key into Studio.
-
-## Send your first message
-
-Leave Studio running. Open a second terminal in the same directory. The CLI reads the private handoff and verifies that the running instance matches it.
-
-```sh
-antigem-mock ask ready.json Hello
-```
-
-You should see **Hello, local client! 🌲**. Click its row in Studio. **Summary** shows the response, **Decision** shows the winning rule and **Timeline** shows delivery.
-
-![Live Requests view showing completed and interrupted replies, rate limiting and a matched rule](images/traffic.png)
-
-## Reproduce a rate limit
-
-Run each command separately. The first returns HTTP 429 and exits with status 1. A shell using `set -e` will stop there. Wait one second, then run the second command with the same ready file.
-
-```sh
-antigem-mock ask ready.json Throttle
-antigem-mock ask ready.json Throttle
-```
-
-The second prints **Retry accepted.** Choose **Errors** to isolate failures. Choose **All** to see the retry beside the error. The preview rule cycles, so you can demonstrate the sequence again.
-
-## Stop or keep exploring
-
-Press Ctrl+C in the first terminal or run this command from the second.
-
-```sh
-antigem-mock api ready.json POST /control/v1/shutdown
-```
-
-A normal shutdown removes both handoff files. Closing the browser leaves the service running. If a crash left an old file, choose a fresh name for the next session. Never reuse a handoff across instances.
-
-- [Create your own rule](user_guide.md#write-a-rule) and validate it from the terminal.
-- [Connect an SDK](user_guide.md#connect-your-own-app) with a temporary test key.
-- [Give an AI client the offline handbook](user_guide.md#connect-an-ai-client).
-- Run `antigem-mock docs quick_start` to read these steps offline.
 
 ## Build from source
 

@@ -8,7 +8,7 @@ import {demo,exampleRows} from "./sample"
 import {useUpdates,UpdateNotice} from "./updates"
 import "./style.css"
 
-type Login={api:Api;workspace:Workspace}
+type Login={api:Api;workspace:Workspace;local?:boolean}
 
 function Studio(p:{login:Login;lock:()=>void}){
   const api=p.login.api
@@ -93,6 +93,13 @@ function Studio(p:{login:Login;lock:()=>void}){
     if(paused()){setPaused(false);void start()}
     else{stop();setPaused(true)}
   }
+  async function lockStudio(){
+    if(owner && p.login.local){
+      try{await api.post("lock-studio",{})}
+      catch{setWarning("Could not lock the service. Stop it in the terminal to end all sessions.");return}
+    }
+    p.lock()
+  }
   function keyboard(e:KeyboardEvent){
     if(e.key==="Escape")setMenu(false)
     if(e.altKey&&e.key==="1"){e.preventDefault();go("Overview")}
@@ -120,7 +127,7 @@ function Studio(p:{login:Login;lock:()=>void}){
           </div>
         </Show>}</For>
       </nav>
-      <div class="side-end"><div class="cluster"><Icon name="shield" size={18}/><b>{sample?"Sample workspace":"Local only"}</b></div>
+      <div class="side-end"><div class="cluster"><Icon name="shield" size={18}/><b>{sample?"Sample workspace":workspace().lan?"LAN provider":"Local only"}</b></div>
         <span>{sample?"No live connection":"Version "+workspace().version+" · HTTP"}</span>
       </div>
     </aside>
@@ -138,7 +145,7 @@ function Studio(p:{login:Login;lock:()=>void}){
         </Show>
         <div class="access"><Icon name={owner?"keys":"eye"} size={16}/>{owner?"Owner":sample?"Sample · read only":"Read only"}</div>
         <button class="bare collapse" aria-pressed={compact()} title="Toggle compact inspector" aria-label="Compact inspector" onClick={()=>{setCompact(!compact());go("Requests")}}><Icon name="grid"/></button>
-        <button class="lock" onClick={p.lock}><Icon name="lock" size={15}/>{sample?"Exit":"Lock"}</button>
+        <button class="lock" onClick={()=>void lockStudio()}><Icon name="lock" size={15}/>{sample?"Exit":"Lock"}</button>
       </header>
       <main ref={main} id="content" tabindex="-1">
         <UpdateNotice updates={updates} settings={()=>go("Settings")}/>
@@ -154,7 +161,7 @@ function Studio(p:{login:Login;lock:()=>void}){
         </div></Show>
         <ErrorBoundary fallback={(_,reset)=><div class="banner">This view is unavailable. <button onClick={reset}>Try again</button></div>}>
           <Show when={page()==="Requests"} fallback={<Sections updates={updates} page={page()} api={api} workspace={workspace()} rows={rows()} total={total()} go={go} refresh={()=>void refresh()}/>}>
-            <Requests api={api} role={workspace().role} finished={finished()?.stop} rows={rows()} total={total()} paused={paused()} disconnected={!!warning()} toggle={toggle} compact={compact()}/>
+            <Requests go={go} demo={workspace().project.id==="preview"} api={api} role={workspace().role} finished={finished()?.stop} rows={rows()} total={total()} paused={paused()} disconnected={!!warning()} toggle={toggle} compact={compact()}/>
           </Show>
         </ErrorBoundary>
       </main>
@@ -175,10 +182,10 @@ function App(){
     setBusy(false)
     setWarning(reason)
   }
-  async function connect(raw:string){
+  async function connect(raw:string,local=false){
     const value=raw.trim()
-    keyField.value=""
-    if(!/^mock-(?:owner|viewer)-[a-f0-9]{48}$/.test(value)){
+    if(keyField)keyField.value=""
+    if(!(local?/^mock-studio-[a-f0-9]{48}$/:/^mock-(?:owner|viewer)-[a-f0-9]{48}$/).test(value)){
       setWarning("Use a current owner or viewer key from the control service.")
       return
     }
@@ -187,7 +194,7 @@ function App(){
     const api=new Api(value,()=>{if(generation===version)lock("Key expired or rejected. Reconnect with a current credential.")})
     try{
       const workspace=await api.get("workspace")
-      if(generation===version){setWarning("");setLogin({api,workspace})}
+      if(generation===version){setWarning("");setLogin({api,workspace,local})}
     }catch{
       api.dispose()
       if(generation===version)setWarning("Could not connect to the local service.")
@@ -211,8 +218,24 @@ function App(){
     setWarning("")
     setLogin({api:new Api("",()=>{}),workspace:demo})
   }
-  if(document.documentElement.hasAttribute("data-sample"))samples()
+  const [starting,begin]=createSignal(!document.documentElement.hasAttribute("data-sample"))
+  if(!starting())samples()
+  onMount(async()=>{
+    if(!starting())return
+    try{
+      const res=await fetch("/control/v1/local-session",{
+        method:"POST",mode:"same-origin",credentials:"omit",cache:"no-store",redirect:"error",
+        headers:{"X-Antigem-Studio":"connect"},signal:AbortSignal.timeout(5000)
+      })
+      if(res.ok){
+        const session=await res.json()
+        if(session?.session)await connect(session.session,true)
+      }
+    }catch{setWarning("Could not open Studio. Check that the local server is still running.")}
+    finally{begin(false)}
+  })
   return <Show when={login()} keyed fallback={
+    <Show when={!starting()} fallback={<div class="empty" role="status">Opening Studio…</div>}>
     <div class="entrance">
       <section class="splash"><Brand/><SignalArt/>
         <div class="splashtext"><h2>Test the conversation.<br/>Control every reply.</h2>
@@ -224,7 +247,7 @@ function App(){
         <form onSubmit={e=>{e.preventDefault();void connect(keyField.value)}}>
           <span class="seal"><Icon name="lock" size={22}/></span>
           <h1>Open your studio</h1>
-          <p>Choose the credential file printed at startup to connect to your local API mock.</p>
+          <p>Studio is locked. Choose the session file or enter a key. Restart the local app with antigem-mock ui to start fresh.</p>
           <input type="file" hidden ref={picker} accept=".json" onChange={fromFile}/>
           <button type="button" class="primary" disabled={busy()} onClick={()=>picker.click()}><Icon name="upload"/>Choose credential file</button>
           <div class="or">or enter a key</div>
@@ -237,6 +260,7 @@ function App(){
         </form>
       </section>
     </div>
+    </Show>
   }>{current=><Studio login={current} lock={()=>lock()}/>}</Show>
 }
 render(()=><App/>,document.getElementById("app")!)

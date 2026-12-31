@@ -223,7 +223,7 @@ pub fn read(parts: &Parts, state: &State, viewer: Option<Viewer>) -> Option<Repl
             json_reply(
                 200,
                 json!({"role":if viewer.is_some(){"viewer"}else{"owner"},
-                "service":state.endpoint.get(),"offline":true,"instance":state.id,
+                "service":state.endpoint.get(),"lan":state.lan,"offline":true,"instance":state.id,
                 "project":project,"clock":state.clock.status(),"catalog":catalog.revision,
                 "models":catalog.snapshot.models.len(),"sessions":active,
                 "active":state.metrics.active.load(Ordering::Relaxed),"version":crate::VERSION}),

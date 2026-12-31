@@ -278,7 +278,7 @@ def assets(s,base):
 
 def serve(exe):
     base=exe.parents[1]
-    with Server(str(exe),"--scenario",str(base/"examples/preview.yaml")) as s:
+    with Server(str(exe),"--require-key","--scenario",str(base/"examples/preview.yaml")) as s:
         assets(s,base)
         browser(s.info|{"credentials":str(s.path)})
         s.shutdown()

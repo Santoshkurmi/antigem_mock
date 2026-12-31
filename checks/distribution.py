@@ -5,6 +5,7 @@ from pathlib import Path
 import subprocess
 import sys
 import tempfile
+import urllib.error
 import urllib.request
 
 exe = Path(sys.argv[1]).resolve()
@@ -58,17 +59,66 @@ def mcp():
     assert "error" in answers[4] and answers[5]["result"]["tools"]
 
 
+def connect(info, status=200, **headers):
+    extra = {"Origin":info["control"], "Sec-Fetch-Site":"same-origin", "X-Antigem-Studio":"connect"}
+    req = urllib.request.Request(info["control"]+"/control/v1/local-session",
+                                 headers={**extra, **headers}, method="POST")
+    try:
+        with opener.open(req,timeout=5) as response:
+            assert response.status == status
+            return json.load(response)
+    except urllib.error.HTTPError as error:
+        assert error.code == status
+
+
+def personal():
+    invoke("ask", "Hello", reject=True)
+    proc = subprocess.Popen([exe,"ui"],env=env,cwd=work,stdout=subprocess.PIPE)
+    try:
+        info = json.loads(proc.stdout.readline())
+        home = work/".antigem_mock"
+        secret = Path(info["credentials"])
+        ready = home/(info["instance"]+".ready.json")
+        assert secret.parent == home and json.loads(ready.read_bytes()) == info
+        if os.name == "posix":
+            assert all(p.stat().st_mode & 0o077 == 0 for p in (home, ready, secret))
+        owner = json.loads(secret.read_bytes())["owner"]
+        for extra in [{"Origin":"https://external.invalid"}, {"Sec-Fetch-Site":"cross-site"},
+                      {"X-Antigem-Studio":"bad"}, {"Cookie":"bad"}, {"Authorization":"Bearer "+owner}]:
+            connect(info, 403, **extra)
+        session = connect(info)["session"]
+        assert session.startswith("mock-studio-") and session != owner
+        assert b"Hello, local client!" in invoke("ask","Hello")
+        assert json.loads(invoke("ask","Hello","--json"))["model"] == "demo-a"
+        assert json.loads(invoke("api","GET","/control/v1/workspace"))["lan"] is False
+        collision = home/("instance-" + "a"*48 + ".ready.json")
+        collision.write_bytes(b"{}")
+        invoke("ask","Hello",reject=True)
+        invoke("ask",ready,"Hello")
+        collision.unlink()
+        invoke("api","POST","/control/v1/try-chat",'{"model":"demo-a","key_id":0,"prompt":"Hello"}',reject=True)
+        invoke("api","POST","/control/v1/viewers",'{"action":"create","seconds":30}')
+        assert connect(info) is None
+        invoke("api","POST","/control/v1/shutdown")
+        assert proc.wait(timeout=8) == 0 and not list(home.iterdir())
+    finally:
+        if proc.poll() is None:
+            proc.kill()
+            proc.wait()
+
+
 def studio():
     ready = work/"ready.json"
     ready.write_bytes(b"existing")
     invoke("ui","--ready",ready,reject=True)
     assert ready.read_bytes() == b"existing"
     ready.unlink()
-    proc = subprocess.Popen([exe,"ui","--ready",ready],env=env,cwd=work,stdout=subprocess.PIPE)
+    proc = subprocess.Popen([exe,"ui","--require-key","--ready",ready],env=env,cwd=work,stdout=subprocess.PIPE)
     try:
         line = proc.stdout.readline()
         assert line, ("no ready record", proc.poll())
         info = json.loads(line)
+        assert connect(info) is None
         assert info == json.loads(ready.read_bytes()) and "mock-owner-" not in line.decode()
         secret = Path(info["credentials"])
         if os.name == "posix":
@@ -95,7 +145,7 @@ def studio():
 with tempfile.TemporaryDirectory() as directory:
     work = Path(directory)
     env = os.environ.copy()
-    env.update(HOME=directory, XDG_CONFIG_HOME=directory, LOCALAPPDATA=directory,ANTIGEM_NO_UPDATE="1")
+    env.update(HOME=directory, USERPROFILE=directory, XDG_CONFIG_HOME=directory, LOCALAPPDATA=directory,ANTIGEM_NO_UPDATE="1")
     identity = invoke("--version").decode().split()
     assert identity[1] == version and (len(sys.argv) == 2 or identity[2] == sys.argv[2])
     docs()
@@ -106,5 +156,6 @@ with tempfile.TemporaryDirectory() as directory:
     invoke("update","auto","invalid",reject=True)
     invoke("update","check",reject=True)
     invoke("update",reject=True)
+    personal()
     studio()
     print(f"{identity[2]} v{version} • {len(pages)} pages, MCP, standalone Studio, API, retry and offline controls passed")

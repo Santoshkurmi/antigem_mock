@@ -27,6 +27,9 @@ if [[ ${1:-} != --inside ]]; then
         CARGO_HOME="$cache" CARGO_TARGET_DIR="$target" CARGO_NET_OFFLINE=true \
         TMPDIR="$tmp" XDG_CACHE_HOME="$tmp/cache" XDG_CONFIG_HOME="$tmp/home/config" \
         TRACE="$tracer" unshare --user --map-root-user --net bash checks/offline.sh --inside
+    env -i PATH=/usr/bin:/bin HOME="$tmp/home" TMPDIR="$tmp" ANTIGEM_NO_UPDATE=1 \
+        unshare --user --map-root-user --net bash -ec 'ip link set lo up; timeout 30s python3 -B checks/lan.py "$1" "$2"' \
+        bash "$target/release/antigem-mock" "$(readlink /proc/self/ns/net)"
     # This gate needs the real host's view of root-owned runtime files. The
     # launcher creates separate, independently observed namespaces itself.
     bash checks/workspace.sh "$target/release/antigem-mock"
@@ -39,6 +42,7 @@ cargo fmt --all --check
 CI=1 npm_config_offline=true pnpm --dir studio run build
 python3 -B checks/review.py
 python3 -B checks/channel.py
+python3 -B checks/installer.py
 python3 -B checks/dependencies.py
 python3 -B checks/test_measure.py
 if CARGO_HOME="$TMPDIR/empty" cargo metadata --format-version 1 --offline --locked > /dev/null 2>"$TMPDIR/missing"; then

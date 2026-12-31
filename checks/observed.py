@@ -5,7 +5,7 @@ from pathlib import Path
 import time
 from large import Server,EXE,CATALOG,measure,request,CHAT,GOLD,GIB,LONG,NDJSON,publish,repeated,connection,MIB,call,ACTIVE
 
-with Server(EXE,"--scenario",str(Path("examples/one-gib.yaml").resolve()),"--catalog",CATALOG,"--connection-timeout","300") as s:
+with Server(EXE,"--require-key","--scenario",str(Path("examples/one-gib.yaml").resolve()),"--catalog",CATALOG,"--connection-timeout","300") as s:
     print(json.dumps({"control":s.control,"credentials":str(s.path)}),flush=True)
     assert input()=="large"
     measure(s,CHAT,request(LONG),GIB,GOLD)

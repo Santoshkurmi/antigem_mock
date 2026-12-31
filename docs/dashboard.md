@@ -2,14 +2,17 @@
 
 [Startup](preview.md#start) · [Raw inputs](inspection.md) · [Run a long script](conversations.md) · [Design](studio.md)
 
-From source, launch Studio with `pnpm --dir studio start`. From an unpacked Studio archive, follow [Start Studio](../release/PACKAGE.md#start-studio). Open the printed **control** URL. The **data** URL is for the application you are testing. Both listeners are on numeric IPv4 loopback. The SolidJS and TypeScript application uses no external fonts, scripts, telemetry or hosted editor.
+Start `antigem-mock ui` for [chat with the demo model](quick_start.md). From source, launch Studio with `pnpm --dir studio start`. From an unpacked Studio archive, follow [Start Studio](../release/PACKAGE.md#start-studio). Open the printed **control** URL. The **data** URL is for the application you are testing. Both listeners default to numeric IPv4 loopback. The [phone option](user_guide.md#use-a-phone-on-the-same-wi-fi) changes only the provider listener. The SolidJS and TypeScript application uses no external fonts, scripts, telemetry or hosted editor.
 
 ## Connect without sharing the owner key
 
-- Choose the small credential file from the current instance. The browser reads it locally and sends just the owner or viewer value to the control listener. A data key cannot log in.
-- For a teammate at the same isolated test machine, open **Settings → Create viewer key**. Protect the resulting value as a temporary credential. It is visible once for up to one minute. A viewer has read-only access to workspace status, redacted request summaries and details, and the event feed. They cannot inspect sensitive text, issue keys, change profiles, pause the clock or stop the service.
+- On a trusted personal computer, Studio connects automatically. It asks the control listener for a temporary browser session. The browser never needs the CLI owner file in this mode. In **Requests**, select an OpenAI model and a test key by label. **Send request** sends a single text chat to the local provider and records it in the same list as external client traffic.
+- On a shared computer start with `--require-key`. Choose the small credential file from the current instance. The browser reads it locally and sends just the owner or viewer value to the control listener. A data key cannot log in.
+- For a teammate at the same isolated test machine, open **Settings → Create viewer key**. Creating a viewer stops new automatic logins for this server. Protect the resulting value as a temporary credential. It is visible once for up to one minute. A viewer has read-only access to workspace status, redacted request summaries and details, and the event feed. They cannot inspect sensitive text, issue keys, change profiles, pause the clock or stop the service.
 - **Explore sample traffic** opens a static example. This mode uses a labeled synthetic dataset and never contacts a provider.
-- **Lock** closes the feed, clears displayed content and drops the in-memory credential. Local and session storage are unused. Locking a browser leaves the service and other clients running. Revoke a viewer in Settings to close its live feed too.
+- **Lock** closes the feed, clears displayed content and drops the in-memory credential. Local and session storage are unused. Locking a personal session disables automatic access for this server and invalidates the browser token across tabs. The service keeps running. Reconnect with the current credential file or start a fresh session. Revoke a viewer in Settings to close its live feed too.
+
+![Locked Studio screen for shared computers with the file picker, key field and sample tour](images/welcome.jpg)
 
 The service checks host, origin and bearer permission on the control listener. The browser refuses redirects, sends no cookies and uses a same-origin URL for every API operation. The bundled asset policy excludes remote connections and framing. Do not expose the listener outside a private test machine.
 

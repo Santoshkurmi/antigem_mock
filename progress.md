@@ -4,9 +4,11 @@
 
 ## Resume here
 
+**31 December 2026 · AntiGem Mock v0.1.1.** [First chat and phone testing](#chat-handoff) · [Release decision](DECISIONS.md#personal-studio-and-phone-testing) · [Checks](evidence.md#chat-checks) · [Illustrated guide](docs/user_guide.md). The owner approved publication of this portable version through the [version workflow](.github/workflows/release.yml).
+
 **31 December 2026 · Portable CLI and Studio.** The post-M49 distribution work is recorded [below](#portable-handoff). See [quick start](docs/quick_start.md), [user guide](docs/user_guide.md), [updates](docs/updates.md), [D06](DECISIONS.md#portable-distribution-after-m49) and [evidence](evidence.md#portable-checks). This is a maintenance increment outside the original phase counts.
 
-**31 December 2026 · [M49](phases/07-delivery.md#m49) accepted.** All 53 phases are complete. [Release decision](docs/release.md) · [Final evidence](evidence.md#run-m49) · [Maintenance queue](docs/release.md#next-review-queue). The 0.1.0 Linux x86-64 packages are for offline review only. Public distribution is on hold.
+**31 December 2026 · [M49](phases/07-delivery.md#m49) accepted.** All 53 phases are complete. [Release decision](docs/release.md) · [Final evidence](evidence.md#run-m49) · [Maintenance queue](docs/release.md#next-review-queue). The hold applies to the historical 0.1.0 Linux x86-64 review packages.
 
 | Measure | Completed | Total |
 | --- | ---: | ---: |
@@ -33,6 +35,16 @@ Each milestone links to the authoritative checkboxes. Counts refer to accepted p
 The three lettered phases each have the same weight as a numbered phase. Count one phase only after its numbered work, required checks, exit review, evidence update and local commit succeed. Keep commit pending visible if a local commit fails. Use Git history to recover the final hash. Keep the test and exit columns separate from work counts.
 
 ## Handoff history
+
+<a id="chat-handoff"></a>
+
+### 2026-12-31 · Release v0.1.1 for testing AI chat on desktop and phone
+
+- **Scope** — Personal Studio sessions, automatic CLI discovery, a chat form, opt-in phone access, installer and illustrated [first project](docs/user_guide.md#make-your-first-model). This maintenance work follows [D07](DECISIONS.md#personal-studio-and-phone-testing) and leaves the original 53-phase ledger unchanged.
+- **Review** — [Verification record](evidence.md#chat-checks) and [release workflow](https://github.com/Santoshkurmi/antigem_mock/actions/workflows/release.yml). Confirm the six executables, notices, SHA256SUMS and installation from the published release after the version push.
+- **Recovery** — Stop the service and use the default loopback host with `--require-key`. Preserve exports and disable automatic updates. The prior source is `c114943`. If publication is interrupted, inspect the workflow, draft and tag before proceeding. Ship any correction to published binaries under a new version.
+- **Follow-up** — Test an actual Android ARM64 executable and a physical AntiGem client on trusted Wi-Fi. Desktop packaging and simulated addresses cannot establish those results.
+- **Subject** — `Release v0.1.1 for testing AI chat on desktop and phone`.
 
 <a id="portable-handoff"></a>
 

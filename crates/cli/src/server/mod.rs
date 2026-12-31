@@ -63,10 +63,13 @@ use std::{
 };
 use tokio::{net::TcpListener, sync::Notify, task::JoinSet, time::timeout};
 
-pub const HELP: &str = "antigem-mock serve [--ready NEW_FILE] [--port N] [--control-port N] [--credentials NEW_FILE] [--allow-query-key] [--catalog SNAPSHOT.json] [--scenario RULES] [--faults POLICY] [--state PRIVATE_DB] [--ledger PRIVATE_DB] [--team PRIVATE_DB] [--no-stream] [--response-ttl SECONDS] [--connection-timeout SECONDS] [--gemini-api v1|v1beta|both]";
+pub const HELP: &str = "antigem-mock serve [--host 127.0.0.1|0.0.0.0] [--require-key] [--ready NEW_FILE] [--port N] [--control-port N] [--credentials NEW_FILE] [--allow-query-key] [--catalog SNAPSHOT.json] [--scenario RULES] [--faults POLICY] [--state PRIVATE_DB] [--ledger PRIVATE_DB] [--team PRIVATE_DB] [--no-stream] [--response-ttl SECONDS] [--connection-timeout SECONDS] [--gemini-api v1|v1beta|both]";
 
 #[derive(Default)]
 struct Config {
+    desktop: bool,
+    local_studio: bool,
+    lan: bool,
     ready: Option<PathBuf>,
     doc_resources: bool,
     port: u16,
@@ -86,7 +89,10 @@ struct Config {
 }
 impl Config {
     fn parse(args: &[String]) -> Result<Self> {
-        let mut config = Self::default();
+        let mut config = Self {
+            local_studio: cfg!(feature = "studio"),
+            ..Default::default()
+        };
         let mut fields = std::collections::BTreeSet::new();
         let mut iter = args.iter();
         let bad = Diagnostic("invalid_serve_option");
@@ -95,7 +101,15 @@ impl Config {
                 return Err(bad);
             }
             match key.as_str() {
+                "--require-key" => config.local_studio = false,
                 "--ready" => config.ready = Some(iter.next().ok_or(bad)?.into()),
+                "--host" => {
+                    config.lan = match iter.next().map(String::as_str) {
+                        Some("127.0.0.1") => false,
+                        Some("0.0.0.0") => true,
+                        _ => return Err(bad),
+                    }
+                }
                 "--port" => config.port = iter.next().ok_or(bad)?.parse().map_err(|_| bad)?,
                 "--control-port" => {
                     config.control_port = iter.next().ok_or(bad)?.parse().map_err(|_| bad)?
@@ -148,6 +162,8 @@ struct Metrics {
     written: Arc<AtomicU64>,
 }
 struct State {
+    #[cfg(feature = "studio")]
+    studio: studio::Access,
     doc_resources: bool,
     runner: Mutex<runner::Desk>,
     custom: Mutex<custom::Registry>,
@@ -169,6 +185,7 @@ struct State {
     stage: Option<manual::Stage>,
     live: Arc<Mutex<live::Live>>,
     endpoint: std::sync::OnceLock<String>,
+    lan: bool,
     faults: Mutex<faults::Lab>,
     ledger: Arc<Mutex<ledger::Ledger>>,
     oauth: Mutex<oauth::Issuer>,
@@ -215,11 +232,12 @@ pub fn run(args: &[String]) -> Result<()> {
 pub fn ui(args: &[String]) -> Result<()> {
     if args == ["--help"] {
         println!(
-            "antigem-mock ui [--ready NEW_FILE] [serve options]\nStarts Studio with built-in demo rules unless --scenario is supplied."
+            "antigem-mock ui [--host 127.0.0.1|0.0.0.0] [--require-key] [--ready NEW_FILE] [serve options]\nStarts Studio with built-in demo rules unless --scenario is supplied.\nFor a phone on trusted Wi-Fi, use --host 0.0.0.0 --port 8080. Studio stays on this computer."
         );
         return Ok(());
     }
-    let config = Config::parse(args)?;
+    let mut config = Config::parse(args)?;
+    config.desktop = true;
     let demo = if config.scenario.is_none() {
         Some(mock_core::rules::Scenario::load(
             include_bytes!("../../../../examples/preview.yaml"),
@@ -274,6 +292,8 @@ fn initialize(
     )?;
     let secrets = json!({"owner":owner_key,"test":test_key,"id":key_id,"instance":id});
     let state = Arc::new(State {
+        #[cfg(feature = "studio")]
+        studio: studio::Access::new(config.local_studio)?,
         doc_resources: config.doc_resources,
         runner: Mutex::default(),
         custom: Mutex::default(),
@@ -297,6 +317,7 @@ fn initialize(
         stage: None,
         live: Arc::default(),
         endpoint: Default::default(),
+        lan: config.lan,
         oauth: Mutex::default(),
         ledger: Arc::new(Mutex::new(ledger::Ledger::open(config.ledger.as_deref())?)),
         clock,
@@ -328,7 +349,7 @@ fn initialize(
     Ok((state, secrets))
 }
 
-async fn serve(config: Config, packed: Option<mock_core::rules::Scenario>) -> Result<()> {
+async fn serve(mut config: Config, packed: Option<mock_core::rules::Scenario>) -> Result<()> {
     use std::io::Write;
     #[cfg(unix)]
     let mut terminate = tokio::signal::unix::signal(tokio::signal::unix::SignalKind::terminate())
@@ -346,17 +367,33 @@ async fn serve(config: Config, packed: Option<mock_core::rules::Scenario>) -> Re
             .or(packed),
     );
     let registry = catalog::Registry::load(config.catalog.as_deref())?;
-    let data = bind(config.port).await?;
+    let addr = if config.lan {
+        Ipv4Addr::UNSPECIFIED
+    } else {
+        Ipv4Addr::LOCALHOST
+    };
+    let data = TcpListener::bind((addr, config.port))
+        .await
+        .map_err(|_| Diagnostic("bind_failed"))?;
     let owner = bind(config.control_port).await?;
-    let data_host = data
+    // A wildcard is a listen address, never a usable destination for local tools.
+    let port = data
         .local_addr()
         .map_err(|_| Diagnostic("bind_failed"))?
-        .to_string();
+        .port();
+    let data_host = format!("127.0.0.1:{port}");
     let owner_host = owner
         .local_addr()
         .map_err(|_| Diagnostic("bind_failed"))?
         .to_string();
     let id = random_id("instance-")?;
+    if config.desktop && config.credentials.is_none() {
+        let dir = crate::local_session::prepare()?;
+        config.credentials = Some(dir.join(format!("{id}.json")));
+        if config.ready.is_none() {
+            config.ready = Some(dir.join(format!("{id}.ready.json")));
+        }
+    }
     let path = config
         .credentials
         .clone()
@@ -380,10 +417,20 @@ async fn serve(config: Config, packed: Option<mock_core::rules::Scenario>) -> Re
         .transpose()?;
     if std::io::IsTerminal::is_terminal(&std::io::stderr()) {
         #[cfg(feature = "studio")]
-        eprintln!(
-            "Studio   http://{owner_host}\nChoose credential file   {}",
-            path.display()
-        );
+        {
+            eprintln!("Studio   http://{owner_host}");
+            if !config.local_studio {
+                eprintln!("Choose credential file   {}", path.display());
+            } else {
+                eprintln!("Open Studio in your browser. Use --require-key on shared machines.");
+            }
+        }
+        if config.lan {
+            eprintln!("Phone    http://<PC-Wi-Fi-IPv4>:{port}/openai/v1");
+            eprintln!(
+                "Provider listening on 0.0.0.0:{port} over HTTP. Use only on trusted private networks with test keys."
+            );
+        }
         eprintln!("Data     http://{data_host}\nPress Ctrl+C to stop.");
     }
     {
@@ -434,7 +481,12 @@ async fn serve(config: Config, packed: Option<mock_core::rules::Scenario>) -> Re
             }
             result=data.accept(),if data_jobs.len()<32=>{
                 let Ok((socket,peer))=result else{failure=Some("accept_failed");break};
-                if peer.ip().is_loopback(){data_jobs.spawn(connection(socket,state.clone(),Channel::Data,data_host.clone()));}
+                let std::net::IpAddr::V4(ip) = peer.ip() else {continue};
+                if ip.is_loopback() || (config.lan && (ip.is_private() || ip.is_link_local())) {
+                    // Check Host against the address this peer actually dialled.
+                    let Ok(destination) = socket.local_addr() else {continue};
+                    data_jobs.spawn(connection(socket,state.clone(),Channel::Data,destination.to_string()));
+                }
             }
         }
     }

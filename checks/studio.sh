@@ -10,6 +10,7 @@ env -i PATH=/usr/bin:/bin HOME="$tmp" TMPDIR="$tmp" CHROMIUM="${CHROMIUM:?path t
       [[ $(ip -o link | wc -l) == 1 ]]
       source checks/browser.sh
       timeout 90s node studio/test.mjs
+      TEST_LAN=1 timeout 90s node studio/first-run.mjs
       if [[ "$PACKAGE_REVIEW" == 0 ]]; then timeout 60s node studio/updates.mjs; fi
       timeout 60s node studio/layout.mjs
       timeout 90s node studio/profiles.mjs

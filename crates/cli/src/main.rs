@@ -162,19 +162,19 @@ fn run() -> Result<ExitCode> {
     }
     if args.is_empty() || matches!(args.first().map(String::as_str), Some("-h" | "--help")) {
         println!(
-            "AntiGem API Mock {} · local API simulator\n",
+            "AntiGem Mock {} · simulate AI models for chat apps\n",
             antigem_mock::VERSION
         );
         #[cfg(all(feature = "studio", feature = "yaml"))]
         println!(
-            "antigem-mock ui [--ready NEW_FILE] [--scenario FILE]    Open Studio with demo rules"
+            "antigem-mock ui [--host 127.0.0.1|0.0.0.0] [--require-key] [--ready NEW_FILE] [--scenario FILE]    Open Studio with demo rules"
         );
         println!(
             "antigem-mock docs [list|get PAGE|search TEXT] [--json]\nantigem-mock example [NAME]\nTry antigem-mock docs quick_start\n"
         );
         #[cfg(feature = "server")]
         println!(
-            "antigem-mock ask READY_FILE TEXT [--json]\nantigem-mock api READY_FILE GET|POST|PUT|PATCH|DELETE /PATH [JSON|@FILE|-]\nantigem-mock mcp --stdio --docs"
+            "antigem-mock ask [READY_FILE] TEXT [--json]\nantigem-mock api [READY_FILE] GET|POST|PUT|PATCH|DELETE /PATH [JSON|@FILE|-]\nantigem-mock mcp --stdio --docs"
         );
         #[cfg(feature = "updates")]
         println!("{}", antigem_mock::updates::HELP);

@@ -5,7 +5,7 @@ import {once} from "node:events"
 import {readFile} from "node:fs/promises"
 import {createInterface} from "node:readline"
 
-const server=spawn(process.env.EXE??"target/release/antigem-mock",["serve","--scenario","examples/preview.yaml"],{stdio:["ignore","pipe","inherit"]})
+const server=spawn(process.env.EXE??"target/release/antigem-mock",["serve","--require-key","--scenario","examples/preview.yaml"],{stdio:["ignore","pipe","inherit"]})
 const lines=createInterface(server.stdout)
 let browser
 try {

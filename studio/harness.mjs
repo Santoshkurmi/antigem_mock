@@ -14,8 +14,8 @@ export const show=async(page,name)=>{
 export const screenshot=async(page,name)=>{
   if(process.env.SHOTS)await page.screenshot({path:process.env.SHOTS+"/"+name+".png"})
 }
-export async function launch(work,args=["--scenario","examples/preview.yaml"]){
-  const server=spawn(process.env.EXE??"target/release/antigem-mock",["serve",...args],{stdio:["ignore","pipe","inherit"]})
+export async function launch(work,args=["--scenario","examples/preview.yaml"],automatic=false){
+  const server=spawn(process.env.EXE??"target/release/antigem-mock",automatic?["ui",...args]:["serve","--require-key",...args],{stdio:["ignore","pipe","inherit"]})
   const lines=createInterface(server.stdout)
   const stopped=once(server,"exit")
   let browser
@@ -40,7 +40,7 @@ export async function launch(work,args=["--scenario","examples/preview.yaml"]){
       page.on("pageerror",e=>errors.push(e.name))
       page.on("request",r=>{if(!r.url().startsWith(control+"/")||r.url().includes("mock-"))errors.push("unsafe URL")})
       await page.goto(control)
-      await page.locator("input[type=file]").setInputFiles(credentials)
+      if(!automatic)await page.locator("input[type=file]").setInputFiles(credentials)
       await button(page,"Pause").waitFor()
       return page
     }

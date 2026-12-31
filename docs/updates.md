@@ -2,9 +2,30 @@
 
 [Quick start](quick_start.md) · [User guide](user_guide.md) · [Workflow](../.github/workflows/release.yml) · [Version file](../version.json) · [GitHub Releases](https://github.com/Santoshkurmi/antigem_mock/releases)
 
+## Install from a shell
+
+Use the [installer](../installer.sh) from Linux with glibc, macOS, Windows Git Bash or ARM64 Termux. It requires curl, a POSIX shell, awk and either sha256sum or shasum. You can [download the executable manually](quick_start.md#get-the-binary) instead.
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/Santoshkurmi/antigem_mock/main/installer.sh | sh
+```
+
+The script chooses the system and CPU, downloads the matching executable and `SHA256SUMS` over HTTPS, checks the digest and moves the verified file into place. It uses `~/.local/bin` on desktops and `$PREFIX/bin` in Termux. It leaves your shell profile alone. Add the install location to PATH if necessary. It needs no administrator privileges.
+
+To read the script first or pin a version, download it into a new folder. Use an absolute directory you control. This example installs v0.1.1 into `~/bin`.
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/Santoshkurmi/antigem_mock/main/installer.sh -o installer.sh
+less installer.sh
+ANTIGEM_VERSION=v0.1.1 ANTIGEM_INSTALL_DIR="$HOME/bin" sh installer.sh
+"$HOME/bin/antigem-mock" --version
+```
+
+A pin controls this installation only. Run `antigem-mock update auto off` to keep that version without background checks. Both checksums and binaries come from the same GitHub project. Review the source and use a trusted connection.
+
 ## Choose when to update
 
-A release build checks GitHub in a background process on interactive startup or when you run `ui`. Your current command can start immediately. A newer version appears in Studio after you unlock the owner workspace. An interactive terminal reports a cached update on the next eligible launch.
+A release build checks GitHub in a background process on interactive startup or when you run `ui`. Your current command can start immediately. A newer version appears in Studio when you open the owner workspace. An interactive terminal reports a cached update on the next eligible launch.
 
 | Command | Result |
 | --- | --- |
@@ -32,12 +53,12 @@ Set the environment variable before launching the first command. Its presence, o
 
 ```sh
 export ANTIGEM_NO_UPDATE=1
-antigem-mock ui --ready ready.json
+antigem-mock ui
 ```
 
 ```powershell
 $env:ANTIGEM_NO_UPDATE = "1"
-.\antigem-mock.exe ui --ready ready.json
+.\antigem-mock.exe ui
 ```
 
 Use `unset ANTIGEM_NO_UPDATE` or `Remove-Item Env:ANTIGEM_NO_UPDATE` in a new session when you want checks again. For a permanent preference use `update auto off`. Markdown, examples, MCP stdio, ACP, `ask` and `api` work without a startup update request. A model request cannot supply a release URL.
@@ -82,7 +103,7 @@ Never run a mismatched file. `NOTICES.txt` accompanies the executable and lists 
 
 ## Android ARM64
 
-The experimental Android 8+ build uses the NDK for `aarch64-linux-android`, API 26. It is a terminal executable. In a 64-bit Termux environment, place the verified download in your private home directory. Use the Android asset even if the CPU is also called AArch64 on Linux.
+The experimental Android 8+ build uses the NDK for `aarch64-linux-android`, API 26. It is a terminal executable. To test the phone app against your PC, follow the [Wi-Fi guide](user_guide.md#use-a-phone-on-the-same-wi-fi). To run the server on the phone itself, use [the installer](#install-from-a-shell) from Termux or place the verified Android asset in your private home and run these commands.
 
 ```sh
 cd "$HOME"
@@ -90,10 +111,10 @@ chmod 700 antigem-mock-aarch64-linux-android
 mkdir -p "$HOME/.local/bin"
 mv antigem-mock-aarch64-linux-android "$HOME/.local/bin/antigem-mock"
 export PATH="$HOME/.local/bin:$PATH"
-antigem-mock ui --ready ready.json --credentials owner.json
+antigem-mock ui
 ```
 
-Open the Studio loopback URL in the browser on the same phone. If the file picker cannot reach the private terminal folder, use the **Owner or viewer key** field and the temporary owner value from your own private session. Keep keys out of shared storage, cloud clipboards and screenshots. Stop the server before leaving Termux. The mobile screenshot below uses Chromium's narrow viewport. The build job checks the executable format and Android loader. Device testing is still needed.
+Open the Studio loopback URL in the browser on the same phone. The default personal session opens automatically. Keep keys out of shared storage, cloud clipboards and screenshots. Stop the server before leaving Termux. The mobile screenshot below uses Chromium's narrow viewport. The build job checks the executable format and Android loader. Device testing is still needed.
 
 <img src="images/mobile.png" width="320" alt="Dark mobile layout with the interrupted request selected and its summary below the list">
 
@@ -103,7 +124,7 @@ The [workflow](../.github/workflows/release.yml) is triggered by a push changing
 
 ```json
 {
-  "version": "0.1.1",
+  "version": "0.1.2",
   "changes": [
     "Show the active rule beside each completed request.",
     "Fix the mobile layout for long response headers."
@@ -114,6 +135,6 @@ The [workflow](../.github/workflows/release.yml) is triggered by a push changing
 1. Use an increasing three-part version. The binary, CLI, Studio, MCP and Git tag derive their version from that file. The Cargo workspace version tracks the private crates separately.
 2. Review all Markdown that will ship. If you added, moved or removed a page, review `git ls-files '*.md' | LC_ALL=C sort` and update [the document list](../release/documents.txt) to match. Review the [example allowlist](../release/examples.txt) separately. Never add private recordings.
 3. Run the workflow manually for build-only testing. Each job builds the SolidJS assets and embeds them in Rust. Five native jobs start the binary in a fresh directory and exercise the CLI, docs, MCP, Studio and update preferences. Android is cross-compiled and inspected. A missing asset blocks the bundle.
-4. On a qualifying push the publish job checks the version still on `main`, rejects an existing tag, creates a draft against the triggering commit and publishes the complete set with `SHA256SUMS`, `NOTICES.txt` and the supplied notes. Only that job receives write permission. If publishing fails, review any draft before retrying. Do not silently replace an existing release.
+4. On a qualifying push the publish job checks the version still on `main`, rejects an existing tag, creates a draft against the triggering commit and publishes the complete set with `SHA256SUMS`, `NOTICES.txt` and the supplied notes. Only that job receives write permission. A read-only follow-up checks the public installer against the source commit and runs the installed Linux binary in a fresh home. If publishing fails, review any draft before retrying. Do not silently replace an existing release.
 
 The [0.1.0 Linux review](release.md) covers specific historical developer archives. The portable workflow does not change that decision or transfer the old qualification to new executables.

@@ -1,4 +1,4 @@
-import {For,Match,Show,Switch,createEffect,createMemo,createResource,createSignal,onCleanup,onMount} from "solid-js"
+import {lazy,Suspense,For,Match,Show,Switch,createEffect,createMemo,createResource,createSignal,onCleanup,onMount} from "solid-js"
 import {Api,Row,download,duration,failed,label,number,result,route} from "./api"
 import {Glyph,Icon} from "./icons"
 
@@ -202,8 +202,19 @@ function Detail(p:{api:Api;row:Row;sample:boolean;finished?:string}){
   </section>
 }
 
-export function Requests(p:{api:Api;rows:Row[];total:number;role:string;finished?:string;paused:boolean;toggle:()=>void;disconnected:boolean;compact:boolean}){
+const Trial=lazy(()=>import("./trial"))
+export function Requests(p:{go:(to:import("./sections").Section)=>void;demo:boolean;api:Api;rows:Row[];total:number;role:string;finished?:string;paused:boolean;toggle:()=>void;disconnected:boolean;compact:boolean}){
   const [selected,setSelected]=createSignal<number>()
+  const [testing,setTesting]=createSignal<boolean>()
+  const canTry=()=>p.role==="owner"&&!p.finished&&!p.compact
+  const trial=()=>canTry()&&(testing()??p.total===0)
+  function startTrial(){
+    setTesting(true)
+    setQuery("")
+    setFilter("All")
+    setSelected(undefined)
+    if(p.paused)p.toggle()
+  }
   const [filter,setFilter]=createSignal("All")
   const [query,setQuery]=createSignal("")
   const [searchText,setSearchText]=createSignal(false)
@@ -232,12 +243,20 @@ export function Requests(p:{api:Api;rows:Row[];total:number;role:string;finished
           <i/>{p.finished?label(p.finished):p.role==="sample"?"Sample":p.paused?"Paused":p.disconnected?"Reconnecting":"Live"}</span>
       </div>
       <div class="cluster">
+        <Show when={canTry()&&!trial()}>
+          <button class="primary" onClick={startTrial}><Icon name="play" size={15}/>Try a request</button>
+        </Show>
         <Show when={p.role!=="sample"&&!p.finished}>
           <button onClick={p.toggle} title="Pause display only"><Icon name={p.paused?"play":"pause"} size={15}/>{p.paused?"Resume":"Pause"}</button>
         </Show>
         <button onClick={()=>download("requests.json",{schema:"antigem.summary/v1",records:visible().map(r=>({id:r.id,route:route(r),http:r.status,result:result(r),frames:r.frames,elapsed_ms:r.elapsed_ms}))})}><Icon name="download" size={15}/>Export</button>
       </div>
     </div>
+    <Show when={trial()}>
+      <Suspense fallback={<p>Loading local models…</p>}>
+        <Trial api={p.api} demo={p.demo} go={p.go} start={startTrial} close={()=>setTesting(false)}/>
+      </Suspense>
+    </Show>
     <Show when={!p.compact}><Stats rows={p.rows} total={p.total}/></Show>
     <div class="traffic">
       <section class="box history">
@@ -249,7 +268,7 @@ export function Requests(p:{api:Api;rows:Row[];total:number;role:string;finished
         <label class="search"><Icon name="search" size={16}/><input type="search" ref={search} maxLength={128} aria-label="Search requests" placeholder="Search by route, rule or status" value={query()} onInput={e=>setQuery(e.currentTarget.value)}/><kbd>/</kbd></label>
         <Show when={p.role==="owner"&&query()}><label class="opt"><input type="checkbox" checked={searchText()} onChange={e=>setSearchText(e.currentTarget.checked)}/> Search opted-in synthetic messages</label></Show>
         <div class="columns"><span>ID</span><span>Endpoint</span><span>HTTP</span><span>Time</span></div>
-        <Show when={visible().length} fallback={<Empty title={p.rows.length?"No matches":"Waiting for requests"} body={p.rows.length?"Try another search or filter.":"Run python3 -B examples/client.py to send a sample."}/>}>
+        <Show when={visible().length} fallback={<Empty title={p.rows.length?"No matches":"Waiting for requests"} body={p.rows.length?"Try another search or filter.":"Send a message above or connect your app from Providers."}/>}>
           <RequestList rows={visible()} selected={active()?.id} select={setSelected}/>
         </Show>
         <div class="footnote pair"><span>Latest {Math.min(p.total,64)} of {number(p.total)}</span>

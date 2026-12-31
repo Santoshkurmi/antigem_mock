@@ -1,51 +1,62 @@
-# AntiGem API Mock
+# AntiGem Mock
 
-**Test your AI client against conversations you control.** Run a local OpenAI, Anthropic or Gemini mock, watch the request arrive and replay the exact failure that broke your app. No model download or provider account required.
+**Test your AI chat app with a model that says exactly what you tell it to.** Script a reply, stream it a few words at a time, cut it off halfway or return a rate limit on the first try. Watch how your chat UI handles each case.
 
-[Quick start](docs/quick_start.md) · [Illustrated user guide](docs/user_guide.md) · [MCP](docs/mcp.md) · [Build and update](docs/updates.md) · [Releases](https://github.com/Santoshkurmi/antigem_mock/releases)
+Built primarily to test chat in [AntiGem for Android](https://github.com/antigem/antigem). You can use it with any project that lets you point a supported OpenAI, Anthropic or Gemini client at your own provider. Replies come from local rules. No model weights, cloud account or paid tokens needed.
 
-![Studio showing sample requests, streamed messages and a rule match in the inspector](docs/images/sample.png)
+[Quick start](docs/quick_start.md) · [Make your first model](docs/user_guide.md#make-your-first-model) · [Use a phone](docs/user_guide.md#use-a-phone-on-the-same-wi-fi) · [Downloads](https://github.com/Santoshkurmi/antigem_mock/releases/latest)
 
-## Try a retry
+![Studio showing a reply from shop-bot using a restricted test key and a custom chat rule](docs/images/shop-result.png)
 
-With the [standalone binary](docs/quick_start.md#get-the-binary) on your PATH, start Studio in a private working directory.
+## Install and send a message
 
-```sh
-antigem-mock ui --ready ready.json
-```
-
-Open the printed **Studio** URL and choose the **credential file** shown in the terminal. Keep that terminal running. In a second terminal in the same directory, send these messages one at a time.
+On Linux, macOS, Git Bash for Windows or ARM64 Termux, the [installer](installer.sh) selects the binary for your machine and checks its SHA-256 before installing it.
 
 ```sh
-antigem-mock ask ready.json Hello
-antigem-mock ask ready.json Throttle
-antigem-mock ask ready.json Throttle
+curl -fsSL https://raw.githubusercontent.com/Santoshkurmi/antigem_mock/main/installer.sh | sh
 ```
 
-Watch **Requests** show a greeting, a **429** and a successful retry. Choose **Decision** on a row to see why it matched. Stop the server with Ctrl+C.
+```sh
+export PATH="$HOME/.local/bin:$PATH"
+antigem-mock ui
+```
 
-## Explore Studio
+Prefer PowerShell or a manual download? See [all six builds](docs/quick_start.md#get-the-binary). The single executable includes Studio, the mock provider, the CLI and the handbook.
 
-| [Build a response rule](docs/user_guide.md#write-a-rule) | [Replay a workflow](docs/user_guide.md#follow-two-agents) |
+1. Open the **Studio** address printed in your terminal. It connects automatically on your computer.
+2. Click **Send request**. The built-in `demo-a` model replies **Hello, local client! 🌲**
+3. Change **Message** to `Throttle` and send it twice. You’ll see **429** followed by **Retry accepted.** Click a request and choose **Decision** to see the matching rule.
+
+## Test chat on a phone
+
+Start the mock on your PC with both devices on trusted Wi-Fi.
+
+```sh
+antigem-mock ui --host 0.0.0.0 --port 8080
+```
+
+In Studio, choose **Providers → Phone on the same Wi-Fi** and enter the PC’s Wi-Fi IPv4 address. Give your phone the resulting provider URL, a key from **Test keys** and the model ID `demo-a`. Studio stays on the PC. [Follow the AntiGem setup with screenshots](docs/user_guide.md#use-a-phone-on-the-same-wi-fi).
+
+## What you can test
+
+| [Create a model and restrict its key](docs/user_guide.md#make-your-first-model) | [Write a reply for a specific message](docs/user_guide.md#choose-the-reply) |
 | --- | --- |
-| ![Scenario predicates and matching rules](docs/images/rules.png) | ![Two branches joining on a workflow canvas](docs/images/graph.png) |
-| [Test an MCP client](docs/user_guide.md#connect-an-ai-client) | [Run a test matrix](docs/user_guide.md#turn-a-failure-into-a-test) |
-| ![MCP policy and local method traffic](docs/images/mcp.png) | ![Test runner showing eight passing cases](docs/images/suite.png) |
+| ![Model catalog with a new OpenAI model and its output limits](docs/images/add-model.png) | ![Scenario editor matching the model and the last user message](docs/images/rules.png) |
+| [Take over a live chat stream](docs/user_guide.md#take-over-a-reply) | [Replay a failure as a test](docs/user_guide.md#turn-a-failure-into-a-test) |
+| ![Manual reply queue and stream controls](docs/images/compose-stream.png) | ![Test runner checking eight cases](docs/images/suite.png) |
 
-## Work from a terminal
+## Terminal and AI assistants
 
-The same executable serves the web app, runs headless tests and carries the Markdown handbook and example data.
+With Studio running, open another terminal. The CLI finds your local session automatically.
 
 ```sh
+antigem-mock ask Hello
 antigem-mock docs user_guide
 antigem-mock docs search "retry" --json
-antigem-mock example hello.json > hello.json
-antigem-mock validate hello.json
-antigem-mock mcp --stdio --docs
 ```
 
-The last command waits for an MCP client. See [client configuration](docs/user_guide.md#connect-an-ai-client) for a copyable example.
+Use `antigem-mock mcp --stdio --docs` as the launch command for an [MCP client](docs/user_guide.md#connect-an-ai-client).
 
-Mock traffic stays on loopback. Use synthetic data and isolate any real tools your client can run. Release builds can [check GitHub for updates](docs/updates.md) in the background. Use `antigem-mock update auto off` to opt out or set `ANTIGEM_NO_UPDATE=1` before your first run.
+Use synthetic messages and keys. On a shared computer start with `--require-key`. Release builds check for updates in the background. Run `antigem-mock update auto off` to disable checks.
 
-[Provider coverage](docs/clients.md) · [Safety](docs/safety.md) · [Architecture](docs/architecture.md) · [Contributing](AGENTS.md) · [MIT license](LICENSE)
+[Illustrated guide](docs/user_guide.md) · [Provider support](docs/clients.md) · [Updates](docs/updates.md) · [Safety](docs/safety.md) · [MIT license](LICENSE)

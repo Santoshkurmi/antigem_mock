@@ -25,6 +25,7 @@ jobs:
           BEFORE: ${{ github.event.before }}
         run: |
           python3 -B checks/channel.py
+          python3 -B checks/installer.py
           python3 -B release/channel.py prepare
           git ls-files '*.md' | LC_ALL=C sort | diff -u release/documents.txt -
 
@@ -149,5 +150,38 @@ jobs:
             echo "This version already exists. Never overwrite published tags."
             exit 1
           fi
-          gh release create "$TAG" --draft --target "$GITHUB_SHA" --title "AntiGem $TAG" --notes-file notes.md downloads/*
+          gh release create "$TAG" --draft --target "$GITHUB_SHA" --title "AntiGem Mock $TAG" --notes-file notes.md downloads/*
           gh release edit "$TAG" --draft=false --latest
+
+  verify-install:
+    needs: [plan, publish]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Test the public README installer and installed Studio
+        env:
+          EXPECTED_TAG: ${{ needs.plan.outputs.tag }}
+          ANTIGEM_NO_UPDATE: '1'
+        run: |
+          set -euo pipefail
+          export HOME="$RUNNER_TEMP/new-user"
+          mkdir -m 700 "$HOME"
+          export PATH="$HOME/.local/bin:$PATH"
+          url=https://raw.githubusercontent.com/Santoshkurmi/antigem_mock/main/installer.sh
+          # Give the raw file and latest release redirects time to propagate.
+          for attempt in {1..10}; do
+            if curl -fsSL "$url" -o "$RUNNER_TEMP/script" &&
+               cmp installer.sh "$RUNNER_TEMP/script" &&
+               sh < "$RUNNER_TEMP/script" &&
+               [[ "$(antigem-mock --version | cut -d' ' -f2)" == "${EXPECTED_TAG#v}" ]]; then
+              python3 -B checks/distribution.py "$HOME/.local/bin/antigem-mock" x86_64-unknown-linux-gnu
+              exit 0
+            fi
+            sleep 15
+          done
+          exit 1

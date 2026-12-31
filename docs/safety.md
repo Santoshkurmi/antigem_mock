@@ -10,6 +10,12 @@ Treat the request, client, operator, imported pack, extension, tool worker, loca
 
 The standalone release has a [separate update client](updates.md). It contacts GitHub for release metadata at interactive startup or when starting the demo. Automatic installation is opt-in. Set `ANTIGEM_NO_UPDATE=1` before launching for a fully offline session. Developer builds begin with automatic checks off. The owner can request a check from Settings unless updates are disabled by the environment. Keep the independent network boundary for tests and untrusted clients in place.
 
+## Personal computers and phones
+
+On a trusted personal machine the local Studio browser gets a temporary owner session from the control port. The request must come from the Studio origin, use the expected Host and send the Studio header and same-origin browser metadata. These checks limit access from other websites. A local process can reproduce those headers. For a shared computer or an untrusted local client, start with `--require-key` and keep the session files private. [Lock and viewer behavior](dashboard.md#connect-without-sharing-the-owner-key)
+
+The optional `--host 0.0.0.0` setting is for [testing a phone](user_guide.md#use-a-phone-on-the-same-wi-fi). It binds the data port on every IPv4 interface and accepts loopback, private and link-local peers. On the LAN only the AI provider paths and `/health` are available. Use a trusted network, a firewall scoped to the phone and short-lived, model-limited test keys. HTTP is unencrypted. Avoid public networks, port forwarding and real conversations.
+
 ## Profiles
 
 | Profile | Enabled | Excluded by default |

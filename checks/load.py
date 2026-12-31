@@ -287,7 +287,7 @@ async def service(specs, mode, rep):
     file = Path(f"examples/{fixture}.yaml").resolve()
     start = monotonic()
     results = []
-    with Server(str(EXE), "--scenario", str(file), "--credentials", "local.json") as s:
+    with Server(str(EXE), "--require-key", "--scenario", str(file), "--credentials", "local.json") as s:
         start_ms = elapsed(start)
         authority(s.data)
         authority(s.control)
@@ -313,7 +313,7 @@ async def control():
         except AssertionError:
             continue
         raise AssertionError("external target override")
-    with Server(str(EXE), "--scenario", str(Path("examples/slow-stream.yaml").resolve())) as s:
+    with Server(str(EXE), "--require-key", "--scenario", str(Path("examples/slow-stream.yaml").resolve())) as s:
         call(s.control, "/control/v1/metrics", s.test, expected=401)
         # A client vanishes before reading the first event. The process must drain
         # even while another connection has only sent part of the request.

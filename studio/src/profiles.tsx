@@ -20,9 +20,19 @@ export function Providers(p:Context){
   const [selected,set]=createSignal<number>(0)
   const [version,setVersion]=createSignal<string>("v1")
   const [model,setModel]=createSignal("")
+  const [phone,setPhone]=createSignal(false)
+  const [address,setAddress]=createSignal("")
+  const validAddress=()=>{
+    const octets=address().split(".")
+    if(octets.length!==4||!octets.every(s=>/^(0|[1-9]\d{0,2})$/.test(s)&&Number(s)<256))return false
+    const [a,b=0]=octets.map(Number)
+    return a===10||(a===172&&b>=16&&b<=31)||(a===192&&b===168)||(a===169&&b===254)
+  }
   const preset=()=>integrations[selected()]!
   const models=()=>catalog()?.catalog.models.filter(m=>m.provider===preset().provider&&m.lifecycle!=="retired")??[]
-  const base=()=>p.workspace.service+preset().base
+  const base=()=>phone()
+    ?"http://"+(validAddress()?address():"<PC-IP>")+":"+new URL(p.workspace.service).port+preset().base
+    :p.workspace.service+preset().base
   const id=()=>model()||models()[0]?.id||"MODEL_ID"
   const path=()=>preset().provider==="gemini"?"/"+version()+"/models/"+id()+":generateContent":preset().path
   const snippet=createMemo(()=>{
@@ -36,7 +46,7 @@ export function Providers(p:Context){
     return 'from google import genai\n\nclient = genai.Client(api_key="TEST_KEY", http_options={\n    "base_url": "'+base()+'", "api_version": "'+version()+'"\n})\nprint(client.models.generate_content(\n    model="'+id()+'", contents="Hello"\n))'
   })
   return <div class="two profiles">
-    <Panel title="Choose an API">
+    <Panel title="Choose a model provider">
       <div class="stack tight"><For each={integrations}>{(item,i)=>
         <button class="choice" aria-pressed={i()===selected()} onClick={()=>{set(i());setVersion(item.versions[0]);setModel("")}}>
           <span class={"mark "+item.provider}>{display[item.provider][0]}</span>
@@ -45,16 +55,29 @@ export function Providers(p:Context){
         </button>
       }</For></div>
     </Panel>
-    <Panel title="Connect a test client">
-      <div class="pair"><code class="break">{base()}</code><Copy text={base()}/></div>
+    <Panel title="Connect your chat app">
+      <Show when={p.workspace.lan} fallback={<p>Testing from a phone? Start a new session with <code>antigem-mock ui --host 0.0.0.0 --port 8080</code> on trusted Wi-Fi.</p>}>
+        <label>App location<select onChange={e=>setPhone(e.currentTarget.value==="phone")}>
+          <option value="here">This computer</option><option value="phone">Phone on the same Wi-Fi</option>
+        </select></label>
+        <Show when={phone()}>
+          <label>Computer’s Wi-Fi IPv4 address<input placeholder="192.168.1.20" value={address()} onInput={e=>setAddress(e.currentTarget.value.trim())}/></label>
+          <p>Find the private IPv4 address in your computer’s network settings. Use a test key on trusted Wi-Fi. HTTP is unencrypted.</p>
+          <Show when={address()&&!validAddress()}><p role="alert">Enter a private IPv4 address without a port.</p></Show>
+        </Show>
+      </Show>
+      <h3>Base URL</h3>
+      <div class="pair"><code class="break">{base()}</code><Show when={!phone()||validAddress()}><Copy text={base()}/></Show></div>
       <div class="formgrid">
         <label>API version<select value={version()} onChange={e=>setVersion(e.currentTarget.value)}><For each={preset().versions}>{v=><option value={v}>{v}</option>}</For></select></label>
         <label>Model<select onChange={e=>setModel(e.currentTarget.value)}><For each={models()}>{m=><option>{m.id}</option>}</For></select></label>
       </div>
       <div class="url"><span>POST</span><code>{path()}</code></div>
+      <Show when={!phone()} fallback={<p>In your app, choose this provider, paste the base URL and a new test key, then select <b>{id()}</b> and send <b>Hello</b>. Check Requests here for the result.</p>}>
       <div class="pair"><h3>Python SDK</h3><Copy text={snippet()}/></div>
       <pre data-testid="sdk-example">{snippet()}</pre>
       <p>Replace TEST_KEY locally with a synthetic test token. The version selector changes the snippet. Server startup options still govern which versions are enabled.</p>
+      </Show>
       <button onClick={()=>p.go("Test keys")}>Manage test keys <Icon name="arrow"/></button>
     </Panel>
   </div>

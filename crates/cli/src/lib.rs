@@ -1,5 +1,7 @@
 //! Embeddable runner and optional loopback service.
 pub use mock_core::runner;
+#[cfg(feature = "server")]
+pub mod local_session;
 pub mod packs;
 #[cfg(feature = "server")]
 pub mod server;

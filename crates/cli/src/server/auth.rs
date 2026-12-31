@@ -227,6 +227,13 @@ impl Keys {
             g.until = Some(until)
         }
     }
+    #[cfg(feature = "studio")]
+    pub(super) fn token_for_test(&self, id: u64) -> Option<String> {
+        self.active
+            .iter()
+            .find(|(_, grant)| grant.id == id && grant.live(&self.clock))
+            .map(|(token, _)| token.clone())
+    }
     pub(super) fn by_id(&self, id: u64) -> Option<Grant> {
         self.active
             .values()
