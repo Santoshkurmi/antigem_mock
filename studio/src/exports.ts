@@ -6,7 +6,7 @@ export const dismissExportWarning=()=>setBlocked(false)
 
 // Inspect the final serialized bytes for every file type, including raw drafts.
 // Keep the draft intact. A rejected payload never gets a browser object URL.
-const privateValue=/mock-(?:owner|test|viewer|mcp|decision)-|private_marker|secret_sentinel|\bbearer\s+\S|-----BEGIN [^\n]*PRIVATE KEY-----|\b(?:sk-|ghp_|AKIA|AIza)[\w-]{12,}|\b(?:api[_-]?key|access_token|refresh_token|authorization|password)["']?\s*[:=]\s*["']?[^\s"',}]/i
+const privateValue=/mock-(?:owner|test|viewer|mcp|decision)-|bW9jay10ZXN0LWFw|private_marker|secret_sentinel|\bbearer\s+\S|-----BEGIN [^\n]*PRIVATE KEY-----|\b(?:sk-|ghp_|AKIA|AIza)[\w-]{12,}|\b(?:api[_-]?key|access_token|refresh_token|authorization|password)["']?\s*[:=]\s*["']?[^\s"',}]/i
 export function artifact(name:string,mime:string,text:string){
   const decoded=text.replace(/\\u([\da-f]{4})/gi,(_,digits)=>String.fromCharCode(parseInt(digits,16)))
   if(privateValue.test(name)||privateValue.test(text)||privateValue.test(decoded)){

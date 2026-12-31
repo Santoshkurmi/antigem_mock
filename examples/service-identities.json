@@ -1,0 +1,45 @@
+{
+  "schema": "antigem.services/v1",
+  "id": "shop",
+  "services": [{
+    "kind": "http",
+    "id": "shop",
+    "document": {
+      "schema": "antigem.routes/v2",
+      "routes": [
+        {
+          "id": "welcome",
+          "method": "GET",
+          "auth": "default",
+          "path": "/welcome",
+          "response": {"status": 200, "framing": "json", "records": [{"guest": true}]}
+        },
+        {
+          "id": "orders",
+          "method": "GET",
+          "auth": "default",
+          "path": "/shops/{shop}/buyers/{buyer}/orders",
+          "extract": {"buyer": "claim.subject", "shop": "claim.tenant", "method": "claim.scheme"},
+          "response": {"status": 200, "framing": "json", "records": [
+            {"buyer": {"$get": "buyer"}, "shop": {"$get": "shop"}, "via": {"$get": "method"}}
+          ]}
+        }
+      ]
+    },
+    "identity": {
+      "issuer": "local", "audience": "storefront", "account": "default",
+      "access_ms": 5000, "refresh_ms": 30000,
+      "subjects": {
+        "ada": {"tenant": "north", "audience": "storefront", "roles": ["buyer"], "scopes": ["read"]},
+        "ben": {"tenant": "south", "audience": "storefront", "roles": ["buyer"], "scopes": ["read"]},
+        "hold": {"tenant": "north", "audience": "storefront", "roles": ["buyer", "suspended"], "scopes": ["read"]}
+      },
+      "routes": {
+        "welcome": {"schemes": ["anonymous"]},
+        "orders": {"schemes": ["basic", "api_key", "bearer", "cookie"], "any_role": ["buyer"],
+          "deny_roles": ["suspended"], "scopes": ["read"], "tenant_path": "shop", "owner_path": "buyer"}
+      },
+      "errors": {"401": "login_required", "403": "not_allowed", "429": "try_later"}
+    }
+  }]
+}

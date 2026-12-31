@@ -48,11 +48,11 @@ After [M50A](../phases/08-services.md#m50a). Give rules a precise view of the in
 
 After [M51](../phases/08-services.md#m51). Test login, permissions and credential expiry independently of host access.
 
-- [ ] **M51A.1** Separate simulator admission from application credentials. Support synthetic anonymous, API key, Basic, bearer, session cookie and scoped token profiles. Define credential locations, conflicts, issuer, audience, roles, tenant membership, resource ownership and required scopes.
-- [ ] **M51A.2** Script login, challenge, token issue, virtual expiry, refresh rotation, revocation, logout and rate limits. Reuse the [local identity work](../docs/oauth.md). Keep secret material in private handles. Permit rules to use approved claims and failure classes only.
-- [ ] **M51A.3** Build policy composition and decision previews with explicit denial precedence, short-lived grants and configurable application errors. Check resources before disclosure or mutation. Mask sensitive input and derived values across every surface.
-- [ ] **M51A.T** Exercise valid, missing, malformed, conflicting, expired, revoked, wrong-audience and wrong-tenant identities. Verify 401, 403 and 429 behavior, simultaneous refresh, lost refresh reply and interrupted logout. Search traces and exports for synthetic secret markers.
-- [ ] **M51A.E** Record the credential and permission matrix, distinguish simulated claims from verified formats and revoke the test issuer. Prove a scenario cannot acquire owner or model access.
+- [x] **M51A.1** Separate simulator admission from application credentials. Support synthetic anonymous, API key, Basic, bearer, session cookie and scoped token profiles. Define credential locations, conflicts, issuer, audience, roles, tenant membership, resource ownership and required scopes.
+- [x] **M51A.2** Script login, challenge, token issue, virtual expiry, refresh rotation, revocation, logout and rate limits. Reuse the [local identity work](../docs/oauth.md). Keep secret material in private handles. Permit rules to use approved claims and failure classes only.
+- [x] **M51A.3** Build policy composition and decision previews with explicit denial precedence, short-lived grants and configurable application errors. Check resources before disclosure or mutation. Mask sensitive input and derived values across every surface.
+- [x] **M51A.T** Exercise valid, missing, malformed, conflicting, expired, revoked, wrong-audience and wrong-tenant identities. Verify 401, 403 and 429 behavior, simultaneous refresh, lost refresh reply and interrupted logout. Search traces and exports for synthetic secret markers.
+- [x] **M51A.E** Record the credential and permission matrix, distinguish simulated claims from verified formats and revoke the test issuer. Prove a scenario cannot acquire owner or model access.
 
 <a id="m51b"></a>
 

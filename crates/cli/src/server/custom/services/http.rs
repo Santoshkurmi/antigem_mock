@@ -158,6 +158,19 @@ impl Selector {
         let (source, key) = field.split_once('.').unwrap_or((field, ""));
         let mut key = key.to_owned();
         let valid = match source {
+            "claim" => {
+                !many
+                    && matches!(
+                        key.as_str(),
+                        "subject"
+                            | "tenant"
+                            | "roles"
+                            | "scopes"
+                            | "scheme"
+                            | "issuer"
+                            | "audience"
+                    )
+            }
             "path" => !many && params.contains(key.as_str()),
             "query" | "form" => {
                 safe(&key)
@@ -232,6 +245,7 @@ impl Selector {
                 .collect::<Vec<_>>()
         };
         let mut raw = match self.source.as_str() {
+            "claim" => one(input.claims.get(&self.key).cloned()),
             "query" => strings(&input.query),
             "filter" => strings(&input.filters),
             "path" => one(input.path.get(&self.key).cloned()),
@@ -313,7 +327,9 @@ impl Selector {
         if encoded.len() > 16384 {
             return Err(LIMIT);
         }
-        if mock_core::pack::sensitive(&encoded) {
+        if mock_core::pack::sensitive(&encoded)
+            && !(self.source == "claim" && self.key == "scheme" && value == "api_key")
+        {
             return Err(BAD);
         }
         Ok((
@@ -405,6 +421,7 @@ impl<'a> Body<'a> {
     }
 }
 struct Input<'a> {
+    claims: Value,
     body: Body<'a>,
     path: BTreeMap<String, Value>,
     headers: &'a HeaderMap,
@@ -535,7 +552,7 @@ impl Router {
                 .enumerate()
                 .map(|(i, s)| Part::parse(s, i + 1 == parts.len()))
                 .collect::<Result<Vec<_>>>()?;
-            if matches!(path.first(),Some(Part::Literal(s)) if matches!(s.as_str(),"control"|"health"|"services"|"custom"|"oauth"|"openai"|"anthropic"|"gemini"))
+            if matches!(path.first(),Some(Part::Literal(s)) if matches!(s.as_str(),"_auth"|"control"|"health"|"services"|"custom"|"oauth"|"openai"|"anthropic"|"gemini"))
             {
                 return Err(COLLISION);
             }
@@ -599,6 +616,8 @@ impl Router {
             uri,
             tail,
             account,
+            policy,
+            principal,
             headers,
             body,
         } = request;
@@ -626,8 +645,16 @@ impl Router {
         if !matches!(method, "POST" | "PUT" | "PATCH" | "DELETE") && !body.is_empty() {
             return Err(BAD);
         }
+        let claims = if let Some(policy) = policy {
+            policy.authorize(&route.id, &path, principal)?
+        } else if principal.is_some() {
+            return Err(SCOPE);
+        } else {
+            Value::Null
+        };
         let query = pairs(uri.query().unwrap_or_default())?;
         let input = Input {
+            claims,
             body: Body::parse(headers, body)?,
             headers,
             path,
@@ -668,6 +695,8 @@ impl Router {
 }
 
 pub(super) struct Incoming<'a> {
+    pub policy: Option<&'a identity::Policy>,
+    pub principal: Option<&'a identity::Principal>,
     pub method: &'a str,
     pub uri: &'a Uri,
     pub tail: &'a str,

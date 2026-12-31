@@ -215,6 +215,11 @@ pub fn service_control(ready: &str, pin: &str, command: &Value) -> Result<(bool,
             .is_some_and(|op| op.starts_with("project_"))
         {
             "/control/v1/service-files"
+        } else if command["action"]
+            .as_str()
+            .is_some_and(|op| matches!(op, "provision" | "revoke" | "revoke_issuer" | "identities"))
+        {
+            "/control/v1/service-identities"
         } else {
             "/control/v1/services"
         },

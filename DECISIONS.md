@@ -199,6 +199,14 @@ Store only screened declarative synthetic input. Runtime SQLite, credentials and
 
 Revisit accepted forms and binary descriptors at M51B and response composition at M51D. The filter syntax extracts operands. Row filtering requires the M52 store.
 
+<a id="m51a"></a>
+
+## M51A application identity
+
+**31 December 2026.** Separate [host admission and application authentication](docs/service-identities.md) using the dedicated service key header on local service paths. Reuse the test-key generator and virtual clock. Bind an application identity to one named service, reviewed revision and host key ID. Short-lived opaque login, access, refresh and session material never represents an owner grant. Expose synthetic principal aliases in preview and management handles through opt-in MCP. Keep one-time credential retrieval on the owner listener only.
+
+Prefer explicit invalidation on a revision change to accidentally carrying authorization into a changed policy. Revisit this rule before persistent application sessions. Keep provider OAuth and application claims separate. [Evidence](evidence.md#run-m51a).
+
 ## Decisions still needed
 
 | When | Question | Evidence to gather |

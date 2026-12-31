@@ -713,6 +713,9 @@ fn control(parts: &Parts, body: &[u8], state: &State) -> Reply {
         ("GET" | "POST", "/control/v1/realtime") => {
             super::realtime::control(state, parts.method.as_str(), body)
         }
+        ("POST", "/control/v1/service-identities") => {
+            super::services::identity::control(state, body)
+        }
         ("GET" | "POST", "/control/v1/services") => {
             super::services::control(state, parts.method.as_str(), body)
         }

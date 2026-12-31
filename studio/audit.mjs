@@ -42,6 +42,7 @@ globalThis.document={createElement(tag){
 }}
 for(const [name,value] of [
   ["scenario.json","SECRET_SENTINEL"],
+  ["identity.json",Buffer.from("mock-test-app-synthetic:fixture").toString("base64")],
   ["manual.json",{events:[{bytes:[...Buffer.from("PRIV")]},{bytes:[...Buffer.from("ATE_MARKER")]}]}],
   ["secret_sentinel.csv",{}],
   ["draft.yaml",{Authorization:"Bearer dummy"}],

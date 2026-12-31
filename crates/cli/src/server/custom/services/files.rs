@@ -51,6 +51,7 @@ struct Request {
     content_type: Option<String>,
     raw: Option<String>,
     base64: Option<String>,
+    principal: Option<identity::Principal>,
 }
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -161,6 +162,28 @@ fn screen_object(group: &str, value: &Value) -> Result<()> {
         {
             target(route)?;
         }
+    }
+    // This enum spelling overlaps a secret marker. Keep the exception
+    // limited to the declared scheme fields. The original value is validated.
+    if group == "services"
+        && let Some(rules) = row
+            .pointer_mut("/identity/routes")
+            .and_then(Value::as_object_mut)
+    {
+        for policy in rules.values_mut() {
+            if let Some(items) = policy.get_mut("schemes").and_then(Value::as_array_mut) {
+                for scheme in items.iter_mut().filter(|v| **v == "api_key") {
+                    *scheme = json!("api");
+                }
+            }
+        }
+    }
+    if group == "collections"
+        && row
+            .pointer("/principal/scheme")
+            .is_some_and(|x| x == "api_key")
+    {
+        row["principal"]["scheme"] = json!("api");
     }
     screen(&row)
 }
@@ -360,6 +383,7 @@ impl Tree {
                 body: req.body,
                 raw: req.raw,
                 base64: req.base64,
+                principal: req.principal,
                 headers: req.headers,
                 content_type: req.content_type,
             };

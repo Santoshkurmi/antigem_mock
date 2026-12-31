@@ -292,8 +292,29 @@ pub fn credential(
     provider: Option<Provider>,
     allow_query: bool,
 ) -> Option<String> {
+    let alternate = parts.headers.contains_key("x-mock-service-key");
     let mut result = None;
+    if alternate {
+        if channel != Channel::Data
+            || !parts.uri.path().starts_with("/services/v1/")
+            || parts.headers.get_all("x-mock-service-key").iter().count() != 1
+            || parts.headers.contains_key("x-goog-api-key")
+        {
+            return None;
+        }
+        result = Some(
+            parts
+                .headers
+                .get("x-mock-service-key")?
+                .to_str()
+                .ok()?
+                .to_owned(),
+        );
+    }
     for name in ["authorization", "x-api-key", "x-goog-api-key"] {
+        if alternate {
+            break;
+        }
         for value in parts.headers.get_all(name) {
             if result.is_some() {
                 return None;

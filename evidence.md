@@ -877,6 +877,18 @@ A local Git clone reproduced the selected tree byte for byte. Renamed a service 
 
 **Scope and recovery** — Local Linux profile with a declared header and cookie subset. No database filtering, multipart or general authentication policy yet. Drain, remove the affected service or restore a reviewed revision. Preserve v1 files and use bbb56bf for the previous server.
 
+<a id="run-m51a"></a>
+
+## RUN-M51A · 2026-12-31 · Separate application login and host grants
+
+**Target** — Linux x86-64, baseline `9246bd4`, Rust 1.97.0, Python 3.14, Node 26.8.1, pnpm 11.3.0. [Phase](phases/08-services.md#m51a) · [Policy](docs/service-identities.md) · [Decision](DECISIONS.md#m51a).
+
+**Focused checks** — Isolated `python3 -B checks/service_identities.py target/debug/antigem-mock` exercised S05 with 118 scoped connections. Checked anonymous, Basic, API key, bearer and cookie, challenge, mixed credentials, different host key, issuer context, audience, scope, deny-role precedence, path ownership, 4,999 and 5,000 ms access boundaries, exact refresh and provisioning expiry, 429 and recovery. Raced two refreshes, discarded a rotated response after observing status, interrupted logout before a complete body, revoked credentials and restored a revision. Verified rejected owner and model access, one-use handoff and no generated secret in stored projects or history. `node checks/mcp-client/services.mjs target/debug/antigem-mock` used 74 scoped connections for independent client checks including claims preview, a forbidden tenant, protected grant operations and unavailable credential reveal. No outside connection attempts.
+
+**Accepted** — The first full suite timed out at the MCP reader. The client subscribed after fixture I/O and could miss startup. Forced early readiness reproduced the timeout, then passed after moving subscription ahead of that read. The repeated `bash checks/offline.sh` passed all 177 Rust test executions, the independent MCP peer, wire, isolation, distribution and D04 gates at 331,975 bytes. The full executable SHA-256 was `38493a50f66e616578e15e4439af33fa7fecbeafa7fc27e7640c0f71ee2a4d0d`. The identity guide ran on nine scoped connections. `bash checks/sdk.sh <pinned-module-directory>` passed with 176 and 159 scoped connections. `OBSERVE=1 CHROMIUM=<local-headless-shell> bash checks/studio.sh` passed including L03–L05. `bash checks/large.sh` and `bash checks/conversations.sh` passed L01–L07 twice with 135 and 11,202 scoped connections respectively. Zero outside attempts or provider spend.
+
+**Scope and recovery** — Linux loopback synthetic identity only. Opaque test credentials have no JWT, provider or ownership authority. No saved login sessions. Revoke a handle or all grants for a service, drain the profile or return to 9246bd4 with the original v2 document.
+
 ## Template for phase results
 
 - **Identity** — Stable evidence ID, date, phase and step IDs, target OS and architecture, build features, candidate digest, dependency versions, profile and client versions.

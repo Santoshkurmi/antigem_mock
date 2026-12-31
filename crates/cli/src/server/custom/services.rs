@@ -1,6 +1,7 @@
 //! Opt-in service projects. The fixture MCP peer never receives this authority.
 pub mod files;
 mod http;
+pub(in crate::server) mod identity;
 use super::*;
 use hyper::Uri;
 use std::collections::VecDeque;
@@ -30,6 +31,8 @@ enum Service {
     Http {
         id: String,
         document: Document,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        identity: Option<Box<identity::Policy>>,
         #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
         conditions: BTreeMap<String, Condition>,
     },
@@ -84,8 +87,12 @@ impl Plan {
                 Service::Http {
                     document,
                     conditions,
+                    identity,
                     ..
                 } => {
+                    if let Some(policy) = identity {
+                        policy.validate(document)?;
+                    }
                     if document.schema == "antigem.routes/v2" {
                         routers.insert(id.to_owned(), http::Router::compile(document)?);
                     } else {
@@ -171,6 +178,7 @@ impl Plan {
         account: &str,
         headers: &hyper::HeaderMap,
         body: &[u8],
+        principal: Option<&identity::Principal>,
     ) -> Result<Decision<'_>> {
         let (id, tail) = uri
             .path()
@@ -180,6 +188,7 @@ impl Plan {
         let Some(Service::Http {
             document,
             conditions,
+            identity,
             ..
         }) = self.lookup(id)
         else {
@@ -194,6 +203,8 @@ impl Plan {
                     uri,
                     tail,
                     account,
+                    policy: identity.as_deref(),
+                    principal,
                     headers,
                     body,
                 },
@@ -292,6 +303,7 @@ struct Sample {
     content_type: Option<String>,
     raw: Option<String>,
     base64: Option<String>,
+    principal: Option<identity::Principal>,
 }
 
 impl Sample {
@@ -320,7 +332,14 @@ impl Sample {
             return Err(BAD);
         }
         let headers = http::sample_headers(&self.headers, self.content_type.as_deref().or(mime))?;
-        plan.evaluate(&self.method, &uri, &self.account, &headers, &bytes)
+        plan.evaluate(
+            &self.method,
+            &uri,
+            &self.account,
+            &headers,
+            &bytes,
+            self.principal.as_ref(),
+        )
     }
 }
 
@@ -361,6 +380,7 @@ pub struct Registry {
     previous: Option<Option<Plan>>,
     runs: BTreeMap<(u64, String), u64>,
     decisions: VecDeque<Value>,
+    identities: identity::Directory,
 }
 
 impl Registry {
@@ -387,6 +407,7 @@ impl Registry {
                         id: service,
                         document,
                         conditions: BTreeMap::new(),
+                        identity: None,
                     }],
                 };
                 return Ok(
@@ -445,15 +466,18 @@ impl Registry {
                     return Err(STALE_PROJECT);
                 }
                 self.previous = Some(self.active.replace(plan));
+                self.identities = identity::Directory::default();
                 self.revision += 1;
             }
             Operation::Drain { expected } if expected == self.revision && self.active.is_some() => {
                 self.previous = Some(self.active.take());
                 self.runs.clear();
+                self.identities = identity::Directory::default();
                 self.revision += 1;
             }
             Operation::Restore { expected } if expected == self.revision => {
                 self.active = self.previous.take().ok_or(STALE_PROJECT)?;
+                self.identities = identity::Directory::default();
                 self.revision += 1;
             }
             _ => return Err(STALE_PROJECT),
@@ -467,7 +491,7 @@ impl Registry {
         "features":["http","ai"],"limits":{"project_bytes":PROJECT_BYTES,"services":16,"runs":MAX_RUNS,"http_v2":{"selectors":48,"body":65536,"pairs":128,"binding":16384,"paths":24}}})
     }
 
-    fn dispatch(&mut self, g: &Grant, parts: &Parts, bytes: &[u8]) -> Result<Reply> {
+    fn dispatch(&mut self, g: &Grant, parts: &Parts, bytes: &[u8], now: u64) -> Result<Reply> {
         if g.scopes != Some([Scope::Service].into()) || g.provider.is_some() || g.models.is_some() {
             return Err(SCOPE);
         }
@@ -481,12 +505,35 @@ impl Registry {
         {
             return Err(STALE_PROJECT);
         }
+        let id = parts
+            .uri
+            .path()
+            .strip_prefix(PREFIX)
+            .and_then(|s| s.split_once('/'))
+            .ok_or(MISS)?
+            .0;
+        let principal = if let Some(Service::Http {
+            identity: Some(policy),
+            ..
+        }) = plan.lookup(id)
+        {
+            match self
+                .identities
+                .authenticate(policy, id, g, parts, bytes, now)?
+            {
+                identity::Outcome::Claims(value) => value,
+                identity::Outcome::Reply(r) => return Ok(r),
+            }
+        } else {
+            None
+        };
         let decision = plan.evaluate(
             parts.method.as_str(),
             &parts.uri,
             g.hints.account.as_deref().ok_or(SCOPE)?,
             &parts.headers,
             bytes,
+            principal.as_ref(),
         )?;
         if let Some(run) = run {
             if self.runs.len() >= MAX_RUNS && !self.runs.contains_key(&run) {
@@ -537,6 +584,9 @@ pub(in crate::server) fn control(s: &State, method: &str, bytes: &[u8]) -> Reply
 fn failure(d: Diagnostic) -> Reply {
     match d {
         STALE_PROJECT => error(409, d.0),
+        identity::UNAUTH => error(401, d.0),
+        identity::DENY => error(403, d.0),
+        identity::RATE => error(429, d.0),
         http::METHOD => error(405, d.0),
         http::ACCEPT => error(406, d.0),
         http::MEDIA => error(415, d.0),
@@ -559,7 +609,25 @@ pub(in crate::server) fn dispatch(s: &State, g: &Grant, head: &Parts, bytes: &[u
         return error(404, "unknown_route");
     };
     let mut book = book.lock().unwrap();
-    let mut result = book.dispatch(g, head, bytes).unwrap_or_else(failure);
+    let mut result = book
+        .dispatch(g, head, bytes, s.clock.now())
+        .unwrap_or_else(|d| {
+            let id = head
+                .uri
+                .path()
+                .strip_prefix(PREFIX)
+                .and_then(|s| s.split_once('/'))
+                .map(|(id, _)| id);
+            if let Some(Service::Http {
+                identity: Some(policy),
+                ..
+            }) = id.and_then(|id| book.active.as_ref()?.lookup(id))
+            {
+                policy.failure(d)
+            } else {
+                failure(d)
+            }
+        });
     if result.status() == 405
         && let Some((id, tail)) = head
             .uri

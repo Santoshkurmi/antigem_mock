@@ -35,6 +35,22 @@ const TOOLS: [(&str, &str); 6] = [
     ),
 ];
 
+const IDENTITY_TOOLS: [(&str, &str); 4] = [
+    (
+        "identities",
+        "List synthetic identity handles and expiry. No credentials.",
+    ),
+    (
+        "provision",
+        "Issue an expiring fixture handle for a service subject and host test key ID. The owner must collect its credentials separately.",
+    ),
+    ("revoke", "Revoke the selected application identity handle."),
+    (
+        "revoke_issuer",
+        "Invalidate all issued credentials for one service.",
+    ),
+];
+
 const FILE_TOOLS: [(&str, &str); 9] = [
     (
         "project_capabilities",
@@ -129,11 +145,24 @@ fn schema(action: &str) -> Value {
         "additionalProperties":false});
     let sample = json!({"type":"object","required":["method","target","account"],
         "properties":{"method":{"type":"string"},"target":{"type":"string"},"account":{"type":"string"},
-        "body":{},"raw":{"type":"string"},"base64":{"type":"string"},"content_type":{"type":"string"},
+        "principal":{"type":"object","properties":{"subject":{"type":"string"},"scheme":{"enum":["basic","api_key","bearer","cookie"]}},"required":["subject","scheme"],"additionalProperties":false},"body":{},"raw":{"type":"string"},"base64":{"type":"string"},"content_type":{"type":"string"},
         "headers":{"type":"array","items":{"type":"array","items":{"type":"string"},"minItems":2,"maxItems":2}}},
         "additionalProperties":false});
     let (props, required) = match action {
-        "status" => (json!({}), json!([])),
+        "status" | "identities" => (json!({}), json!([])),
+        "provision" => (
+            json!({"expected":revision,"service":{"type":"string"},"subject":{"type":"string"},
+            "key_id":{"type":"integer","minimum":1},"ttl_ms":{"type":"integer","minimum":1,"maximum":86400000}}),
+            json!(["expected", "service", "subject", "key_id", "ttl_ms"]),
+        ),
+        "revoke" => (
+            json!({"expected":revision,"handle":{"type":"string"}}),
+            json!(["expected", "handle"]),
+        ),
+        "revoke_issuer" => (
+            json!({"expected":revision,"service":{"type":"string"}}),
+            json!(["expected", "service"]),
+        ),
         "import" => (
             json!({"id":{"type":"string"},"service":{"type":"string"},"document":{"type":"object"}}),
             json!(["id", "service", "document"]),
@@ -156,12 +185,20 @@ struct Peer<'a> {
     instance: String,
     write: bool,
     projects: bool,
+    identities: bool,
     stage: u8,
 }
 
 impl Peer<'_> {
     fn tools(&self) -> Vec<(&'static str, &'static str)> {
         let mut entries = if self.write { &TOOLS[..] } else { &TOOLS[..3] }.to_vec();
+        if self.identities {
+            entries.extend_from_slice(if self.write {
+                &IDENTITY_TOOLS[..]
+            } else {
+                &IDENTITY_TOOLS[..1]
+            })
+        }
         if self.projects {
             entries.extend_from_slice(if self.write {
                 &FILE_TOOLS[..]
@@ -231,9 +268,8 @@ pub fn run(args: &[String]) -> Result<()> {
     };
     if opts
         .iter()
-        .any(|o| !matches!(o.as_str(), "--write" | "--projects"))
-        || opts.len() > 2
-        || (opts.len() == 2 && opts[0] == opts[1])
+        .any(|o| !matches!(o.as_str(), "--write" | "--projects" | "--identities"))
+        || opts.iter().collect::<std::collections::BTreeSet<_>>().len() != opts.len()
     {
         return Err(Diagnostic("operator_usage"));
     }
@@ -241,6 +277,7 @@ pub fn run(args: &[String]) -> Result<()> {
         ready,
         instance: client::service_instance(ready)?,
         write: opts.iter().any(|s| s == "--write"),
+        identities: opts.iter().any(|s| s == "--identities"),
         projects: opts.iter().any(|s| s == "--projects"),
         stage: 0,
     };

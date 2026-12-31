@@ -14,18 +14,20 @@ const temp = await mkdtemp(join(tmpdir(), "service-operator-"))
 const ready = join(temp, "instance.json")
 const server = spawn(exe, ["serve", "--services", "--service-root", temp, "--ready", ready], {stdio:["ignore","pipe","inherit"]})
 const lines = createInterface(server.stdout)
+// Subscribe before yielding to fixture I/O. A fast server emits readiness only once.
+const firstLine = once(lines,"line")
 const closed = once(server,"exit")
 const version = "2025-11-25"
 const project = JSON.parse(await readFile("examples/services.json", "utf8"))
 const sample = {method:"GET", target:"/services/v1/inventory/items/p1?region=north", account:"default"}
 const clients = []
-async function connect(write,files=false) {
+async function connect(write,files=false,identities=false) {
   const c = new Client({name:"independent-operator",version:"1.0.0"}, {
     supportedProtocolVersions:[version], versionNegotiation:{mode:"legacy"},capabilities:{},logger:{}
   })
   clients.push(c)
   await c.connect(new StdioClientTransport({command:exe,
-    args:["mcp","--operator",ready,...(write?["--write"]:[]),...(files?["--projects"]:[])],
+    args:["mcp","--operator",ready,...(write?["--write"]:[]),...(files?["--projects"]:[]),...(identities?["--identities"]:[])],
     env:{PATH:"/usr/bin:/bin",ANTIGEM_NO_UPDATE:"1"}, stderr:"inherit"}))
   assert.equal(c.getNegotiatedProtocolVersion(),version)
   assert.equal(c.getServerVersion().name,"antigem-service-operator")
@@ -38,7 +40,7 @@ async function tool(c, name, args={}, fails=false) {
   return r.structuredContent
 }
 try {
-  const [line] = await Promise.race([once(lines,"line"),closed.then(()=>{throw Error("startup failed")})])
+  const [line] = await Promise.race([firstLine,closed.then(()=>{throw Error("startup failed")})])
   const info = JSON.parse(line)
   const reader = await connect(false), writer = await connect(true)
   assert.deepEqual((await reader.listTools()).tools.map(t=>t.name),["service_status","service_import","service_preview"])
@@ -122,6 +124,30 @@ try {
   })
   assert.equal(current.status,200)
   assert.deepEqual(await current.json(),{item:"p1",available:true})
+  const authReader=await connect(false,false,true), issuer=await connect(true,true,true)
+  const policy=JSON.parse(await readFile("examples/service-identities.json","utf8"))
+  await tool(issuer,"project_create",{slot:"protected",project:policy})
+  const config={project:policy,expected:4}
+  const req={method:"GET",target:"/services/v1/shop/shops/north/buyers/ada/orders",account:"default",
+    principal:{subject:"ada",scheme:"bearer"}}
+  const identityReview=await tool(authReader,"preview",{...config,sample:req})
+  assert.equal(identityReview.decision.status,200)
+  const denied=await tool(authReader,"preview",{...config,sample:{...req,target:req.target.replace("north","west")}},true)
+  assert.equal(denied.error.code,"app_forbidden")
+  await tool(issuer,"activate",{...config,reviewed:identityReview.review})
+  const grant={expected:5,service:"shop",subject:"ada",key_id:1,ttl_ms:60000}
+  await assert.rejects(authReader.callTool({name:"service_provision",arguments:grant}))
+  const handle=await tool(issuer,"provision",grant)
+  assert.deepEqual(Object.keys(handle).sort(),["expires_ms","handle","revision"])
+  await assert.rejects(issuer.callTool({name:"service_reveal",arguments:{expected:5,handle:handle.handle}}))
+  const actors=await tool(authReader,"identities")
+  assert.equal(actors.entries.length,1)
+  assert.equal(actors.entries[0].unclaimed,true)
+  assert(!JSON.stringify(actors).includes("mock-test-"))
+  assert.equal((await tool(issuer,"revoke",{handle:handle.handle,expected:5})).revoked,true)
+  await tool(issuer,"provision",grant)
+  assert.equal((await tool(issuer,"revoke_issuer",{service:"shop",expected:5})).revoked,1)
+  console.log("M51A: identity preview, scoped issue and revocation with no MCP credential disclosure passed")
   console.log("M50: independent MCP client verified read and write tools, wire parity and instance pin")
 } finally {
   await Promise.allSettled(clients.map(c=>c.close()))
