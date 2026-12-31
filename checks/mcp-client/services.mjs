@@ -1,7 +1,7 @@
 /** Management tools are separate from the synthetic MCP peer. */
 import {Client} from "@modelcontextprotocol/client"
 import {StdioClientTransport} from "@modelcontextprotocol/client/stdio"
-import {spawn} from "node:child_process"
+import {spawn,execFileSync} from "node:child_process"
 import {mkdtemp, readFile, rm, writeFile} from "node:fs/promises"
 import {tmpdir} from "node:os"
 import {join, resolve} from "node:path"
@@ -21,13 +21,13 @@ const version = "2025-11-25"
 const project = JSON.parse(await readFile("examples/services.json", "utf8"))
 const sample = {method:"GET", target:"/services/v1/inventory/items/p1?region=north", account:"default"}
 const clients = []
-async function connect(write,files=false,identities=false) {
+async function connect(write,files=false,identities=false,delegate=null) {
   const c = new Client({name:"independent-operator",version:"1.0.0"}, {
     supportedProtocolVersions:[version], versionNegotiation:{mode:"legacy"},capabilities:{},logger:{}
   })
   clients.push(c)
   await c.connect(new StdioClientTransport({command:exe,
-    args:["mcp","--operator",ready,...(write?["--write"]:[]),...(files?["--projects"]:[]),...(identities?["--identities"]:[])],
+    args:delegate?["mcp","--operator",ready,"--delegate",delegate]:["mcp","--operator",ready,...(write?["--write"]:[]),...(files?["--projects"]:[]),...(identities?["--identities"]:[])],
     env:{PATH:"/usr/bin:/bin",ANTIGEM_NO_UPDATE:"1"}, stderr:"inherit"}))
   assert.equal(c.getNegotiatedProtocolVersion(),version)
   assert.equal(c.getServerVersion().name,"antigem-service-operator")
@@ -235,6 +235,43 @@ try {
   assert.equal((await tool(author,"data_manage",reset)).counts.products,3)
   assert((await tool(author,"data_manage",reset,true)).error)
   console.log("M52: MCP transaction preview, HTTP readback, stored receipt, scoped reset and stale denial passed")
+  const operator=(command,values={})=>JSON.parse(execFileSync(exe,
+    ["api",ready,"POST","/control/v1/service-operators","-"],{input:JSON.stringify({command,...values})}))
+  const policyBefore=operator("status")
+  const grantReview=operator("grant",{expected:policyBefore.revision,name:"reviewer",
+    scopes:["read","draft","test","activate"],calls:30,ttl_seconds:90,review:true})
+  const delegated=await connect(false,false,false,"reviewer")
+  const offered=(await delegated.listTools()).tools.map(row=>row.name)
+  assert(offered.includes("service_activate") && !offered.includes("service_project_read") && !offered.includes("service_revoke"))
+  await assert.rejects(delegated.callTool({name:"service_openapi_export",arguments:{service:"sales",project:quote}}))
+  const service=(await tool(delegated,"templates",{name:"pricing"})).project
+  assert.deepEqual(service,quote)
+  const prior=await tool(writer,"drain",{expected:liveDb.revision})
+  const draftRequest={expected:prior.revision,project:service}
+  const proposed=await tool(delegated,"preview",draftRequest)
+  const cli=JSON.parse(execFileSync(exe,["api",ready,"POST","/control/v1/services","-"],{
+    input:JSON.stringify({action:"preview",...draftRequest})}))
+  assert.equal(cli.review,proposed.review)
+  assert.deepEqual(cli.project,proposed.project)
+  const selected={...draftRequest,reviewed:proposed.review}
+  assert.equal((await tool(delegated,"activate",selected,true)).error.code,"review_action_first")
+  const pendingDecision=operator("status")
+  assert(pendingDecision.revision>grantReview.revision)
+  operator("approve",{expected:pendingDecision.revision,name:"reviewer",digest:pendingDecision.grants[0].pending.digest})
+  const activeQuote=await tool(delegated,"activate",selected)
+  assert.deepEqual(activeQuote.active,cli.project)
+  const order=await fetch(info.data+"/services/v1/sales/quote?tag=sale&filter[price][gte]=5",
+    {method:"POST",headers:{Authorization:"Bearer "+keys.test,"Content-Type":"application/json",
+    "X-Client-Locale":"en"},body:JSON.stringify({order:{item:"p123",qty:3},details:true})})
+  assert.deepEqual(await order.json(),{discount:20,item:"p123",quantity:3})
+  const complete=operator("status")
+  const revoked=operator("revoke",{expected:complete.revision,name:"reviewer"})
+  assert.equal((await tool(delegated,"status",{},true)).error.code,"operator_denied")
+  operator("grant",{expected:revoked.revision,name:"reviewer",scopes:["read"],calls:1,ttl_seconds:90,review:false})
+  assert.equal((await tool(delegated,"status",{},true)).error.code,"operator_denied")
+  const last=(await tool(writer,"restore",{expected:activeQuote.revision}))
+  assert.equal(last.active,null)
+  console.log("M52A: named delegate tool list, owner approval, CLI and HTTP parity, revocation, stale operator and restore passed")
   console.log("M50: independent MCP client verified read and write tools, wire parity and instance pin")
 } finally {
   await Promise.allSettled(clients.map(c=>c.close()))

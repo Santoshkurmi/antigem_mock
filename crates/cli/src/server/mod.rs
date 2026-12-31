@@ -195,6 +195,7 @@ struct State {
     doc_resources: bool,
     runner: Mutex<runner::Desk>,
     services: Option<Mutex<services::Registry>>,
+    service_ops: services::operators::Desk,
     service_root: Option<Arc<services::files::Folder>>,
     custom: Mutex<custom::Registry>,
     #[cfg(feature = "realtime")]
@@ -345,6 +346,7 @@ fn initialize(
         doc_resources: config.doc_resources,
         runner: Mutex::default(),
         services,
+        service_ops: Default::default(),
         service_root,
         custom: Mutex::default(),
         #[cfg(feature = "realtime")]

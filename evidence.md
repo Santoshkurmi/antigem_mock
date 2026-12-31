@@ -941,6 +941,20 @@ A local edit initially removed part of the new write handler during normalizatio
 
 **Scope and recovery** — Local synthetic records use bounded per-run SQLite images. The application serves a declared generated REST subset. Store layouts are pinned. No automatic Git replication or real payment. Reconcile an uncertain write using its idempotency key. Fork a snapshot into an unused run or preserve the private database before returning to aa65822, which has no record store.
 
+<a id="run-m52a"></a>
+
+## RUN-M52A · 2026-12-31 · Design service projects and delegate operator tasks
+
+**Target** — Linux x86-64, baseline `03f5c76`, Rust 1.97.0, Python 3.14, pnpm 11.3.0, Node 26.8.1 and Chromium 156.0.8078.4. [Phase](phases/08-services.md#m52a) · [Decision](DECISIONS.md#m52a) · [Operator guide](docs/api-studio.md).
+
+**Focused checks** — `python3 -B checks/service_operators.py target/debug/antigem-mock` and `node checks/mcp-client/services.mjs target/debug/antigem-mock` passed in isolated loopback. Exercised stale edits, digest changes, a single approved activation, a revoked midstream lease, four immutable bytes followed by owner takeover, one terminal outcome per item, rejection, cancellation, and a captured response replayed as a saved test. Uploaded instructions had no effect on grants. A named MCP client matched CLI review and the independent quote response. Unavailable export and secret operations, exhaustion and reuse of a revoked grant generation failed.
+
+**Browser** — The initial harness assumed the chat inspector was active. Added the service-mode readiness check. A bodyless GET with an explicitly supplied JSON type reached the JSON decoder. Accepted absent bodies on GET, HEAD and OPTIONS while retaining encoding checks. The repeated [keyboard exercise](studio/services.mjs) passed the pricing example, comparison, edits, undo, approval invalidation, concurrent owners, file save, grant revocation, live edit, export, replay and rollback. Inspected local screenshots and narrow layout. No external client, live assistant inference or real data used.
+
+**Accepted** — The first project-switch extension ran on an older debug executable without the stop control. Verified that the new bundle contained it and repeated on the current build. Full executable SHA-256 `c8eb240918062648f5e04c56f57f34add4592b60f4c0f55ab711aa5e1ac1f881`. `bash checks/offline.sh` passed 181 Rust test executions, isolated wire, distribution, previous profiles and the delegate suites. D04 checked the pnpm graph, 150,733 initial bytes, 14 lazy views and 380,924 embedded bytes. `OBSERVE=1 CHROMIUM=<local-headless-shell> bash checks/studio.sh` passed 22 screens at 13 widths, API Studio keyboard, automatic launch, source preservation, project switch, database access and L03–L05. `bash checks/sdk.sh <pinned-module-directory>`, `bash checks/large.sh` and `bash checks/conversations.sh` passed with 177 and 159, 135 and 11,199 scoped connections respectively. No outside attempts or provider spend.
+
+**Scope and recovery** — Linux loopback with trusted launcher. Manual edits are limited to synthetic text. Review the source for advanced controls. The named grants cannot constrain an actor that already controls the host or private handoff. Revoke the grant, claim or cancel held replies and restore the prior project. Source recovery is 03f5c76. Activation and file editing are separate.
+
 ## Template for phase results
 
 - **Identity** — Stable evidence ID, date, phase and step IDs, target OS and architecture, build features, candidate digest, dependency versions, profile and client versions.

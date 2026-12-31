@@ -237,6 +237,12 @@ Accept only the [documented OpenAPI profile](docs/service-contracts.md#openapi-f
 
 Store bounded run images with counters, visible records, receipts and event groups in one SQLite transaction per accepted mutation. Authorize rows before query operations. Reuse the schema checker for record constraints and reserve the mount to prevent ambiguous custom routes. Fork a verified snapshot under a fresh run and invalidate earlier preconditions. Make incompatible definitions a visible migration requirement. Revisit image storage for larger workloads after measurements. [Evidence](evidence.md#run-m52).
 
+<a id="m52a"></a>
+
+## M52A API Studio and named delegation
+
+**31 December 2026.** Use the [service editor](docs/api-studio.md) as the start page only for service-mode owners. Keep a single compiled plan across the forms, source, CLI and assistant. Load the API and original manual editors lazily and retain D04. Require a trusted launcher and a generation-bound server grant for named operators. Treat approved actions as single use. Retain only a bounded operation audit. The first held-response profile controls unsent synthetic text on declared branches. Avoid overlapping manual control and scheduled delivery faults. [Evidence](evidence.md#run-m52a).
+
 ## Decisions still needed
 
 | When | Question | Evidence to gather |

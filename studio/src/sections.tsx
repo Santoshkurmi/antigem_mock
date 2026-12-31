@@ -5,7 +5,8 @@ import {Empty, Stats, Badge} from "./requests"
 import {Models,Providers} from "./profiles"
 import {KeyEditor} from "./identities"
 import {UpdateSettings,type useUpdates} from "./updates"
-import {Manual} from "./manual"
+const Manual=lazy(()=>import("./manual").then(m=>({default:m.Manual})))
+const Services=lazy(()=>import("./services"))
 
 const Results=lazy(()=>import("./results"))
 const Custom=lazy(()=>import("./custom"))
@@ -17,10 +18,10 @@ const Recordings=lazy(()=>import("./recordings"))
 const StreamEditor=lazy(()=>import("./timeline"))
 const Workflow=lazy(()=>import("./workflow"))
 const Author=lazy(()=>import("./author"))
-export type Section="Test runner"|"Custom APIs"|"MCP peer"|"Virtual files"|"Tool registry"|"Replay packs"|"Stream timeline"|"Workflows"|"Manual queue"|"Overview"|"Requests"|"Projects"|"Sessions"|"Providers"|"Models"|"Test keys"|"Scenarios"|"Agents"|"Runs"|"Settings"
+export type Section="API Studio"|"Test runner"|"Custom APIs"|"MCP peer"|"Virtual files"|"Tool registry"|"Replay packs"|"Stream timeline"|"Workflows"|"Manual queue"|"Overview"|"Requests"|"Projects"|"Sessions"|"Providers"|"Models"|"Test keys"|"Scenarios"|"Agents"|"Runs"|"Settings"
 export const navigation:[Section,Glyph][][]=[
   [["Overview","overview"],["Requests","requests"],["Manual queue","edit"],["Sessions","sessions"],["Stream timeline","stream"],["Runs","runs"],["Test runner","runs"]],
-  [["Providers","providers"],["Models","models"],["Test keys","keys"],["Scenarios","scenarios"],["Workflows","providers"],["Tool registry","tools"],["MCP peer","mcp"],["Custom APIs","tools"],["Agents","agents"]],
+  [["API Studio","providers"],["Providers","providers"],["Models","models"],["Test keys","keys"],["Scenarios","scenarios"],["Workflows","providers"],["Tool registry","tools"],["MCP peer","mcp"],["Custom APIs","tools"],["Agents","agents"]],
   [["Virtual files","files"],["Replay packs","download"],["Projects","project"],["Settings","settings"]]
 ]
 export type Context={api:Api;workspace:Workspace;rows:Row[];total:number;go:(page:Section)=>void;refresh:()=>void}
@@ -194,7 +195,8 @@ function Project(p:Context&{page:Section}){
 export function Sections(p:Context&{page:Section;updates:ReturnType<typeof useUpdates>}){
   return <div class="stack section-page"><div class="titlebar"><h1>{p.page}</h1></div>
     <Switch>
-      <Match when={p.page==="Manual queue"}><Manual {...p}/></Match>
+      <Match when={p.page==="Manual queue"}><Suspense fallback={<p>Loading queue…</p>}><Manual {...p}/></Suspense></Match>
+      <Match when={p.page==="API Studio"}><Suspense fallback={<p>Loading services…</p>}><Services {...p}/></Suspense></Match>
       <Match when={p.page==="Overview"}><Overview {...p}/></Match>
       <Match when={p.page==="Settings"}><div class="two"><UpdateSettings updates={p.updates}/><Privacy {...p}/><ClockControl {...p}/><Viewers {...p}/></div></Match>
       <Match when={p.page==="Sessions"||p.page==="Agents"}>

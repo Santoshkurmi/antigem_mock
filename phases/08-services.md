@@ -108,11 +108,11 @@ After [M51D](../phases/08-services.md#m51d). Make writes, queries and retries ag
 
 After [M52](../phases/08-services.md#m52). Design and operate the same service visually or through a scoped assistant.
 
-- [ ] **M52A.1** Build SolidJS and TypeScript forms, rule tables, branching flows, fixture and validation editors, source view, sample requests and a decision inspector. Support templates, cloning, undo, dry run, side-by-side input changes, revision history and accessible keyboard operation. Follow D04 with pnpm.
-- [ ] **M52A.2** Expose equivalent versioned operations through CLI, local control and opt-in MCP with capability discovery, structured errors and audit receipts. Separate read, draft, test, activate, answer, change state and export permissions. Let owners delegate bounded automatic action or require approval of an exact diff.
-- [ ] **M52A.3** Extend the [manual queue](../docs/manual.md) to pause, claim, suggest, edit, approve, reject, step, resume or cancel unsent actions. Allow takeover and immediate revocation. Save a reviewed intervention as a rule and regression case. Keep unattended tests deterministic.
-- [ ] **M52A.T** Author the same order flow through Studio and a scripted assistant. Compare normalized plans and independent client output. Race two editors, revoke a lease midstream, change a draft after approval, attempt a forbidden export and inject instructions in an attachment. Verify one outcome and no privilege change.
-- [ ] **M52A.E** Demonstrate a complete keyboard workflow, offline CLI parity, owner takeover and rollback after assistant loss. Record unsupported operations and run D04 on dependencies and shipped assets.
+- [x] **M52A.1** Build SolidJS and TypeScript forms, rule tables, branching flows, fixture and validation editors, source view, sample requests and a decision inspector. Support templates, cloning, undo, dry run, side-by-side input changes, revision history and accessible keyboard operation. Follow D04 with pnpm.
+- [x] **M52A.2** Expose equivalent versioned operations through CLI, local control and opt-in MCP with capability discovery, structured errors and audit receipts. Separate read, draft, test, activate, answer, change state and export permissions. Let owners delegate bounded automatic action or require approval of an exact diff.
+- [x] **M52A.3** Extend the [manual queue](../docs/manual.md) to pause, claim, suggest, edit, approve, reject, step, resume or cancel unsent actions. Allow takeover and immediate revocation. Save a reviewed intervention as a rule and regression case. Keep unattended tests deterministic.
+- [x] **M52A.T** Author the same order flow through Studio and a scripted assistant. Compare normalized plans and independent client output. Race two editors, revoke a lease midstream, change a draft after approval, attempt a forbidden export and inject instructions in an attachment. Verify one outcome and no privilege change.
+- [x] **M52A.E** Demonstrate a complete keyboard workflow, offline CLI parity, owner takeover and rollback after assistant loss. Record unsupported operations and run D04 on dependencies and shipped assets.
 
 <a id="m52b"></a>
 

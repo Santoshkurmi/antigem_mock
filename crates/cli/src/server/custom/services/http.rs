@@ -742,7 +742,12 @@ impl Router {
         let query = pairs(uri.query().unwrap_or_default())?;
         let mut input = Input {
             claims,
-            body: if let Some(settings) = uploads.get(&route.id) {
+            body: if matches!(method, "GET" | "HEAD" | "OPTIONS")
+                && body.is_empty()
+                && !headers.contains_key("content-encoding")
+            {
+                Body::Empty
+            } else if let Some(settings) = uploads.get(&route.id) {
                 Body::Upload(settings.prepare(headers, body, context.store)?)
             } else {
                 Body::parse(headers, body)?
@@ -784,6 +789,13 @@ impl Router {
         let fields = vars.clone();
         let (mime, mut payload, status, action) = if let Some(program) = &pattern.behavior {
             let result = program.render(route, &vars, &origins, &context.session, headers)?;
+            if result.action.timing.manual
+                && (method == "HEAD"
+                    || uploads.contains_key(&route.id)
+                    || result.payload.len() > 4096)
+            {
+                return Err(INVALID);
+            }
             if let Some(error) = result.problem {
                 return Ok(Decision {
                     route,

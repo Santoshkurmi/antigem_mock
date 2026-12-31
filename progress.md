@@ -4,6 +4,8 @@
 
 ## Resume here
 
+**31 December 2026 · [M52A](phases/08-services.md#m52a) accepted.** [Evidence](evidence.md#run-m52a) · [Handoff](#handoff-m52a) · [Next M52B](phases/08-services.md#m52b).
+
 **31 December 2026 · [M52](phases/08-services.md#m52) accepted.** [Evidence](evidence.md#run-m52) · [Handoff](#handoff-m52) · [Next M52A](phases/08-services.md#m52a).
 
 **31 December 2026 · [M51D](phases/08-services.md#m51d) accepted.** [Evidence](evidence.md#run-m51d) · [Handoff](#handoff-m51d) · [Next M52](phases/08-services.md#m52).
@@ -30,10 +32,10 @@
 
 | Measure | Completed | Total |
 | --- | ---: | ---: |
-| Accepted phases | 61 | 93 |
-| Numbered work items | 183 | 279 |
-| Phase test gates | 61 | 93 |
-| Exit reviews | 61 | 93 |
+| Accepted phases | 62 | 93 |
+| Numbered work items | 186 | 279 |
+| Phase test gates | 62 | 93 |
+| Exit reviews | 62 | 93 |
 | SDK-verified discovery profiles | 3 | 3 in first preview |
 
 ## Phase ledger
@@ -49,7 +51,7 @@ Each milestone links to the authoritative checkboxes. Counts refer to accepted p
 | [5 · Agents and environments](phases/05-agents.md) | M28, M29, M30, M31, M32, M33, M34, M35 | 8/8 | Accepted |
 | [6 · Extended ecosystem](phases/06-ecosystem.md) | M36, M37, M38, M39, M40, M41, M42, M43 | 8/8 | Accepted |
 | [7 · Verification and delivery](phases/07-delivery.md) | M44, M45, M45A, M46, M47, M48, M49 | 7/7 | Accepted |
-| [8 · API and socket simulation](phases/08-services.md) | M50, M50A, M51, M51A, M51B, M51C, M51D, M52, M52A, M52B, M53 | 8/11 | In progress |
+| [8 · API and socket simulation](phases/08-services.md) | M50, M50A, M51, M51A, M51B, M51C, M51D, M52, M52A, M52B, M53 | 9/11 | In progress |
 | [9 · API client and programmable workflows](phases/09-workflows.md) | M54, M54A, M54B, M54C, M54D, M55, M55A, M55B, M55C, M56, M56A, M56B | 0/12 | Planned |
 | [10 · Protocol adapters and interoperability](phases/10-protocols.md) | M57, M57A, M57B, M57C, M57D, M57E, M57F, M58 | 0/8 | Planned |
 | [11 · Documentation, Git and qualification](phases/11-collaboration.md) | M59, M60, M61, M62, M63, M64, M65, M66, M67 | 0/9 | Planned |
@@ -57,6 +59,16 @@ Each milestone links to the authoritative checkboxes. Counts refer to accepted p
 Lettered phases have the same weight as a numbered phase. Count one phase only after its numbered work, required checks, exit review, evidence update and local commit succeed. Keep commit pending visible if a local commit fails. Use Git history to recover the final hash. Keep the test and exit columns separate from work counts.
 
 ## Handoff history
+
+<a id="handoff-m52a"></a>
+
+### 2026-12-31 · M52A · Design services in Studio and delegate reviewed MCP actions
+
+- **Completed** — M52A.1–M52A.3, M52A.T and M52A.E. Added an eight-template SolidJS editor with input comparisons, revision review, saved drafts, assistant policies and manual HTTP intervention. [Decision](DECISIONS.md#m52a) · [Evidence](evidence.md#run-m52a). 62/93 phases and 186/279 items.
+- **Limits** — Linux loopback with trusted launcher. Manual edits are limited to synthetic text. Review the source for advanced controls. The named grants cannot constrain an actor that already controls the host or private handoff.
+- **Recovery** — Revoke the grant, claim or cancel held replies and restore the prior project. Source recovery is 03f5c76. Activation and file editing are separate.
+- **Subject** — `M52A: Design services in Studio and delegate reviewed MCP actions`.
+- **Next** — M52B. Add Database Studio and private migration, integrity, backup and recovery operations.
 
 <a id="handoff-m52"></a>
 

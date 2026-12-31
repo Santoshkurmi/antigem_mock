@@ -1,0 +1,12 @@
+{
+  "schema":"antigem.services/v1","id":"shop",
+  "services":[{
+    "kind":"http","id":"desk",
+    "document":{"schema":"antigem.routes/v2","routes":[
+      {"id":"answer","auth":"default","method":"GET","path":"/answer","response":{"status":200,"framing":"json","records":[{}]}}
+    ]},
+    "behaviors":{"answer":{"branches":[{"id":"human","choices":[{
+      "encoding":"text","body":"Your order is ready.","delivery":{"manual":true,"chunk_bytes":4}
+    }]}]}}
+  }]
+}

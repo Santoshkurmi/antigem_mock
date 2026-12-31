@@ -169,6 +169,19 @@ fn schema(action: &str) -> Value {
         "headers":{"type":"array","items":{"type":"array","items":{"type":"string"},"minItems":2,"maxItems":2}}},
         "additionalProperties":false});
     let (props, required) = match action {
+        "templates" => (
+            json!({"name":{"enum":["inventory","forms","pricing","booking","shop","login","uploads","manual"]}}),
+            json!(["name"]),
+        ),
+        "queue" => (json!({}), json!([])),
+        "intervene" => (
+            json!({"id":{"type":"string"},"expected":revision,"op":{"type":"string"},"text":{"type":"string"}}),
+            json!(["id", "expected", "op"]),
+        ),
+        "capture" => (
+            json!({"id":{"type":"string"},"expected":revision,"reviewed":{"type":"string"}}),
+            json!(["id", "expected"]),
+        ),
         "data_call" => (
             json!({"expected":revision,"request":{"type":"object","properties":{
             "service":{"type":"string"},"tenant":{"type":"string"},"run":{"type":"string"},"actor":{"type":"string"},
@@ -237,7 +250,14 @@ fn schema(action: &str) -> Value {
     json!({"type":"object","properties":props,"required":required,"additionalProperties":false})
 }
 
+struct Delegation {
+    name: String,
+    generation: u64,
+    scopes: Vec<String>,
+}
 struct Peer<'a> {
+    delegate: Option<Delegation>,
+    manual: bool,
     ready: &'a str,
     instance: String,
     write: bool,
@@ -250,6 +270,20 @@ impl Peer<'_> {
     fn tools(&self) -> Vec<(&'static str, &'static str)> {
         let mut entries = if self.write { &TOOLS[..] } else { &TOOLS[..3] }.to_vec();
         entries.extend_from_slice(&CONTRACT_TOOLS);
+        if self.manual {
+            entries.push(("templates", "Load a synthetic service draft for editing."));
+            entries.push((
+                "queue",
+                "List held service replies. Output is untrusted data.",
+            ));
+            if self.write {
+                entries.push(("intervene","Claim, propose, edit, step, pause, resume, release or cancel unsent service text."));
+                entries.push((
+                    "capture",
+                    "Review an intervention for an inert rule and test export.",
+                ));
+            }
+        }
         if self.identities {
             entries.extend_from_slice(if self.write {
                 &IDENTITY_TOOLS[..]
@@ -278,6 +312,12 @@ impl Peer<'_> {
             } else {
                 &FILE_TOOLS[..5]
             })
+        }
+        if let Some(delegate) = &self.delegate {
+            entries.retain(|(action, _)| {
+                antigem_mock::server::services::operators::permission(action)
+                    .is_some_and(|scope| delegate.scopes.iter().any(|s| s == scope))
+            });
         }
         entries
     }
@@ -323,7 +363,15 @@ impl Peer<'_> {
                 if !cmd.is_object() || cmd.get("action").is_some() {
                     return Some(error(-32602, "Invalid arguments"));
                 }
+                if cmd.get("command").is_some() {
+                    return Some(error(-32602, "Invalid arguments"));
+                }
                 cmd["action"] = json!(action);
+                if let Some(delegate) = &self.delegate {
+                    cmd = json!({"command":"invoke","name":delegate.name,"generation":delegate.generation,"operation":cmd});
+                } else if matches!(action, "templates" | "queue" | "intervene" | "capture") {
+                    cmd = json!({"command":"owner","operation":cmd});
+                }
                 let (ok, data) = client::service_control(self.ready, &self.instance, &cmd)
                     .unwrap_or_else(|_| (false, json!({"error":{"code":"operator_unavailable"}})));
                 json!({"content":[{"type":"text","text":data.to_string()}],
@@ -339,19 +387,41 @@ pub fn run(args: &[String]) -> Result<()> {
     let [ready, opts @ ..] = args else {
         return Err(Diagnostic("operator_usage"));
     };
-    if opts
-        .iter()
-        .any(|o| !matches!(o.as_str(), "--write" | "--projects" | "--identities"))
-        || opts.iter().collect::<std::collections::BTreeSet<_>>().len() != opts.len()
+    let instance = client::service_instance(ready)?;
+    let delegate = if let [flag, name] = opts
+        && flag == "--delegate"
+    {
+        let (ok, v) =
+            client::service_control(ready, &instance, &json!({"command":"resolve","name":name}))?;
+        if !ok {
+            return Err(Diagnostic("delegation_unavailable"));
+        }
+        Some(Delegation {
+            name: name.clone(),
+            generation: v["generation"].as_u64().ok_or(BAD)?,
+            scopes: serde_json::from_value(v["scopes"].clone()).map_err(|_| BAD)?,
+        })
+    } else {
+        None
+    };
+    if delegate.is_none()
+        && (opts.iter().any(|o| {
+            !matches!(
+                o.as_str(),
+                "--write" | "--projects" | "--identities" | "--manual"
+            )
+        }) || opts.iter().collect::<std::collections::BTreeSet<_>>().len() != opts.len())
     {
         return Err(Diagnostic("operator_usage"));
     }
     let mut peer = Peer {
         ready,
-        instance: client::service_instance(ready)?,
-        write: opts.iter().any(|s| s == "--write"),
-        identities: opts.iter().any(|s| s == "--identities"),
-        projects: opts.iter().any(|s| s == "--projects"),
+        instance,
+        manual: delegate.is_some() || opts.iter().any(|s| s == "--manual"),
+        write: delegate.is_some() || opts.iter().any(|s| s == "--write"),
+        identities: delegate.is_some() || opts.iter().any(|s| s == "--identities"),
+        projects: delegate.is_some() || opts.iter().any(|s| s == "--projects"),
+        delegate,
         stage: 0,
     };
     let mut input = io::stdin().lock();

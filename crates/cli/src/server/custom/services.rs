@@ -5,6 +5,7 @@ mod data;
 pub mod files;
 mod http;
 pub(in crate::server) mod identity;
+pub mod operators;
 pub(in crate::server) mod uploads;
 use super::*;
 use hyper::Uri;
@@ -914,7 +915,13 @@ impl Registry {
                 record["truncated"] = json!(true);
             }
             self.decisions.push_back((record, Some(monitor.clone())));
-            action.reply(decision.status, decision.mime, decision.payload, monitor)?
+            action.reply(
+                decision.status,
+                decision.mime,
+                decision.payload,
+                monitor,
+                (id.to_owned(), decision.route.id.clone()),
+            )?
         } else {
             self.decisions.push_back((record, None));
             decision

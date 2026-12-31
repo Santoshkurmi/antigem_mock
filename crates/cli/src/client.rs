@@ -210,7 +210,9 @@ pub fn service_control(ready: &str, pin: &str, command: &Value) -> Result<(bool,
     let mut response = request(
         ready,
         "POST",
-        if command["action"]
+        if command.get("command").is_some() {
+            "/control/v1/service-operators"
+        } else if command["action"]
             .as_str()
             .is_some_and(|op| op.starts_with("project_"))
         {

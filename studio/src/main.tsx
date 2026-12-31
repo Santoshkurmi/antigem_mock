@@ -16,7 +16,7 @@ function Studio(p:{login:Login;lock:()=>void}){
   const owner=workspace().role==="owner"
   const updates=useUpdates(api,owner)
   const sample=workspace().role==="sample"
-  const [page,setPage]=createSignal<Section>("Requests")
+  const [page,setPage]=createSignal<Section>(owner&&workspace().services?"API Studio":"Requests")
   const [menu,setMenu]=createSignal(false)
   const [compact,setCompact]=createSignal(location.hash==="#compact")
   const [rows,setRows]=createSignal<Row[]>(sample?exampleRows:[])
@@ -134,8 +134,8 @@ function Studio(p:{login:Login;lock:()=>void}){
     <div class="surface">
       <header class="head">
         <button class="bare hamburger" aria-label="Open navigation" aria-expanded={menu()} onClick={()=>setMenu(true)}><Icon name="menu" size={21}/></button>
-        <button class="bare project" onClick={()=>go(owner?"Projects":"Overview")}>
-          <Icon name="box" size={19}/><b>{workspace().project.id??"Local project"}</b><span class="tag">r{workspace().project.revision}</span>
+        <button class="bare project" onClick={()=>go(owner?(workspace().services?"API Studio":"Projects"):"Overview")}>
+          <Icon name="box" size={19}/><Show when={owner&&workspace().services} fallback={<><b>{workspace().project.id??"Local project"}</b><span class="tag">r{workspace().project.revision}</span></>}><b>Local services</b></Show>
         </button>
         <span class="stretch"/>
         <Show when={!sample}>

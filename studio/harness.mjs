@@ -41,7 +41,8 @@ export async function launch(work,args=["--scenario","examples/preview.yaml"],au
       page.on("request",r=>{if(!r.url().startsWith(control+"/")||r.url().includes("mock-"))errors.push("unsafe URL")})
       await page.goto(control)
       if(!automatic)await page.locator("input[type=file]").setInputFiles(credentials)
-      await button(page,"Pause").waitFor()
+      if(args.includes("--services"))await page.getByRole("heading",{name:"API Studio",level:1}).waitFor()
+      else await button(page,"Pause").waitFor()
       return page
     }
     const command=async(path,body,expected=200)=>{

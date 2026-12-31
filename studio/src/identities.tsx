@@ -157,7 +157,7 @@ function Failures(p:{api:Api;key:TestKey}){
     <small role="status">{notice()}</small>
   </div>
 }
-const scopes=["models","generate","debug","store","jobs","tools","mcp","agents","presets","cloud","local","retrieval","media","custom"]
+const scopes=["models","generate","debug","store","jobs","tools","mcp","agents","presets","cloud","local","retrieval","media","custom","service"]
 type Form={id?:number;label:string;provider:string;ttl:number;scopes:string[];models?:string[];pin:boolean}
 const empty=():Form=>({label:"",provider:"",ttl:3600,scopes:["models","generate"],pin:false})
 const toggle=(values:string[],name:string)=>values.includes(name)?values.filter(v=>v!==name):[...values,name]
@@ -176,7 +176,7 @@ export function KeyEditor(p:Context){
   const allowed=createMemo(()=>[...new Set(catalog()?.catalog.models.filter(m=>!form().provider||m.provider===form().provider).map(m=>m.id))])
   const patch=(v:Partial<Form>)=>{set(old=>({...old,...v}));ask("")}
   function choose(v?:TestKey){
-    set(v?{id:v.id,label:v.label??"",provider:v.provider??"",ttl:Math.max(1,v.ttl_seconds),scopes:v.scopes??scopes,models:v.models??undefined,pin:!!v.pinned}:empty())
+    set(v?{id:v.id,label:v.label??"",provider:v.provider??"",ttl:Math.max(1,v.ttl_seconds),scopes:v.scopes??scopes.filter(x=>x!=="service"),models:v.models??undefined,pin:!!v.pinned}:empty())
     ask("");tell("");open("Access");show("")
   }
   async function save(revoke=false){
@@ -223,7 +223,7 @@ export function KeyEditor(p:Context){
             <option value="">All providers</option><For each={["openai","anthropic","gemini"]}>{v=><option>{v}</option>}</For>
           </select></label>
         </div>
-        <div class="cluster toggles"><For each={scopes}>{scope=><label><input type="checkbox" checked={form().scopes.includes(scope)} onChange={()=>patch({scopes:toggle(form().scopes,scope)})}/>{scope}</label>}</For></div>
+        <div class="cluster toggles"><For each={scopes}>{scope=><label><input type="checkbox" checked={form().scopes.includes(scope)} onChange={()=>patch({scopes:scope==="service"?(form().scopes.includes("service")?[]:["service"]):toggle(form().scopes.filter(x=>x!=="service"),scope)})}/>{scope}</label>}</For></div>
         <label class="check"><input type="checkbox" checked={form().pin} onChange={e=>patch({pin:e.currentTarget.checked})}/>Pin catalog revision</label>
         <label class="check"><input type="checkbox" checked={!!form().models} onChange={e=>patch({models:e.currentTarget.checked?[]:undefined})}/>Restrict model IDs</label>
         <Show when={form().models}><div class="cluster toggles"><For each={allowed()}>{v=><label>

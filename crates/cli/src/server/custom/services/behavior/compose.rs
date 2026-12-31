@@ -43,7 +43,7 @@ pub(super) struct Response {
     repeat: u32,
     event: Option<String>,
     #[serde(default)]
-    delivery: Delivery,
+    pub(super) delivery: Delivery,
 }
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -220,6 +220,11 @@ impl Response {
             }
         } else {
             template(&self.body, fields)?
+        }
+        if self.delivery.manual
+            && (self.encoding != Text || self.cookie.is_some() || self.etag || self.repeat != 1)
+        {
+            return Err(BAD_PLAN);
         }
         self.delivery.validate()?;
         Ok(())

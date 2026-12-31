@@ -435,9 +435,15 @@ impl Tree {
             };
             let passed = sample.evaluate(&plan).is_ok_and(|result| {
                 result.status == case.status
-                    && result.mime == "application/json"
-                    && serde_json::from_slice::<Value>(&result.payload)
-                        .is_ok_and(|v| v == case.json)
+                    && if result.mime == "text/plain" {
+                        case.json
+                            .as_str()
+                            .is_some_and(|v| v.as_bytes() == result.payload)
+                    } else {
+                        result.mime == "application/json"
+                            && serde_json::from_slice::<Value>(&result.payload)
+                                .is_ok_and(|v| v == case.json)
+                    }
             });
             cases.push(json!({"id":case.id,"request":req.id,"passed":passed}));
         }

@@ -172,6 +172,9 @@ impl Program {
                 }
             }
             for option in &branch.choices {
+                if option.delivery.manual && method == "HEAD" {
+                    return Err(BAD_PLAN);
+                }
                 if option.etag && !matches!(method, "GET" | "HEAD") {
                     return Err(BAD_PLAN);
                 }

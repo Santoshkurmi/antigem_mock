@@ -183,7 +183,7 @@ fn run() -> Result<ExitCode> {
         );
         #[cfg(feature = "server")]
         println!(
-            "antigem-mock ask [READY_FILE] TEXT [--json]\nantigem-mock api [READY_FILE] GET|POST|PUT|PATCH|DELETE /PATH [JSON|@FILE|-]\nantigem-mock mcp --stdio --docs\nantigem-mock mcp --operator READY_FILE [--write] [--projects] [--identities]\nantigem-mock services ROOT init|init-store|open|validate SLOT\nantigem-mock services ROOT exec JSON|@FILE|-"
+            "antigem-mock ask [READY_FILE] TEXT [--json]\nantigem-mock api [READY_FILE] GET|POST|PUT|PATCH|DELETE /PATH [JSON|@FILE|-]\nantigem-mock mcp --stdio --docs\nantigem-mock mcp --operator READY_FILE [--write] [--projects] [--identities] [--manual] | --delegate NAME\nantigem-mock services ROOT init|init-store|open|validate SLOT\nantigem-mock services ROOT exec JSON|@FILE|-"
         );
         #[cfg(feature = "updates")]
         println!("{}", antigem_mock::updates::HELP);

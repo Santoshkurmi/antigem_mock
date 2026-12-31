@@ -17,6 +17,7 @@ use std::{
 #[derive(Clone, Default, Deserialize)]
 #[serde(default, deny_unknown_fields)]
 pub(in crate::server::custom::services) struct Delivery {
+    pub manual: bool,
     latency_ms: u64,
     jitter_ms: u64,
     chunk_bytes: usize,
@@ -29,6 +30,17 @@ pub(in crate::server::custom::services) struct Delivery {
 }
 impl Delivery {
     pub fn validate(&self) -> Result<()> {
+        if self.manual
+            && (self.latency_ms != 0
+                || self.jitter_ms != 0
+                || self.cut_after.is_some()
+                || self.disconnect_before
+                || self.pause_after.is_some()
+                || self.timeout_ms.is_some()
+                || self.interval_ms != 0)
+        {
+            return Err(BAD_PLAN);
+        }
         if self.latency_ms > 30000
             || self.jitter_ms > 5000
             || self.chunk_bytes > 131072
@@ -67,7 +79,7 @@ impl Delivery {
         Ok(
             json!({"planned_bytes":length,"offered_limit":output,"chunk_bytes":self.size(),
             "latency_ms":self.latency_ms,"upper_ms":total,"timeout_ms":self.timeout_ms,
-            "pause_after":self.pause_after,"cut_after":self.cut_after,"disconnect_before":self.disconnect_before}),
+            "pause_after":self.pause_after,"cut_after":self.cut_after,"disconnect_before":self.disconnect_before,"manual":self.manual}),
         )
     }
 }
@@ -78,12 +90,18 @@ impl Monitor {
     pub fn status(&self) -> Value {
         self.0.lock().unwrap().clone()
     }
-    fn mark(&self, state: &str, bytes: usize, chunks: usize) {
+    pub(in crate::server::custom::services) fn mark(
+        &self,
+        state: &str,
+        bytes: usize,
+        chunks: usize,
+    ) {
         *self.0.lock().unwrap() = json!({"state":state,"offered_bytes":bytes,"chunks":chunks})
     }
 }
 #[derive(Clone)]
 struct Ticket {
+    target: (String, String),
     timing: Delivery,
     bytes: Bytes,
     monitor: Monitor,
@@ -96,6 +114,7 @@ impl Action {
         mime: &'static str,
         body: Vec<u8>,
         monitor: Monitor,
+        target: (String, String),
     ) -> Result<Reply> {
         let mut builder = hyper::Response::builder()
             .status(status)
@@ -111,6 +130,7 @@ impl Action {
         let mut response = builder.body(full(Bytes::new())).map_err(|_| BAD_PLAN)?;
         monitor.mark("reserved", 0, 0);
         response.extensions_mut().insert(Ticket {
+            target,
             timing: self.timing,
             bytes: body.into(),
             monitor,
@@ -224,6 +244,18 @@ pub(in crate::server) async fn schedule(state: &State, key: u64, mut response: R
         return response;
     };
     let timing = ticket.timing.clone();
+    if timing.manual {
+        return operators::hold(
+            state,
+            key,
+            response,
+            ticket.target,
+            ticket.bytes,
+            timing.size(),
+            ticket.monitor,
+        )
+        .await;
+    }
     let mut stream = Stream {
         keys: state.keys.clone(),
         key,

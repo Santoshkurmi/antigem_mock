@@ -1,0 +1,312 @@
+//! The trusted stdio launcher may narrow its authority to a named grant.
+//! This is a distinct transport from the untrusted test MCP peer.
+use super::*;
+use std::{
+    sync::Mutex,
+    time::{Duration, Instant},
+};
+mod queue;
+pub(super) use queue::hold;
+
+const DENY: Diagnostic = Diagnostic("operator_denied");
+const CONFLICT: Diagnostic = Diagnostic("operator_conflict");
+const APPROVAL: Diagnostic = Diagnostic("review_action_first");
+const CAPS: [&str; 7] = [
+    "read", "draft", "test", "activate", "answer", "state", "export",
+];
+
+pub fn permission(action: &str) -> Option<&'static str> {
+    Some(match action {
+        "status"
+        | "identities"
+        | "data_status"
+        | "attachments"
+        | "project_capabilities"
+        | "templates" => "read",
+        "preview" | "import" | "openapi_import" | "project_draft" => "draft",
+        "validate" | "cases" | "project_validate" => "test",
+        "activate" | "restore" | "drain" => "activate",
+        "queue" | "intervene" => "answer",
+        "project_create" | "project_clone" | "project_recover" | "project_save" | "data_manage"
+        | "data_call" | "provision" | "revoke" | "revoke_issuer" | "purge_uploads" => "state",
+        "project_open" | "project_read" | "openapi_export" | "capture" => "export",
+        _ => return None,
+    })
+}
+
+#[derive(Default)]
+pub(in crate::server) struct Desk {
+    access: Mutex<Access>,
+    queue: queue::Queue,
+}
+
+#[derive(Default)]
+struct Access {
+    revision: u64,
+    sequence: u64,
+    grants: BTreeMap<String, GrantSpec>,
+    history: VecDeque<Value>,
+}
+struct GrantSpec {
+    generation: u64,
+    scopes: BTreeSet<String>,
+    until: Instant,
+    remaining: usize,
+    review: bool,
+    pending: Option<(String, Value)>,
+    approved: Option<String>,
+}
+#[derive(Deserialize)]
+#[serde(tag = "command", rename_all = "snake_case", deny_unknown_fields)]
+enum Admin {
+    Status {},
+    Grant {
+        expected: u64,
+        name: String,
+        scopes: BTreeSet<String>,
+        ttl_seconds: u64,
+        calls: usize,
+        review: bool,
+    },
+    Approve {
+        expected: u64,
+        name: String,
+        digest: String,
+    },
+    Revoke {
+        expected: u64,
+        name: String,
+    },
+    Resolve {
+        name: String,
+    },
+    Invoke {
+        name: String,
+        generation: u64,
+        operation: Value,
+    },
+    Owner {
+        operation: Value,
+    },
+}
+
+fn fail_op(d: Diagnostic) -> Reply {
+    match d {
+        DENY => error(403, d.0),
+        APPROVAL | CONFLICT => error(409, d.0),
+        _ => failure(d),
+    }
+}
+impl Access {
+    fn resolve(&self, name: &str) -> Result<Value> {
+        let g = self
+            .grants
+            .get(name)
+            .filter(|g| g.until > Instant::now() && g.remaining > 0)
+            .ok_or(DENY)?;
+        Ok(
+            json!({"generation":g.generation,"scopes":g.scopes,"remaining":g.remaining,"review":g.review}),
+        )
+    }
+    fn view(&self) -> Value {
+        let now = Instant::now();
+        let grants = self
+            .grants
+            .iter()
+            .map(|(name, g)| {
+                json!({"name":name,"generation":g.generation,
+            "scopes":g.scopes,"remaining":g.remaining,"review":g.review,"approved":g.approved,
+            "pending":g.pending.as_ref().map(|(digest,op)|json!({"digest":digest,"operation":op})),
+            "seconds":g.until.saturating_duration_since(now).as_secs()})
+            })
+            .collect::<Vec<_>>();
+        json!({"schema":"antigem.operators/v1","revision":self.revision,"capabilities":CAPS,"grants":grants,"receipts":self.history})
+    }
+    fn command(&mut self, admin: Admin, queue: &queue::Queue) -> Result<Value> {
+        match admin {
+            Admin::Status {} => (),
+            Admin::Resolve { name } => return self.resolve(&name),
+            Admin::Grant {
+                expected,
+                name,
+                scopes,
+                ttl_seconds,
+                calls,
+                review,
+            } if expected == self.revision => {
+                if !safe(&name)
+                    || name == "owner"
+                    || scopes.is_empty()
+                    || scopes.iter().any(|s| !CAPS.contains(&s.as_str()))
+                    || !(1..=3600).contains(&ttl_seconds)
+                    || !(1..=512).contains(&calls)
+                {
+                    return Err(INVALID);
+                }
+                if self.grants.len() >= 8 && !self.grants.contains_key(&name) {
+                    return Err(LIMIT);
+                }
+                queue.revoke(&name);
+                self.revision += 1;
+                self.grants.insert(
+                    name,
+                    GrantSpec {
+                        generation: self.revision,
+                        scopes,
+                        until: Instant::now() + Duration::from_secs(ttl_seconds),
+                        remaining: calls,
+                        review,
+                        pending: None,
+                        approved: None,
+                    },
+                );
+            }
+            Admin::Revoke { expected, name } if expected == self.revision => {
+                self.grants.remove(&name).ok_or(DENY)?;
+                queue.revoke(&name);
+                self.revision += 1;
+            }
+            Admin::Approve {
+                expected,
+                name,
+                digest,
+            } if expected == self.revision => {
+                let spec = self
+                    .grants
+                    .get_mut(&name)
+                    .filter(|g| Instant::now() < g.until)
+                    .ok_or(DENY)?;
+                if !spec.pending.as_ref().is_some_and(|(d, _)| *d == digest) {
+                    return Err(CONFLICT);
+                }
+                spec.pending = None;
+                spec.approved = Some(digest);
+                self.revision += 1;
+            }
+            _ => return Err(CONFLICT),
+        }
+        Ok(self.view())
+    }
+    fn authorize(&mut self, name: &str, generation: u64, op: &Value) -> Result<Instant> {
+        let action = op["action"].as_str().ok_or(DENY)?;
+        let scope = permission(action).ok_or(DENY)?;
+        let grant = self
+            .grants
+            .get_mut(name)
+            .filter(|g| {
+                g.generation == generation
+                    && g.remaining > 0
+                    && g.until > Instant::now()
+                    && g.scopes.contains(scope)
+            })
+            .ok_or(DENY)?;
+        if grant.review
+            && matches!(scope, "activate" | "state" | "answer" | "export")
+            && action != "queue"
+        {
+            let encoded = op.to_string();
+            if encoded.len() > 65536 {
+                return Err(LIMIT);
+            }
+            let digest = hash(json!([name, generation, op]).to_string().as_bytes());
+            if grant.approved.take().as_deref() != Some(&digest) {
+                grant.pending = Some((digest, op.clone()));
+                self.revision += 1;
+                return Err(APPROVAL);
+            }
+        }
+        grant.remaining -= 1;
+        Ok(grant.until)
+    }
+    fn record(&mut self, name: &str, op: &Value, status: u16) {
+        self.sequence += 1;
+        if self.history.len() >= 64 {
+            self.history.pop_front();
+        }
+        self.history
+            .push_back(json!({"id":self.sequence,"actor":name,
+            "action":op["action"].as_str().filter(|s|permission(s).is_some()).unwrap_or("unknown"),
+            "status":status,"digest":hash(op.to_string().as_bytes())}));
+    }
+}
+
+fn template(name: &str) -> Result<Value> {
+    let bytes: &[u8] = match name {
+        "inventory" => include_bytes!("../../../../../../../examples/services.json"),
+        "forms" => include_bytes!("../../../../../../../examples/http-service.json"),
+        "shop" => include_bytes!("../../../../../../../examples/service-data.json"),
+        "booking" => include_bytes!("../../../../../../../examples/service-contracts.json"),
+        "pricing" => include_bytes!("../../../../../../../examples/service-behavior.json"),
+        "login" => include_bytes!("../../../../../../../examples/service-identities.json"),
+        "uploads" => include_bytes!("../../../../../../../examples/service-uploads.json"),
+        "manual" => include_bytes!("../../../../../../../examples/service-manual.json"),
+        _ => return Err(INVALID),
+    };
+    decode(bytes, Format::Json)
+}
+
+async fn run(s: &State, name: &str, until: Instant, op: &Value) -> Reply {
+    let data = op.to_string().into_bytes();
+    match op["action"].as_str().unwrap_or_default() {
+        "templates" => template(op["name"].as_str().unwrap_or_default())
+            .map_or_else(fail_op, |project| {
+                json_reply(200, json!({"project":project}))
+            }),
+        "queue" => json_reply(200, s.service_ops.queue.view()),
+        "intervene" | "capture" => s
+            .service_ops
+            .queue
+            .execute(name, until, op)
+            .map_or_else(fail_op, |v| json_reply(200, v)),
+        "provision" | "revoke" | "revoke_issuer" | "identities" => identity::control(s, &data),
+        key if key.starts_with("project_") => files::control(s, data).await,
+        key if permission(key).is_some() => super::control(s, "POST", &data),
+        _ => fail_op(DENY),
+    }
+}
+pub(in crate::server) async fn control(s: &State, bytes: &[u8]) -> Reply {
+    if s.services.is_none() {
+        return error(404, "unknown_route");
+    }
+    let command = match parse(bytes, Format::Json) {
+        Ok(command) => command,
+        Err(e) => return fail_op(e),
+    };
+    let desk = &s.service_ops;
+    let (name, operation, until) = match command {
+        Admin::Owner { operation } => (
+            "owner".to_owned(),
+            operation,
+            Instant::now() + Duration::from_secs(3600),
+        ),
+        Admin::Invoke {
+            name,
+            generation,
+            operation,
+        } => {
+            let mut access = desk.access.lock().unwrap();
+            match access.authorize(&name, generation, &operation) {
+                Ok(until) => (name, operation, until),
+                Err(e) => {
+                    let status = fail_op(e);
+                    access.record(&name, &operation, status.status().as_u16());
+                    return status;
+                }
+            }
+        }
+        other => {
+            return desk
+                .access
+                .lock()
+                .unwrap()
+                .command(other, &desk.queue)
+                .map_or_else(fail_op, |v| json_reply(200, v));
+        }
+    };
+    let reply = run(s, &name, until, &operation).await;
+    desk.access
+        .lock()
+        .unwrap()
+        .record(&name, &operation, reply.status().as_u16());
+    reply
+}
