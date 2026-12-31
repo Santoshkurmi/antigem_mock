@@ -4,7 +4,7 @@
 
 Built primarily to test chat in [AntiGem for Android](https://github.com/antigem/antigem). You can use it with any project that lets you point a supported OpenAI, Anthropic or Gemini client at your own provider. Replies come from local rules. No model weights, cloud account or paid tokens needed.
 
-[Quick start](docs/quick_start.md) · [Make your first model](docs/user_guide.md#make-your-first-model) · [Use a phone](docs/user_guide.md#use-a-phone-on-the-same-wi-fi) · [Downloads](https://github.com/Santoshkurmi/antigem_mock/releases/latest)
+[Quick start](docs/quick_start.md) · [Make your first model](docs/user_guide.md#make-your-first-model) · [Use a phone](docs/user_guide.md#use-a-phone-on-the-same-wi-fi) · [Downloads](https://github.com/antigem/antigem_api_mock/releases/latest)
 
 ![Studio showing a reply from shop-bot using a restricted test key and a custom chat rule](docs/images/shop-result.png)
 
@@ -13,7 +13,7 @@ Built primarily to test chat in [AntiGem for Android](https://github.com/antigem
 On Linux, macOS, Git Bash for Windows or ARM64 Termux, the [installer](installer.sh) selects the binary for your machine and checks its SHA-256 before installing it.
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/Santoshkurmi/antigem_mock/main/installer.sh | sh
+curl -fsSL https://raw.githubusercontent.com/antigem/antigem_api_mock/main/installer.sh | sh
 ```
 
 ```sh

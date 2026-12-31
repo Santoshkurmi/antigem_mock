@@ -67,7 +67,7 @@ These results cover the tested synthetic profiles. Fixed-rate durations include 
 
 ## 0.1.0 package measurement
 
-[Linux x86-64 job](https://github.com/Santoshkurmi/antigem_mock/actions/runs/52889543713/job/163737930550) · [Frozen inputs](../release/candidate.json) · [Decision](release.md)
+[Linux x86-64 job](https://github.com/antigem/antigem_api_mock/actions/runs/52889543713/job/163737930550) · [Frozen inputs](../release/candidate.json) · [Decision](release.md)
 
 On 31 December 2026 the four-vCPU AMD EPYC 9V74 runner verified both package hashes before and after measuring. Each mode ran twice, alternating order, followed by a separate network audit. The table reports median elapsed time per workload and the largest measured p99 in milliseconds for each timing column. A dash marks an inapplicable metric. The noisy case intentionally drops 48 of 96 arrivals. The abort case cancels all eight requests. Both are required outcomes.
 

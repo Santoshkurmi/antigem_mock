@@ -89,7 +89,7 @@ Each proposed deletion or shorter loop must keep a valid dependency graph and re
 
 ## 0.1.0 packaged Studio
 
-The [31 December 2026 long-run job](https://github.com/Santoshkurmi/antigem_mock/actions/runs/52889543713/job/163737929998) used the [frozen candidate](../release/candidate.json), four AMD EPYC 9V74 vCPUs, 15,988 MiB of visible RAM and a private tmpfs for the journal. The [long-run report](../release/reviews/m49.json) identifies the executable, the host-specific plan, the four logs and the paired outcomes. Their SHA-256 values were checked against the job output.
+The [31 December 2026 long-run job](https://github.com/antigem/antigem_api_mock/actions/runs/52889543713/job/163737929998) used the [frozen candidate](../release/candidate.json), four AMD EPYC 9V74 vCPUs, 15,988 MiB of visible RAM and a private tmpfs for the journal. The [long-run report](../release/reviews/m49.json) identifies the executable, the host-specific plan, the four logs and the paired outcomes. Their SHA-256 values were checked against the job output.
 
 Each pass ran a headless service and a service with a slow metadata observer concurrently. Each service ran 16 conversations. Durations in this table cover the main measurement window. The last column is the highest p99 across the 16 conversations.
 

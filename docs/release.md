@@ -2,19 +2,19 @@
 
 [Candidate](../release/candidate.json) · [Load](performance.md#010-package-measurement) · [Long runs](qualification.md#010-packaged-studio) · [Package record](../release/reviews/m48.json) · [Client matrix](clients.md) · [Operator instructions](../release/PACKAGE.md) · [Recovery](#recovery-and-withdrawal)
 
-**Decision for 31 December 2026 — hold public distribution.** Keep the two unsigned archives as offline developer builds. The source revision under review is [afa507f](https://github.com/Santoshkurmi/antigem_mock/commit/afa507fcbc7a23098cf23b1a3f0d0ef4d588d621). The candidate file identifies the exact minimal and Studio binaries, archives, fixtures, checks, dependencies and support boundaries. The manifest retains an empty public claims list. This review grants no permission to sign, tag, upload or install a release.
+**Decision for 31 December 2026 — hold public distribution.** Keep the two unsigned archives as offline developer builds. The source revision under review is [afa507f](https://github.com/antigem/antigem_api_mock/commit/afa507fcbc7a23098cf23b1a3f0d0ef4d588d621). The candidate file identifies the exact minimal and Studio binaries, archives, fixtures, checks, dependencies and support boundaries. The manifest retains an empty public claims list. This review grants no permission to sign, tag, upload or install a release.
 
 For newer source changes, see the [portable release workflow](updates.md#cut-a-release). The following evidence remains specific to the archived revision above.
 
 ## Verified checks
 
-[Final workflow](https://github.com/Santoshkurmi/antigem_mock/actions/runs/52889543713) · [Machine-readable decision](../release/reviews/decision-0.1.0.json) · [Long-run report](../release/reviews/m49.json)
+[Final workflow](https://github.com/antigem/antigem_api_mock/actions/runs/52889543713) · [Machine-readable decision](../release/reviews/decision-0.1.0.json) · [Long-run report](../release/reviews/m49.json)
 
 | Job | Result | Independent network checks |
 | --- | --- | ---: |
-| [Offline](https://github.com/Santoshkurmi/antigem_mock/actions/runs/52889543713/job/163839642447) | 79 minimal and 89 all-feature Rust cases, CLI and protocol regressions, workspace isolation, recovery, package instructions, SDK and Studio | 61 |
-| [Performance](https://github.com/Santoshkurmi/antigem_mock/actions/runs/52889543713/job/163737930550) | All 14 workloads in both modes, repeated with a separate trace | 2 |
-| [Long](https://github.com/Santoshkurmi/antigem_mock/actions/runs/52889543713/job/163737929998) | L01–L08 including both 100,000-turn virtual schedules and both 7,200-second passes | 7 |
+| [Offline](https://github.com/antigem/antigem_api_mock/actions/runs/52889543713/job/163839642447) | 79 minimal and 89 all-feature Rust cases, CLI and protocol regressions, workspace isolation, recovery, package instructions, SDK and Studio | 61 |
+| [Performance](https://github.com/antigem/antigem_api_mock/actions/runs/52889543713/job/163737930550) | All 14 workloads in both modes, repeated with a separate trace | 2 |
+| [Long](https://github.com/antigem/antigem_api_mock/actions/runs/52889543713/job/163737929998) | L01–L08 including both 100,000-turn virtual schedules and both 7,200-second passes | 7 |
 
 All six identity records matched. The 70 network checks counted 321,302 scoped connections and zero outside attempts. The blocked probe used to test the observer is separate. No mandatory case was skipped. The first offline runner timed out while downloading Ubuntu dependencies. Only that job was retried, using the same source and limits. All three jobs passed.
 

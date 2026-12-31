@@ -8,7 +8,7 @@
 
 | ID | Scope | Consequence |
 | --- | --- | --- |
-| D01 | Independent repository in `antigem_mock` | Develop separately. A user can test an unrelated application without installing AntiGem Agent. |
+| D01 | Independent repository in `antigem/antigem_api_mock` | Develop separately. A user can test an unrelated application without installing AntiGem Agent. |
 | D02 | Plan the full simulator before implementing it | Cover native provider formats, deep customization, user-controlled streams, tools, files, agents and testing. The planning baseline is complete. The owner has now requested implementation. |
 | D03 | Commit and push after completion and testing | One phase per commit with a documented handoff. Continue to the next phase during an authorized implementation run. On 29 December the owner requested a verified push after each completed phase. This supersedes the original local-only instruction here. |
 | D04 | SolidJS and TypeScript throughout the frontend. Never use React. | Includes the first inspector, dashboard, graph and timeline editors, widgets and previews. Use Solid-native or framework-independent libraries. Exclude React runtimes, wrappers, compatibility layers and embedded components. |

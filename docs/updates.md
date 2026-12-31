@@ -1,13 +1,13 @@
 # Portable releases and updates
 
-[Quick start](quick_start.md) · [User guide](user_guide.md) · [Workflow](../.github/workflows/release.yml) · [Version file](../version.json) · [GitHub Releases](https://github.com/Santoshkurmi/antigem_mock/releases)
+[Quick start](quick_start.md) · [User guide](user_guide.md) · [Workflow](../.github/workflows/release.yml) · [Version file](../version.json) · [GitHub Releases](https://github.com/antigem/antigem_api_mock/releases)
 
 ## Install from a shell
 
 Use the [installer](../installer.sh) from Linux with glibc, macOS, Windows Git Bash or ARM64 Termux. It requires curl, a POSIX shell, awk and either sha256sum or shasum. You can [download the executable manually](quick_start.md#get-the-binary) instead.
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/Santoshkurmi/antigem_mock/main/installer.sh | sh
+curl -fsSL https://raw.githubusercontent.com/antigem/antigem_api_mock/main/installer.sh | sh
 ```
 
 The script chooses the system and CPU, downloads the matching executable and `SHA256SUMS` over HTTPS, checks the digest and moves the verified file into place. It uses `~/.local/bin` on desktops and `$PREFIX/bin` in Termux. It leaves your shell profile alone. Add the install location to PATH if necessary. It needs no administrator privileges.
@@ -15,7 +15,7 @@ The script chooses the system and CPU, downloads the matching executable and `SH
 To read the script first or pin a version, download it into a new folder. Use an absolute directory you control. This example installs v0.1.1 into `~/bin`.
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/Santoshkurmi/antigem_mock/main/installer.sh -o installer.sh
+curl -fsSL https://raw.githubusercontent.com/antigem/antigem_api_mock/main/installer.sh -o installer.sh
 less installer.sh
 ANTIGEM_VERSION=v0.1.1 ANTIGEM_INSTALL_DIR="$HOME/bin" sh installer.sh
 "$HOME/bin/antigem-mock" --version

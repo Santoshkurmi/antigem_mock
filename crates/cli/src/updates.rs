@@ -13,8 +13,8 @@ use std::{
     process::{Command, Stdio},
     time::{Duration, SystemTime, UNIX_EPOCH},
 };
-const LATEST: &str = "https://api.github.com/repos/Santoshkurmi/antigem_mock/releases/latest";
-const REPO: &str = "https://github.com/Santoshkurmi/antigem_mock/releases/download";
+const LATEST: &str = "https://api.github.com/repos/antigem/antigem_api_mock/releases/latest";
+const REPO: &str = "https://github.com/antigem/antigem_api_mock/releases/download";
 const IO: Diagnostic = Diagnostic("update_storage_unavailable");
 const BAD: Diagnostic = Diagnostic("unverified_release");
 const NET: Diagnostic = Diagnostic("github_unavailable");

@@ -172,7 +172,7 @@ jobs:
           export HOME="$RUNNER_TEMP/new-user"
           mkdir -m 700 "$HOME"
           export PATH="$HOME/.local/bin:$PATH"
-          url=https://raw.githubusercontent.com/Santoshkurmi/antigem_mock/main/installer.sh
+          url=https://raw.githubusercontent.com/antigem/antigem_api_mock/main/installer.sh
           # Give the raw file and latest release redirects time to propagate.
           for attempt in {1..10}; do
             if curl -fsSL "$url" -o "$RUNNER_TEMP/script" &&

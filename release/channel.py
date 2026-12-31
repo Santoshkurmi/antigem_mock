@@ -64,7 +64,7 @@ def assemble(folder):
     current = json.loads(Path("version.json").read_bytes())
     plan(current, None)
     Path("notes.md").write_text("\n".join("- " + line for line in current["changes"]) +
-        "\n\n[Quick start](https://github.com/Santoshkurmi/antigem_mock/blob/v" +
+        "\n\n[Quick start](https://github.com/antigem/antigem_api_mock/blob/v" +
         current["version"] + "/docs/quick_start.md) · Verify the download with `SHA256SUMS`. "
         "Unsigned binaries. Android ARM64 is experimental.\n", encoding="utf-8")
 

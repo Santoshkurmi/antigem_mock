@@ -9,12 +9,12 @@ You’ll send a message to a pretend AI model, see its reply, then make the same
 On Linux, macOS, Git Bash on Windows or 64-bit ARM Termux, run this once.
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/Santoshkurmi/antigem_mock/main/installer.sh | sh
+curl -fsSL https://raw.githubusercontent.com/antigem/antigem_api_mock/main/installer.sh | sh
 ```
 
 The [installer](../installer.sh) downloads the matching release, verifies its SHA-256 and prints the installed path. On desktop it uses `~/.local/bin`. If the next command says “command not found”, run `export PATH="$HOME/.local/bin:$PATH"` in that terminal. See [installer options](updates.md#install-from-a-shell) for a specific version or directory.
 
-**Windows PowerShell** users can download [the x64 executable](https://github.com/Santoshkurmi/antigem_mock/releases/latest/download/antigem-mock-x86_64-pc-windows-msvc.exe), [verify the download](updates.md#verify-a-download) and rename it to `antigem-mock.exe`. In that folder run `.\antigem-mock.exe ui`.
+**Windows PowerShell** users can download [the x64 executable](https://github.com/antigem/antigem_api_mock/releases/latest/download/antigem-mock-x86_64-pc-windows-msvc.exe), [verify the download](updates.md#verify-a-download) and rename it to `antigem-mock.exe`. In that folder run `.\antigem-mock.exe ui`.
 
 ## Start Studio
 
@@ -73,7 +73,7 @@ Press Ctrl+C in the server terminal to stop. This removes the temporary session 
 
 ## Get the binary
 
-Prefer a manual install? Get the executable and `SHA256SUMS` from the same [GitHub release](https://github.com/Santoshkurmi/antigem_mock/releases/latest). Each executable contains Studio, SQLite, the model simulator, examples and Markdown docs.
+Prefer a manual install? Get the executable and `SHA256SUMS` from the same [GitHub release](https://github.com/antigem/antigem_api_mock/releases/latest). Each executable contains Studio, SQLite, the model simulator, examples and Markdown docs.
 
 | Platform | Download |
 | --- | --- |
@@ -102,8 +102,8 @@ Use that PATH in both terminals. On **Windows**, rename the executable to `antig
 Use Git, Rust 1.97.0, Node 24.24.0, pnpm 11.3.0 and the native C toolchain for your platform. In a clean checkout, fetch the locked dependencies before the offline build.
 
 ```sh
-git clone https://github.com/Santoshkurmi/antigem_mock.git
-cd antigem_mock
+git clone https://github.com/antigem/antigem_api_mock.git
+cd antigem_api_mock
 cargo fetch --locked
 pnpm --dir studio install --frozen-lockfile --ignore-scripts
 pnpm --dir studio run build

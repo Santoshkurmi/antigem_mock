@@ -3,7 +3,7 @@
 (
 set -eu
 umask 077
-repo=https://github.com/Santoshkurmi/antigem_mock
+repo=https://github.com/antigem/antigem_api_mock
 fail() { printf 'AntiGem installer: %s\n' "$*" >&2; exit 1; }
 command -v curl >/dev/null 2>&1 || fail 'Install curl first.'
 platform=$(uname -s)

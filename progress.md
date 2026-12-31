@@ -41,7 +41,7 @@ The three lettered phases each have the same weight as a numbered phase. Count o
 ### 2026-12-31 · Release v0.1.1 for testing AI chat on desktop and phone
 
 - **Scope** — Personal Studio sessions, automatic CLI discovery, a chat form, opt-in phone access, installer and illustrated [first project](docs/user_guide.md#make-your-first-model). This maintenance work follows [D07](DECISIONS.md#personal-studio-and-phone-testing) and leaves the original 53-phase ledger unchanged.
-- **Review** — [Verification record](evidence.md#chat-checks) and [release workflow](https://github.com/Santoshkurmi/antigem_mock/actions/workflows/release.yml). Confirm the six executables, notices, SHA256SUMS and installation from the published release after the version push.
+- **Review** — [Verification record](evidence.md#chat-checks) and [release workflow](https://github.com/antigem/antigem_api_mock/actions/workflows/release.yml). Confirm the six executables, notices, SHA256SUMS and installation from the published release after the version push.
 - **Recovery** — Stop the service and use the default loopback host with `--require-key`. Preserve exports and disable automatic updates. The prior source is `c114943`. If publication is interrupted, inspect the workflow, draft and tag before proceeding. Ship any correction to published binaries under a new version.
 - **Follow-up** — Test an actual Android ARM64 executable and a physical AntiGem client on trusted Wi-Fi. Desktop packaging and simulated addresses cannot establish those results.
 - **Subject** — `Release v0.1.1 for testing AI chat on desktop and phone`.
@@ -59,7 +59,7 @@ The three lettered phases each have the same weight as a numbered phase. Count o
 ### 2026-12-31 · M49 · Review the 0.1.0 Linux x86-64 candidate and hold distribution
 
 - **Completed** — M49.1–M49.3, M49.T and M49.E. Froze the 0.1.0 package pair and all test inputs, checked the guides, rehearsed provider replacement and pack retirement and recorded a local hold decision. Counts moved from 52/53 and 156/159 to 53/53 and 159/159.
-- **Evidence** — [RUN-M49](evidence.md#run-m49) and [decision](DECISIONS.md#m49). The [successful three-job workflow](https://github.com/Santoshkurmi/antigem_mock/actions/runs/52889543713) verified all six input records, V01–V12 and L01–L08 for this scope. No mandatory case skipped.
+- **Evidence** — [RUN-M49](evidence.md#run-m49) and [decision](DECISIONS.md#m49). The [successful three-job workflow](https://github.com/antigem/antigem_api_mock/actions/runs/52889543713) verified all six input records, V01–V12 and L01–L08 for this scope. No mandatory case skipped.
 - **Recovery** — The maintainer withdraws an affected target and [restores verified data into a copy](docs/release.md#recovery-and-withdrawal). Preserve the frozen source at `afa507f` and the matching package digests.
 - **Commit subject** — `M49: Verify the 0.1.0 Linux x86-64 candidate and hold distribution`.
 - **Next** — No planned phases remain. Follow [the maintenance queue](docs/release.md#next-review-queue) for new requests or drift. Keep distribution on hold.

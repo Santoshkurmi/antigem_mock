@@ -6,7 +6,7 @@ import subprocess
 import tempfile
 
 script = Path("installer.sh").read_bytes()
-base = "https://github.com/Santoshkurmi/antigem_mock/releases/"
+base = "https://github.com/antigem/antigem_api_mock/releases/"
 fake = b"test executable\n"
 digest = sha256(fake).hexdigest()
 with tempfile.TemporaryDirectory() as work:

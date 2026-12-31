@@ -62,8 +62,8 @@ do
 done
 ```
 
-The [source job](https://github.com/Santoshkurmi/antigem_mock/actions/runs/52886382789/job/163727491739) passed all eight checks. Windows builds report unused fields and imports for Unix-only paths. [Private handoff](../crates/cli/src/server/private.rs) deliberately refuses startup there. Neither Windows nor macOS has a verified native installer, isolated startup, SDK, browser, migration or shutdown result. Neither is a selectable package host. Require native linking and those tests on each architecture before expanding the target list.
+The [source job](https://github.com/antigem/antigem_api_mock/actions/runs/52886382789/job/163727491739) passed all eight checks. Windows builds report unused fields and imports for Unix-only paths. [Private handoff](../crates/cli/src/server/private.rs) deliberately refuses startup there. Neither Windows nor macOS has a verified native installer, isolated startup, SDK, browser, migration or shutdown result. Neither is a selectable package host. Require native linking and those tests on each architecture before expanding the target list.
 
 ## Recorded builds
 
-The [31 December build record](../release/reviews/m48.json) lists each archive's size, SHA-256, binary SHA-256 and source tree. The same archives were reproduced across three independent Linux builds per architecture. Only [the final run](https://github.com/Santoshkurmi/antigem_mock/actions/runs/52886382789) passed the whole scheduled M48 matrix. The connection counts in the build record cover just the package checks. The image ID identifies that disposable x86-64 test only. No package or image was uploaded.
+The [31 December build record](../release/reviews/m48.json) lists each archive's size, SHA-256, binary SHA-256 and source tree. The same archives were reproduced across three independent Linux builds per architecture. Only [the final run](https://github.com/antigem/antigem_api_mock/actions/runs/52886382789) passed the whole scheduled M48 matrix. The connection counts in the build record cover just the package checks. The image ID identifies that disposable x86-64 test only. No package or image was uploaded.
