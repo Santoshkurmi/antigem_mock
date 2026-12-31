@@ -30,6 +30,8 @@ pub fn permission(action: &str) -> Option<&'static str> {
             "test"
         }
         "client_history" | "client_collection_list" | "client_collection_template" => "read",
+        "journey_status" | "journey_compare" => "read",
+        "journey_begin" | "journey_control" | "journey_execute" | "journey_fork" => "state",
         "flow_edit" | "flow_scaffold" => "draft",
         "flow_debug" => "test",
         "flow_status" => "read",
@@ -308,6 +310,7 @@ fn template(name: &str) -> Result<Value> {
         "shop" => include_bytes!("../../../../../../../examples/service-data.json"),
         "booking" => include_bytes!("../../../../../../../examples/service-contracts.json"),
         "pricing" => include_bytes!("../../../../../../../examples/service-behavior.json"),
+        "journey" => include_bytes!("../../../../../../../examples/service-journey.json"),
         "workflow" => include_bytes!("../../../../../../../examples/service-flow.json"),
         "buyers" => include_bytes!("../../../../../../../examples/service-collection-shop.json"),
         "login" => include_bytes!("../../../../../../../examples/service-identities.json"),
@@ -322,6 +325,10 @@ fn template(name: &str) -> Result<Value> {
 async fn run(s: &std::sync::Arc<State>, name: &str, until: Instant, op: &Value) -> Reply {
     let data = op.to_string().into_bytes();
     match op["action"].as_str().unwrap_or_default() {
+        #[cfg(feature = "realtime")]
+        key if key.starts_with("journey_") && permission(key).is_some() => {
+            journey::control(s, &data).await
+        }
         key if key.starts_with("client_") && permission(key).is_some() => {
             let lab = if name == "owner" {
                 s.client.clone()

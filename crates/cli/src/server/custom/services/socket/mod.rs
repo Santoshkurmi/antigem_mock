@@ -207,6 +207,8 @@ struct Pending {
 }
 struct Connection {
     key: u64,
+    run: String,
+    actor: String,
     service: String,
     profile: Arc<Profile>,
     expires: u64,
@@ -333,6 +335,7 @@ pub(super) struct Hub {
     sessions: BTreeMap<String, Connection>,
     trace: VecDeque<Value>,
     serial: u64,
+    confirmed: VecDeque<(String, String)>,
 }
 impl Hub {
     fn record(
@@ -366,6 +369,7 @@ impl Hub {
         }
         self.sessions.retain(|_, s| s.connected);
         self.trace.clear();
+        self.confirmed.clear();
     }
     fn targets(
         &self,
@@ -509,5 +513,117 @@ impl Hub {
             }
         }
         Ok(self.status())
+    }
+}
+
+pub(super) struct Publication<'a> {
+    pub key: u64,
+    pub run: &'a str,
+    pub actor: &'a str,
+    pub service: &'a str,
+    pub room: &'a str,
+    pub event: &'a str,
+    pub id: &'a str,
+    pub data: Value,
+    pub maximum: usize,
+}
+impl Profile {
+    pub(super) fn channel(&self, room: &str) -> Result<(&str, &str, &str)> {
+        if !self.spec.rooms.contains(room) || !self.patterns.is_empty() {
+            return Err(INVALID_SOCKET);
+        }
+        Ok((&self.spec.auth, &self.spec.protocol, &self.spec.path))
+    }
+}
+impl Hub {
+    pub(super) fn committed(&mut self, m: Publication<'_>, now: u64) -> Result<Vec<String>> {
+        payload(&m.data)?;
+        let ids = self
+            .sessions
+            .iter()
+            .filter(|(_, s)| {
+                s.key == m.key
+                    && s.service == m.service
+                    && s.run == m.run
+                    && s.actor == m.actor
+                    && s.rooms.contains(m.room)
+                    && s.expires > now
+                    && s.closed.is_none()
+            })
+            .map(|(id, _)| id.clone())
+            .collect::<Vec<_>>();
+        if ids.is_empty() {
+            return Err(MISS);
+        }
+        if ids.len() > m.maximum
+            || ids.iter().any(|id| {
+                self.sessions[id].pending.len() >= self.sessions[id].profile.spec.capacity
+            })
+        {
+            return Err(FULL);
+        }
+        for id in &ids {
+            let session = self.sessions.get_mut(id).ok_or(MISS)?;
+            if session.pending.iter().any(|v| v.id == m.id)
+                || session.history.iter().any(|v| v["id"] == m.id)
+            {
+                continue;
+            }
+            session.pending.push(Pending {
+                id: m.id.into(),
+                event: m.event.into(),
+                data: m.data.clone(),
+                due: now,
+                room: Some(m.room.into()),
+                hold: false,
+                duplicate: false,
+                close: false,
+            });
+            session.notify.notify_one();
+            self.record(
+                id,
+                now,
+                "queue",
+                m.event,
+                Some(m.id),
+                m.data.to_string().len(),
+            );
+        }
+        Ok(ids)
+    }
+    pub(super) fn confirmed(&self, id: &str, event: &str) -> bool {
+        self.confirmed
+            .iter()
+            .any(|(session, e)| session == id && e == event)
+    }
+    pub(super) fn withdraw(&mut self, run: &str, actor: &str, key: u64) {
+        for session in self
+            .sessions
+            .values_mut()
+            .filter(|v| v.run == run && v.actor == actor && v.key == key)
+        {
+            session.close(1008)
+        }
+    }
+}
+
+impl Hub {
+    pub(super) fn end_exercise(&mut self, id: &str, key: u64, run: &str) {
+        if self
+            .sessions
+            .get(id)
+            .is_some_and(|s| s.key == key && s.run == run)
+            && let Some(s) = self.sessions.remove(id)
+        {
+            s.notify.notify_one()
+        }
+    }
+    pub(super) fn retained(&self, id: &str, event: &str, now: u64) -> bool {
+        self.sessions.get(id).is_some_and(|s| {
+            s.closed.is_none()
+                && s.expires > now
+                && (s.pending.iter().any(|item| item.id == event)
+                    || s.history.iter().any(|item| item["id"] == event))
+        })
     }
 }

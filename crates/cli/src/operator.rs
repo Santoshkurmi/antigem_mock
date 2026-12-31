@@ -163,7 +163,7 @@ fn schema(action: &str) -> Value {
     let project = json!({"type":"object","required":["schema","id","services"],
         "properties":{"schema":{"const":"antigem.services/v1"},"id":{"type":"string"},
         "services":{"type":"array","minItems":1,"maxItems":16,"items":{"type":"object",
-            "required":["kind","id"],"properties":{"kind":{"enum":["ai","http","socket"]},"id":{"type":"string"},
+            "required":["kind","id"],"properties":{"kind":{"enum":["ai","http","socket","journey"]},"id":{"type":"string"},
             "document":{"type":"object","description":"antigem.routes/v1 fixtures or antigem.routes/v2 typed HTTP"},
             "database":{"type":"object"},"workflows":{"type":"object"},"behaviors":{"type":"object"},"contracts":{"type":"object"},"identity":{"type":"object"},"uploads":{"type":"object"},"conditions":{"type":"object","description":"Route ID to a field and scalar equals value"}}}}},
         "additionalProperties":false});
@@ -174,7 +174,7 @@ fn schema(action: &str) -> Value {
         "additionalProperties":false});
     let (props, required) = match action {
         "templates" => (
-            json!({"name":{"enum":["inventory","buyers","workflow","sockets","forms","pricing","booking","shop","login","uploads","manual"]}}),
+            json!({"name":{"enum":["inventory","buyers","workflow","journey","sockets","forms","pricing","booking","shop","login","uploads","manual"]}}),
             json!(["name"]),
         ),
         "flow_status" => (json!({}), json!([])),
@@ -195,6 +195,29 @@ fn schema(action: &str) -> Value {
             json!({"expected":revision,"service":{"type":"string"},"project":project,"sample":{"type":"object","required":["tenant","actor","method","path"]},
         "controls":{"type":"object","properties":{"steps":{"type":"integer"},"after":{"type":"integer"},"breakpoints":{"type":"array","items":{"type":"string"}},"cancel_at":{"type":"string"},"ignore_breakpoints":{"type":"boolean"}}}}),
             json!(["expected", "service", "project", "sample"]),
+        ),
+        "journey_status" => (json!({"run":{"type":"string"}}), json!([])),
+        "journey_compare" => (
+            json!({"first":{"type":"string"},"second":{"type":"string"}}),
+            json!(["first", "second"]),
+        ),
+        "journey_begin" => (
+            json!({"expected":revision,"recover":{"type":"boolean"},"request":{"type":"object","required":["project","run","actor","tenant","order"],
+            "properties":{"project":{"type":"string"},"run":{"type":"string"},"actor":{"type":"string"},"tenant":{"type":"string"},
+            "key_id":{"type":"integer"},"chat_key_id":{"type":"integer"},"paused":{"type":"boolean"},"fault":{"enum":["","http","chat","socket","hold"]},"order":{"type":"object"}}}}),
+            json!(["expected", "request"]),
+        ),
+        "journey_control" => (
+            json!({"expected":revision,"request":{"type":"object","required":["op"],"properties":{"op":{"enum":["pause","resume","revoke","reconcile","release","adapter"]},"run":{"type":"string"},"status":{"enum":["confirmed","packed","delayed"]},"adapter":{"enum":["http","socket","chat"]},"enabled":{"type":"boolean"}}}}),
+            json!(["expected", "request"]),
+        ),
+        "journey_execute" => (
+            json!({"expected":revision,"run":{"type":"string"}}),
+            json!(["expected", "run"]),
+        ),
+        "journey_fork" => (
+            json!({"expected":revision,"run":{"type":"string"},"target":{"type":"string"},"fault":{"enum":["","http","chat","socket","hold"]},"paused":{"type":"boolean"}}),
+            json!(["expected", "run", "target"]),
         ),
         "socket_status" => (json!({}), json!([])),
         "socket_control" => (
@@ -324,6 +347,17 @@ impl Peer<'_> {
             })
         }
         if self.projects && cfg!(feature = "realtime") {
+            entries.push(("journey_status","Read a correlated timeline, committed order ID, state changes and missing effects. Omit run for a summary."));
+            entries.push((
+                "journey_compare",
+                "Compare two order journeys ignoring run-specific receipt IDs.",
+            ));
+            if self.write {
+                entries.push(("journey_begin","Bind a synthetic tenant, actor, service key, optional chat key and order to a fresh local journey."));
+                entries.push(("journey_control","Pause, resume, reconcile, release manual status, revoke a run or toggle a single journey adapter."));
+                entries.push(("journey_execute","Use the local WebSocket, HTTP and status model for this order. May commit a synthetic purchase."));
+                entries.push(("journey_fork","Create a fresh replay branch from the original journey input. Set fault to an empty string for a corrected run."));
+            }
             entries.push((
                 "socket_status",
                 "Read service sessions, rooms and a bounded metadata timeline.",

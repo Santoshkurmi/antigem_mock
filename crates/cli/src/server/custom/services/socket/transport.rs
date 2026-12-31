@@ -11,19 +11,27 @@ struct Start {
 impl Hub {
     fn connect(
         &mut self,
-        key: u64,
+        grant: &Grant,
         service: &str,
         profile: Arc<Profile>,
         now: u64,
         resume: Option<(&str, u64)>,
     ) -> Result<Start> {
+        let key = grant.id;
+        let run = grant.hints.run.as_deref().unwrap_or("main");
+        let actor = grant.hints.actor.as_deref().unwrap_or("default");
         let mut records = vec![];
         let id = if let Some((id, cursor)) = resume {
             let session = self
                 .sessions
                 .get_mut(id)
                 .filter(|s| {
-                    s.key == key && s.service == service && s.expires > now && s.closed.is_none()
+                    s.key == key
+                        && s.run == run
+                        && s.actor == actor
+                        && s.service == service
+                        && s.expires > now
+                        && s.closed.is_none()
                 })
                 .ok_or(SCOPE)?;
             if session.connected || cursor < session.acked || cursor > session.sequence {
@@ -41,6 +49,18 @@ impl Hub {
                 json!({"type":"resumed","session":id,"cursor":cursor,"replay":retained.len()}),
             );
             records.extend(retained.into_iter().cloned());
+            for entry in &session.history {
+                if entry["sequence"]
+                    .as_u64()
+                    .is_some_and(|n| n > session.acked && n <= cursor)
+                    && let Some(event) = entry["id"].as_str().filter(|v| v.starts_with("evt-"))
+                {
+                    if self.confirmed.len() >= 512 {
+                        self.confirmed.pop_front();
+                    }
+                    self.confirmed.push_back((id.into(), event.into()));
+                }
+            }
             session.connected = true;
             session.acked = cursor;
             session.heartbeat = now + profile.spec.heartbeat_ms;
@@ -55,6 +75,8 @@ impl Hub {
                 id.clone(),
                 Connection {
                     key,
+                    run: run.into(),
+                    actor: actor.into(),
                     service: service.to_owned(),
                     expires: now + profile.spec.ttl_ms,
                     heartbeat: now + profile.spec.heartbeat_ms,
@@ -121,6 +143,18 @@ impl Hub {
             Input::Ack { sequence } => {
                 if sequence < p.acked || sequence > p.sequence {
                     return Err(Diagnostic("invalid_ack"));
+                }
+                for record in &p.history {
+                    if record["sequence"]
+                        .as_u64()
+                        .is_some_and(|n| n > p.acked && n <= sequence)
+                        && let Some(event) = record["id"].as_str().filter(|s| s.starts_with("evt-"))
+                    {
+                        if self.confirmed.len() >= 512 {
+                            self.confirmed.pop_front();
+                        }
+                        self.confirmed.push_back((id.into(), event.into()));
+                    }
                 }
                 p.acked = sequence;
                 json!({"type":"acknowledged","sequence":sequence})
@@ -192,6 +226,8 @@ fn prepare(
         "sec-websocket-key",
         "sec-websocket-version",
         "sec-websocket-protocol",
+        "x-mock-run",
+        "x-mock-actor",
         "x-mock-resume",
         "x-mock-cursor",
     ] {
@@ -238,7 +274,7 @@ fn prepare(
         }
         _ => return Err(INVALID_SOCKET),
     };
-    let grant = s
+    let mut grant = s
         .keys
         .lock()
         .unwrap()
@@ -249,6 +285,19 @@ fn prepare(
         || grant.provider.is_some()
     {
         return Err(SCOPE);
+    }
+    for (k, field) in [
+        ("x-mock-run", &mut grant.hints.run),
+        ("x-mock-actor", &mut grant.hints.actor),
+    ] {
+        if parts.headers.contains_key(k) {
+            *field = Some(
+                header(k)
+                    .filter(|v| safe(v))
+                    .ok_or(INVALID_SOCKET)?
+                    .to_owned(),
+            )
+        }
     }
     let mut registry = s.services.as_ref().ok_or(MISS)?.lock().unwrap();
     let profile = registry
@@ -291,7 +340,7 @@ fn prepare(
         .ok_or(INVALID_SOCKET)?;
     let start = registry
         .sockets
-        .connect(grant.id, service, profile, s.clock.now(), resume)?;
+        .connect(&grant, service, profile, s.clock.now(), resume)?;
     Ok((reply, upgrade, grant, start))
 }
 

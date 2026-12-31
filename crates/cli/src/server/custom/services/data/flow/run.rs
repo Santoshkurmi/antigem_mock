@@ -525,8 +525,27 @@ impl Program {
             model.check(&staged)?;
             staged.revision = staged.revision.checked_add(1).ok_or(QUOTA)?;
             if !m.out.changes.is_empty() || !m.out.events.is_empty() {
+                for change in &mut m.out.changes {
+                    if let (Some(collection), Some(id)) =
+                        (change["collection"].as_str(), change["id"].as_str())
+                    {
+                        let versions = |image: &Records| {
+                            image
+                                .rows
+                                .get(collection)
+                                .and_then(|rows| rows.get(id))
+                                .map(|row| row.version)
+                        };
+                        let (before, after) = (versions(state), versions(&staged));
+                        change["before_version"] = json!(before);
+                        change["after_version"] = json!(after);
+                    }
+                }
                 staged.event("workflow", &m.out.changes);
                 if let Some(event) = staged.events.back_mut() {
+                    if let Some(id) = &key {
+                        event["receipt"] = json!(id);
+                    }
                     event["messages"] = json!(m.out.events);
                     event["flow"] = json!(route.flow);
                 }

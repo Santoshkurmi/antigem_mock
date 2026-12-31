@@ -72,11 +72,11 @@ After [M54C](../phases/09-workflows.md#m54c). Compose business logic visually an
 
 After [M54D](../phases/09-workflows.md#m54d). Connect AI, data, sockets and application workflows in one run.
 
-- [ ] **M55.1** Share only declared state and typed events between services. Map tenant, actor, run, clock and correlation identifiers. Define isolation, causality and transaction boundaries for nested calls.
-- [ ] **M55.2** Build an order journey across an HTTP API, live subscription and local chat model. Resolve chat answers from permitted stored fields. Support synthetic actors, manual intervention and per-service fault injection.
-- [ ] **M55.3** Show a correlated timeline, state diffs, commit points and outstanding work. Pause, fork, replay and compare an entire journey with bounded event fan-out and cycle detection.
-- [ ] **M55.T** Run simultaneous buyers and subscribers, revoked access and a disconnected client. Compare the order, chat status and observed event IDs. Reject cross-project reads, runaway feedback and missing effects.
-- [ ] **M55.E** Demonstrate a reproducible failed journey and a corrected run. Disable a single adapter, preserve unrelated services and reconcile pending receipts.
+- [x] **M55.1** Share only declared state and typed events between services. Map tenant, actor, run, clock and correlation identifiers. Define isolation, causality and transaction boundaries for nested calls.
+- [x] **M55.2** Build an order journey across an HTTP API, live subscription and local chat model. Resolve chat answers from permitted stored fields. Support synthetic actors, manual intervention and per-service fault injection.
+- [x] **M55.3** Show a correlated timeline, state diffs, commit points and outstanding work. Pause, fork, replay and compare an entire journey with bounded event fan-out and cycle detection.
+- [x] **M55.T** Run simultaneous buyers and subscribers, revoked access and a disconnected client. Compare the order, chat status and observed event IDs. Reject cross-project reads, runaway feedback and missing effects.
+- [x] **M55.E** Demonstrate a reproducible failed journey and a corrected run. Disable a single adapter, preserve unrelated services and reconcile pending receipts.
 
 <a id="m55a"></a>
 

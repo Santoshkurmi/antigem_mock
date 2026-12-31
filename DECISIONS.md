@@ -285,6 +285,12 @@ Store bounded run images with counters, visible records, receipts and event grou
 
 **31 December 2026.** Compile the [workflow graph](docs/service-flows.md) alongside the service model while retaining an independent schema digest. Use deterministic simulated lanes and reject conflicting access before activation. Stage a whole graph in private memory, release the store while waiting and reevaluate the pinned program against the current authorized records before committing. Protect replaced operations against bulk bypass. Keep the debugger on synthetic seeds and compare with real client outcomes. [Evidence](evidence.md#run-m54d).
 
+<a id="m55"></a>
+
+## M55 linked order journeys
+
+**1 January 2027.** Declare the project, producer, event schema, room, model and projected read fields in one [journey link](docs/service-journeys.md). Bind a synthetic run to a specific service credential, tenant and actor. Permit a separately bound model key only for a fixed local status request. Validate post-commit effects, require observed acknowledgments and distinguish them from the database receipt. Keep adapter faults independent. Recover committed work explicitly into a paused run, preserving event identity. [Evidence](evidence.md#run-m55).
+
 ## Decisions still needed
 
 | When | Question | Evidence to gather |

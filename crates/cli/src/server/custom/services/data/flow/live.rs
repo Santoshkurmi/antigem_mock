@@ -3,6 +3,8 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use tokio::sync::Notify;
 
 pub(in crate::server::custom::services) struct Job {
+    #[cfg(feature = "realtime")]
+    pub link: Option<String>,
     pub program: Arc<Program>,
     pub request: Request,
     pub actor: Actor,
@@ -29,6 +31,27 @@ pub(in crate::server::custom::services) struct Desk {
     sequence: u64,
     pending: BTreeMap<u64, Pending>,
     history: VecDeque<Value>,
+}
+fn response(_job: &Job, result: Outcome) -> Result<Reply> {
+    let answer = result.answer.ok_or(INVALID_FLOW)?;
+    let reply = answer.reply()?;
+    #[cfg(feature = "realtime")]
+    let reply = {
+        let mut reply = reply;
+        if let Some(correlation) = &_job.link
+            && reply.status().is_success()
+        {
+            reply.extensions_mut().insert(journey::Notice {
+                correlation: correlation.clone(),
+                body: answer.body,
+                changes: result.changes,
+                events: result.events,
+                replay: result.replay,
+            });
+        }
+        reply
+    };
+    Ok(reply)
 }
 impl Desk {
     pub fn status(&self) -> Value {
@@ -66,9 +89,10 @@ impl Desk {
             "service":job.actor.service,"run":job.actor.run,"key_id":job.key,"wait_ms":outcome.elapsed,
             "staged":outcome.changes.len(),"events":outcome.events.len(),"steps":outcome.log.len()});
         if outcome.elapsed == 0 {
-            let answer = outcome.answer.ok_or(INVALID_FLOW)?;
-            self.record(view, outcome.state, answer.status);
-            return answer.reply();
+            let state = outcome.state;
+            let reply = response(&job, outcome)?;
+            self.record(view, state, reply.status().as_u16());
+            return Ok(reply);
         }
         let ticket = Ticket {
             id,
@@ -103,6 +127,12 @@ fn commit(book: &mut Registry, ticket: &Ticket, now: u64) -> Result<Reply> {
         if ticket.cancelled.load(Ordering::Acquire) {
             return Err(CANCEL);
         }
+        #[cfg(feature = "realtime")]
+        if let Some(link) = &job.link
+            && !book.journeys.admitted(&job.actor.run, job.key, link)
+        {
+            return Err(CANCEL);
+        }
         let current = book
             .active
             .as_ref()
@@ -131,12 +161,13 @@ fn commit(book: &mut Registry, ticket: &Ticket, now: u64) -> Result<Reply> {
         // Resolve again under the write transaction. Another buyer may have
         // used the last item. The original compiled flow stays pinned.
         let outcome = book.database.workflow(model, &job, now, true)?;
-        Ok((outcome.state, outcome.answer.ok_or(INVALID_FLOW)?))
+        Ok((outcome.state, response(&job, outcome)?))
     })();
     match answer {
         Ok((state, result)) => {
-            book.flows.record(pending.view, state, result.status);
-            result.reply()
+            book.flows
+                .record(pending.view, state, result.status().as_u16());
+            Ok(result)
         }
         Err(e) => {
             let code = super::super::failure(e).status().as_u16();

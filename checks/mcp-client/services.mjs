@@ -489,6 +489,32 @@ try {
     assert.deepEqual(await answer.json(),completed.answer.body)
     console.log("M54D: MCP generated database flows, edited a function, paused, cancelled and matched a separate HTTP client")
   }
+  if(last.websocket){
+    const state=await tool(reader,"status")
+    const next=await tool(writer,"drain",{expected:state.revision})
+    const journey=JSON.parse(await readFile("examples/service-journey.json","utf8"))
+    const preview=await tool(reader,"preview",{expected:next.revision,project:journey})
+    const started=await tool(writer,"activate",{expected:next.revision,project:journey,reviewed:preview.review})
+    const expected=started.revision
+    const draft={project:journey.id,run:"bad",actor:"ada",tenant:"default",fault:"chat",
+      order:{items:[{id:"p1",quantity:1},{id:"p3",quantity:1}],coupon:"SAVE20"}}
+    await assert.rejects(inspect.callTool({name:"service_journey_begin",arguments:{expected,request:draft}}))
+    assert.equal((await tool(author,"journey_begin",{expected:0,request:draft},true)).error.code,"journey_conflict")
+    await tool(author,"journey_begin",{expected,request:draft})
+    const bad=await tool(author,"journey_execute",{expected,run:"bad"})
+    assert.deepEqual(bad.pending,["chat"])
+    await tool(author,"journey_fork",{expected,run:"bad",target:"retry",fault:""})
+    const fresh=await tool(author,"journey_execute",{expected,run:"retry"})
+    assert.equal(fresh.total_cents,1120)
+    assert(fresh.passed&&fresh.message.includes(fresh.event_id))
+    assert.deepEqual((await tool(inspect,"journey_status",{run:"retry"})).timeline,fresh.timeline)
+    assert(!(await tool(inspect,"journey_compare",{first:"bad",second:"retry"})).same_effects)
+    await tool(author,"journey_control",{expected,request:{op:"reconcile",run:"bad"}})
+    const repaired=await tool(author,"journey_execute",{expected,run:"bad"})
+    assert(repaired.passed&&repaired.event_id===bad.event_id)
+    assert((await tool(inspect,"journey_compare",{first:"bad",second:"retry"})).same_effects)
+    console.log("M55: MCP buyer, HTTP commit, socket receipt, failed model, fork, comparison and recovery passed")
+  }
   console.log("M50: independent MCP client verified read and write tools, wire parity and instance pin")
 } finally {
   await Promise.allSettled(clients.map(c=>c.close()))

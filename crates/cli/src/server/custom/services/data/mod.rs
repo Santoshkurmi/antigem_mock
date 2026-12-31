@@ -643,3 +643,34 @@ impl Actor {
         )
     }
 }
+
+#[cfg(feature = "realtime")]
+impl Collection {
+    pub(super) fn journey_path(&self, name: &str, fields: &BTreeSet<String>) -> Result<String> {
+        if self.visibility != Visibility::Tenant
+            || fields != &BTreeSet::from(["id".into(), "total_cents".into()])
+            || !self.has("total_cents")
+            || !self.hidden.is_disjoint(fields)
+            || self.disabled.contains("get")
+            || !self.read_scopes.is_empty()
+        {
+            return Err(DENIED);
+        }
+        Ok(self.path.as_deref().unwrap_or(name).into())
+    }
+}
+
+#[cfg(feature = "realtime")]
+impl Actor {
+    pub(super) fn journey(service: &str, tenant: &str, run: &str, actor: &str) -> Self {
+        Self {
+            service: service.into(),
+            tenant: tenant.into(),
+            run: run.into(),
+            name: actor.into(),
+            subject: None,
+            scopes: BTreeSet::new(),
+            preview: true,
+        }
+    }
+}

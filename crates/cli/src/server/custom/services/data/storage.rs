@@ -499,3 +499,46 @@ impl Store {
         Ok(outcome)
     }
 }
+
+#[cfg(feature = "realtime")]
+impl Store {
+    pub fn journey_receipt(
+        &self,
+        model: &Model,
+        actor: &Actor,
+        correlation: &str,
+        now: u64,
+    ) -> Result<Option<journey::Notice>> {
+        let db = &self.db.as_ref().ok_or(STORE)?.sql;
+        let slot = Key {
+            service: &actor.service,
+            tenant: &actor.tenant,
+            run: &actor.run,
+            snapshot: "",
+        };
+        let Some(state) = load(db, model, slot)? else {
+            return Ok(None);
+        };
+        if state.revision == 0 {
+            return Ok(None);
+        }
+        let id = actor.receipt_key(&state, correlation);
+        let receipt = state
+            .receipts
+            .get(&id)
+            .filter(|v| v.expires > state.clock.max(self.epoch.saturating_add(now)))
+            .ok_or(CONFLICT)?;
+        let group = state
+            .events
+            .iter()
+            .find(|e| e["receipt"] == id)
+            .ok_or(CONFLICT)?;
+        Ok(Some(journey::Notice {
+            correlation: correlation.into(),
+            body: receipt.result.body.clone(),
+            replay: false,
+            changes: group["changes"].as_array().cloned().ok_or(STORE)?,
+            events: group["messages"].as_array().cloned().ok_or(STORE)?,
+        }))
+    }
+}

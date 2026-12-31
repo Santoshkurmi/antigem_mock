@@ -199,8 +199,9 @@ def limits(s):
     s.shutdown()
 
 
-with Server(exe,"--services") as server:
-    run(server)
-with Server(exe,"--services") as server:
-    limits(server)
-print("M53: scoped handshake, room isolation, fragmented binary, replay, loss, backpressure, expiry and drain passed")
+if __name__=="__main__":
+    with Server(exe,"--services") as server:
+        run(server)
+    with Server(exe,"--services") as server:
+        limits(server)
+    print("M53: scoped handshake, room isolation, fragmented binary, replay, loss, backpressure, expiry and drain passed")

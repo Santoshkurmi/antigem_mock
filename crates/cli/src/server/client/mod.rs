@@ -545,3 +545,17 @@ pub(super) fn control(s: &Arc<State>, lab: &Arc<Lab>, bytes: &[u8]) -> Reply {
         ),
     }
 }
+
+#[cfg(feature = "realtime")]
+pub(in crate::server) async fn journey_post(s: &State, spec: Value) -> Result<(u16, Value)> {
+    let spec: Spec = serde_json::from_value(spec).map_err(|_| INVALID)?;
+    let prepared = spec.prepare(s, false, None)?;
+    let transfer = exchange(&prepared, Instant::now(), &Mutex::new(Value::Null)).await?;
+    if transfer.outcome != "complete" || transfer.redacted {
+        return Err(NETWORK);
+    }
+    Ok((
+        transfer.status,
+        serde_json::from_slice(&transfer.data).map_err(|_| NETWORK)?,
+    ))
+}

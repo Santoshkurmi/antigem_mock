@@ -324,6 +324,7 @@ async fn handle(
         && path != "/control/v1/editor"
         && path != "/control/v1/graph"
         && path != "/control/v1/services"
+        && path != "/control/v1/service-journeys"
         && path != "/control/v1/service-client"
         && path != "/control/v1/service-operators"
         && path != "/control/v1/service-files"
@@ -384,6 +385,10 @@ async fn handle(
             return update_control(method, &bytes).await;
             #[cfg(not(feature = "updates"))]
             return json_reply(200, Value::Null);
+        }
+        #[cfg(feature = "realtime")]
+        if path == "/control/v1/service-journeys" && method == "POST" {
+            return super::services::journey::control(state, &bytes).await;
         }
         if path == "/control/v1/service-client" && method == "POST" {
             return super::client::control(state, &state.client, &bytes);
@@ -648,6 +653,10 @@ pub(super) fn provider_reply(
 ) -> Reply {
     let method = parts.method.as_str();
     let path = parts.uri.path();
+    #[cfg(feature = "realtime")]
+    if let Some(response) = super::services::journey::provider(state, grant, parts, &bytes) {
+        return response;
+    }
     if provider == Some(Provider::Gemini) && path != "/gemini/v1beta/check" {
         if !state.google_api.permits(path) {
             return json_reply(

@@ -4,6 +4,8 @@
 
 ## Resume here
 
+**1 January 2027 · [M55](phases/09-workflows.md#m55) accepted.** [Evidence](evidence.md#run-m55) · [Handoff](#handoff-m55) · [Next M55A](phases/09-workflows.md#m55a).
+
 **31 December 2026 · [M54D](phases/09-workflows.md#m54d) accepted.** [Evidence](evidence.md#run-m54d) · [Handoff](#handoff-m54d) · [Next M55](phases/09-workflows.md#m55).
 
 **31 December 2026 · [M54C](phases/09-workflows.md#m54c) accepted.** [Evidence](evidence.md#run-m54c) · [Handoff](#handoff-m54c) · [Next M54D](phases/09-workflows.md#m54d).
@@ -46,10 +48,10 @@
 
 | Measure | Completed | Total |
 | --- | ---: | ---: |
-| Accepted phases | 69 | 93 |
-| Numbered work items | 207 | 279 |
-| Phase test gates | 69 | 93 |
-| Exit reviews | 69 | 93 |
+| Accepted phases | 70 | 93 |
+| Numbered work items | 210 | 279 |
+| Phase test gates | 70 | 93 |
+| Exit reviews | 70 | 93 |
 | SDK-verified discovery profiles | 3 | 3 in first preview |
 
 ## Phase ledger
@@ -66,13 +68,23 @@ Each milestone links to the authoritative checkboxes. Counts refer to accepted p
 | [6 · Extended ecosystem](phases/06-ecosystem.md) | M36, M37, M38, M39, M40, M41, M42, M43 | 8/8 | Accepted |
 | [7 · Verification and delivery](phases/07-delivery.md) | M44, M45, M45A, M46, M47, M48, M49 | 7/7 | Accepted |
 | [8 · API and socket simulation](phases/08-services.md) | M50, M50A, M51, M51A, M51B, M51C, M51D, M52, M52A, M52B, M53 | 11/11 | Accepted |
-| [9 · API client and programmable workflows](phases/09-workflows.md) | M54, M54A, M54B, M54C, M54D, M55, M55A, M55B, M55C, M56, M56A, M56B | 5/12 | In progress |
+| [9 · API client and programmable workflows](phases/09-workflows.md) | M54, M54A, M54B, M54C, M54D, M55, M55A, M55B, M55C, M56, M56A, M56B | 6/12 | In progress |
 | [10 · Protocol adapters and interoperability](phases/10-protocols.md) | M57, M57A, M57B, M57C, M57D, M57E, M57F, M58 | 0/8 | Planned |
 | [11 · Documentation, Git and qualification](phases/11-collaboration.md) | M59, M60, M61, M62, M63, M64, M65, M66, M67 | 0/9 | Planned |
 
 Lettered phases have the same weight as a numbered phase. Count one phase only after its numbered work, required checks, exit review, evidence update and local commit succeed. Keep commit pending visible if a local commit fails. Use Git history to recover the final hash. Keep the test and exit columns separate from work counts.
 
 ## Handoff history
+
+<a id="handoff-m55"></a>
+
+### 2027-01-01 · M55 · Trace orders across HTTP, WebSockets and a local chat model
+
+- **Completed** — M55.1–M55.3, M55.T and M55.E. Added a typed order journey with bounded event routing, independent client execution, a scoped model response, actor and run checks, faults, manual status, pause, replay, comparison, per-adapter controls and explicit receipt recovery. [Decision](DECISIONS.md#m55) · [Evidence](evidence.md#run-m55). 70/93 phases and 210/279 items.
+- **Limits** — One linked HTTP shop, room and status model per project with realtime enabled. The model answers the declared status request. Live run controls and acknowledgments are private and temporary. No external inference.
+- **Recovery** — Revoke or pause the affected run. Reopen the same project and recover its committed order using the original inputs and new grants. Review before resuming. Prior source 8bc2faa needs definitions without a journey service.
+- **Subject** — `M55: Trace orders across HTTP, WebSockets and a local chat model`.
+- **Next** — M55A. Add durable scheduling, deadlines, retry and delivery of explicitly granted local webhook fixtures.
 
 <a id="handoff-m54d"></a>
 

@@ -1061,6 +1061,20 @@ The first expiry test discarded a cookie-authenticated read and expected its pre
 
 **Scope and recovery** — One service database per flow. Parallel lanes use a deterministic simulated clock and disjoint access. Live waits reevaluate state at commit. The debugger uses seeds and cannot commit. Cancel waiting work by transaction ID. Use receipt replay after a lost acknowledgment. Restore an earlier function into a new draft or restore a reviewed project. Prior source eb66f70 requires definitions without workflow fields.
 
+<a id="run-m55"></a>
+
+## RUN-M55 · 2027-01-01 · Trace one order through the shop, room and chat model
+
+**Target** — Linux x86-64, baseline `8bc2faa`, Rust 1.97.0, Python 3.14, Node 26.8.1, pnpm 11.3.0 and Chromium 156.0.8078.4. [Phase](phases/09-workflows.md#m55) · [Decision](DECISIONS.md#m55) · [Exercise](docs/service-journeys.md#reproduce-a-missing-notification).
+
+**Focused checks** — [Independent Python clients](checks/service_journeys.py) used 206 scoped connections with studio,realtime,development. Compared simultaneous 1,120- and 500-cent orders, event IDs, HTTP headers, socket frames, service status and the scoped Chat Completions response. Verified rejection of an incorrect actor, project, key, field selection and cyclic link. Confirmed no partial delivery with five subscribers and a four-recipient cap, lost subscription recovery, restricted review, missing-event failure, isolated adapter withdrawal, receipt replay and explicit recovery in a second server process without a second purchase. The first negative check expected malformed input for an unauthorized field. Corrected it to the actual permission denial of 403. The server-only build refused journey activation and its endpoint on five scoped connections.
+
+**Clients** — [MCP](checks/mcp-client/services.mjs) exercised a failed chat after commit, a corrected fork, separate effect comparison and recovery with the existing event ID on 380 scoped connections. [Chromium](studio/journeys.mjs) passed pause, dropped delivery, compare, corrected replay, manual packed status, chat toggle, withdrawal and 320 px layout. No outside attempts or remote model usage.
+
+**Accepted** — Full executable SHA-256 `c29226745c1c500c7a2481b3b345a8d2ee3f614476f7b24b9d86c60ac41c7491`. The first offline run exposed an M21 test conflating viewer and capture expiry. A deliberate stagger reproduced the original failure with 140 ms of capture time left. The corrected reader waits for the independent capture lifetime and requires an empty store and 404 afterward. Three focused repeats passed on 214 connections each. `bash checks/offline.sh` passed in full on a byte-identical build with 184 Rust test executions, 206 scoped journey connections and D04 at 155,168 initial and 540,351 total bytes. `bash checks/sdk.sh <pinned-module-directory>`, `OBSERVE=1 CHROMIUM=<local-headless-shell> bash checks/studio.sh`, `bash checks/large.sh` and `bash checks/conversations.sh` passed on this executable, including observed L03–L05 and paired L01–L07. SDK, large and conversation traces counted 185 and 159, 135 and 11,204 scoped connections. No outside attempts or real spend.
+
+**Scope and recovery** — One linked HTTP shop, room and status model per project with realtime enabled. The model answers the declared status request. Live run controls and acknowledgments are private and temporary. No external inference. Revoke or pause the affected run. Reopen the same project and recover its committed order using the original inputs and new grants. Review before resuming. Prior source 8bc2faa needs definitions without a journey service.
+
 ## Template for phase results
 
 - **Identity** — Stable evidence ID, date, phase and step IDs, target OS and architecture, build features, candidate digest, dependency versions, profile and client versions.

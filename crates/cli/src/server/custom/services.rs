@@ -6,6 +6,8 @@ mod data;
 pub mod files;
 mod http;
 pub(in crate::server) mod identity;
+#[cfg(feature = "realtime")]
+pub(in crate::server) mod journey;
 pub mod operators;
 #[cfg(feature = "realtime")]
 pub(in crate::server) mod socket;
@@ -35,6 +37,10 @@ struct Project {
 enum Service {
     Ai {
         id: String,
+    },
+    Journey {
+        id: String,
+        config: Value,
     },
     Http {
         id: String,
@@ -71,7 +77,10 @@ struct Condition {
 impl Service {
     fn id(&self) -> &str {
         match self {
-            Self::Ai { id } | Self::Http { id, .. } | Self::Socket { id, .. } => id,
+            Self::Ai { id }
+            | Self::Journey { id, .. }
+            | Self::Http { id, .. }
+            | Self::Socket { id, .. } => id,
         }
     }
 }
@@ -89,6 +98,8 @@ struct Plan {
     models: BTreeMap<String, data::Model>,
     #[cfg(feature = "realtime")]
     socket_profiles: BTreeMap<String, Arc<socket::Profile>>,
+    #[cfg(feature = "realtime")]
+    link: Option<Arc<journey::Link>>,
 }
 
 impl Plan {
@@ -102,6 +113,8 @@ impl Plan {
         }
         let mut by_id = BTreeMap::new();
         let mut ai = false;
+        #[cfg(feature = "realtime")]
+        let mut link_spec = None;
         let mut routers = BTreeMap::new();
         let mut models = BTreeMap::new();
         #[cfg(feature = "realtime")]
@@ -112,6 +125,15 @@ impl Plan {
                 return Err(COLLISION);
             }
             match service {
+                #[cfg(feature = "realtime")]
+                Service::Journey { config, .. } => {
+                    files::screen(config)?;
+                    if link_spec.replace(config.clone()).is_some() {
+                        return Err(COLLISION);
+                    }
+                }
+                #[cfg(not(feature = "realtime"))]
+                Service::Journey { .. } => return Err(UNSUPPORTED),
                 Service::Ai { .. } if ai => return Err(COLLISION),
                 Service::Ai { .. } => ai = true,
                 #[cfg(feature = "realtime")]
@@ -195,7 +217,7 @@ impl Plan {
                 }
             }
         }
-        Ok(Self {
+        let plan = Self {
             source,
             ai,
             by_id,
@@ -203,7 +225,18 @@ impl Plan {
             models,
             #[cfg(feature = "realtime")]
             socket_profiles,
-        })
+            #[cfg(feature = "realtime")]
+            link: None,
+        };
+        #[cfg(feature = "realtime")]
+        let plan = {
+            let mut plan = plan;
+            if let Some(spec) = link_spec {
+                plan.link = Some(Arc::new(journey::Link::compile(&spec, &plan)?))
+            }
+            plan
+        };
+        Ok(plan)
     }
 
     fn diff(&self, prior: Option<&Self>) -> Value {
@@ -603,6 +636,8 @@ pub struct Registry {
     flows: data::flow::Desk,
     #[cfg(feature = "realtime")]
     sockets: socket::Hub,
+    #[cfg(feature = "realtime")]
+    journeys: journey::Desk,
     identities: identity::Directory,
     storage: uploads::Store,
 }
@@ -722,6 +757,8 @@ impl Registry {
                     self.histories.clear();
                     #[cfg(feature = "realtime")]
                     self.sockets.reset();
+                    #[cfg(feature = "realtime")]
+                    self.journeys.reset();
                     self.flows.drain();
                     self.runs.clear();
                     self.storage = Default::default();
@@ -914,6 +951,8 @@ impl Registry {
                 self.histories.clear();
                 #[cfg(feature = "realtime")]
                 self.sockets.reset();
+                #[cfg(feature = "realtime")]
+                self.journeys.reset();
                 self.identities = identity::Directory::default();
                 self.storage = uploads::Store::default();
                 self.revision += 1;
@@ -925,6 +964,8 @@ impl Registry {
                 self.histories.clear();
                 #[cfg(feature = "realtime")]
                 self.sockets.reset();
+                #[cfg(feature = "realtime")]
+                self.journeys.reset();
                 self.identities = identity::Directory::default();
                 self.storage = uploads::Store::default();
                 self.revision += 1;
@@ -937,6 +978,8 @@ impl Registry {
                 self.histories.clear();
                 #[cfg(feature = "realtime")]
                 self.sockets.reset();
+                #[cfg(feature = "realtime")]
+                self.journeys.reset();
                 self.identities = identity::Directory::default();
                 self.storage = uploads::Store::default();
                 self.revision += 1;
@@ -949,6 +992,8 @@ impl Registry {
     pub(in crate::server) fn sweep(&mut self, now: u64, live: impl Fn(u64) -> bool) {
         #[cfg(feature = "realtime")]
         self.sockets.sweep(now, &live);
+        #[cfg(feature = "realtime")]
+        self.journeys.sweep(&mut self.sockets, now, &live);
         self.storage.sweep(now, &live);
         self.identities.sweep(now, &live);
         self.runs.retain(|(key, _), _| live(*key));
@@ -975,6 +1020,7 @@ impl Registry {
         if g.scopes != Some([Scope::Service].into()) || g.provider.is_some() || g.models.is_some() {
             return Err(SCOPE);
         }
+        #[cfg(not(feature = "realtime"))]
         let plan = self.active.as_ref().ok_or(MISS)?;
         let run = g.hints.run.as_ref().map(|run| (g.id, run.clone()));
         if g.expected.is_some_and(|v| v != self.revision)
@@ -992,6 +1038,16 @@ impl Registry {
             .and_then(|s| s.split_once('/'))
             .ok_or(MISS)?
             .0;
+        #[cfg(feature = "realtime")]
+        if !self.journeys.can_read(g) {
+            return Ok(error(403, "journey_scope"));
+        }
+        #[cfg(feature = "realtime")]
+        if let Some(chat) = journey::for_service(self, g, parts, bytes, now) {
+            return Ok(chat);
+        }
+        #[cfg(feature = "realtime")]
+        let plan = self.active.as_ref().ok_or(MISS)?;
         let principal = if let Some(Service::Http {
             identity: Some(policy),
             ..
@@ -1036,7 +1092,22 @@ impl Registry {
                             .as_ref()
                             .map(|p| identity::Directory::witness(g.id, id, p, &parts.headers))
                             .transpose()?;
+                        #[cfg(feature = "realtime")]
+                        let link = if let Some(link) = plan
+                            .link
+                            .as_ref()
+                            .filter(|link| link.matches(id, tail, parts))
+                        {
+                            match self.journeys.admit(link, g, parts, bytes, now) {
+                                Ok(v) => v,
+                                Err(e) => return Ok(journey::failure(e)),
+                            }
+                        } else {
+                            None
+                        };
                         let job = data::flow::Job {
+                            #[cfg(feature = "realtime")]
+                            link,
                             program: program.clone(),
                             request,
                             actor,
@@ -1209,7 +1280,19 @@ fn failure(d: Diagnostic) -> Reply {
 }
 
 pub(in crate::server) async fn deliver(s: &State, g: &Grant, reply: Reply) -> Reply {
-    data::flow::deliver(s, g, reply).await
+    let reply = data::flow::deliver(s, g, reply).await;
+    #[cfg(feature = "realtime")]
+    let reply = {
+        let mut response = reply;
+        if let Some(n) = response.extensions_mut().remove::<journey::Notice>()
+            && let Some(run) = g.hints.run.as_deref()
+            && let Some(b) = &s.services
+        {
+            journey::committed(&mut b.lock().unwrap(), run, n, &mut response, s.clock.now());
+        }
+        response
+    };
+    reply
 }
 pub(in crate::server) fn allows(s: &State, path: &str) -> bool {
     if let Some(book) = &s.services {

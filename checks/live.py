@@ -107,7 +107,12 @@ def verify(s):
     call(s.control,workspace,reader,expected=401)
     temporary=control(viewers,{"action":"create","seconds":1},201)
     short=bearer(temporary["viewer"])
-    control(capture,{"action":"start","seconds":1})
+    # The viewer lease was issued earlier. Deliberately separate the clocks
+    # so its stream closing cannot stand in for the capture deadline.
+    time.sleep(.22)
+    started=control(capture,{"action":"start","seconds":1})
+    expires=time.monotonic()+1
+    assert started["enabled"] and 0<started["remaining_ms"]<=1000
     send("temporary")
     assert control(requests+"/146")["captured"]
     watch_short=watch(s,short)
@@ -115,7 +120,10 @@ def verify(s):
     assert watch_short[1].read()==b""
     close(watch_short)
     call(s.control,workspace,short,expected=401)
+    time.sleep(max(0,expires-time.monotonic()))
     assert not control(requests+"/146")["captured"]
+    assert control(capture)==dict(enabled=False,count=0,remaining_ms=None)
+    control(capture,{"action":"read","id":146},404)
     print("M21: scoped viewers, cursor resume, eviction gap, reader cap, opt-in capture and revocation passed")
 
 
