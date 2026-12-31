@@ -7,10 +7,11 @@ import {Access,Decisions,LiveQueue} from "./service-controls"
 import {Endpoints,blank} from "./service-editor"
 import {templates,operation,sampleFor,type Dict,type Endpoint,type Job,type Profile,type Project,type Review,type Rule,type View} from "./service-types"
 import "./services.css"
+import Database from "./service-database"
 
 type Draft={project:Project;expected:number;label:string}
-type Page="Design"|"Test"|"Live replies"|"Assistants"|"Activity"|"Source"|"Files"
-const tabs:Page[]=["Design","Test","Live replies","Assistants","Activity","Source","Files"]
+type Page="Design"|"Test"|"Database"|"Live replies"|"Assistants"|"Activity"|"Source"|"Files"
+const tabs:Page[]=["Design","Test","Database","Live replies","Assistants","Activity","Source","Files"]
 const key="service-project-v1"
 const fresh=():Project=>({schema:"antigem.services/v1",id:"shop",services:[
   {kind:"http",id:"api",document:{schema:"antigem.routes/v2",routes:[blank(1)]}}
@@ -315,6 +316,9 @@ export default function Services(p:Context){
             <details><summary>Decision details</summary><pre>{pretty(o().decision)}</pre></details>
           </Panel>}</Show>
         </Match>
+        <Match when={active()==="Database"}><Database api={p.api} view={view()!} work={work} say={say} issue={issue}
+          updated={async()=>{await load();const v=view()?.active;if(v)replace(v,"Migrated schema")}}
+          start={()=>{setTemplate("shop");void work(starter)}}/></Match>
         <Match when={active()==="Live replies"}><LiveQueue {...common} apply={apply}/></Match>
         <Match when={active()==="Assistants"}><Access {...common}/></Match>
         <Match when={active()==="Activity"}>

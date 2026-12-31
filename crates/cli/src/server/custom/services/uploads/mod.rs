@@ -167,7 +167,7 @@ fn dimensions(width: u32, height: u32) -> Result<u64> {
     Ok(pixels)
 }
 
-fn inspect(data: &[u8], mime: &str) -> Result<Value> {
+pub(super) fn inspect(data: &[u8], mime: &str) -> Result<Value> {
     if data.is_empty() {
         return Err(INVALID_FILE);
     }

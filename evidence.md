@@ -955,6 +955,20 @@ A local edit initially removed part of the new write handler during normalizatio
 
 **Scope and recovery** — Linux loopback with trusted launcher. Manual edits are limited to synthetic text. Review the source for advanced controls. The named grants cannot constrain an actor that already controls the host or private handoff. Revoke the grant, claim or cancel held replies and restore the prior project. Source recovery is 03f5c76. Activation and file editing are separate.
 
+<a id="run-m52b"></a>
+
+## RUN-M52B · 2026-12-31 · Edit tables and recover private database copies
+
+**Target** — Linux x86-64, baseline `bcc554f`, Rust 1.97.0, Python 3.14, Node 26.8.1, pnpm 11.3.0 and Chromium 156.0.8078.4. [Phase](phases/08-services.md#m52b) · [Decision](DECISIONS.md#m52b) · [Recovery guide](docs/database-studio.md#backups-moves-and-schema-recovery).
+
+**Focused checks** — `cargo test --locked --offline -p antigem-mock --lib process_loss_at_migration_boundaries` terminated a child at begin, after writing the dataset, before commit and after commit. Reopening in a new process preserved the original layout before commit and recovered version 2 afterward. Checked linked PNG bytes and pending job in both versions. [S14 recovery](checks/service_recovery.py) on isolated loopback measured 140 scoped connections, 2,371 bytes for its private backup and 36,864 SQLite bytes across its two independent test stores. Exercised renamed fields with links, indexed queries, actor-owned cascade, mapping, retention, selected seeds, stale preview, interrupted jobs, earlier-version copy, duplicate receipt, corrupt backup and purge. A [real 128 KiB full volume](checks/service_full_disk.py) refused a write, preserved the old row, and accepted a new committed update after space was restored. Verified it after restart. The focused network observer recorded 18 scoped connections.
+
+**Clients** — [Independent MCP](checks/mcp-client/services.mjs) with job, seed, grant and migration cases ran on 195 scoped connections. [Browser exercise](studio/database.mjs) verified row review, one selected record without a hidden field, snapshot comparison, private restore, jobs, calculated stock value, field mapping, aggregate, schema migration and read-only restart. All data was synthetic.
+
+**Accepted** — Full executable SHA-256 `bf633d83d4e356c59811a4cd1861f169cc71fdf63934474ed31d675e9f23b3a4`. `bash checks/offline.sh` passed 182 Rust test executions, S01 and S14, real full-volume, distribution, isolation and protocol suites. D04 measured 151,831 initial and 404,751 total bytes. The original saved-shop guide passed again. `bash checks/sdk.sh <pinned-module-directory>` passed with 177 and 159 scoped connections. `OBSERVE=1 CHROMIUM=<local-headless-shell> bash checks/studio.sh` passed including database migration, read-only restart and observed L03–L05. `bash checks/conversations.sh` passed L05–L07 twice with 11,198 observed scoped connections. No outside attempts or live effects.
+
+**Scope and recovery** — Single trusted local Linux host. Restore requires a matching portable definition and a fresh run. Database format 2 follows the first approved migration. Earlier binaries cannot open it. Preserve the private backup and original source, restore to an independent copy and verify the receipt and asset counts. Prior source bcc554f requires a format 1 store.
+
 ## Template for phase results
 
 - **Identity** — Stable evidence ID, date, phase and step IDs, target OS and architecture, build features, candidate digest, dependency versions, profile and client versions.

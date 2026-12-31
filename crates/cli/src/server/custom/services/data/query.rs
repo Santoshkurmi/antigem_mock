@@ -166,9 +166,20 @@ impl Collection {
                 return Err(CURSOR);
             }
         }
+        let index = conditions.iter().find_map(|(key, op, values)| {
+            if op != "eq" {
+                return None;
+            }
+            state
+                .indexes
+                .get(&format!("{table}.{key}"))
+                .map(|data| data.get(&values[0].to_string()))
+        });
         let mut matches = vec![];
         for (id, row) in state.rows.get(table).into_iter().flatten() {
-            if row.owner != owner {
+            if row.owner != owner
+                || index.is_some_and(|entries| entries.is_none_or(|ids| !ids.contains(id)))
+            {
                 continue;
             }
             let value = self.display(id, row);

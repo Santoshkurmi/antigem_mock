@@ -2,7 +2,7 @@ use super::*;
 
 #[derive(Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
-struct Change {
+pub(super) struct Change {
     op: String,
     collection: String,
     id: Option<String>,
@@ -85,7 +85,7 @@ impl Records {
         );
         format!("\"{digest}\"")
     }
-    fn event(&mut self, operation: &str, changes: &[Value]) {
+    pub(super) fn event(&mut self, operation: &str, changes: &[Value]) {
         if self.events.len() == EVENTS {
             self.events.pop_front();
         }
@@ -167,7 +167,7 @@ impl Model {
         Ok(())
     }
 
-    fn change(
+    pub(super) fn change(
         &self,
         state: &mut Records,
         who: &Actor,
@@ -201,6 +201,13 @@ impl Model {
         } else {
             value.filter(Value::is_object).ok_or(BAD)?
         };
+        if table
+            .computed
+            .keys()
+            .any(|field| document.get(field).is_some())
+        {
+            return Err(CONSTRAINT);
+        }
         let supplied = document.as_object_mut().map(take_id).transpose()?.flatten();
         let key = if let Some(id) = id {
             if !safe(&id) || supplied.as_ref().is_some_and(|v| v != &id) {
@@ -256,9 +263,10 @@ impl Model {
         }
         changes.push(json!({"collection":collection,"id":key,"action":op}));
         if op == "delete" {
-            state.rows.get_mut(&collection).ok_or(EMPTY)?.remove(&key);
+            self.cascade_delete(state, who, &collection, &key, changes)?;
             return Ok(Answer::new(200, json!({"deleted":key})));
         }
+        table.compute(&key, &mut document)?;
         validate_value(&document)?;
         if !table.valid(&document)? {
             return Err(CONSTRAINT);
@@ -354,7 +362,16 @@ impl Model {
         if key.is_some_and(|s| !safe(s)) {
             return Err(BAD);
         }
-        let receipt_key = key.map(|k| hash(json!([who.context(), k]).to_string().as_bytes()));
+        let receipt_key = key.map(|k| {
+            hash(
+                json!([
+                    who.context_at(state.receipt_run.as_deref().unwrap_or(&who.run)),
+                    k
+                ])
+                .to_string()
+                .as_bytes(),
+            )
+        });
         // Compare normalized typed input. JSON key order and whitespace are irrelevant.
         let digest = hash(json!([method, path, changes]).to_string().as_bytes());
         for change in &changes {
@@ -380,9 +397,13 @@ impl Model {
             results.push(self.change(state, who, change, &mut affected)?);
         }
         // No mutation above is externally visible until the single SQLite commit.
+        self.refresh(state)?;
         self.check(state)?;
         state.revision = state.revision.checked_add(1).ok_or(QUOTA)?;
         state.event(operation, &affected);
+        while state.events.len() > self.retention {
+            state.events.pop_front();
+        }
         let answer = if operation == "batch" {
             Answer::new(200, json!({"results":results,"version":state.version()}))
         } else {

@@ -64,7 +64,7 @@ use std::{
 };
 use tokio::{net::TcpListener, sync::Notify, task::JoinSet, time::timeout};
 
-pub const HELP: &str = "antigem-mock serve [--services [--service-root DIRECTORY [--service-project SLOT]] [--service-storage persistent|memory|seeded]] [--host 127.0.0.1|0.0.0.0] [--require-key] [--ready NEW_FILE] [--port N] [--control-port N] [--credentials NEW_FILE] [--allow-query-key] [--catalog SNAPSHOT.json] [--scenario RULES] [--faults POLICY] [--state PRIVATE_DB] [--ledger PRIVATE_DB] [--team PRIVATE_DB] [--no-stream] [--response-ttl SECONDS] [--connection-timeout SECONDS] [--gemini-api v1|v1beta|both]";
+pub const HELP: &str = "antigem-mock serve [--services [--service-root DIRECTORY [--service-project SLOT]] [--service-storage persistent|memory|seeded|readonly]] [--host 127.0.0.1|0.0.0.0] [--require-key] [--ready NEW_FILE] [--port N] [--control-port N] [--credentials NEW_FILE] [--allow-query-key] [--catalog SNAPSHOT.json] [--scenario RULES] [--faults POLICY] [--state PRIVATE_DB] [--ledger PRIVATE_DB] [--team PRIVATE_DB] [--no-stream] [--response-ttl SECONDS] [--connection-timeout SECONDS] [--gemini-api v1|v1beta|both]";
 
 #[derive(Default)]
 struct Config {
@@ -112,7 +112,12 @@ impl Config {
                 "--service-storage" => {
                     config.service_storage = Some(
                         iter.next()
-                            .filter(|s| matches!(s.as_str(), "persistent" | "memory" | "seeded"))
+                            .filter(|s| {
+                                matches!(
+                                    s.as_str(),
+                                    "persistent" | "memory" | "seeded" | "readonly"
+                                )
+                            })
                             .ok_or(bad)?
                             .clone(),
                     )

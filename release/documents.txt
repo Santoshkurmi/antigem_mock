@@ -16,6 +16,7 @@ docs/cloud.md
 docs/conversations.md
 docs/custom-apis.md
 docs/dashboard.md
+docs/database-studio.md
 docs/faults.md
 docs/gemini.md
 docs/generators.md

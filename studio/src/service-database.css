@@ -1,0 +1,16 @@
+.db .svc-strip input{max-width:130px}
+.db .svc-strip>.cluster{align-items:flex-end}
+.db-table{min-width:0;max-width:100%;overflow:auto;border:1px solid var(--line);border-radius:9px}
+.db-table table{border-collapse:collapse;width:100%;font-size:13px;text-align:left;white-space:nowrap}
+.db-table :is(td,th){padding:11px 12px;border-bottom:1px solid var(--line);text-align:left;max-width:236px;overflow:hidden;text-overflow:ellipsis}
+.db-table th{background:var(--wash);color:var(--muted);font-size:12px;font-weight:600}
+.db-table td{font-variant-numeric:tabular-nums}
+.db-table td button{min-height:20px;padding:4px}
+.db-table tr:last-child td{border:0}
+.db-table tbody tr:hover{background:var(--wash)}
+.db-table tbody tr.current{background:var(--soft)}
+.db-query{display:grid;grid-template-columns:minmax(90px,1fr) auto;gap:10px;align-items:end}
+.db-query>input{font:12px var(--mono)}
+.db-edit{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:12px}
+.db .svc-strip b{font-size:15px}
+@media(max-width:500px){.db-query{grid-template-columns:1fr}.db .svc-strip input{max-width:100%}}

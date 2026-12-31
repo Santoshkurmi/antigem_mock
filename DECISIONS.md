@@ -243,6 +243,12 @@ Store bounded run images with counters, visible records, receipts and event grou
 
 **31 December 2026.** Use the [service editor](docs/api-studio.md) as the start page only for service-mode owners. Keep a single compiled plan across the forms, source, CLI and assistant. Load the API and original manual editors lazily and retain D04. Require a trusted launcher and a generation-bound server grant for named operators. Treat approved actions as single use. Retain only a bounded operation audit. The first held-response profile controls unsent synthetic text on declared branches. Avoid overlapping manual control and scheduled delivery faults. [Evidence](evidence.md#run-m52a).
 
+<a id="m52b"></a>
+
+## M52B database recovery
+
+**31 December 2026.** Use [Database Studio](docs/database-studio.md) for scoped operations, reviewed table changes and synthetic seed selection. Keep private backups separate from seed export. Bind each restore to a matching model and an unused run. Restore job uncertainty explicitly. Keep attachment content and references inside the same durable transaction. Use targeted indexes and computed fields on bounded records. Migrate all datasets for one service in one commit. Record the approved successor definition in SQLite so a named startup can reconcile an interrupted handoff. [Recovery tests](evidence.md#run-m52b).
+
 ## Decisions still needed
 
 | When | Question | Evidence to gather |

@@ -1,6 +1,6 @@
 # Run a backend that remembers writes
 
-[Shop definition](../examples/service-data.json) · [Portable projects](service-files.md) · [Independent checks](../checks/service_data.py) · [MCP example](../checks/mcp-client/services.mjs)
+[Database Studio](database-studio.md) · [Shop definition](../examples/service-data.json) · [Portable projects](service-files.md) · [Independent checks](../checks/service_data.py) · [MCP example](../checks/mcp-client/services.mjs)
 
 Use a server-enabled build from this checkout. The simulator supplies an embedded SQLite database. You do not need to install or administer a separate database server. Use synthetic records and a trusted local computer.
 

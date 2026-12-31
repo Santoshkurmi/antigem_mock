@@ -5,6 +5,7 @@ use mock_core::validation::Schema;
 use serde_json::Map;
 use std::collections::VecDeque;
 
+mod columns;
 mod query;
 mod storage;
 mod write;
@@ -25,9 +26,19 @@ const EVENTS: usize = 256;
 const RECEIPT_TTL: u64 = 86_400_000;
 const MAX_BYTES: usize = 2 * 1024 * 1024;
 
+fn first_version() -> u32 {
+    1
+}
+fn retained() -> usize {
+    EVENTS
+}
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(super) struct Model {
+    #[serde(default = "first_version")]
+    pub version: u32,
+    #[serde(default = "retained")]
+    retention: usize,
     pub mount: String,
     pub collections: BTreeMap<String, Collection>,
     #[serde(default)]
@@ -47,6 +58,12 @@ enum Visibility {
 #[serde(deny_unknown_fields)]
 pub(super) struct Collection {
     schema: Value,
+    #[serde(default)]
+    computed: BTreeMap<String, columns::Formula>,
+    #[serde(default)]
+    indexes: BTreeSet<String>,
+    #[serde(default)]
+    cascade: BTreeSet<String>,
     path: Option<String>,
     prefix: Option<String>,
     #[serde(default)]
@@ -105,7 +122,15 @@ struct Records {
     clock: u64,
     rows: BTreeMap<String, BTreeMap<String, Row>>,
     receipts: BTreeMap<String, Receipt>,
+    #[serde(default)]
+    receipt_run: Option<String>,
     events: VecDeque<Value>,
+    #[serde(default)]
+    indexes: columns::Index,
+    #[serde(default)]
+    assets: BTreeMap<String, columns::Asset>,
+    #[serde(default)]
+    jobs: BTreeMap<String, columns::Job>,
 }
 #[derive(Clone, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -173,8 +198,11 @@ impl Actor {
         })
     }
     fn context(&self) -> String {
+        self.context_at(&self.run)
+    }
+    fn context_at(&self, run: &str) -> String {
         hash(
-            json!([self.service, self.tenant, self.run, self.subject, self.name])
+            json!([self.service, self.tenant, run, self.subject, self.name])
                 .to_string()
                 .as_bytes(),
         )
@@ -197,7 +225,9 @@ fn column(name: &str) -> bool {
 impl Model {
     pub fn compile(v: &Value, document: &Document) -> Result<Self> {
         let mut model: Model = serde_json::from_value(v.clone()).map_err(|_| INVALID_DATA)?;
-        if !safe(&model.mount)
+        if model.version == 0
+            || model.retention > EVENTS
+            || !safe(&model.mount)
             || model.mount.starts_with('_')
             || matches!(
                 model.mount.as_str(),
@@ -256,6 +286,7 @@ impl Model {
             {
                 return Err(INVALID_DATA);
             }
+            c.check_extras()?;
             c.compiled = Some(Schema::compile(&c.schema)?);
         }
         for (name, c) in &model.collections {
@@ -336,10 +367,12 @@ impl Model {
                 }
             }
         }
+        self.refresh(&mut state)?;
         self.check(&state)?;
         Ok(state)
     }
     fn check(&self, state: &Records) -> Result<()> {
+        state.verify_links(false)?;
         if state.rows.values().map(BTreeMap::len).sum::<usize>() > 2048 {
             return Err(QUOTA);
         }

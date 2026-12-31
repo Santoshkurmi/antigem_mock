@@ -1,4 +1,6 @@
 use super::*;
+mod migrate;
+mod recovery;
 use rusqlite::{Connection, OptionalExtension, TransactionBehavior, params};
 use std::{
     fs::File,
@@ -19,13 +21,18 @@ pub(in crate::server::custom::services) struct Store {
     db: Option<Db>,
     epoch: u64,
     seeded: bool,
+    readonly: bool,
 }
 
-fn private_file(key: &str) -> Result<(Connection, File)> {
+fn private_file(key: &str, readonly: bool) -> Result<(Connection, File)> {
     let folder = crate::local_session::prepare()?;
     let path = folder.join(format!("services-{key}.sqlite3"));
     let mut options = File::options();
-    options.read(true).write(true).create(true).truncate(false);
+    options
+        .read(true)
+        .write(!readonly)
+        .create(!readonly)
+        .truncate(false);
     #[cfg(unix)]
     {
         use std::os::unix::fs::{MetadataExt, OpenOptionsExt};
@@ -48,7 +55,11 @@ fn private_file(key: &str) -> Result<(Connection, File)> {
         .map_err(|_| Diagnostic("service_database_busy"))?;
     let db = Connection::open_with_flags(
         &path,
-        rusqlite::OpenFlags::SQLITE_OPEN_READ_WRITE | rusqlite::OpenFlags::SQLITE_OPEN_NOFOLLOW,
+        (if readonly {
+            rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY
+        } else {
+            rusqlite::OpenFlags::SQLITE_OPEN_READ_WRITE
+        }) | rusqlite::OpenFlags::SQLITE_OPEN_NOFOLLOW,
     )
     .map_err(|_| STORE)?;
     #[cfg(unix)]
@@ -69,7 +80,8 @@ fn private_file(key: &str) -> Result<(Connection, File)> {
 impl Store {
     pub fn configure(&mut self, root: Option<&Path>, slot: Option<&str>, mode: &str) -> Result<()> {
         self.seeded = mode == "seeded";
-        if mode == "persistent" {
+        self.readonly = mode == "readonly";
+        if mode == "persistent" || self.readonly {
             let root = root
                 .unwrap_or(Path::new("."))
                 .canonicalize()
@@ -87,7 +99,9 @@ impl Store {
         Ok(())
     }
     pub fn mode(&self) -> &'static str {
-        if self.location.is_some() {
+        if self.readonly {
+            "readonly"
+        } else if self.location.is_some() {
             "persistent"
         } else if self.seeded {
             "seeded"
@@ -103,19 +117,24 @@ impl Store {
         if self.db.as_ref().is_none_or(|db| db.project != *project) || self.seeded {
             let (sql, lock) = if let Some(ref location) = self.location {
                 let id = hash(json!([location, project]).to_string().as_bytes());
-                let (conn, lock) = private_file(&id)?;
+                let (conn, lock) = private_file(&id, self.readonly)?;
                 (conn, Some(lock))
             } else {
                 (Connection::open_in_memory().map_err(|_| STORE)?, None)
             };
-            sql.execute_batch("PRAGMA trusted_schema=OFF; PRAGMA synchronous=FULL; PRAGMA secure_delete=ON; PRAGMA max_page_count=16384;").map_err(|_|STORE)?;
+            if self.readonly {
+                sql.execute_batch("PRAGMA query_only=ON; PRAGMA trusted_schema=OFF;")
+                    .map_err(|_| STORE)?;
+            } else {
+                sql.execute_batch("PRAGMA trusted_schema=OFF; PRAGMA synchronous=FULL; PRAGMA secure_delete=ON; PRAGMA max_page_count=16384;").map_err(|_|STORE)?;
+            }
             let version: i64 = sql
                 .query_row("PRAGMA user_version", [], |r| r.get(0))
                 .map_err(|_| STORE)?;
             let app: i64 = sql
                 .query_row("PRAGMA application_id", [], |r| r.get(0))
                 .map_err(|_| STORE)?;
-            if version == 0 && app == 0 {
+            if !self.readonly && version == 0 && app == 0 {
                 let tables: i64 = sql
                     .query_row("SELECT count(*) FROM sqlite_master", [], |r| r.get(0))
                     .map_err(|_| STORE)?;
@@ -126,7 +145,7 @@ impl Store {
                     CREATE TABLE datasets(service TEXT, tenant TEXT, run TEXT, snapshot TEXT,
                     model TEXT NOT NULL, payload BLOB NOT NULL, PRIMARY KEY(service,tenant,run,snapshot)) WITHOUT ROWID;
                     PRAGMA application_id={APP}; PRAGMA user_version=1; COMMIT;")).map_err(|_|STORE)?;
-            } else if version != 1 || app != APP {
+            } else if !matches!(version, 1 | 2) || app != APP {
                 return Err(Diagnostic("service_database_version"));
             }
             let integrity: String = sql
@@ -142,7 +161,23 @@ impl Store {
             });
         }
         let db = self.db.as_ref().ok_or(STORE)?;
+        let latest: i64 = db
+            .sql
+            .query_row("PRAGMA user_version", [], |r| r.get(0))
+            .map_err(|_| STORE)?;
         for (name, model) in &plan.models {
+            if latest == 2
+                && db
+                    .sql
+                    .query_row(
+                        "SELECT EXISTS(SELECT 1 FROM migrations WHERE service=? AND before_hash=?)",
+                        params![name, model.digest],
+                        |r| r.get::<_, bool>(0),
+                    )
+                    .map_err(|_| STORE)?
+            {
+                return Err(Diagnostic("service_migration_required"));
+            }
             let changed: bool = db
                 .sql
                 .query_row(
@@ -166,10 +201,17 @@ impl Store {
         data: &[u8],
         now: u64,
     ) -> Result<Answer> {
+        if self.readonly && request.method != "GET" {
+            return Err(DENIED);
+        }
         let now = self.epoch.saturating_add(now);
         let db = &mut self.db.as_mut().ok_or(STORE)?.sql;
         let tx = db
-            .transaction_with_behavior(TransactionBehavior::Immediate)
+            .transaction_with_behavior(if self.readonly {
+                TransactionBehavior::Deferred
+            } else {
+                TransactionBehavior::Immediate
+            })
             .map_err(|_| STORE)?;
         let key = Key {
             service: &actor.service,
@@ -185,8 +227,11 @@ impl Store {
         };
         let first = state.revision;
         let changed = state.expire(now)?;
+        if changed {
+            model.refresh(&mut state)?;
+        }
         let result = model.dispatch(&mut state, actor, path, request, data)?;
-        if changed || new || first != state.revision {
+        if !self.readonly && (changed || new || first != state.revision) {
             save(&tx, model, key, &state)?
         }
         if actor.preview {
@@ -220,11 +265,18 @@ impl Store {
             return Err(INVALID_DATA);
         }
         let model = models.get(&service).ok_or(EMPTY)?;
+        if self.readonly && command != "status" {
+            return Err(DENIED);
+        }
         let mode = self.mode();
         let now = self.epoch.saturating_add(now);
         let db = &mut self.db.as_mut().ok_or(STORE)?.sql;
         let tx = db
-            .transaction_with_behavior(TransactionBehavior::Immediate)
+            .transaction_with_behavior(if self.readonly {
+                TransactionBehavior::Deferred
+            } else {
+                TransactionBehavior::Immediate
+            })
             .map_err(|_| STORE)?;
         let live = Key {
             service: &service,
@@ -234,7 +286,10 @@ impl Store {
         };
         let mut state = load(&tx, model, live)?.unwrap_or(model.seed(&tenant, now)?);
         if state.expire(now)? {
-            save(&tx, model, live, &state)?
+            model.refresh(&mut state)?;
+            if !self.readonly {
+                save(&tx, model, live, &state)?
+            }
         }
         if command != "status" && expected.as_deref() != Some(&state.version()) {
             return Err(CONFLICT);
@@ -269,6 +324,7 @@ impl Store {
                 state.receipts.clear();
                 state.events.clear();
                 state.expire(now)?;
+                model.refresh(&mut state)?;
                 save(&tx, model, slot, &state)?;
             }
             "reset" => {
@@ -291,7 +347,7 @@ impl Store {
             .collect::<BTreeMap<_, _>>();
         Ok(
             json!({"mode":mode,"service":service,"tenant":tenant,"run":slot.run,"snapshot":slot.snapshot,
-            "version":state.version(),"counts":counts,"events":state.events.len(),"receipts":state.receipts.len(),"routes":model.routes()}),
+            "version":state.version(),"counts":counts,"schema_version":model.version,"jobs":state.jobs,"assets":state.assets.len(),"events":state.events.len(),"receipts":state.receipts.len(),"routes":model.routes()}),
         )
     }
 }

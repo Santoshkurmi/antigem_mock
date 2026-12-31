@@ -28,8 +28,9 @@ pub fn permission(action: &str) -> Option<&'static str> {
         "activate" | "restore" | "drain" => "activate",
         "queue" | "intervene" => "answer",
         "project_create" | "project_clone" | "project_recover" | "project_save" | "data_manage"
-        | "data_call" | "provision" | "revoke" | "revoke_issuer" | "purge_uploads" => "state",
-        "project_open" | "project_read" | "openapi_export" | "capture" => "export",
+        | "data_maintain" | "data_migrate" | "data_call" | "provision" | "revoke"
+        | "revoke_issuer" | "purge_uploads" => "state",
+        "project_open" | "project_read" | "openapi_export" | "capture" | "data_export" => "export",
         _ => return None,
     })
 }

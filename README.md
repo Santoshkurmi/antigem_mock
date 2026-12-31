@@ -47,7 +47,7 @@ In Studio, choose **Providers → Phone on the same Wi-Fi** and enter the PC’s
 
 ## API simulation
 
-In a Studio build from this checkout, run `antigem-mock ui --services` to [open API Studio and delegate a task](docs/api-studio.md). You can [start a shop with a persistent database](docs/service-data.md), test [conditional replies and failures](docs/service-behavior.md) or use the [HTTP service example and MCP operator](docs/services.md). You can [save and clone a service project](docs/service-files.md) with example requests and tests. The [custom route designer](docs/custom-apis.md) remains available in the ordinary Studio demo. The [service roadmap](ROADMAP.md#service-expansion) and [design study](research/service-study.md) describe the remaining database editor, socket, API client, documentation and Git work. See [progress](progress.md) for verified scope.
+In a Studio build from this checkout, run `antigem-mock ui --services` to [open API Studio and delegate a task](docs/api-studio.md). You can [start a shop with a persistent database](docs/service-data.md), [edit tables and restore backups](docs/database-studio.md), test [conditional replies and failures](docs/service-behavior.md) or use the [HTTP service example and MCP operator](docs/services.md). You can [save and clone a service project](docs/service-files.md) with example requests and tests. The [custom route designer](docs/custom-apis.md) remains available in the ordinary Studio demo. The [service roadmap](ROADMAP.md#service-expansion) and [design study](research/service-study.md) describe the remaining socket, API client, documentation and Git work. See [progress](progress.md) for verified scope.
 
 ## Terminal and AI assistants
 

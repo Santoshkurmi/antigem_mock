@@ -235,6 +235,33 @@ try {
   assert.equal((await tool(author,"data_manage",reset)).counts.products,3)
   assert((await tool(author,"data_manage",reset,true)).error)
   console.log("M52: MCP transaction preview, HTTP readback, stored receipt, scoped reset and stale denial passed")
+  const baseStatus=await tool(inspect,"data_status",dataScope)
+  const planJob={expected:liveDb.revision,request:{...dataScope,version:baseStatus.version,
+    task:{op:"job",id:"smoke",kind:"invoice",delay_ms:0}}}
+  const reviewJob=await tool(author,"data_maintain",planJob)
+  assert.equal(reviewJob.applied,false)
+  assert.equal((await tool(inspect,"data_status",dataScope)).jobs.smoke,undefined)
+  await tool(author,"data_maintain",{...planJob,reviewed:reviewJob.review})
+  const afterJob=await tool(inspect,"data_status",dataScope)
+  assert.equal(afterJob.jobs.smoke.state,"pending")
+  const seedArgs={expected:liveDb.revision,request:{...dataScope,version:afterJob.version,
+    task:{op:"seed",selected:{products:["p1"]}}}}
+  const seedCheck=await tool(author,"data_export",seedArgs)
+  assert(!seedCheck.export)
+  const exported=await tool(author,"data_export",{...seedArgs,reviewed:seedCheck.review})
+  assert.equal(exported.export.seeds.default.products.length,1)
+  assert.equal(exported.export.seeds.default.products[0].cost,undefined)
+  await assert.rejects(inspect.callTool({name:"service_data_export",arguments:seedArgs}))
+  const model=structuredClone(store.services[0].database)
+  model.version=2
+  model.collections.products.indexes=["price"]
+  const migration={expected:liveDb.revision,request:{service:"shop",database:model,edits:[]}}
+  const steps=await tool(author,"data_migrate",migration)
+  assert.equal(steps.from,1)
+  const final=await tool(author,"data_migrate",{...migration,reviewed:steps.review})
+  assert.equal(final.applied,true)
+  assert.equal((await tool(inspect,"data_status",dataScope)).schema_version,2)
+  console.log("M52B: MCP job review, export approval, visibility and schema upgrade passed")
   const operator=(command,values={})=>JSON.parse(execFileSync(exe,
     ["api",ready,"POST","/control/v1/service-operators","-"],{input:JSON.stringify({command,...values})}))
   const policyBefore=operator("status")
@@ -246,7 +273,7 @@ try {
   await assert.rejects(delegated.callTool({name:"service_openapi_export",arguments:{service:"sales",project:quote}}))
   const service=(await tool(delegated,"templates",{name:"pricing"})).project
   assert.deepEqual(service,quote)
-  const prior=await tool(writer,"drain",{expected:liveDb.revision})
+  const prior=await tool(writer,"drain",{expected:final.revision})
   const draftRequest={expected:prior.revision,project:service}
   const proposed=await tool(delegated,"preview",draftRequest)
   const cli=JSON.parse(execFileSync(exe,["api",ready,"POST","/control/v1/services","-"],{

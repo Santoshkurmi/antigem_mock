@@ -182,6 +182,10 @@ fn schema(action: &str) -> Value {
             json!({"id":{"type":"string"},"expected":revision,"reviewed":{"type":"string"}}),
             json!(["id", "expected"]),
         ),
+        "data_maintain" | "data_migrate" | "data_export" => (
+            json!({"expected":revision,"request":{"type":"object"},"reviewed":{"type":"string"}}),
+            json!(["expected", "request"]),
+        ),
         "data_call" => (
             json!({"expected":revision,"request":{"type":"object","properties":{
             "service":{"type":"string"},"tenant":{"type":"string"},"run":{"type":"string"},"actor":{"type":"string"},
@@ -294,6 +298,9 @@ impl Peer<'_> {
         if self.projects {
             entries.push(("data_status","List generated collection routes, row counts, revisions and pending event and receipt counts for a tenant run."));
             if self.write {
+                entries.push(("data_migrate","Preview or commit a versioned service database migration across all tenant runs and snapshots."));
+                entries.push(("data_maintain","Preview or apply private run backup, restore to a copy, import, retention, linked assets, jobs and snapshot comparison."));
+                entries.push(("data_export","Review or export selected synthetic seed records, excluding hidden fields and private storage."));
                 entries.push(("data_call","Read or change synthetic rows in a named service. Only generated collection paths are allowed."));
                 entries.push(("data_manage","Snapshot, fork or reset a named run after checking its version and service revision."));
             }

@@ -277,9 +277,10 @@ def permissions(folder):
         s.shutdown()
 
 
-with tempfile.TemporaryDirectory() as tmp:
-    folder=Path(tmp)
-    run(folder)
-    quota(folder)
-    permissions(folder)
-print("M52: SQLite restart, form CRUD, isolated queries, snapshots, atomic checkout, races and lost receipt passed")
+if __name__=="__main__":
+    with tempfile.TemporaryDirectory() as tmp:
+        folder=Path(tmp)
+        run(folder)
+        quota(folder)
+        permissions(folder)
+    print("M52: SQLite restart, form CRUD, isolated queries, snapshots, atomic checkout, races and lost receipt passed")

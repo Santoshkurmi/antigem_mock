@@ -443,6 +443,21 @@ impl Sample {
 #[serde(tag = "action", rename_all = "snake_case", deny_unknown_fields)]
 enum Operation {
     Status {},
+    DataMaintain {
+        expected: u64,
+        request: Value,
+        reviewed: Option<String>,
+    },
+    DataExport {
+        expected: u64,
+        request: Value,
+        reviewed: Option<String>,
+    },
+    DataMigrate {
+        expected: u64,
+        request: Value,
+        reviewed: Option<String>,
+    },
     DataCall {
         expected: u64,
         request: data::Call,
@@ -542,7 +557,16 @@ impl Registry {
             )?;
             let source = serde_json::from_value(draft["project"].clone()).map_err(|_| INVALID)?;
             let plan = Plan::compile(source)?;
-            self.database.bind(&plan)?;
+            let plan = match self.database.bind(&plan) {
+                Err(Diagnostic("service_migration_required")) => {
+                    let recovered = self.database.recover_plan(&plan)?;
+                    self.database.bind(&recovered)?;
+                    recovered
+                }
+                Ok(()) => plan,
+                Err(e) => return Err(e),
+            };
+            self.database.reconcile(&plan)?;
             self.active = Some(plan);
             self.revision = 1;
         }
@@ -557,6 +581,52 @@ impl Registry {
         let operation: Operation = parse(bytes, Format::Json)?;
         match operation {
             Operation::Status {} => (),
+            Operation::DataMaintain {
+                expected,
+                request,
+                reviewed,
+            } if expected == self.revision => {
+                return self.database.maintain(
+                    self.active.as_ref().ok_or(MISS)?,
+                    request,
+                    reviewed,
+                    false,
+                    now,
+                );
+            }
+            Operation::DataExport {
+                expected,
+                request,
+                reviewed,
+            } if expected == self.revision => {
+                return self.database.maintain(
+                    self.active.as_ref().ok_or(MISS)?,
+                    request,
+                    reviewed,
+                    true,
+                    now,
+                );
+            }
+            Operation::DataMigrate {
+                expected,
+                request,
+                reviewed,
+            } if expected == self.revision => {
+                let (mut result, next) =
+                    self.database
+                        .migrate(self.active.as_ref().ok_or(MISS)?, request, reviewed)?;
+                if let Some(next) = next {
+                    self.active = Some(next);
+                    self.previous = None;
+                    self.histories.clear();
+                    self.runs.clear();
+                    self.storage = Default::default();
+                    self.identities = Default::default();
+                    self.revision += 1;
+                    result["revision"] = json!(self.revision);
+                }
+                return Ok(result);
+            }
             Operation::DataCall { expected, request } if expected == self.revision => {
                 return self
                     .database
@@ -726,6 +796,7 @@ impl Registry {
                     return Err(STALE_PROJECT);
                 }
                 self.database.bind(&plan)?;
+                self.database.reconcile(&plan)?;
                 self.previous = Some(self.active.replace(plan));
                 self.histories.clear();
                 self.identities = identity::Directory::default();

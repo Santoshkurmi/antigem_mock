@@ -120,11 +120,11 @@ After [M52](../phases/08-services.md#m52). Design and operate the same service v
 
 After [M52A](../phases/08-services.md#m52a). Manage a saved backend without operating a database server.
 
-- [ ] **M52B.1** Provide a table and relationship editor, nested document inspector, indexes, generated and computed fields, constraints, cascade policies, aggregate views, import mapping, bulk edits and versioned schema migrations. Preview row counts and destructive changes before applying.
-- [ ] **M52B.2** Add durable jobs, attachment integrity, bounded history, retention controls, read-only inspection, consistent private backups and separately screened synthetic seed export. Associate stores with project identities across moves, branches and clones.
-- [ ] **M52B.3** Expose restore into a copy, snapshot comparison, isolated forks, scoped purge, reset and startup reconciliation through Studio and management tools. Reject unavailable storage explicitly. Do not downgrade persistence silently.
-- [ ] **M52B.T** Run S01 and S14. Compare memory and disk results before restart. Migrate related rows and blobs, interrupt each write boundary, deny a stale restore, test exhausted space and a corrupt backup. Verify no orphan references after a crash.
-- [ ] **M52B.E** Document durable and ephemeral fields, schema downgrade limits and measured storage costs. Restore a prior version independently, reopen the project and compare IDs, values, receipts and pending jobs.
+- [x] **M52B.1** Provide a table and relationship editor, nested document inspector, indexes, generated and computed fields, constraints, cascade policies, aggregate views, import mapping, bulk edits and versioned schema migrations. Preview row counts and destructive changes before applying.
+- [x] **M52B.2** Add durable jobs, attachment integrity, bounded history, retention controls, read-only inspection, consistent private backups and separately screened synthetic seed export. Associate stores with project identities across moves, branches and clones.
+- [x] **M52B.3** Expose restore into a copy, snapshot comparison, isolated forks, scoped purge, reset and startup reconciliation through Studio and management tools. Reject unavailable storage explicitly. Do not downgrade persistence silently.
+- [x] **M52B.T** Run S01 and S14. Compare memory and disk results before restart. Migrate related rows and blobs, interrupt each write boundary, deny a stale restore, test exhausted space and a corrupt backup. Verify no orphan references after a crash.
+- [x] **M52B.E** Document durable and ephemeral fields, schema downgrade limits and measured storage costs. Restore a prior version independently, reopen the project and compare IDs, values, receipts and pending jobs.
 
 <a id="m53"></a>
 
