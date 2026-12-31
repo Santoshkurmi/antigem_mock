@@ -1,6 +1,6 @@
 import {For,Show,createMemo,createSignal,onMount} from "solid-js"
 import {Context,Panel} from "./sections"
-import {download,errorText,label} from "./api"
+import {artifact,download,errorText,label} from "./api"
 import {pretty} from "./doc"
 
 type Case={account:string;provider:string;version:string;fault:string;temperature_milli:number}
@@ -11,13 +11,6 @@ type Input={suite:string;pack:string}
 type Coverage={eligible_pairs:number;covered_pairs:number;missing_mandatory:string[];attempts:number;excluded:number}
 type Compare={match:boolean;changed:string[];first?:string;same_plan:boolean;same_pack:boolean}
 const key="runner-input"
-function artifact(filename:string,mime:string,data:string){
-  const a=document.createElement("a")
-  a.href=URL.createObjectURL(new Blob([data],{type:mime}))
-  a.download=filename
-  a.click()
-  setTimeout(()=>URL.revokeObjectURL(a.href),1000)
-}
 function localReport(report:Result){
   const section=<main>
     <h1>{report.title}</h1>

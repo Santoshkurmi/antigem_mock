@@ -75,6 +75,8 @@ for mode in --no-default-features --all-features; do
         "$TRACE" --seccomp-bpf -qq -f -e trace=network -s 0 -o "$TMPDIR/trace" timeout 90s python3 -B checks/reduce.py "$exe" examples/history-failure.json > "$TMPDIR/reduced"
         python3 -B checks/network.py "$TMPDIR/trace" --loopback
         echo "M45A: 32-turn stale reply reduced to a verified three-turn failure"
+        trace_network timeout 90s unshare --mount --propagation private bash checks/boundaries.sh "$exe"
+        python3 -B checks/network.py "$TMPDIR/trace" --loopback
         trace_network python3 -B checks/server.py "$exe"
         python3 -B checks/network.py "$TMPDIR/trace" --loopback
         "$TRACE" --seccomp-bpf -qq -f -e trace=network -s 0 -o "$TMPDIR/trace" timeout 180s python3 -B checks/journey.py "$exe"

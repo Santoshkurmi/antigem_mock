@@ -51,13 +51,32 @@ impl Store {
         db.execute_batch("PRAGMA trusted_schema=OFF; PRAGMA synchronous=FULL; PRAGMA secure_delete=ON; PRAGMA max_page_count=8192;").map_err(|_|DB)?;
         if version == 1 {
             let backup = path.with_extension("v1-backup");
-            if backup.exists() {
-                return Err(Diagnostic("backup_exists"));
-            }
+            // Reserve a private, empty destination atomically. VACUUM INTO accepts
+            // an existing empty file. Even a dangling symlink must stop migration.
+            let reserved = File::options()
+                .write(true)
+                .create_new(true)
+                .mode(0o600)
+                .open(&backup)
+                .map_err(|e| match e.kind() {
+                    std::io::ErrorKind::AlreadyExists => Diagnostic("backup_exists"),
+                    _ => DB,
+                })?;
             db.execute("VACUUM INTO ?1", [backup.to_str().ok_or(DB)?])
                 .map_err(|_| DB)?;
-            use std::os::unix::fs::PermissionsExt;
-            std::fs::set_permissions(backup, std::fs::Permissions::from_mode(0o600))
+            let original = reserved.metadata().map_err(|_| DB)?;
+            let current = backup.symlink_metadata().map_err(|_| DB)?;
+            if !current.is_file()
+                || current.len() == 0
+                || current.nlink() != 1
+                || current.mode() & 0o077 != 0
+                || (current.dev(), current.ino()) != (original.dev(), original.ino())
+            {
+                return Err(DB);
+            }
+            reserved.sync_all().map_err(|_| DB)?;
+            File::open(backup.parent().ok_or(DB)?)
+                .and_then(|dir| dir.sync_all())
                 .map_err(|_| DB)?;
         }
         if version < 2 {

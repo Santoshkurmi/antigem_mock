@@ -23,13 +23,20 @@ export async function launch(work,args=["--scenario","examples/preview.yaml"]){
     const [line]=await Promise.race([once(lines,"line"),stopped.then(()=>{throw Error("startup failed")})])
     const {data,control,credentials}=JSON.parse(line)
     const {test,owner}=JSON.parse(await readFile(credentials,"utf8"))
-    const errors=[]
+    const errors=[],downloads=[]
     browser=await chromium.launch({executablePath:process.env.CHROMIUM,headless:true,args:[
       "--disable-background-networking","--disable-sync","--disable-component-update","--disable-default-apps",
       "--disable-domain-reliability","--no-first-run"]})
     const open=async()=>{
       const page=await browser.newPage({viewport:{width:1320,height:880},colorScheme:"light"})
       page.setDefaultTimeout(6500)
+      page.on("download",item=>{
+        downloads.push(item.path().then(path=>readFile(path,"utf8")).then(text=>{
+          if(text.includes(owner)||text.includes(test)||/private_marker|secret_sentinel|mock-(?:owner|test|viewer)-/i.test(text)){
+            errors.push("private export")
+          }
+        }).catch(()=>errors.push("download unreadable")))
+      })
       page.on("pageerror",e=>errors.push(e.name))
       page.on("request",r=>{if(!r.url().startsWith(control+"/")||r.url().includes("mock-"))errors.push("unsafe URL")})
       await page.goto(control)
@@ -47,6 +54,7 @@ export async function launch(work,args=["--scenario","examples/preview.yaml"]){
         method:body?"POST":"GET",headers:{Authorization:"Bearer "+key,"content-type":"application/json",...extra},
         body:body?JSON.stringify(body):undefined})
     await work({open,command,request,data,control,test})
+    await Promise.all(downloads)
     assert.deepEqual(errors,[])
   }finally{
     await browser?.close()

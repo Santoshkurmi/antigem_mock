@@ -108,11 +108,4 @@ export const errorText=(error:unknown)=>error instanceof Failure?label(error.mes
 export async function copy(text:string){
   await navigator.clipboard.writeText(text)
 }
-export function download(name:string,data:unknown){
-  const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)+"\n"],{type:"application/json"}))
-  const anchor=document.createElement("a")
-  anchor.href=url
-  anchor.download=name
-  anchor.click()
-  setTimeout(()=>URL.revokeObjectURL(url),1000)
-}
+export {artifact,download,exportBlocked,dismissExportWarning} from "./exports"

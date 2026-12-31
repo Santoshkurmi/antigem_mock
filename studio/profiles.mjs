@@ -17,6 +17,7 @@ await launch(async({open,command,request})=>{
   await screenshot(page,"providers")
   await show(page,"Models")
   await show(peer,"Models")
+  await Promise.all([page.waitForEvent("download"),click("Export draft")])
   await button(peer,"Add model").click()
   await label(peer,"Model ID").fill("second-client")
   await click("Add model")

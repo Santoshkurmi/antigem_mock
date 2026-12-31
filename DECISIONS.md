@@ -126,6 +126,10 @@
 
 **M45A · 30 December 2026.** Require the paired network audit and timing run on a single machine with one pinned executable and plan. Use the four-vCPU Linux runner for the [qualification](evidence.md#run-m45a). Keep measurements made under other host restrictions separate. Descriptor sampling may classify a denied read as teardown only after observing child exit. Keep live denials fatal. [Procedure and limits](docs/qualification.md).
 
+<a id="m46"></a>
+
+**M46 · 31 December 2026.** Reserve private migration backups exclusively, keep incomplete snapshots for operator review and inspect all Studio downloads before creating a file URL. The [boundary review](docs/boundary-review.md) limits acceptance to synthetic single-user operation on Linux. [Evidence](evidence.md#run-m46).
+
 ## Decisions still needed
 
 | When | Question | Evidence to gather |

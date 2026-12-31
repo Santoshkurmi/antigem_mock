@@ -1,4 +1,5 @@
 import assert from "node:assert/strict"
+import {readFile} from "node:fs/promises"
 import {launch,button,label,show,screenshot} from "./harness.mjs"
 
 await launch(async({open,command,request})=>{
@@ -49,7 +50,23 @@ await launch(async({open,command,request})=>{
   assert((await command("scenario")).revision===1)
   await click("Discard source edits")
   await click("JSON")
-  const doc=JSON.parse(await field("Scenario source").inputValue())
+  const source=field("Scenario source")
+  const original=await source.inputValue()
+  const received=[]
+  page.on("download",file=>received.push(file.suggestedFilename()))
+  for(const marker of ["PRIVATE_MARKER","secret_sentinel","mock-owner-synthetic","Bearer synthetic",String.raw`\u0053ECRET_SENTINEL`]){
+    const draft='{"text":"'+marker+'"}'
+    await source.fill(draft)
+    await click("Export source")
+    await page.getByRole("alert").filter({hasText:"Export blocked"}).waitFor()
+    assert.equal(await source.inputValue(),draft)
+    await click("Dismiss export warning")
+  }
+  await source.fill(original)
+  const [file]=await Promise.all([page.waitForEvent("download"),click("Export source")])
+  assert.equal(await readFile(await file.path(),"utf8"),original)
+  assert.deepEqual(received,["scenario.json"])
+  const doc=JSON.parse(original)
   doc.extensions={"x-studio":{"note":"do not erase"}}
   await field("Scenario source").fill(JSON.stringify(doc))
   await click("Apply source")

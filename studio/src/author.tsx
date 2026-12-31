@@ -1,5 +1,5 @@
 import {For,Show,createMemo,createSignal,onCleanup,onMount} from "solid-js"
-import {Failure,errorText,label} from "./api"
+import {artifact,Failure,errorText,label} from "./api"
 import {Context,Panel} from "./sections"
 import {AuthorContext,Doc,Source,Inspection,Evaluation,Tab,obj,list,word,num,fixture,pretty,differences,chunks} from "./doc"
 import Rules from "./rules"
@@ -10,14 +10,6 @@ import "./author.css"
 type Saved={base:Source;doc:Doc;sample:string;index:number;raw?:{text:string;format:"JSON"|"YAML"}}
 const examples=[["hello","Hello"],["lost-confirmation","Lost confirmation"],["one-gib","1 GiB ledger"],["long-run","10,000 turns"],["probability","Weighted replies"],["templates","Reusable templates"]] as const
 const tabs:Tab[]=["Rules","Loops","Test input","JSON","YAML"]
-function fileSave(text:string,ext:string){
-  const url=URL.createObjectURL(new Blob([text],{type:"text/plain"}))
-  const link=document.createElement("a")
-  link.download="scenario."+ext
-  link.href=url
-  link.click()
-  setTimeout(()=>URL.revokeObjectURL(url),1000)
-}
 export default function Author(p:Context){
   const stored=p.api.drafts.get("scenario") as Saved|undefined
   const [base,setBase]=createSignal<Source>(stored?.base??{revision:0})
@@ -274,7 +266,7 @@ export default function Author(p:Context){
           </div>
         </Show>
         <Show when={sourceView()}>
-          <Panel title={tab()+" source"} tools={<button onClick={()=>fileSave(raw(),tab().toLowerCase())}>Export source</button>}>
+          <Panel title={tab()+" source"} tools={<button onClick={()=>artifact("scenario."+tab().toLowerCase(),"text/plain",raw())}>Export source</button>}>
             <textarea class="code-input" aria-label="Scenario source" rows="25" spellcheck={false} readOnly={check()?.read_only}
               value={raw()} onInput={e=>{write(e.currentTarget.value);dirty(true);publish(false)}}/>
             <div class="cluster"><button class="primary" disabled={!modified()} onClick={()=>void parse(raw(),tab() as "JSON"|"YAML")}>Apply source</button>

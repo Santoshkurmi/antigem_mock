@@ -53,6 +53,7 @@ await launch(async({open,command})=>{
   await click("Enable fault mode")
   await click("cut bytes")
   await page.getByText("Truncated at byte",{exact:false}).waitFor()
+  await Promise.all([page.waitForEvent("download"),click("Save project")])
   const [timeline]=await Promise.all([page.waitForEvent("download"),click("Export timeline")])
   const source=await timeline.path()
   const target=source+".archive"

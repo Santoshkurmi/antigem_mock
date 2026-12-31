@@ -1,6 +1,6 @@
 import {ErrorBoundary,For,Show,createSignal,onCleanup,onMount,batch,createMemo} from "solid-js"
 import {render} from "solid-js/web"
-import {Api,Failure,Row,Workspace,ChangePage,every,number} from "./api"
+import {Api,Failure,exportBlocked,dismissExportWarning,Row,Workspace,ChangePage,every,number} from "./api"
 import {Brand,Icon,SignalArt} from "./icons"
 import {Requests} from "./requests"
 import {Sections,Section,navigation} from "./sections"
@@ -97,7 +97,7 @@ function Studio(p:{login:Login;lock:()=>void}){
     if(e.altKey&&e.key==="2"){e.preventDefault();go("Requests")}
   }
   onMount(()=>{void start();document.addEventListener("keydown",keyboard)})
-  onCleanup(()=>{stop();api.dispose();document.removeEventListener("keydown",keyboard)})
+  onCleanup(()=>{stop();api.dispose();dismissExportWarning();document.removeEventListener("keydown",keyboard)})
   every(5500,()=>{if(!paused())void refresh()})
   const now=createMemo(()=>workspace().clock)
   return <div class="shell" classList={{compact:compact()&&!menu(),expanded:menu()}}>
@@ -139,6 +139,12 @@ function Studio(p:{login:Login;lock:()=>void}){
         <button class="lock" onClick={p.lock}><Icon name="lock" size={15}/>{sample?"Exit":"Lock"}</button>
       </header>
       <main ref={main} id="content" tabindex="-1">
+        <Show when={exportBlocked()}>
+          <div class="banner pair" role="alert">
+            <span>Export blocked. Remove credentials or private markers from your draft and try again.</span>
+            <button class="bare" aria-label="Dismiss export warning" onClick={dismissExportWarning}><Icon name="close"/></button>
+          </div>
+        </Show>
         <Show when={warning()}><div class="banner" role="status">{warning()}</div></Show>
         <Show when={gap()&&!finished()}><div class="banner pair" role="status">
           <span>Some requests expired before display. Showing the latest 64.</span><button class="bare" onClick={()=>setGap(false)} aria-label="Dismiss gap"><Icon name="close"/></button>

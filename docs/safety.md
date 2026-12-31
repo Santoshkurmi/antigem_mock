@@ -2,6 +2,8 @@
 
 [Architecture](architecture.md) · [Agent environments](agents.md) · [Release checks](verification.md)
 
+The [Linux boundary review](boundary-review.md) maps these controls to implementation, tests and recovery procedures.
+
 Treat the request, client, operator, imported pack, extension, tool worker, local inference process and stored trace as separate trust domains. A scenario may describe a failure or request an action. Only the trusted host can grant a capability.
 
 ## Profiles
@@ -42,6 +44,8 @@ The [implemented Linux profile](workspaces.md#target-and-limits) accepts only a 
 ## Trace privacy
 
 Metadata-only inspection is the default. Retain IDs, timings, sizes, safe route labels and outcome classes. Full replay of arbitrary private content is impossible from metadata alone. For authorized synthetic sessions, opt into bounded storage of selected bodies and artifacts. Screen copies, logs, traces, generated snippets, errors and exports independently. Replace related volatile identifiers consistently. Secret-derived values need the same protection as their inputs.
+
+Studio checks download names and serialized files for common credential patterns and private test markers. It also checks joined application bytes on timeline exports. If a download is blocked, remove the flagged input or regenerate the draft from synthetic data. Edits stay available. This screen can reject harmless examples and miss unfamiliar encodings. Review content before copying, recording or sharing it. A browser download can outlive a server reset.
 
 See [Replay packs](packs.md) for the implemented logical text profile, quotas and purge procedure. Import only recordings the user supplies or local synthetic sessions. Give the owner a field-level preview of removed and retained data and a local delete operation. A redacted pack that no longer satisfies a rule needs reviewed synthetic substitution or a replay warning. No telemetry, automatic online updates, public uploads or recording against a paid endpoint in the core design.
 

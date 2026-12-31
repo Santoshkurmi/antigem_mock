@@ -4,14 +4,14 @@
 
 ## Resume here
 
-**30 December 2026 · [M45A](phases/07-delivery.md#m45a) accepted.** The [paired run](evidence.md#run-m45a) passed L01–L08. Next is [M46](phases/07-delivery.md#m46), the isolation, privacy and resilience review.
+**31 December 2026 · [M46](phases/07-delivery.md#m46) accepted.** The [boundary review](docs/boundary-review.md) passed the [full gate](evidence.md#run-m46). Next is [M47](phases/07-delivery.md#m47), the SDK and protocol matrix.
 
 | Measure | Completed | Total |
 | --- | ---: | ---: |
-| Accepted phases | 49 | 53 |
-| Numbered work items | 147 | 159 |
-| Phase test gates | 49 | 53 |
-| Exit reviews | 49 | 53 |
+| Accepted phases | 50 | 53 |
+| Numbered work items | 150 | 159 |
+| Phase test gates | 50 | 53 |
+| Exit reviews | 50 | 53 |
 | SDK-verified discovery profiles | 3 | 3 in first preview |
 
 ## Phase ledger
@@ -26,11 +26,19 @@ Each milestone links to the authoritative checkboxes. Counts refer to accepted p
 | [4 · Interactive studio](phases/04-studio.md) | M21, M22, M23, M24, M25, M26, M27 | 7/7 | Accepted |
 | [5 · Agents and environments](phases/05-agents.md) | M28, M29, M30, M31, M32, M33, M34, M35 | 8/8 | Accepted |
 | [6 · Extended ecosystem](phases/06-ecosystem.md) | M36, M37, M38, M39, M40, M41, M42, M43 | 8/8 | Accepted |
-| [7 · Verification and delivery](phases/07-delivery.md) | M44, M45, M45A, M46, M47, M48, M49 | 3/7 | Active |
+| [7 · Verification and delivery](phases/07-delivery.md) | M44, M45, M45A, M46, M47, M48, M49 | 4/7 | Active |
 
 The three lettered phases each have the same weight as a numbered phase. Count one phase only after its numbered work, required checks, exit review, evidence update and local commit succeed. Keep commit pending visible if a local commit fails. Use Git history to recover the final hash. Keep the test and exit columns separate from work counts.
 
 ## Handoff history
+
+### 2026-12-31 · M46 · Audit Linux isolation and recover interrupted migrations
+
+- **Completed** — M46.1–M46.3, M46.T and M46.E. Fixed unsafe backup destination handling and centralized Studio download checks. Added full-volume, interrupted-write, restart, credential and export probes. Counts moved from 49/53 and 147/159 to 50/53 and 150/159.
+- **Evidence** — [RUN-M46](evidence.md#run-m46) and [decision](DECISIONS.md#m46). Both Linux builds and all V01–V12 and L01–L08 cases for this scope passed. See the [long-run report](release/reviews/m46.json).
+- **Recovery** — Keep verified v1 snapshots separate, quarantine suspect files and [restore into a copy](docs/sessions.md#optional-recovery-file). Withhold affected surfaces until retested. Baseline was `19eee27`.
+- **Commit subject** — `M46: Protect migration backups and screen Studio exports on Linux`.
+- **Next** — M47. Pin independent clients, compare operations, and separate unsupported, disabled and unverified surfaces.
 
 ### 2026-12-30 · M45A · Qualify long conversations and two-hour workloads
 

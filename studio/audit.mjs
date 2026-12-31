@@ -23,3 +23,35 @@ for(const name of lazy)assert(statSync("dist/"+name).size<160*1024,"inspect lazy
 assert(bytes<768*1024,"review total embedded assets")
 console.log("Initial load",boot,"bytes. Lazy modules",lazy.length)
 console.log("D04: Solid-only bundle, local assets,", bytes, "bytes")
+
+// M46. A new download mechanism needs a separate boundary review.
+const source=readdirSync("src",{recursive:true}).filter(f=>/\.tsx?$/.test(f))
+for(const name of source){
+  const code=text("src/"+name)
+  assert(!/\b(?:localStorage|sessionStorage|indexedDB|innerHTML|sendBeacon)\b/.test(code),"review data sink in "+name)
+  if(name!=="exports.ts")assert(!/createObjectURL|\.download\s*=|showSaveFilePicker/.test(code),"unreviewed file sink in "+name)
+}
+assert.equal(text("src/exports.ts").match(/URL\.createObjectURL/g)?.length,1)
+
+// Exercise the actual download boundary without granting file access.
+const {artifact,download,exportBlocked}=await import("./src/exports.ts")
+let clicked=0
+globalThis.document={createElement(tag){
+  assert.equal(tag,"a")
+  return {click(){clicked++}}
+}}
+for(const [name,value] of [
+  ["scenario.json","SECRET_SENTINEL"],
+  ["manual.json",{events:[{bytes:[...Buffer.from("PRIV")]},{bytes:[...Buffer.from("ATE_MARKER")]}]}],
+  ["secret_sentinel.csv",{}],
+  ["draft.yaml",{Authorization:"Bearer dummy"}],
+  ["result.xml","mock-viewer-synthetic"],
+]){
+  download(name,value)
+  assert(exportBlocked())
+  assert.equal(clicked,0)
+}
+artifact("report.html","text/html","<p>Reviewed synthetic result</p>")
+assert(!exportBlocked())
+assert.equal(clicked,1)
+console.log("M46: guarded exports, split frames and clean result passed")

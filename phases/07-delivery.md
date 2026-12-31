@@ -48,11 +48,11 @@ After [M45](../phases/07-delivery.md#m45). Verify that large output, long histor
 
 After [M45A](../phases/07-delivery.md#m45a). Verify boundaries across enabled surfaces, including import, replay and active clients.
 
-- [ ] **M46.1** Audit control authentication, origin checks, bind controls, route separation, revocation, log redaction, storage permissions, private artifacts, renderer escaping, tool mediation, workspace boundaries and extension restrictions against [safety requirements](../docs/safety.md).
-- [ ] **M46.2** Review malformed input handling, deterministic property tests, duplicate delivery, restart recovery, disk-full behavior, scheduler fairness, large uploads, loop limits and stale approvals. Test migrations and restoration on disposable state.
-- [ ] **M46.3** Inspect dependency and data inventories, build features, packaged assets, telemetry, update paths and default process permissions. Capture actual network isolation independently of the simulator's report.
-- [ ] **M46.T** Use a throwaway environment to repeat all boundary cases from V01–V12 and L01–L08 as applicable. Search every export for synthetic sentinels, verify zero off-target effects and repeat after forced restart.
-- [ ] **M46.E** Block affected releases on exposure, unintended actions, unexplained escape attempts or data loss. Record remediation, withdrawal and rerun requirements.
+- [x] **M46.1** Audit control authentication, origin checks, bind controls, route separation, revocation, log redaction, storage permissions, private artifacts, renderer escaping, tool mediation, workspace boundaries and extension restrictions against [safety requirements](../docs/safety.md).
+- [x] **M46.2** Review malformed input handling, deterministic property tests, duplicate delivery, restart recovery, disk-full behavior, scheduler fairness, large uploads, loop limits and stale approvals. Test migrations and restoration on disposable state.
+- [x] **M46.3** Inspect dependency and data inventories, build features, packaged assets, telemetry, update paths and default process permissions. Capture actual network isolation independently of the simulator's report.
+- [x] **M46.T** Use a throwaway environment to repeat all boundary cases from V01–V12 and L01–L08 as applicable. Search every export for synthetic sentinels, verify zero off-target effects and repeat after forced restart.
+- [x] **M46.E** Block affected releases on exposure, unintended actions, unexplained escape attempts or data loss. Record remediation, withdrawal and rerun requirements.
 
 <a id="m47"></a>
 
