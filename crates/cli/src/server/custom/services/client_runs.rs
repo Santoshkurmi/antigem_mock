@@ -178,3 +178,7 @@ impl Drop for CaseRun {
         let _ = self.retire();
     }
 }
+
+pub(in crate::server) fn openapi(id: &str, service: &str, document: Value) -> Result<Value> {
+    contracts::import(id.into(), service.into(), "default".into(), document)
+}

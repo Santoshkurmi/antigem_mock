@@ -8,6 +8,7 @@ use crate::server::{
 use sha2::{Digest, Sha256};
 use std::collections::BTreeSet;
 mod dataset;
+mod exchange;
 mod plan;
 mod runner;
 use dataset::Variables;
@@ -67,11 +68,13 @@ struct Job {
 #[derive(Default)]
 pub(super) struct Desk {
     next: u64,
+    imports: exchange::Imports,
     bindings: BTreeMap<String, Binding>,
     jobs: BTreeMap<u64, Job>,
 }
 impl Desk {
     pub fn clear(&mut self) {
+        self.imports.clear();
         self.jobs.clear();
         self.bindings.clear()
     }
@@ -305,6 +308,12 @@ pub(super) fn proposal(op: &Value) -> Result<Value> {
     Ok(view)
 }
 pub(super) fn command(s: &Arc<State>, lab: &Arc<Lab>, input: Value) -> Result<Value> {
+    if input["action"]
+        .as_str()
+        .is_some_and(|name| name.starts_with("client_exchange_"))
+    {
+        return exchange::command(s, &mut lab.collections.lock().unwrap().imports, input);
+    }
     let command: Action = serde_json::from_value(input).map_err(|_| BAD)?;
     let mut desk = lab.collections.lock().unwrap();
     desk.sweep();

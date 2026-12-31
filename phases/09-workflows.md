@@ -36,11 +36,11 @@ After [M54](../phases/09-workflows.md#m54). Run login, create, list and cleanup 
 
 After [M54A](../phases/09-workflows.md#m54a). Bring existing request collections into a reviewed project.
 
-- [ ] **M54B.1** Pin a Postman collection schema and environment subset. Map request bodies, folders, variables, examples, auth inheritance, scripts and tests to explicit supported, preserved-only and rejected categories.
-- [ ] **M54B.2** Parse and export a declared cURL subset as data. Reconstruct quoting, repeated headers, forms and raw bytes. Reject shell evaluation, implicit host file access and credential import. Link OpenAPI operations to generated requests.
-- [ ] **M54B.3** Produce a field-level diff and a machine-readable conversion report. Preserve original inert source, expose lossy steps and require review before activation or script execution.
-- [ ] **M54B.T** Round-trip independently authored synthetic collections and cURL inputs, compare wire bytes, reject unsupported options and malformed imports, cancel midway and verify no partial activation. Include a lost variable and a disabled script as negative controls.
-- [ ] **M54B.E** Publish the version matrix and known differences. Roll back a failed conversion, preserving drafts and the original collection.
+- [x] **M54B.1** Pin a Postman collection schema and environment subset. Map request bodies, folders, variables, examples, auth inheritance, scripts and tests to explicit supported, preserved-only and rejected categories.
+- [x] **M54B.2** Parse and export a declared cURL subset as data. Reconstruct quoting, repeated headers, forms and raw bytes. Reject shell evaluation, implicit host file access and credential import. Link OpenAPI operations to generated requests.
+- [x] **M54B.3** Produce a field-level diff and a machine-readable conversion report. Preserve original inert source, expose lossy steps and require review before activation or script execution.
+- [x] **M54B.T** Round-trip independently authored synthetic collections and cURL inputs, compare wire bytes, reject unsupported options and malformed imports, cancel midway and verify no partial activation. Include a lost variable and a disabled script as negative controls.
+- [x] **M54B.E** Publish the version matrix and known differences. Roll back a failed conversion, preserving drafts and the original collection.
 
 <a id="m54c"></a>
 

@@ -267,6 +267,12 @@ Store bounded run images with counters, visible records, receipts and event grou
 
 **31 December 2026.** Store inert [v1 collections](docs/collections.md) alongside existing request examples. Use stable IDs, explicit loop budgets and synthetic per-case identity bindings. Resolve public string variables separately from private credential handles. Keep each iteration on a fresh database copy unless it explicitly starts from a fork. Retain copies on request or for unresolved mutations. Refuse to replay a write after an interrupted transfer. Use only an existing actor-scoped receipt to continue. Keep jobs and checkpoints in memory. [Evidence](evidence.md#run-m54a).
 
+<a id="m54b"></a>
+
+## M54B checked request exchange
+
+**31 December 2026.** Target an explicit [Postman 2.1.0, environment, cURL and OpenAPI subset](docs/collection-exchange.md#version-and-conversion-matrix). Stage conversion in the caller's private client with a bounded source, conversion report and field changes. Require an unchanged draft and review digest to accept. Treat cURL as data, deny implicit files and credential import, and preserve scripts only as inert source. Keep project saving, testing and service activation separate. [Evidence](evidence.md#run-m54b).
+
 ## Decisions still needed
 
 | When | Question | Evidence to gather |

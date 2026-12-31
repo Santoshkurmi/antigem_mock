@@ -131,11 +131,22 @@ fn variables(values: &Variables, alias: Option<&str>) -> Result<()> {
     }
     Ok(())
 }
-fn check_content(bytes: &[u8]) -> Result<()> {
+pub(super) fn check_content(bytes: &[u8]) -> Result<()> {
     if !safe_result(bytes, &[]) {
         return Err(BAD);
     }
     let text = String::from_utf8_lossy(bytes).to_ascii_lowercase();
+    if text
+        .split(|c: char| !c.is_ascii_alphanumeric() && c != '-' && c != '_')
+        .any(|w| {
+            w.len() > 15
+                && ["sk-", "ghp_", "akia", "aiza"]
+                    .iter()
+                    .any(|prefix| w.starts_with(prefix))
+        })
+    {
+        return Err(BAD);
+    }
     if [
         "authorization",
         "cookie:",
@@ -333,6 +344,15 @@ impl Collection {
             {
                 return Err(BAD);
             }
+            for (name, value) in &req.headers {
+                request::ordinary_header(name).map_err(|_| BAD)?;
+                if value.contains(['\r', '\n']) {
+                    return Err(BAD);
+                }
+            }
+            if let Body::Raw { media, .. } | Body::Binary { media, .. } = &req.body {
+                request::mime(media).map_err(|_| BAD)?;
+            }
             for (k, _) in req.headers.iter().chain(&req.query) {
                 if request::private_name(k)
                     || matches!(
@@ -493,6 +513,18 @@ pub(super) fn compile(raw: &Value) -> Result<Collection> {
     for row in public["steps"].as_array_mut().ok_or(BAD)? {
         let r = &mut row["request"];
         r["url"] = json!(r["url"].as_str().ok_or(BAD)?.strip_prefix('/').ok_or(BAD)?);
+        // Binary content was decoded and screened above. A long base64 word
+        // is not by itself evidence of a credential.
+        if let Some(value) = r.pointer_mut("/body/base64") {
+            *value = Value::Null;
+        }
+        if let Some(parts) = r.pointer_mut("/body/parts").and_then(Value::as_array_mut) {
+            for part in parts {
+                if let Some(v) = part.get_mut("base64") {
+                    *v = Value::Null;
+                }
+            }
+        }
         // Empty auth and cookie fields are optional syntax, never portable proofs.
         if r["cookies"].as_array().is_some_and(Vec::is_empty) {
             r.as_object_mut().unwrap().remove("cookies");

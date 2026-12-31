@@ -484,7 +484,7 @@ pub(super) fn control(s: &Arc<State>, lab: &Arc<Lab>, bytes: &[u8]) -> Reply {
     let result = (|| {
         let input = mock_core::decode(bytes, Format::Json)?;
         let op = input["action"].as_str().ok_or(INVALID)?;
-        if op.starts_with("client_collection_") {
+        if op.starts_with("client_collection_") || op.starts_with("client_exchange_") {
             return collection::command(s, lab, input);
         }
         #[cfg(feature = "realtime")]

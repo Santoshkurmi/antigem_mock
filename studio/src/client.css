@@ -25,3 +25,4 @@
 .client-outcomes{max-height:315px;overflow:auto}
 .client .cluster>label.stretch{min-width:min(125px,100%)}
 @media(max-width:930px){.client-collections{grid-template-columns:1fr}.client-collections>.card:first-child .inset{max-height:310px;overflow:auto}}
+@media(min-width:931px){.client-collections>.card:first-child{position:sticky;top:15px}.client-collections>.card:first-child .inset{max-height:calc(100dvh - 100px);overflow:auto}}

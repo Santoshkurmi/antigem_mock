@@ -1,4 +1,4 @@
-import {For,Index,Show,Match,Switch,createSignal,onMount,onCleanup} from "solid-js"
+import {For,Index,Show,Match,Switch,createSignal,onMount,onCleanup,lazy,Suspense} from "solid-js"
 import {type Context,Panel} from "./sections"
 import {errorText,Failure,download,every} from "./api"
 import {Icon} from "./icons"
@@ -6,7 +6,8 @@ import {pretty} from "./doc"
 import {type Dict,type View} from "./service-types"
 import {type Draft} from "./client-request"
 import {type Collection,type Outcome,type Step,Editor,Results,fromClient,role} from "./collection-editor"
-type Mode="Run"|"Edit"|"Source"|"Files"
+const Exchange=lazy(()=>import("./collection-exchange"))
+type Mode="Run"|"Edit"|"Source"|"Files"|"Exchange"
 type Report={jobs:{id:number;state:string;collection:string;passed:boolean}[]}
 type Validation={steps:number;rows:number;order:string[];request_overrides:Dict;sources:Dict[]}
 type Saved={c:Collection;env:string}
@@ -163,7 +164,7 @@ export default function Collections(p:Context&{project:View;draft:Draft;onReques
     <Show when={error()}><p role="alert" class="warning">{error()}</p></Show>
     <Show when={definition()}>
       <div class="client-collections">
-        <Panel title={c().id} tools={<span class="tag">{c().steps.length} requests</span>}>
+        <Panel title={c().id} tools={<span class="tag">{c().steps.length} {c().steps.length===1?"request":"requests"}</span>}>
           <p>{c().description||"Local collection for "+c().service}</p>
           <div class="cluster"><code>{c().service}</code><For each={c().tags}>{t=><span class="count">{t}</span>}</For></div>
           <Index each={c().steps}>{(v,i)=><button class="svc-item" aria-pressed={mode()==="Edit"&&index()===i} onClick={()=>{choose(i);tab("Edit")}}>
@@ -177,7 +178,7 @@ export default function Collections(p:Context&{project:View;draft:Draft;onReques
           </div>
         </Panel>
         <div class="stack">
-          <div class="svc-switch"><For each={["Run","Edit","Source","Files"] as Mode[]}>{v=>
+          <div class="svc-switch"><For each={["Run","Edit","Source","Exchange","Files"] as Mode[]}>{v=>
             <button aria-pressed={mode()===v} onClick={()=>tab(v)}>{v}</button>}</For></div>
           <Switch>
             <Match when={mode()==="Run"}>
@@ -265,6 +266,13 @@ export default function Collections(p:Context&{project:View;draft:Draft;onReques
                     saveEnv({c:c(),env:env()});await unbind();apply(value,env());say("Source checked. No requests sent.")
                   })}>Apply collection</button></div>
               </Panel>
+            </Match>
+            <Match when={mode()==="Exchange"}>
+              <Suspense fallback={<p>Loading conversion tools…</p>}>
+                <Exchange api={p.api} c={c()} env={env()} running={running()} replace={async(v,environment)=>{
+                  await unbind();apply(v,environment)
+                }}/>
+              </Suspense>
             </Match>
             <Match when={mode()==="Files"}>
               <Panel title="Portable collection">

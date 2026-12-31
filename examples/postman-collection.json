@@ -1,0 +1,34 @@
+{
+  "info": {
+    "name": "Inventory exchange",
+    "description": "Synthetic inventory lookup and form submission",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {"key":"baseUrl","value":"https://shop.invalid","type":"string"},
+    {"key":"region","value":"north","type":"string"}
+  ],
+  "event": [
+    {"listen":"test","disabled":true,"script":{"type":"text/javascript","exec":["pm.test('inactive example', () => pm.expect(false).to.be.true)"]}}
+  ],
+  "item": [
+    {"name":"Products","item":[
+      {"name":"Get item","id":"lookup",
+       "request":{"method":"GET","url":{
+         "raw":"{{baseUrl}}/items/:id?region={{region}}",
+         "variable":[{"key":"id","value":"{{sku}}"}],
+         "query":[{"key":"region","value":"{{region}}"},{"key":"debug","value":"on","disabled":true}]
+       }},
+       "response":[{"code":200,"body":"{\"available\":true,\"item\":\"p2\"}"}]},
+      {"name":"Save form","id":"save",
+       "request":{"method":"POST","url":"{{baseUrl}}/products",
+         "header":[{"key":"X-Line","value":"one"},{"key":"X-Line","value":"two"}],
+         "body":{"mode":"urlencoded","urlencoded":[
+           {"key":"tag","value":"blue & gold"},{"key":"tag","value":"large"}
+         ]}}},
+      {"name":"Submit JSON","id":"submit",
+       "request":{"method":"POST","url":"{{baseUrl}}/orders",
+         "body":{"mode":"raw","raw":"{ \"item\": \"{{sku}}\" }","options":{"raw":{"language":"json"}}}}}
+    ]}
+  ]
+}

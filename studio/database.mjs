@@ -16,7 +16,10 @@ try{
     const text=t=>page.getByText(t,{exact:false}).first().waitFor()
     const confirm=async()=>{
       await press("Confirm action")
-      await text("Applied ")
+      // A preview object also contains "applied": false. Wait for the
+      // post-commit success notice after the review panel has closed.
+      await button(page,"Confirm action").waitFor({state:"hidden"})
+      await page.locator('.svc-notice[role="status"]').filter({hasText:/^Applied /}).waitFor()
     }
     const choose=name=>page.locator(".db .svc-item").filter({hasText:name}).press("Enter")
     try{
@@ -42,7 +45,18 @@ try{
       await press("Recovery")
       await press("Snapshot");await confirm()
       await press("Compare snapshot");await text('"changed": 0')
+      let delayed=0
+      await page.route("**/control/v1/services",async route=>{
+        const payload=route.request().postDataJSON()
+        if(payload?.reviewed&&payload.request?.task?.op==="backup"){
+          delayed++
+          await new Promise(resolve=>setTimeout(resolve,180))
+        }
+        await route.continue()
+      })
       await press("Back up run");await confirm()
+      assert.equal(delayed,1)
+      await page.unroute("**/control/v1/services")
       await press("Restore copy");await confirm()
       const info=await command("services",{action:"data_status",service:"shop",tenant:"default",run:"copy"})
       assert.equal(info.counts.products,3)

@@ -113,6 +113,30 @@ try {
   assert.equal((await tool(inspect,"client_collection_validate",casePlan)).rows,2)
   await assert.rejects(inspect.callTool({name:"service_client_collection_run",arguments:{batch:{...casePlan,expected:1}}}))
   assert.equal((await tool(author,"client_collection_run",{batch:{...casePlan,expected:0}},true)).error.code,"service_revision")
+  {
+    const versions=await tool(inspect,"client_exchange_formats")
+    assert.equal(versions.postman,"2.1.0")
+    const formSource={format:"postman",id:"imported",service:"inventory",
+      text:await readFile("examples/postman-collection.json","utf8"),environment:await readFile("examples/postman-environment.json","utf8")}
+    const convert={input:formSource,current:inventoryCase}
+    await assert.rejects(inspect.callTool({name:"service_client_exchange_begin",arguments:convert}))
+    const cancelled=await tool(author,"client_exchange_begin",convert)
+    await tool(author,"client_exchange_step",{id:cancelled.id,count:1})
+    assert.equal((await tool(author,"client_exchange_cancel",{id:cancelled.id})).state,"cancelled")
+    const staging=await tool(author,"client_exchange_begin",convert)
+    const converted=await tool(author,"client_exchange_step",{id:staging.id,count:8})
+    assert.equal(converted.report.scripts_enabled,false)
+    assert.equal(converted.draft,undefined)
+    const seal={id:staging.id,reviewed:converted.review,current:inventoryCase}
+    assert.equal((await tool(author,"client_exchange_accept",{...seal,current:{...inventoryCase,id:"stale"}},true)).error.code,"collection_stale")
+    const adopted=await tool(author,"client_exchange_accept",seal)
+    const portable=await tool(author,"client_exchange_export",{format:"postman",environment:"local",collection:adopted.draft})
+    assert(!JSON.stringify(portable).includes("pm.test"))
+    assert.equal((await tool(author,"client_exchange_source",{id:staging.id})).source.text,formSource.text)
+    assert.deepEqual((await tool(author,"client_exchange_rollback",{id:staging.id,current:adopted.draft})).draft,inventoryCase)
+    assert.equal((await tool(reader,"status")).revision,1)
+    console.log("M54B: staged MCP import, interruption, review, script exclusion, export and rollback passed")
+  }
   const localRequest={request:{method:"GET",url:sample.target,keep:true}}
   const pollTool=async(name,args,test)=>{
     for(let i=0;i<100;i++){

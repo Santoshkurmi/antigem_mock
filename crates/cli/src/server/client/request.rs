@@ -144,14 +144,56 @@ fn header_value(s: &str) -> Result<HeaderValue> {
     }
     HeaderValue::from_str(s).map_err(|_| INVALID)
 }
+pub(super) fn ordinary_header(name: &str) -> Result<HeaderName> {
+    let name = HeaderName::from_bytes(name.as_bytes()).map_err(|_| INVALID)?;
+    let k = name.as_str();
+    if private_name(k)
+        || k.starts_with("x-forwarded-")
+        || credentials_in(k)
+        || k.len() > 128
+        || k.starts_with("sec-")
+        || k.starts_with("proxy-")
+        || matches!(
+            k,
+            "x-mock-resume"
+                | "x-mock-cursor"
+                | "content-length"
+                | "host"
+                | "connection"
+                | "upgrade"
+                | "content-type"
+                | "transfer-encoding"
+                | "origin"
+                | "te"
+                | "trailer"
+                | "expect"
+                | "forwarded"
+                | "x-http-method-override"
+        )
+    {
+        return Err(DENIED);
+    }
+    Ok(name)
+}
 fn cookie(s: &str) -> bool {
     !s.is_empty()
         && s.len() <= 1024
         && s.bytes()
             .all(|b| b.is_ascii_graphic() && !b";,\"\\".contains(&b))
 }
-fn mime(s: &str) -> Result<&str> {
-    if !s.split_once('/').is_some_and(|(a, b)| {
+pub(super) fn mime(s: &str) -> Result<&str> {
+    let kind = if let Some((kind, charset)) = s.split_once(';') {
+        if !matches!(
+            charset.to_ascii_lowercase().as_str(),
+            "charset=utf-8" | " charset=utf-8"
+        ) {
+            return Err(INVALID);
+        }
+        kind
+    } else {
+        s
+    };
+    if !kind.split_once('/').is_some_and(|(a, b)| {
         checked_name(a)
             && !b.is_empty()
             && b.len() <= 96
@@ -164,7 +206,7 @@ fn mime(s: &str) -> Result<&str> {
 }
 
 impl Spec {
-    fn resolve(&self, text: &str, escape: bool) -> Result<String> {
+    pub(super) fn resolve(&self, text: &str, escape: bool) -> Result<String> {
         let mut pending = text;
         let mut out = String::new();
         while let Some((left, rest)) = pending.split_once("{{") {
@@ -430,34 +472,8 @@ impl Spec {
         let mut protected = vec![];
         let mut preview_headers = vec![];
         for (name, value) in &self.headers {
-            let name = HeaderName::from_bytes(name.as_bytes()).map_err(|_| INVALID)?;
+            let name = ordinary_header(name)?;
             let k = name.as_str();
-            if private_name(k)
-                || k.starts_with("x-forwarded-")
-                || credentials_in(k)
-                || k.len() > 128
-                || k.starts_with("sec-")
-                || k.starts_with("proxy-")
-                || matches!(
-                    k,
-                    "x-mock-resume"
-                        | "x-mock-cursor"
-                        | "content-length"
-                        | "host"
-                        | "connection"
-                        | "upgrade"
-                        | "content-type"
-                        | "transfer-encoding"
-                        | "origin"
-                        | "te"
-                        | "trailer"
-                        | "expect"
-                        | "forwarded"
-                        | "x-http-method-override"
-                )
-            {
-                return Err(DENIED);
-            }
             let value = self.resolve(value, false)?;
             if mock_core::pack::sensitive(&value) {
                 return Err(DENIED);

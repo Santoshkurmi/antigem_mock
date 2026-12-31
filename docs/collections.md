@@ -1,6 +1,6 @@
 # Run a portable collection
 
-[API Client](api-client.md) · [Inventory](../examples/service-collection-inventory.json) · [Buyer checkout](../examples/service-collection.json) · [Shop server](../examples/service-collection-shop.json) · [CLI tests](../checks/service_collections.py) · [Browser checks](../studio/collections.mjs)
+[API Client](api-client.md) · [Postman, cURL and OpenAPI](collection-exchange.md) · [Inventory](../examples/service-collection-inventory.json) · [Buyer checkout](../examples/service-collection.json) · [Shop server](../examples/service-collection-shop.json) · [CLI tests](../checks/service_collections.py) · [Browser checks](../studio/collections.mjs)
 
 ## Test a checkout
 

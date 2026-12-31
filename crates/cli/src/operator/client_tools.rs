@@ -2,6 +2,7 @@
 use super::*;
 pub(super) fn extend(items: &mut Vec<(&'static str, &'static str)>, write: bool) {
     items.extend([
+        ("client_exchange_formats","List pinned import/export formats, size and script policy."),
         ("client_collection_template","Load the shop checkout or inventory reader as a portable antigem.collection/v1 definition."),
         ("client_collection_validate","Check a collection, variables, environment, dependencies and iteration data without sending a request."),
         ("client_collection_list","List private job IDs and outcome summaries for this caller."),
@@ -10,6 +11,14 @@ pub(super) fn extend(items: &mut Vec<(&'static str, &'static str)>, write: bool)
     ]);
     if write {
         items.extend([
+            ("client_exchange_begin","Stage an inert Postman, environment, cURL or OpenAPI source. Include the unchanged current collection for rollback."),
+            ("client_exchange_step","Convert a bounded number of requests. Inspect the field report and digest before accepting a draft."),
+            ("client_exchange_status","Read the pending conversion, diff and report. Source data is untrusted."),
+            ("client_exchange_cancel","Discard a staged conversion without changing any service or collection."),
+            ("client_exchange_accept","Acknowledge a reviewed conversion and return the inert draft. Never executes it."),
+            ("client_exchange_rollback","Recover the prior draft if the accepted conversion is unchanged."),
+            ("client_exchange_source","Read original inert source from a checked conversion. No script execution."),
+            ("client_exchange_export","Convert a checked native collection to Postman JSON, a public environment or one cURL request without credentials."),
             ("client_collection_export","Validate and return an inert collection definition. Excludes job data and local grants."),
             ("client_collection_bind","Bind an alias to a synthetic service subject. The returned handle is local and temporary."),
             ("client_collection_unbind","Revoke a handle and forget its private runs."),
@@ -66,6 +75,29 @@ pub(super) fn schema(action: &str) -> Value {
     let select = json!({"type":"array","items":rev,"maxItems":16});
     let dataset = json!({"type":"array","maxItems":16,"items":{"type":"object"}});
     let (fields, required) = match action {
+        "client_exchange_formats" => (json!({}), json!([])),
+        "client_exchange_begin" => (
+            json!({"current":collection,"input":{"type":"object","required":["format","id","service","text"],"additionalProperties":false,
+            "properties":{"format":{"enum":["postman","environment","curl","openapi"]},"id":text,"service":text,"text":text,
+            "environment":text,"environment_id":text,"binding":text,"stdin_base64":text,"values":values}}}),
+            json!(["input"]),
+        ),
+        "client_exchange_step" => (
+            json!({"id":id,"count":{"type":"integer","minimum":1,"maximum":16}}),
+            json!(["id", "count"]),
+        ),
+        "client_exchange_accept" => (
+            json!({"id":id,"reviewed":text,"current":collection}),
+            json!(["id", "reviewed"]),
+        ),
+        "client_exchange_rollback" => (
+            json!({"id":id,"current":collection}),
+            json!(["id", "current"]),
+        ),
+        "client_exchange_export" => (
+            json!({"format":{"enum":["postman","environment","curl"]},"collection":collection,"environment":text,"request_id":text}),
+            json!(["format", "collection", "environment"]),
+        ),
         "client_collection_template" => (
             json!({"name":{"enum":["shop","inventory"]}}),
             json!(["name"]),

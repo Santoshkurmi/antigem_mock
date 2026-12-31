@@ -30,6 +30,14 @@ pub fn permission(action: &str) -> Option<&'static str> {
             "test"
         }
         "client_history" | "client_collection_list" | "client_collection_template" => "read",
+        "client_exchange_formats" => "read",
+        "client_exchange_begin"
+        | "client_exchange_step"
+        | "client_exchange_status"
+        | "client_exchange_cancel"
+        | "client_exchange_accept"
+        | "client_exchange_rollback" => "draft",
+        "client_exchange_source" | "client_exchange_export" => "export",
         "client_collection_validate" => "test",
         "client_collection_export" => "export",
         "client_collection_bind"

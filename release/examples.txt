@@ -24,6 +24,8 @@ examples/memory.yaml
 examples/messages.json
 examples/observations.json
 examples/one-gib.yaml
+examples/postman-collection.json
+examples/postman-environment.json
 examples/preset-update.json
 examples/presets.json
 examples/preview.yaml

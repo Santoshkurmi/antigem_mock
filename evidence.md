@@ -1015,6 +1015,20 @@ The first expiry test discarded a cookie-authenticated read and expected its pre
 
 **Scope and recovery** — One synthetic HTTP service per collection. Each test row starts from a seed or fork. Use keep_runs for deliberate retention. Private checkpoints and bindings end with the process. Cancel or abandon the job and inspect uncertain writes in the isolated copy. Restore the public collection from a reviewed file and rebind. Prior source 17f705c needs projects using the earlier single request format.
 
+<a id="run-m54b"></a>
+
+## RUN-M54B · 2026-12-31 · Review Postman, environment, cURL and OpenAPI conversions
+
+**Target** — Linux x86-64, baseline `df14837`, Rust 1.97.0, cURL 8.22.0, Node 26.8.1, Python 3.14, pnpm 11.3.0 and Chromium 156.0.8078.4. [Phase](phases/09-workflows.md#m54b) · [Decision](DECISIONS.md#m54b) · [Format matrix](docs/collection-exchange.md#version-and-conversion-matrix).
+
+**Focused checks** — Independently retrieved the public [Postman v2.1.0 schema](https://schema.postman.com/collection/v2.1.0/collection.json) for research. Verified the 39,305-byte document against the recorded pin. In a fresh local network namespace, `python3 -B checks/service_exchange.py EXE EXPORTED_FILE` compared requests using an independent Python peer and a real cURL process with explicitly selected test arguments. `python3 -B checks/postman_schema.py PINNED_FILE examples/postman-collection.json EXPORTED_FILE` checked the source, export and invalid controls offline. This reader implements the assertion keywords in the pinned file. No Postman client, cloud or account was used. The studio,realtime run observed 221 scoped connections. A concurrent server-only invocation ended with signal 15 before reporting a result. A fresh serial build copied to an independent path passed the full exercise on 220 scoped connections.
+
+**Review** — Repeated fields, exact quoted text, JSON charset, 256 binary byte values, multipart text, nested folders, auth inheritance, disabled script, missing variable, disabled shadowed credential, malformed input, file and shell denial, cancellation after one of three items, stale approval, rollback, source preservation and a real generated OpenAPI reservation were checked. [Management MCP](checks/mcp-client/services.mjs) verified discovery, denial, interruption, conversion, unchanged prior digest, script exclusion and rollback on 305 scoped connections after correcting a duplicate test variable name. [Chromium](studio/exchange.mjs) checked field changes, report and collection downloads, original text, cURL refusal and execution, reuse of prior draft and OpenAPI operation down to 320 px. The live service revision remained 1.
+
+**Accepted** — Full executable SHA-256 `4937ae809a63faf1bd257173228ba469eaf320ee8bf5d9f17c2054359d4bf9f1`. `bash checks/offline.sh` passed 184 Rust test executions, conversion and operator checks, distribution and D04 at 154,173 initial and 483,233 total bytes. A separate schema and conversion pass on this executable observed 218 scoped connections. `bash checks/sdk.sh <pinned-module-directory>` passed on 186 and 159 scoped connections. The first cumulative browser run exposed a Database Studio test race. A delayed backup reproduced the old waiter accepting the preview field applied false. Changed the browser check to require a closed review and an actual success notice. Three delayed backup runs and a complete `OBSERVE=1 CHROMIUM=<local-headless-shell> bash checks/studio.sh` repeat passed on this same build including L03–L05. No outside attempts or real spend.
+
+**Scope and recovery** — Explicit Postman 2.1.0 JSON, cURL data and OpenAPI 3.1 subsets. No script execution or active destination import. No claim of native Postman runtime compatibility. Cancel a staged change or restore the exact prior draft. Retain original source files separately. Prior source df14837.
+
 ## Template for phase results
 
 - **Identity** — Stable evidence ID, date, phase and step IDs, target OS and architecture, build features, candidate digest, dependency versions, profile and client versions.
