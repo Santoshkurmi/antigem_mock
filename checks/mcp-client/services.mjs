@@ -68,6 +68,26 @@ try {
   assert.deepEqual((await tool(author,"project_recover",{slot:"shop"})).retained,[])
   assert.equal((await tool(reader,"status")).active,null)
   console.log("M50A: MCP project scopes, receipts, conflict, clone and synthetic test passed")
+  const typed = JSON.parse(await readFile("examples/http-service.json","utf8"))
+  const typedSample={method:"POST",target:"/services/v1/catalog/v1/stores/12/search?tag=blue&filter[price][gte]=50",
+    account:"default",content_type:"application/x-www-form-urlencoded",raw:"q=data&active=true"}
+  const compared = await tool(reader,"preview",{project:typed, expected:0, sample:typedSample,
+    versus:{...typedSample,raw:"q=masked-text&active=true"}})
+  assert.deepEqual(compared.comparison.changed,["phrase"])
+  assert.equal(compared.comparison.same_body,false)
+  assert(!JSON.stringify(compared).includes("masked-text"))
+  await tool(author,"project_create",{slot:"forms",project:typed})
+  const formEdit={slot:"forms",expected:1,changes:[
+    {op:"put",kind:"collections",value:{id:"filter",service:"catalog",path:typedSample.target.slice("/services/v1/catalog".length),
+      method:"POST",account:"default",content_type:typedSample.content_type,raw:typedSample.raw}},
+    {op:"put",kind:"tests",value:{id:"matching",request:"filter",status:200,
+      json:{store:12,minimum:50,labels:["blue"],query:"data",active:true,locale:null,theme:null}}}
+  ]}
+  const review=await tool(inspect,"project_draft",formEdit)
+  assert(review.validation.passed)
+  await tool(author,"project_save",{...formEdit,reviewed:review.review})
+  assert((await tool(inspect,"project_validate",{slot:"forms"})).passed)
+  console.log("M51: MCP form project, masked input comparison and stored expectation passed")
   const source = await tool(reader,"import",{id:"shop",service:"inventory",document:project.services[0].document})
   assert.equal(source.activatable,true)
   const draft = await tool(reader,"preview",{project,expected:0,sample})

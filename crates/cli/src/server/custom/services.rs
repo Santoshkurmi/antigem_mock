@@ -1,5 +1,6 @@
 //! Opt-in service projects. The fixture MCP peer never receives this authority.
 pub mod files;
+mod http;
 use super::*;
 use hyper::Uri;
 use std::collections::VecDeque;
@@ -56,6 +57,7 @@ struct Plan {
     source: Project,
     ai: bool,
     by_id: BTreeMap<String, usize>,
+    routers: BTreeMap<String, http::Router>,
 }
 
 impl Plan {
@@ -69,6 +71,7 @@ impl Plan {
         }
         let mut by_id = BTreeMap::new();
         let mut ai = false;
+        let mut routers = BTreeMap::new();
         for (index, service) in source.services.iter().enumerate() {
             let id = service.id();
             if !safe(id) || by_id.insert(id.to_owned(), index).is_some() {
@@ -83,7 +86,11 @@ impl Plan {
                     conditions,
                     ..
                 } => {
-                    document.validate()?;
+                    if document.schema == "antigem.routes/v2" {
+                        routers.insert(id.to_owned(), http::Router::compile(document)?);
+                    } else {
+                        document.validate()?;
+                    }
                     if document
                         .routes
                         .iter()
@@ -109,7 +116,12 @@ impl Plan {
                 }
             }
         }
-        Ok(Self { source, ai, by_id })
+        Ok(Self {
+            source,
+            ai,
+            by_id,
+            routers,
+        })
     }
 
     fn diff(&self, prior: Option<&Self>) -> Value {
@@ -157,6 +169,7 @@ impl Plan {
         method: &str,
         uri: &Uri,
         account: &str,
+        headers: &hyper::HeaderMap,
         body: &[u8],
     ) -> Result<Decision<'_>> {
         let (id, tail) = uri
@@ -172,6 +185,34 @@ impl Plan {
         else {
             return Err(MISS);
         };
+        if let Some(router) = self.routers.get(id) {
+            return router.evaluate(
+                document,
+                conditions,
+                http::Incoming {
+                    method,
+                    uri,
+                    tail,
+                    account,
+                    headers,
+                    body,
+                },
+            );
+        }
+        if method == "DELETE" && !body.is_empty() {
+            return Err(BAD);
+        }
+        if matches!(method, "POST" | "PUT" | "PATCH")
+            && (headers.contains_key("content-encoding")
+                || headers.get_all("content-type").iter().count() != 1
+                || !headers
+                    .get("content-type")
+                    .and_then(|v| v.to_str().ok())
+                    .and_then(|s| s.split(';').next())
+                    .is_some_and(|v| v.trim().eq_ignore_ascii_case("application/json")))
+        {
+            return Err(http::MEDIA);
+        }
         let path = format!("/{tail}");
         let segments = parts(&path)?;
         if !segments.iter().all(|s| safe(s)) {
@@ -203,12 +244,16 @@ impl Plan {
             if condition.is_some_and(|c| vars.get(&c.field) != Some(&c.equals)) {
                 return Err(MISS);
             }
+            let fields = vars.clone();
             let (mime, payload) = route.response.encode(&mut vars)?;
             return Ok(Decision {
                 route,
                 mime,
                 payload,
                 conditional: condition.is_some(),
+                head_length: None,
+                fields,
+                origins: BTreeMap::new(),
             });
         }
         Err(MISS)
@@ -220,11 +265,18 @@ struct Decision<'a> {
     mime: &'static str,
     payload: Vec<u8>,
     conditional: bool,
+    head_length: Option<usize>,
+    fields: BTreeMap<String, Value>,
+    origins: BTreeMap<String, Value>,
 }
 impl Decision<'_> {
     fn record(&self) -> Value {
-        json!({"route":self.route.id,"status":self.route.response.status,"media":self.mime,
-            "bytes":self.payload.len(),"conditional":self.conditional})
+        let mut result = json!({"route":self.route.id,"status":self.route.response.status,"media":self.mime,
+            "bytes":self.payload.len(),"conditional":self.conditional});
+        if !self.origins.is_empty() {
+            result["fields"] = json!(self.origins)
+        }
+        result
     }
 }
 
@@ -235,6 +287,41 @@ struct Sample {
     target: String,
     account: String,
     body: Option<Value>,
+    #[serde(default)]
+    headers: Vec<(String, String)>,
+    content_type: Option<String>,
+    raw: Option<String>,
+    base64: Option<String>,
+}
+
+impl Sample {
+    fn evaluate<'a>(&self, plan: &'a Plan) -> Result<Decision<'a>> {
+        if self.target.len() > 8192
+            || !self.target.starts_with('/')
+            || self.target.contains('#')
+            || !safe(&self.account)
+            || !http::known(&self.method)
+        {
+            return Err(INVALID);
+        }
+        let uri = self.target.parse::<Uri>().map_err(|_| INVALID)?;
+        let (bytes, mime) = match (&self.body, &self.raw, &self.base64) {
+            (Some(v), None, None) => (v.to_string().into_bytes(), Some("application/json")),
+            (None, Some(v), None) => (v.as_bytes().to_vec(), Some("text/plain")),
+            (None, None, Some(v)) => (
+                STANDARD.decode(v).map_err(|_| BAD)?,
+                Some("application/octet-stream"),
+            ),
+            (None, None, None) => (vec![], None),
+            _ => return Err(BAD),
+        };
+        if !matches!(self.method.as_str(), "POST" | "PUT" | "PATCH" | "DELETE") && !bytes.is_empty()
+        {
+            return Err(BAD);
+        }
+        let headers = http::sample_headers(&self.headers, self.content_type.as_deref().or(mime))?;
+        plan.evaluate(&self.method, &uri, &self.account, &headers, &bytes)
+    }
 }
 
 #[derive(Deserialize)]
@@ -249,7 +336,8 @@ enum Operation {
     Preview {
         expected: u64,
         project: Project,
-        sample: Option<Sample>,
+        sample: Option<Box<Sample>>,
+        versus: Option<Box<Sample>>,
     },
     Activate {
         expected: u64,
@@ -309,36 +397,34 @@ impl Registry {
                 expected,
                 project,
                 sample,
+                versus,
             } if expected == self.revision => {
                 let plan = Plan::compile(project)?;
                 let mut result = json!({"review":review(expected,&plan),"revision":expected,
                     "project":plan.source,"diff":plan.diff(self.active.as_ref()),"lint":plan.lint()});
+                if versus.is_some() && sample.is_none() {
+                    return Err(INVALID);
+                }
                 if let Some(sample) = sample {
-                    if sample.target.len() > 8192
-                        || !sample.target.starts_with('/')
-                        || sample.target.contains('#')
-                        || !safe(&sample.account)
-                        || !matches!(
-                            sample.method.as_str(),
-                            "POST" | "GET" | "PATCH" | "PUT" | "DELETE"
-                        )
-                    {
-                        return Err(INVALID);
-                    }
-                    let uri = sample.target.parse::<Uri>().map_err(|_| INVALID)?;
-                    let body = match sample.body {
-                        Some(value)
-                            if matches!(sample.method.as_str(), "POST" | "PUT" | "PATCH") =>
-                        {
-                            value.to_string().into_bytes()
-                        }
-                        Some(_) => return Err(INVALID),
-                        None => Vec::new(),
-                    };
-                    let decision = plan.evaluate(&sample.method, &uri, &sample.account, &body)?;
+                    let decision = sample.evaluate(&plan)?;
                     result["decision"] = decision.record();
-                    result["response"] = json!({"headers":decision.route.response.headers,
-                        "base64":STANDARD.encode(&decision.payload)});
+                    if let Some(other) = versus {
+                        let second = other.evaluate(&plan)?;
+                        let changed: BTreeSet<_> = decision
+                            .fields
+                            .keys()
+                            .chain(second.fields.keys())
+                            .filter(|&key| {
+                                decision.fields.get(key) != second.fields.get(key)
+                                    || decision.origins.get(key) != second.origins.get(key)
+                            })
+                            .collect();
+                        result["comparison"] = json!({"decision":second.record(),"changed":changed,
+                            "same_body":decision.payload==second.payload});
+                    } else {
+                        result["response"] = json!({"headers":decision.route.response.headers,
+                            "base64":STANDARD.encode(&decision.payload)});
+                    }
                 }
                 return Ok(result);
             }
@@ -378,7 +464,7 @@ impl Registry {
     fn view(&self) -> Value {
         json!({"revision":self.revision,"active":self.active.as_ref().map(|p|&p.source),
         "restore":self.previous.is_some(),"runs":self.runs.len(),"decisions":self.decisions,
-        "features":["http","ai"],"limits":{"project_bytes":PROJECT_BYTES,"services":16,"runs":MAX_RUNS}})
+        "features":["http","ai"],"limits":{"project_bytes":PROJECT_BYTES,"services":16,"runs":MAX_RUNS,"http_v2":{"selectors":48,"body":65536,"pairs":128,"binding":16384,"paths":24}}})
     }
 
     fn dispatch(&mut self, g: &Grant, parts: &Parts, bytes: &[u8]) -> Result<Reply> {
@@ -399,6 +485,7 @@ impl Registry {
             parts.method.as_str(),
             &parts.uri,
             g.hints.account.as_deref().ok_or(SCOPE)?,
+            &parts.headers,
             bytes,
         )?;
         if let Some(run) = run {
@@ -417,6 +504,9 @@ impl Registry {
             .route
             .response
             .reply(decision.mime, decision.payload)?;
+        if let Some(len) = decision.head_length {
+            reply.headers_mut().insert("content-length", len.into());
+        }
         reply
             .headers_mut()
             .insert("x-service-revision", self.revision.into());
@@ -445,10 +535,12 @@ pub(in crate::server) fn control(s: &State, method: &str, bytes: &[u8]) -> Reply
 }
 
 fn failure(d: Diagnostic) -> Reply {
-    if d == STALE_PROJECT {
-        error(409, d.0)
-    } else {
-        fail(d)
+    match d {
+        STALE_PROJECT => error(409, d.0),
+        http::METHOD => error(405, d.0),
+        http::ACCEPT => error(406, d.0),
+        http::MEDIA => error(415, d.0),
+        _ => fail(d),
     }
 }
 
@@ -466,10 +558,24 @@ pub(in crate::server) fn dispatch(s: &State, g: &Grant, head: &Parts, bytes: &[u
     let Some(book) = &s.services else {
         return error(404, "unknown_route");
     };
-    book.lock()
-        .unwrap()
-        .dispatch(g, head, bytes)
-        .unwrap_or_else(failure)
+    let mut book = book.lock().unwrap();
+    let mut result = book.dispatch(g, head, bytes).unwrap_or_else(failure);
+    if result.status() == 405
+        && let Some((id, tail)) = head
+            .uri
+            .path()
+            .strip_prefix(PREFIX)
+            .and_then(|v| v.split_once('/'))
+        && let Some(allowed) = book
+            .active
+            .as_ref()
+            .and_then(|plan| plan.routers.get(id))
+            .and_then(|r| r.allow(tail))
+        && let Ok(value) = allowed.parse()
+    {
+        result.headers_mut().insert("allow", value);
+    }
+    result
 }
 
 #[cfg(test)]

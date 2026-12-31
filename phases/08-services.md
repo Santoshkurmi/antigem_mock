@@ -36,11 +36,11 @@ After [M50](../phases/08-services.md#m50). Let a clean checkout describe the ser
 
 After [M50A](../phases/08-services.md#m50a). Give rules a precise view of the incoming request.
 
-- [ ] **M51.1** Route GET, HEAD, POST, PUT, PATCH, DELETE and OPTIONS using versioned prefixes, literal and typed path segments and bounded tail captures. Specify encoding, slash, ambiguity, method fallback, preflight and content negotiation policies. Protect reserved paths and listeners.
-- [ ] **M51.2** Parse repeated query parameters, filter expressions, case-insensitive header names, permitted cookies, JSON trees, form fields, text and bounded binary input. Preserve order, source and multiplicity. Distinguish missing, empty, null, false, zero and invalid. Expose only approved fields.
-- [ ] **M51.3** Compile typed selectors, named captures and explicit conversions. Show field origins, limits and masked comparisons for two inputs without consuming a request. Expose errors for unsupported encodings, media types and conflicting values.
-- [ ] **M51.T** Compare independent requests with repeated tags, nested arrays, plus signs, Unicode, alternate header casing and encoded delimiters. Distinguish 404, 405, 406 and 415. Reject ambiguous paths and framing. Abort a partial body, release all buffers and reuse the service.
-- [ ] **M51.E** Publish the routing and parsing matrix with exact limits and examples. Disable the affected route group and confirm v1 and management paths remain isolated.
+- [x] **M51.1** Route GET, HEAD, POST, PUT, PATCH, DELETE and OPTIONS using versioned prefixes, literal and typed path segments and bounded tail captures. Specify encoding, slash, ambiguity, method fallback, preflight and content negotiation policies. Protect reserved paths and listeners.
+- [x] **M51.2** Parse repeated query parameters, filter expressions, case-insensitive header names, permitted cookies, JSON trees, form fields, text and bounded binary input. Preserve order, source and multiplicity. Distinguish missing, empty, null, false, zero and invalid. Expose only approved fields.
+- [x] **M51.3** Compile typed selectors, named captures and explicit conversions. Show field origins, limits and masked comparisons for two inputs without consuming a request. Expose errors for unsupported encodings, media types and conflicting values.
+- [x] **M51.T** Compare independent requests with repeated tags, nested arrays, plus signs, Unicode, alternate header casing and encoded delimiters. Distinguish 404, 405, 406 and 415. Reject ambiguous paths and framing. Abort a partial body, release all buffers and reuse the service.
+- [x] **M51.E** Publish the routing and parsing matrix with exact limits and examples. Disable the affected route group and confirm v1 and management paths remain isolated.
 
 <a id="m51a"></a>
 

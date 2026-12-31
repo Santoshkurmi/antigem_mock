@@ -52,6 +52,7 @@ docs/safety.md
 docs/scenarios.md
 docs/server.md
 docs/service-files.md
+docs/service-http.md
 docs/service-scenarios.md
 docs/services.md
 docs/sessions.md

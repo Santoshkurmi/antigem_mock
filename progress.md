@@ -4,6 +4,8 @@
 
 ## Resume here
 
+**31 December 2026 · [M51](phases/08-services.md#m51) accepted.** [Evidence](evidence.md#run-m51) · [Handoff](#handoff-m51) · [Next M51A](phases/08-services.md#m51a).
+
 **31 December 2026 · [M50A](phases/08-services.md#m50a) accepted.** [Portable service files](docs/service-files.md) · [Evidence](evidence.md#run-m50a) · [Handoff](#handoff-m50a) · [Next M51](phases/08-services.md#m51).
 
 **31 December 2026 · [M50](phases/08-services.md#m50) accepted.** Try the [HTTP fixture and operator](docs/services.md). [Evidence](evidence.md#run-m50) · [Handoff](#handoff-m50) · [Next M50A](phases/08-services.md#m50a).
@@ -18,10 +20,10 @@
 
 | Measure | Completed | Total |
 | --- | ---: | ---: |
-| Accepted phases | 55 | 93 |
-| Numbered work items | 165 | 279 |
-| Phase test gates | 55 | 93 |
-| Exit reviews | 55 | 93 |
+| Accepted phases | 56 | 93 |
+| Numbered work items | 168 | 279 |
+| Phase test gates | 56 | 93 |
+| Exit reviews | 56 | 93 |
 | SDK-verified discovery profiles | 3 | 3 in first preview |
 
 ## Phase ledger
@@ -37,7 +39,7 @@ Each milestone links to the authoritative checkboxes. Counts refer to accepted p
 | [5 · Agents and environments](phases/05-agents.md) | M28, M29, M30, M31, M32, M33, M34, M35 | 8/8 | Accepted |
 | [6 · Extended ecosystem](phases/06-ecosystem.md) | M36, M37, M38, M39, M40, M41, M42, M43 | 8/8 | Accepted |
 | [7 · Verification and delivery](phases/07-delivery.md) | M44, M45, M45A, M46, M47, M48, M49 | 7/7 | Accepted |
-| [8 · API and socket simulation](phases/08-services.md) | M50, M50A, M51, M51A, M51B, M51C, M51D, M52, M52A, M52B, M53 | 2/11 | In progress |
+| [8 · API and socket simulation](phases/08-services.md) | M50, M50A, M51, M51A, M51B, M51C, M51D, M52, M52A, M52B, M53 | 3/11 | In progress |
 | [9 · API client and programmable workflows](phases/09-workflows.md) | M54, M54A, M54B, M54C, M54D, M55, M55A, M55B, M55C, M56, M56A, M56B | 0/12 | Planned |
 | [10 · Protocol adapters and interoperability](phases/10-protocols.md) | M57, M57A, M57B, M57C, M57D, M57E, M57F, M58 | 0/8 | Planned |
 | [11 · Documentation, Git and qualification](phases/11-collaboration.md) | M59, M60, M61, M62, M63, M64, M65, M66, M67 | 0/9 | Planned |
@@ -45,6 +47,16 @@ Each milestone links to the authoritative checkboxes. Counts refer to accepted p
 Lettered phases have the same weight as a numbered phase. Count one phase only after its numbered work, required checks, exit review, evidence update and local commit succeed. Keep commit pending visible if a local commit fails. Use Git history to recover the final hash. Keep the test and exit columns separate from work counts.
 
 ## Handoff history
+
+<a id="handoff-m51"></a>
+
+### 2026-12-31 · M51 · Route typed HTTP requests and compare masked inputs
+
+- **Completed** — M51.1–M51.3, M51.T and M51.E. Added v2 selectors, negotiation, typed paths, forms, binary metadata, ordered values and an MCP comparison. [Decision](DECISIONS.md#m51) · [Evidence](evidence.md#run-m51). 56/93 phases and 168/279 items.
+- **Limits** — Local Linux profile with a declared header and cookie subset. No database filtering, multipart or general authentication policy yet.
+- **Recovery** — Drain, remove the affected service or restore a reviewed revision. Preserve v1 files and use bbb56bf for the previous server.
+- **Subject** — `M51: Route typed HTTP requests and compare masked inputs`.
+- **Next** — M51A. Separate simulated application identity from host credentials and verify permission and token lifecycles.
 
 <a id="handoff-m50a"></a>
 

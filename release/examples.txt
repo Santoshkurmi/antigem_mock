@@ -12,6 +12,7 @@ examples/gemini.json
 examples/hello.json
 examples/history-failure.json
 examples/history-minimal.json
+examples/http-service.json
 examples/inference.json
 examples/join.graph.json
 examples/journey.json

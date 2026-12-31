@@ -124,8 +124,13 @@ fn schema(action: &str) -> Value {
         "properties":{"schema":{"const":"antigem.services/v1"},"id":{"type":"string"},
         "services":{"type":"array","minItems":1,"maxItems":16,"items":{"type":"object",
             "required":["kind","id"],"properties":{"kind":{"enum":["ai","http"]},"id":{"type":"string"},
-            "document":{"type":"object","description":"antigem.routes/v1 fixtures for HTTP"},
+            "document":{"type":"object","description":"antigem.routes/v1 fixtures or antigem.routes/v2 typed HTTP"},
             "conditions":{"type":"object","description":"Route ID to a field and scalar equals value"}}}}},
+        "additionalProperties":false});
+    let sample = json!({"type":"object","required":["method","target","account"],
+        "properties":{"method":{"type":"string"},"target":{"type":"string"},"account":{"type":"string"},
+        "body":{},"raw":{"type":"string"},"base64":{"type":"string"},"content_type":{"type":"string"},
+        "headers":{"type":"array","items":{"type":"array","items":{"type":"string"},"minItems":2,"maxItems":2}}},
         "additionalProperties":false});
     let (props, required) = match action {
         "status" => (json!({}), json!([])),
@@ -134,7 +139,7 @@ fn schema(action: &str) -> Value {
             json!(["id", "service", "document"]),
         ),
         "preview" => (
-            json!({"expected":revision,"project":project,"sample":{"type":"object","required":["method","target","account"],"properties":{"method":{"type":"string"},"target":{"type":"string"},"account":{"type":"string"},"body":{}},"additionalProperties":false}}),
+            json!({"expected":revision,"project":project,"sample":sample,"versus":sample}),
             json!(["expected", "project"]),
         ),
         "activate" => (

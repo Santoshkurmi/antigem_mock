@@ -46,6 +46,11 @@ struct Request {
     path: String,
     account: String,
     body: Option<Value>,
+    #[serde(default)]
+    headers: Vec<(String, String)>,
+    content_type: Option<String>,
+    raw: Option<String>,
+    base64: Option<String>,
 }
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -313,15 +318,23 @@ impl Tree {
                 || req.path.contains(['#', '\\'])
                 || req.path.len() > 8192
                 || !safe(&req.account)
-                || !matches!(
-                    req.method.as_str(),
-                    "GET" | "POST" | "PUT" | "PATCH" | "DELETE"
-                )
-                || (req.body.is_some() && !matches!(req.method.as_str(), "POST" | "PUT" | "PATCH"))
+                || !http::known(&req.method)
+                || (req.body.is_some()
+                    && !matches!(req.method.as_str(), "POST" | "PUT" | "PATCH" | "DELETE"))
             {
                 return Err(REF);
             }
             req.target()?;
+            http::sample_headers(&req.headers, req.content_type.as_deref())?;
+            if [&req.raw, &req.base64]
+                .iter()
+                .filter(|v| v.is_some())
+                .count()
+                + usize::from(req.body.is_some())
+                > 1
+            {
+                return Err(BAD_FILE);
+            }
         }
         for row in self.objects["tests"].values() {
             let case: Case = from(row)?;
@@ -339,15 +352,23 @@ impl Tree {
         for row in self.objects["tests"].values() {
             let case: Case = from(row)?;
             let req: Request = from(&self.objects["collections"][&case.request])?;
-            let body = req.body.as_ref().map(|v| v.to_string()).unwrap_or_default();
-            let passed = plan
-                .evaluate(&req.method, &req.target()?, &req.account, body.as_bytes())
-                .is_ok_and(|result| {
-                    result.route.response.status == case.status
-                        && result.mime == "application/json"
-                        && serde_json::from_slice::<Value>(&result.payload)
-                            .is_ok_and(|v| v == case.json)
-                });
+            let target = req.target()?.to_string();
+            let sample = Sample {
+                target,
+                method: req.method,
+                account: req.account,
+                body: req.body,
+                raw: req.raw,
+                base64: req.base64,
+                headers: req.headers,
+                content_type: req.content_type,
+            };
+            let passed = sample.evaluate(&plan).is_ok_and(|result| {
+                result.route.response.status == case.status
+                    && result.mime == "application/json"
+                    && serde_json::from_slice::<Value>(&result.payload)
+                        .is_ok_and(|v| v == case.json)
+            });
             cases.push(json!({"id":case.id,"request":req.id,"passed":passed}));
         }
         Ok(
@@ -707,7 +728,7 @@ impl Folder {
         let _guard = self.lock()?;
         match command {
             Command::Capabilities {} => Ok(
-                json!({"schema":SCHEMA,"formats":["antigem.services/v1","antigem.routes/v1"],"folders":FOLDERS,
+                json!({"schema":SCHEMA,"formats":["antigem.services/v1","antigem.routes/v1","antigem.routes/v2"],"folders":FOLDERS,
                 "limits":{"objects":MAX_FILES,"bytes":LIMIT_BYTES,"changes":64},"live":false,
                 "operations":{"read":["project_open","project_read","project_draft","project_validate","project_capabilities"],
                     "write":["project_create","project_save","project_recover","project_clone"]}}),

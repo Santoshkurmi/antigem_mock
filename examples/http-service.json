@@ -1,0 +1,43 @@
+{
+  "schema": "antigem.services/v1",
+  "id": "shop",
+  "services": [
+    {
+      "id": "catalog",
+      "kind": "http",
+      "document": {
+        "schema": "antigem.routes/v2",
+        "routes": [
+          {
+            "id": "search",
+            "method": "POST",
+            "path": "/v1/stores/{id:int}/search",
+            "auth": "default",
+            "extract": {
+              "store": "path.id",
+              "minimum": "filter.price.gte|int",
+              "labels": "query.tag[]",
+              "phrase": "form.q",
+              "active": "form.active|bool",
+              "locale": "header.X-Client-Locale?",
+              "theme": "cookie.fixture_theme?"
+            },
+            "response": {
+              "status": 200,
+              "framing": "json",
+              "records": [{
+                "store": {"$get":"store"},
+                "minimum": {"$get":"minimum"},
+                "labels": {"$get":"labels"},
+                "query": {"$get":"phrase"},
+                "active": {"$get":"active"},
+                "locale": {"$get":"locale"},
+                "theme": {"$get":"theme"}
+              }]
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

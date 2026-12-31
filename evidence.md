@@ -865,6 +865,18 @@ A local Git clone reproduced the selected tree byte for byte. Renamed a service 
 
 **Limits and recovery** — [File contract](docs/service-files.md#format-and-recovery) covers a trusted local Linux directory and cooperating writers. No live Git service, automatic activation, executable import, saved application rows or publication. Restore the prior tree and retain uncertain drafts using `project_recover`. Preserve a damaged tree and restore an independently validated checkout to a fresh slot. Version v1 accepts no migration steps.
 
+<a id="run-m51"></a>
+
+## RUN-M51 · 2026-12-31 · Route typed HTTP requests and inspect selectors
+
+**Target** — Linux x86-64, baseline `bbb56bf`, Rust 1.97.0, Node 26.8.1, pnpm 11.3.0, Python 3.14. [Phase](phases/08-services.md#m51) · [Decision](DECISIONS.md#m51) · [Profile matrix](docs/service-http.md#routing-matrix).
+
+**Focused checks** — The isolated [Python peer](checks/service_http.py) measured 78 scoped connections and the [independent MCP client](checks/mcp-client/services.mjs) measured 56, with zero outside attempts. Compared reviewed and received bytes for Unicode form data, ordered filters, typed IDs, headers and cookies. Exercised GET, POST, PUT, PATCH, DELETE, HEAD and OPTIONS, explicit and fallback HEAD, authorization, missing values, false, zero, array traversal, repeated parameters, body lengths 65,535–65,537, 127–129 form fields, invalid framing, cancellation of five partial uploads, follow-up success, drain and restore. Rejected collisions, reserved paths, bad escapes and unsupported formats. Compared a masked field change, stored an expected form response and ran it through MCP. Verified the two JSON snippets in the guide against a local server on seven scoped connections.
+
+**Accepted** — The full executable SHA-256 was `fd0c2fa49e11ed7b1441963c5e5f6b01a0ca6075b597efa6f57e0654de77364f`. `bash checks/offline.sh` passed 80 minimal and 97 full Rust test executions, all earlier wire cases, D04, distribution and isolation checks. `bash checks/sdk.sh <pinned-module-directory>` passed with 178 and 159 scoped connections. `OBSERVE=1 CHROMIUM=<local-headless-shell> bash checks/studio.sh` passed including L03–L05. `bash checks/large.sh` and `bash checks/conversations.sh` passed both passes of L01–L07, observing 135 and 11,199 scoped connections and no unauthorized destinations. No live provider traffic or spend.
+
+**Scope and recovery** — Local Linux profile with a declared header and cookie subset. No database filtering, multipart or general authentication policy yet. Drain, remove the affected service or restore a reviewed revision. Preserve v1 files and use bbb56bf for the previous server.
+
 ## Template for phase results
 
 - **Identity** — Stable evidence ID, date, phase and step IDs, target OS and architecture, build features, candidate digest, dependency versions, profile and client versions.

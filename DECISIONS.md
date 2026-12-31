@@ -191,6 +191,14 @@ The [operator](docs/services.md#mcp-operator) uses a separate stdio invocation, 
 
 Store only screened declarative synthetic input. Runtime SQLite, credentials and local leases have no representation in this format. Use a typed migration for each future file version. Revisit locking on other filesystems or for untrusted concurrent writers and revisit data export before sharing records. [Checks](evidence.md#run-m50a).
 
+<a id="m51"></a>
+
+## M51 typed HTTP inputs
+
+**31 December 2026.** Keep [typed HTTP](docs/service-http.md) opt-in through the nested `antigem.routes/v2` schema. Retain M42's separate v1 validation and wire behavior. Compile per-service methods, typed patterns, conversions and named selectors. Reject ambiguous matches and repeated scalars. Decode path separators separately from form and query data. Reserve authentication headers for host admission. Use an allowlist for client headers and fixture cookies. An input comparison reports names, shapes and differences without returning response bodies. [Evidence](evidence.md#run-m51).
+
+Revisit accepted forms and binary descriptors at M51B and response composition at M51D. The filter syntax extracts operands. Row filtering requires the M52 store.
+
 ## Decisions still needed
 
 | When | Question | Evidence to gather |

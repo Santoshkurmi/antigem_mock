@@ -280,12 +280,16 @@ async fn handle(
             return reject(403, "scope_denied");
         }
     }
+    let service_input = channel == Channel::Data
+        && path.starts_with("/services/v1/")
+        && matches!(method, "POST" | "PUT" | "PATCH" | "DELETE");
     let json_input = method == "POST"
         || (channel == Channel::Data
             && matches!(method, "PUT" | "PATCH")
             && (path.starts_with("/custom/v1/") || path.starts_with("/services/v1/")))
         || (channel == Channel::Data && method == "DELETE" && path == "/local/ollama/api/delete");
     if json_input
+        && !service_input
         && !json_type(parts)
         && !(channel == Channel::Data && method == "POST" && super::media::multipart(parts))
     {
@@ -325,7 +329,7 @@ async fn handle(
     if state.stopping.load(Ordering::Acquire) {
         return error(503, "stopping");
     }
-    if !json_input && !bytes.is_empty() {
+    if !service_input && !json_input && !bytes.is_empty() {
         return error(400, "unexpected_body");
     }
     if channel == Channel::Owner {
