@@ -10,11 +10,12 @@ import "./services.css"
 import Database from "./service-database"
 import {SocketEditor,SocketConsole} from "./service-sockets"
 
+const Scheduler=lazy(()=>import("./service-jobs"))
 const Journeys=lazy(()=>import("./service-journeys"))
 const Flows=lazy(()=>import("./service-flows"))
 type Draft={project:Project;expected:number;label:string}
-type Page="Design"|"Test"|"Database"|"Flows"|"Journeys"|"Sockets"|"Live replies"|"Assistants"|"Activity"|"Source"|"Files"
-const tabs:Page[]=["Design","Test","Database","Flows","Journeys","Sockets","Live replies","Assistants","Activity","Source","Files"]
+type Page="Design"|"Test"|"Database"|"Flows"|"Scheduler"|"Journeys"|"Sockets"|"Live replies"|"Assistants"|"Activity"|"Source"|"Files"
+const tabs:Page[]=["Design","Test","Database","Flows","Scheduler","Journeys","Sockets","Live replies","Assistants","Activity","Source","Files"]
 const key="service-project-v1"
 const fresh=():Project=>({schema:"antigem.services/v1",id:"shop",services:[
   {kind:"http",id:"api",document:{schema:"antigem.routes/v2",routes:[blank(1)]}}
@@ -320,6 +321,10 @@ export default function Services(p:Context){
             <Show when={body()!==undefined}><pre>{response(body()!)}</pre></Show>
             <details><summary>Decision details</summary><pre>{pretty(o().decision)}</pre></details>
           </Panel>}</Show>
+        </Match>
+        <Match when={active()==="Scheduler"}>
+          <Suspense fallback={<p>Loading schedules…</p>}><Scheduler api={p.api} view={view()!} work={work} say={say} issue={issue} busy={busy()}
+            starter={()=>void work(async()=>{setTemplate("jobs");await starter();setActive("Scheduler")})}/></Suspense>
         </Match>
         <Match when={active()==="Journeys"}>
           <Suspense fallback={<p>Loading journeys…</p>}><Journeys api={p.api} view={view()!} work={work} issue={issue}

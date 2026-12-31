@@ -30,6 +30,9 @@ pub fn permission(action: &str) -> Option<&'static str> {
             "test"
         }
         "client_history" | "client_collection_list" | "client_collection_template" => "read",
+        "job_status" => "read",
+        "job_replay" => "export",
+        "job_command" | "job_delivery" | "job_clock" => "state",
         "journey_status" | "journey_compare" => "read",
         "journey_begin" | "journey_control" | "journey_execute" | "journey_fork" => "state",
         "flow_edit" | "flow_scaffold" => "draft",
@@ -310,6 +313,7 @@ fn template(name: &str) -> Result<Value> {
         "shop" => include_bytes!("../../../../../../../examples/service-data.json"),
         "booking" => include_bytes!("../../../../../../../examples/service-contracts.json"),
         "pricing" => include_bytes!("../../../../../../../examples/service-behavior.json"),
+        "jobs" => include_bytes!("../../../../../../../examples/service-jobs.json"),
         "journey" => include_bytes!("../../../../../../../examples/service-journey.json"),
         "workflow" => include_bytes!("../../../../../../../examples/service-flow.json"),
         "buyers" => include_bytes!("../../../../../../../examples/service-collection-shop.json"),
@@ -329,7 +333,9 @@ async fn run(s: &std::sync::Arc<State>, name: &str, until: Instant, op: &Value) 
         key if key.starts_with("journey_") && permission(key).is_some() => {
             journey::control(s, &data).await
         }
-        key if key.starts_with("client_") && permission(key).is_some() => {
+        key if (key.starts_with("client_") || key.starts_with("job_"))
+            && permission(key).is_some() =>
+        {
             let lab = if name == "owner" {
                 s.client.clone()
             } else {
@@ -343,7 +349,11 @@ async fn run(s: &std::sync::Arc<State>, name: &str, until: Instant, op: &Value) 
                 };
                 grant.client.clone()
             };
-            client::control(s, &lab, &data)
+            if key.starts_with("job_") {
+                scheduler::manage(s, &lab, &data)
+            } else {
+                client::control(s, &lab, &data)
+            }
         }
         "templates" => template(op["name"].as_str().unwrap_or_default())
             .map_or_else(fail_op, |project| {

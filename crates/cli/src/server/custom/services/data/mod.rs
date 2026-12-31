@@ -8,6 +8,7 @@ use std::collections::VecDeque;
 mod columns;
 pub(super) mod flow;
 mod query;
+pub(in crate::server) mod scheduler;
 mod storage;
 mod write;
 pub(super) use storage::{Manage, Store};
@@ -48,6 +49,8 @@ pub(super) struct Model {
     pub digest: String,
     #[serde(skip)]
     pub program: Option<Arc<flow::Program>>,
+    #[serde(skip)]
+    pub scheduler: Option<Arc<scheduler::Rules>>,
 }
 #[derive(Deserialize, Default, PartialEq)]
 #[serde(rename_all = "snake_case")]
@@ -134,6 +137,8 @@ struct Records {
     assets: BTreeMap<String, columns::Asset>,
     #[serde(default)]
     jobs: BTreeMap<String, columns::Job>,
+    #[serde(default, skip_serializing_if = "scheduler::Queue::empty")]
+    scheduler: scheduler::Queue,
 }
 #[derive(Clone, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]

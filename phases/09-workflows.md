@@ -84,11 +84,11 @@ After [M54D](../phases/09-workflows.md#m54d). Connect AI, data, sockets and appl
 
 After [M55](../phases/09-workflows.md#m55). Keep asynchronous work correct through delays and restarts.
 
-- [ ] **M55A.1** Add durable job state, scheduled and recurring triggers, deadlines, dependencies, cancellation, bounded retries, backoff, dead-letter inspection and clock controls. Define restart behavior for missed deadlines.
-- [ ] **M55A.2** Implement local inbound and outbound webhook fixtures with schema checks, synthetic identity verification, subscription rules, delivery attempts, acknowledgment and duplicate suppression. Bind delivery to a committed event and a granted target.
-- [ ] **M55A.3** Provide polling, progress streams, manual retry, reconciliation, compensation and replay. Separate application-level retries from transport delivery and from real external effects.
-- [ ] **M55A.T** Run pending upload and checkout flows. Delay, duplicate and reorder callbacks, expire a subscription, restart after delivery before acknowledgment and cancel an in-flight job. Verify final state and bounded work.
-- [ ] **M55A.E** Document delivery guarantees and recovery for each job category. Drain the scheduler, quarantine unresolved jobs and restore a snapshot without repeating effects.
+- [x] **M55A.1** Add durable job state, scheduled and recurring triggers, deadlines, dependencies, cancellation, bounded retries, backoff, dead-letter inspection and clock controls. Define restart behavior for missed deadlines.
+- [x] **M55A.2** Implement local inbound and outbound webhook fixtures with schema checks, synthetic identity verification, subscription rules, delivery attempts, acknowledgment and duplicate suppression. Bind delivery to a committed event and a granted target.
+- [x] **M55A.3** Provide polling, progress streams, manual retry, reconciliation, compensation and replay. Separate application-level retries from transport delivery and from real external effects.
+- [x] **M55A.T** Run pending upload and checkout flows. Delay, duplicate and reorder callbacks, expire a subscription, restart after delivery before acknowledgment and cancel an in-flight job. Verify final state and bounded work.
+- [x] **M55A.E** Document delivery guarantees and recovery for each job category. Drain the scheduler, quarantine unresolved jobs and restore a snapshot without repeating effects.
 
 <a id="m55b"></a>
 

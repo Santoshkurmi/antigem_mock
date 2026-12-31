@@ -132,6 +132,7 @@ impl Collection {
 }
 impl Records {
     pub(super) fn verify_links(&self, deep: bool) -> Result<()> {
+        self.scheduler.verify()?;
         if self.jobs.len() > 128
             || self.assets.len() > 32
             || self.events.len() > EVENTS

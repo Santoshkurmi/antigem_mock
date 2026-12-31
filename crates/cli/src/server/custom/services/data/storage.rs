@@ -22,6 +22,7 @@ pub(in crate::server::custom::services) struct Store {
     epoch: u64,
     seeded: bool,
     readonly: bool,
+    queue_cursor: usize,
 }
 
 fn private_file(key: &str, readonly: bool) -> Result<(Connection, File)> {
@@ -323,6 +324,7 @@ impl Store {
                 state.generation = state.generation.checked_add(1).ok_or(LIMIT)?;
                 state.receipts.clear();
                 state.events.clear();
+                state.scheduler.recover(now, true);
                 state.expire(now)?;
                 model.refresh(&mut state)?;
                 save(&tx, model, slot, &state)?;
@@ -390,6 +392,28 @@ fn load(sql: &Connection, model: &Model, key: Key<'_>) -> Result<Option<Records>
     Ok(Some(state))
 }
 fn save(sql: &Connection, model: &Model, key: Key<'_>, records: &Records) -> Result<()> {
+    let mut linked;
+    let records = if let Some(rules) = &model.scheduler
+        && key.snapshot.is_empty()
+        && key.tenant == rules.tenant
+        && let Some(group) = records
+            .events
+            .back()
+            .filter(|g| g["sequence"] == records.revision && g.get("messages").is_some())
+    {
+        linked = records.clone();
+        let scope = scheduler::ScopeId {
+            service: key.service.into(),
+            tenant: key.tenant.into(),
+            run: key.run.into(),
+        };
+        linked
+            .scheduler
+            .capture(rules, &scope, group, records.generation, records.clock)?;
+        &linked
+    } else {
+        records
+    };
     model.check(records)?;
     let bytes = serde_json::to_vec(records).map_err(|_| STORE)?;
     if bytes.len() > MAX_BYTES {
@@ -540,5 +564,152 @@ impl Store {
             changes: group["changes"].as_array().cloned().ok_or(STORE)?,
             events: group["messages"].as_array().cloned().ok_or(STORE)?,
         }))
+    }
+}
+
+impl Store {
+    pub(super) fn scheduled(
+        &mut self,
+        model: &Model,
+        scope: &scheduler::ScopeId,
+        action: scheduler::Action,
+        now: u64,
+    ) -> Result<Value> {
+        let rules = model.scheduler.as_ref().ok_or(EMPTY)?;
+        scope.check(rules)?;
+        let read = matches!(
+            action,
+            scheduler::Action::Poll | scheduler::Action::Replay { .. }
+        );
+        if self.readonly && !read {
+            return Err(DENIED);
+        }
+        let db = &mut self.db.as_mut().ok_or(STORE)?.sql;
+        let tx = db.transaction().map_err(|_| STORE)?;
+        let key = Key {
+            service: &scope.service,
+            tenant: &scope.tenant,
+            run: &scope.run,
+            snapshot: "",
+        };
+        let now = self.epoch.saturating_add(now);
+        let mut state = load(&tx, model, key)?.unwrap_or(model.seed(&scope.tenant, now)?);
+        let now = now.max(state.clock);
+        let old = state.scheduler.version();
+        let result = if self.readonly && matches!(action, scheduler::Action::Poll) {
+            state.scheduler.view(now)
+        } else {
+            state.scheduler.apply(action, rules, now)?
+        };
+        if !self.readonly && old != state.scheduler.version() {
+            state.clock = now;
+            state.revision = state.revision.checked_add(1).ok_or(QUOTA)?;
+            save(&tx, model, key, &state)?;
+            tx.commit().map_err(|_| STORE)?;
+        } else {
+            tx.rollback().map_err(|_| STORE)?
+        }
+        Ok(result)
+    }
+    pub fn tick_schedules(&mut self, plan: &Plan, now: u64) -> Result<()> {
+        if self.readonly {
+            return Ok(());
+        }
+        let mut selected = Vec::new();
+        for (name, model) in &plan.models {
+            let Some(rules) = &model.scheduler else {
+                continue;
+            };
+            let db = &self.db.as_ref().ok_or(STORE)?.sql;
+            let mut stmt=db.prepare("SELECT run FROM datasets WHERE service=? AND tenant=? AND snapshot='' ORDER BY run LIMIT 128").map_err(|_|STORE)?;
+            for run in stmt
+                .query_map(params![name, rules.tenant], |r| r.get::<_, String>(0))
+                .map_err(|_| STORE)?
+            {
+                selected.push((
+                    model,
+                    scheduler::ScopeId {
+                        service: name.clone(),
+                        tenant: rules.tenant.clone(),
+                        run: run.map_err(|_| STORE)?,
+                    },
+                ));
+            }
+        }
+        // Bound automatic work on the request thread. Explicit reads and ticks
+        // still advance the selected run immediately.
+        for _ in 0..selected.len().min(8) {
+            let (model, scope) = &selected[self.queue_cursor % selected.len()];
+            self.queue_cursor = (self.queue_cursor + 1) % selected.len();
+            self.scheduled(model, scope, scheduler::Action::Poll, now)?;
+        }
+        Ok(())
+    }
+}
+
+impl Store {
+    pub(super) fn upload_job(
+        &mut self,
+        model: &Model,
+        scope: &scheduler::ScopeId,
+        name: &str,
+        asset: columns::Asset,
+        now: u64,
+    ) -> Result<Value> {
+        let rules = model.scheduler.as_ref().ok_or(EMPTY)?;
+        scope.check(rules)?;
+        let table = model.collections.get(&asset.table).ok_or(EMPTY)?;
+        if self.readonly
+            || table.visibility != Visibility::Tenant
+            || !table.write_scopes.is_empty()
+            || table.conditional
+            || table.disabled.contains("patch")
+            || !rules.uploads()
+        {
+            return Err(DENIED);
+        }
+        let db = &mut self.db.as_mut().ok_or(STORE)?.sql;
+        let tx = db
+            .transaction_with_behavior(TransactionBehavior::Immediate)
+            .map_err(|_| STORE)?;
+        let key = Key {
+            service: &scope.service,
+            tenant: &scope.tenant,
+            run: &scope.run,
+            snapshot: "",
+        };
+        let now = self.epoch.saturating_add(now);
+        let mut state = load(&tx, model, key)?.unwrap_or(model.seed(&scope.tenant, now)?);
+        if state.expire(now)? {
+            model.refresh(&mut state)?
+        }
+        if state.scheduler.drained() {
+            return Err(CONFLICT);
+        }
+        if let Some(old) = state.assets.get(name) {
+            if old.table != asset.table
+                || old.row != asset.row
+                || old.sha256 != asset.sha256
+                || old.mime != asset.mime
+            {
+                return Err(CONFLICT);
+            }
+            let id = state.scheduler.upload_id(name)?;
+            return Ok(json!({"id":id,"duplicate":true}));
+        }
+        let amount = asset.verify(&state, true).map_err(|_| CONSTRAINT)?;
+        let data = json!({"asset":name,"table":asset.table,"row":asset.row,"bytes":amount});
+        state.assets.insert(name.into(), asset);
+        state.revision = state.revision.checked_add(1).ok_or(QUOTA)?;
+        state.event("attach", &[]);
+        let group = state.events.back_mut().ok_or(STORE)?;
+        group["messages"] = json!([{"name":"upload_attached","data":data}]);
+        state
+            .scheduler
+            .capture(rules, scope, group, state.generation, state.clock)?;
+        let id = state.scheduler.upload_id(name)?.to_owned();
+        save(&tx, model, key, &state)?;
+        tx.commit().map_err(|_| STORE)?;
+        Ok(json!({"id":id,"duplicate":false}))
     }
 }

@@ -310,6 +310,7 @@ impl Store {
         let mut selected = None;
         let mut destructive = false;
         let mut changes = vec![];
+        let mut attached = None;
         match task {
             Task::Backup { name } => {
                 backup_path(project, &service, &tenant, &name)?;
@@ -328,6 +329,7 @@ impl Store {
                 }
                 state.generation = state.generation.checked_add(1).ok_or(QUOTA)?;
                 state.recover_jobs();
+                state.scheduler.recover(now, true);
                 state.expire(now)?;
                 restored = Some(target);
             }
@@ -419,7 +421,12 @@ impl Store {
                     sha256,
                     base64,
                 };
-                asset.verify(&state, true)?;
+                let size = asset.verify(&state, true)?;
+                if model.scheduler.is_some() {
+                    attached = Some(
+                        json!({"name":"upload_attached","data":{"asset":name,"table":asset.table,"row":asset.row,"bytes":size}}),
+                    );
+                }
                 state.assets.insert(name, asset);
             }
             Task::Detach { name } => {
@@ -479,7 +486,12 @@ impl Store {
             }
         } else if backup.is_none() && selected.is_none() {
             state.revision = state.revision.checked_add(1).ok_or(QUOTA)?;
-            if !changes.is_empty() {
+            if let Some(message) = attached {
+                state.event("attach", &[]);
+                if let Some(v) = state.events.back_mut() {
+                    v["messages"] = json!([message]);
+                }
+            } else if !changes.is_empty() {
                 state.event("import", &changes);
             }
         }

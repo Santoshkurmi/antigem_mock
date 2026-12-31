@@ -291,6 +291,12 @@ Store bounded run images with counters, visible records, receipts and event grou
 
 **1 January 2027.** Declare the project, producer, event schema, room, model and projected read fields in one [journey link](docs/service-journeys.md). Bind a synthetic run to a specific service credential, tenant and actor. Permit a separately bound model key only for a fixed local status request. Validate post-commit effects, require observed acknowledgments and distinguish them from the database receipt. Keep adapter faults independent. Recover committed work explicitly into a paused run, preserving event identity. [Evidence](evidence.md#run-m55).
 
+<a id="m55a"></a>
+
+## M55A durable scheduling and webhook receipts
+
+**1 January 2027.** Record [scheduled work](docs/service-jobs.md) and delivery intents in the same private transaction as the producing event. Use a monotonic application clock and bounded background advances. Keep the earlier manual job records independent. Require a new host review for every loopback POST. Only a matching acknowledgment establishes success. Quarantine uncertain attempts and disable delivery on restored copies. Restrict inbound callbacks to a separate synthetic service account and a bounded ordered inbox. [Evidence](evidence.md#run-m55a).
+
 ## Decisions still needed
 
 | When | Question | Evidence to gather |

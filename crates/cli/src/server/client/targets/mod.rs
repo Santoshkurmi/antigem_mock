@@ -532,3 +532,45 @@ pub(super) fn proposal(s: &State, lab: &Lab, op: &Value) -> Result<Value> {
     }
     Ok(summary)
 }
+
+// A scheduler can only prepare the same individually reviewed request the
+// interactive owner client could send to a single-path loopback fixture.
+pub(in crate::server) fn webhook(
+    s: &State,
+    lab: &Arc<Lab>,
+    profile: &str,
+    grant: u64,
+    payload: Value,
+    reviewed: Option<String>,
+) -> Result<Value> {
+    s.targets.sweep();
+    let path = {
+        let book = lab.target.book.lock().unwrap();
+        let p = &book.grant(grant)?.profile.spec;
+        if p.kind != "fixture"
+            || p.id != profile
+            || p.effect != "write"
+            || !p.methods.contains("POST")
+            || p.paths.len() != 1
+        {
+            return Err(DENIED);
+        }
+        p.paths.first().ok_or(DENIED)?.clone()
+    };
+    let request: Spec =
+        serde_json::from_value(json!({"method":"POST","url":path,"timeout_ms":5000,
+        "headers":[["Idempotency-Key",payload["id"]]],"body":{"kind":"json","value":payload}}))
+        .map_err(|_| INVALID)?;
+    if let Some(token) = reviewed {
+        transfer::send(s, &lab.target, grant, Box::new(request), token, false)
+    } else {
+        transfer::preview(s, &lab.target, grant, Box::new(request), false)
+    }
+}
+pub(in crate::server) fn webhook_result(lab: &Lab, id: u64, stop: bool) -> Result<Value> {
+    let mut book = lab.target.book.lock().unwrap();
+    if stop && book.running.contains_key(&id) {
+        book.stop(id, "cancelled")?
+    }
+    book.get(id)
+}

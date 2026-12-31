@@ -4,7 +4,7 @@ export type Dict=Record<string,unknown>
 export type Example={name:string;title:string;detail:string}
 export type Rule={id:string;priority?:number;when?:Dict;mode?:string;choices:Dict[]}
 export type Endpoint={id:string;path:string;method:string;auth:string;extract?:Record<string,string>;response:{status:number;framing:string;records:unknown[];repeat?:number;headers?:Record<string,string>;event?:string}}
-export type Profile={id:string;workflows?:Graph;kind:string;config?:Dict;document?:{schema:string;routes:Endpoint[]};conditions?:Record<string,Dict>;contracts?:Record<string,Dict>;behaviors?:Record<string,{branches:Rule[];seed?:number}>;database?:{mount:string;collections:Record<string,Dict>};uploads?:Dict;identity?:Dict}
+export type Profile={id:string;workflows?:Graph;scheduler?:{tenant:string;events:Dict;callback_account:string;inbox:Dict};kind:string;config?:Dict;document?:{schema:string;routes:Endpoint[]};conditions?:Record<string,Dict>;contracts?:Record<string,Dict>;behaviors?:Record<string,{branches:Rule[];seed?:number}>;database?:{mount:string;collections:Record<string,Dict>};uploads?:Dict;identity?:Dict}
 export type Project={id:string;schema:string;services:Profile[]}
 export type History={revision:number;route:string;status:number;media:string;bytes:number;selection?:{branch:string;choice:number;candidates:Dict[]};delivery?:{state:string;chunks:number;offered_bytes:number}}
 export type View={revision:number;websocket?:boolean;active?:Project;restore:boolean;storage:string;decisions:History[]}
@@ -17,6 +17,7 @@ export const methods=["GET","POST","PUT","PATCH","DELETE","HEAD","OPTIONS"]
 export const templates:Example[]=[
   {name:"pricing",title:"Order pricing",detail:"Conditional responses, retry & latency"},
   {name:"shop",title:"Persistent shop",detail:"SQLite, products, favorites & checkout"},
+  {name:"jobs",title:"Scheduled shop",detail:"Durable jobs, callbacks & retries"},
   {name:"journey",title:"Order journey",detail:"Checkout, live notification & chat status"},
   {name:"workflow",title:"Shop with flows",detail:"Visual checkout, parallel pricing & stock"},
   {name:"buyers",title:"Buyer checkout",detail:"Login, inventory, cookies & order tests"},

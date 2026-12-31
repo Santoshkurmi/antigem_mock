@@ -64,6 +64,7 @@ docs/service-files.md
 docs/service-flows.md
 docs/service-http.md
 docs/service-identities.md
+docs/service-jobs.md
 docs/service-journeys.md
 docs/service-scenarios.md
 docs/service-sockets.md

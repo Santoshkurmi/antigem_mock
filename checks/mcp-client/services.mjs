@@ -515,6 +515,33 @@ try {
     assert((await tool(inspect,"journey_compare",{first:"bad",second:"retry"})).same_effects)
     console.log("M55: MCP buyer, HTTP commit, socket receipt, failed model, fork, comparison and recovery passed")
   }
+  {
+    const before=await tool(reader,"status")
+    const prior=before.active?await tool(writer,"drain",{expected:before.revision}):before
+    const project=JSON.parse(await readFile("examples/service-jobs.json","utf8"))
+    const draft={expected:prior.revision,project}
+    const preview=await tool(reader,"preview",draft)
+    const active=await tool(writer,"activate",{...draft,reviewed:preview.review})
+    const scope={service:"shop",tenant:"default",run:"testjob"}
+    const initial=await tool(inspect,"job_status",{scope})
+    const paused=await tool(author,"job_clock",{change:{expected:initial.clock.revision,id:"pause-jobs",op:"pause"}})
+    assert(paused.paused)
+    const nextTick=await tool(author,"job_clock",{change:{expected:paused.revision,id:"advance-jobs",op:"advance",ms:25}})
+    assert.equal(nextTick.now_ms,paused.now_ms+25)
+    const command={scope,version:initial.version,expected:active.revision,task:{op:"enqueue",kind:"invoice",id:"example",timing:{duration_ms:5000}}}
+    await assert.rejects(inspect.callTool({name:"service_job_command",arguments:command}))
+    await tool(author,"job_command",command)
+    const progress=await tool(inspect,"job_status",{scope})
+    assert.equal(progress.jobs[0].state,"running")
+    assert((await tool(author,"job_command",command,true)).error)
+    await tool(author,"job_command",{scope,version:progress.version,expected:active.revision,task:{op:"cancel",id:"example"}})
+    const replay=await tool(author,"job_replay",{scope,id:"example"})
+    assert(!replay.sent&&replay.job.state==="cancelled")
+    const response=await fetch(info.data+"/services/v1/shop/_jobs/example",{headers:{Authorization:"Bearer "+keys.test,"X-Mock-Run":"testjob"}})
+    assert.equal((await response.json()).job.state,"cancelled")
+    await tool(author,"job_clock",{change:{expected:nextTick.revision,id:"resume-jobs",op:"resume"}})
+    console.log("M55A: MCP queue, stale refusal, poll, cancel, inert replay and wire readback passed")
+  }
   console.log("M50: independent MCP client verified read and write tools, wire parity and instance pin")
 } finally {
   await Promise.allSettled(clients.map(c=>c.close()))

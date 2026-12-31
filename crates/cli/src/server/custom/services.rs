@@ -3,6 +3,7 @@ pub(in crate::server) mod behavior;
 pub(in crate::server) mod client_runs;
 mod contracts;
 mod data;
+pub(in crate::server) use data::scheduler;
 pub mod files;
 mod http;
 pub(in crate::server) mod identity;
@@ -57,6 +58,8 @@ enum Service {
         database: Option<Value>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
         workflows: Option<Value>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        scheduler: Option<Box<Value>>,
         #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
         conditions: BTreeMap<String, Condition>,
     },
@@ -154,6 +157,7 @@ impl Plan {
                     behaviors,
                     database,
                     workflows,
+                    scheduler,
                     ..
                 } => {
                     if let Some(model) = database {
@@ -163,8 +167,22 @@ impl Plan {
                             model.program =
                                 Some(Arc::new(data::flow::Program::compile(graph, &model)?));
                         }
+                        if let Some(profile) = scheduler {
+                            if identity.is_some()
+                                || document.routes.iter().any(|route| {
+                                    route.path.starts_with("/_jobs/")
+                                        || route.path.starts_with("/_callbacks/")
+                                })
+                            {
+                                return Err(INVALID);
+                            }
+                            files::screen(profile)?;
+                            model.scheduler = Some(Arc::new(scheduler::Rules::compile(
+                                profile, &source.id, id,
+                            )?))
+                        }
                         models.insert(id.to_owned(), model);
-                    } else if workflows.is_some() {
+                    } else if workflows.is_some() || scheduler.is_some() {
                         return Err(INVALID);
                     }
                     for (key, settings) in uploads {
@@ -634,6 +652,7 @@ pub struct Registry {
     histories: behavior::Histories,
     database: data::Store,
     flows: data::flow::Desk,
+    active_jobs: scheduler::Active,
     #[cfg(feature = "realtime")]
     sockets: socket::Hub,
     #[cfg(feature = "realtime")]
@@ -760,6 +779,7 @@ impl Registry {
                     #[cfg(feature = "realtime")]
                     self.journeys.reset();
                     self.flows.drain();
+                    self.active_jobs.clear();
                     self.runs.clear();
                     self.storage = Default::default();
                     self.identities = Default::default();
@@ -851,6 +871,7 @@ impl Registry {
                         behaviors: BTreeMap::new(),
                         database: None,
                         workflows: None,
+                        scheduler: None,
                     }],
                 };
                 return Ok(
@@ -947,6 +968,7 @@ impl Registry {
                 }
                 self.database.bind(&plan)?;
                 self.database.reconcile(&plan)?;
+                self.active_jobs.clear();
                 self.previous = Some(self.active.replace(plan));
                 self.histories.clear();
                 #[cfg(feature = "realtime")]
@@ -960,6 +982,7 @@ impl Registry {
             Operation::Drain { expected } if expected == self.revision && self.active.is_some() => {
                 self.previous = Some(self.active.take());
                 self.flows.drain();
+                self.active_jobs.clear();
                 self.runs.clear();
                 self.histories.clear();
                 #[cfg(feature = "realtime")]
@@ -975,6 +998,7 @@ impl Registry {
                     self.database.bind(plan)?;
                 }
                 self.active = self.previous.take().ok_or(STALE_PROJECT)?;
+                self.active_jobs.clear();
                 self.histories.clear();
                 #[cfg(feature = "realtime")]
                 self.sockets.reset();
@@ -994,6 +1018,10 @@ impl Registry {
         self.sockets.sweep(now, &live);
         #[cfg(feature = "realtime")]
         self.journeys.sweep(&mut self.sockets, now, &live);
+        if let Some(plan) = &self.active {
+            self.active_jobs.warning = self.database.tick_schedules(plan, now).err().map(|e| e.0);
+            self.active_jobs.reconcile(&mut self.database, plan, now);
+        }
         self.storage.sweep(now, &live);
         self.identities.sweep(now, &live);
         self.runs.retain(|(key, _), _| live(*key));

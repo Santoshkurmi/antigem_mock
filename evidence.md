@@ -1075,6 +1075,20 @@ The first expiry test discarded a cookie-authenticated read and expected its pre
 
 **Scope and recovery** — One linked HTTP shop, room and status model per project with realtime enabled. The model answers the declared status request. Live run controls and acknowledgments are private and temporary. No external inference. Revoke or pause the affected run. Reopen the same project and recover its committed order using the original inputs and new grants. Review before resuming. Prior source 8bc2faa needs definitions without a journey service.
 
+<a id="run-m55a"></a>
+
+## RUN-M55A · 2027-01-01 · Persist scheduled work and acknowledge local callbacks
+
+**Target** — Linux x86-64, baseline `9f0869a`, Rust 1.97.0, Python 3.14, Node 26.8.1, pnpm 11.3.0 and Chromium 156.0.8078.4. [Phase](phases/09-workflows.md#m55a) · [Decision](DECISIONS.md#m55a) · [Recovery](docs/service-jobs.md#recovery-and-limits).
+
+**Focused checks** — [Independent scheduler, SSE and receiver](checks/service_jobs.py) observed 241 scoped connections with studio,realtime,development and 243 with server only. Verified automatic work through an independent read-only SQLite connection without API polling, dependency order, recurring coalescence, attempts, deadline, retry, compensation, rejection of stale policy, cancellation, terminal SSE state, duplicate and reordered inbound callbacks, sender revocation, image submission and duplicate image ID. Invalid bytes left no job or attachment. The receiver independently counted five deliveries covering explicit refusal, successful retry, late acknowledgment, cancellation and forced process loss after receipt before acknowledgment. No implicit resend. Verified restored snapshot quarantine, ungranted restart, one stored order and drain.
+
+**Clients** — [MCP](checks/mcp-client/services.mjs) read the clock revision, paused, advanced and resumed, queued an invoice, detected a stale write, canceled work and compared a local replay to an independent HTTP poll on 409 scoped connections. [Studio](studio/jobs.mjs) exercised failure, retry, compensation, subscription, masking, reviewed callback, local replay without sending, drain and narrow widths. The handbook command and dependent job passed on 12 connections. All targets were synthetic loopback peers.
+
+**Accepted** — Full executable SHA-256 `e70fa391c5317b38fcf3bd9e54460428339ed5ab40fa28f5924c445bdeb3bdf7`. `bash checks/offline.sh` passed 184 Rust test executions, 242 scoped scheduler connections, isolation and distribution checks and D04 with 155,168 initial and 553,663 total bytes. The handbook exercise passed on this build. `bash checks/sdk.sh <pinned-module-directory>`, `OBSERVE=1 CHROMIUM=<local-headless-shell> bash checks/studio.sh`, `bash checks/large.sh` and `bash checks/conversations.sh` passed including observed L03–L05 and paired L01–L07. SDK, large and conversation traces counted 186 and 159, 135 and 11,198 scoped connections. No outside attempts or real spend.
+
+**Scope and recovery** — Synthetic effects only. Each outgoing callback requires its own approval for a loopback fixture. Private snapshots carry job history. Manual job records remain separate. Drain work and reconcile delivery IDs before changing policies. Restore into an independent copy with delivery disabled. Prior source 9f0869a needs a database without scheduler records.
+
 ## Template for phase results
 
 - **Identity** — Stable evidence ID, date, phase and step IDs, target OS and architecture, build features, candidate digest, dependency versions, profile and client versions.

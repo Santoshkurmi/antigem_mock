@@ -2,7 +2,7 @@
 
 [HTTP guide](services.md) · [Saved shop](service-data.md) · [Response branches](service-behavior.md) · [Keyboard exercise](../studio/services.mjs) · [Operator peer](../checks/mcp-client/services.mjs)
 
-Use [Service flows](service-flows.md) to replace generated CRUD handlers with a typed graph and debug a seeded request.
+Use [Service flows](service-flows.md) to replace generated CRUD handlers with a typed graph and debug a seeded request. Open [Scheduler](service-jobs.md) for pending work and local webhook fixtures.
 
 ## Start a visual project
 

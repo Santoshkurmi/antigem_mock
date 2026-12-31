@@ -165,16 +165,38 @@ fn schema(action: &str) -> Value {
         "services":{"type":"array","minItems":1,"maxItems":16,"items":{"type":"object",
             "required":["kind","id"],"properties":{"kind":{"enum":["ai","http","socket","journey"]},"id":{"type":"string"},
             "document":{"type":"object","description":"antigem.routes/v1 fixtures or antigem.routes/v2 typed HTTP"},
-            "database":{"type":"object"},"workflows":{"type":"object"},"behaviors":{"type":"object"},"contracts":{"type":"object"},"identity":{"type":"object"},"uploads":{"type":"object"},"conditions":{"type":"object","description":"Route ID to a field and scalar equals value"}}}}},
+            "database":{"type":"object"},"workflows":{"type":"object"},"scheduler":{"type":"object"},"behaviors":{"type":"object"},"contracts":{"type":"object"},"identity":{"type":"object"},"uploads":{"type":"object"},"conditions":{"type":"object","description":"Route ID to a field and scalar equals value"}}}}},
         "additionalProperties":false});
     let sample = json!({"type":"object","required":["method","target","account"],
         "properties":{"method":{"type":"string"},"target":{"type":"string"},"account":{"type":"string"},
         "timeline":{"type":"object"},"principal":{"type":"object","properties":{"subject":{"type":"string"},"scheme":{"enum":["basic","api_key","bearer","cookie"]}},"required":["subject","scheme"],"additionalProperties":false},"fixture":{"type":"object","required":["source","sha256","label"]},"body":{},"raw":{"type":"string"},"base64":{"type":"string"},"content_type":{"type":"string"},
         "headers":{"type":"array","items":{"type":"array","items":{"type":"string"},"minItems":2,"maxItems":2}}},
         "additionalProperties":false});
+    let scope = json!({"type":"object","required":["service","tenant","run"],"properties":{"service":{"type":"string"},"tenant":{"type":"string"},"run":{"type":"string"}},"additionalProperties":false});
     let (props, required) = match action {
+        "job_clock" => (
+            json!({"change":{"type":"object","required":["id","expected","op"],"properties":{
+            "id":{"type":"string"},"expected":revision,"op":{"enum":["pause","advance","resume"]},"ms":revision}}}),
+            json!(["change"]),
+        ),
+        "job_status" => (json!({"scope":scope}), json!(["scope"])),
+        "job_replay" => (
+            json!({"scope":scope,"id":{"type":"string"}}),
+            json!(["scope", "id"]),
+        ),
+        "job_delivery" => (
+            json!({"scope":scope,"id":{"type":"string"},"expected":revision,"version":revision,"grant":{"type":"integer","minimum":1},"reviewed":{"type":"string"}}),
+            json!(["scope", "id", "expected", "version", "grant"]),
+        ),
+        "job_command" => (
+            json!({"scope":scope,"expected":revision,"version":revision,"task":{"type":"object","required":["op"],"properties":{
+            "op":{"enum":["enqueue","subscribe","unsubscribe","retry","cancel","compensate","reconcile","drain","resume","tick","prune"]},
+            "id":{"type":"string"},"timing":{"type":"object"},"kind":{"type":"string"},"event":{"type":"string"},"depends":{"type":"array","items":{"type":"string"}},
+            "outcome":{"enum":["acknowledged","not_delivered","abandon"]},"target":{"type":"string"},"ttl_ms":revision}}}),
+            json!(["scope", "expected", "version", "task"]),
+        ),
         "templates" => (
-            json!({"name":{"enum":["inventory","buyers","workflow","journey","sockets","forms","pricing","booking","shop","login","uploads","manual"]}}),
+            json!({"name":{"enum":["inventory","buyers","workflow","journey","jobs","sockets","forms","pricing","booking","shop","login","uploads","manual"]}}),
             json!(["name"]),
         ),
         "flow_status" => (json!({}), json!([])),
@@ -368,6 +390,13 @@ impl Peer<'_> {
         }
         if self.projects {
             client_tools::extend(&mut entries, self.write);
+            entries.push(("job_status","Read the scheduler, due times, attempts, subscription and application progress for one scope."));
+            if self.write {
+                entries.push(("job_clock","Change the shared simulation clock using an exact clock revision. This affects all simulated services."));
+                entries.extend([("job_command","Schedule, subscribe, cancel, compensate, retry, drain or reconcile a synthetic job at a checked version."),
+                    ("job_replay","Inspect a recorded event and progress without sending anything."),
+                    ("job_delivery","Preview or send a single committed callback to an approved loopback write profile with its review token.")])
+            }
             entries.push((
                 "flow_status",
                 "List in-flight and completed workflow receipts without request bodies.",

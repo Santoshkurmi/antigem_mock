@@ -165,7 +165,7 @@ fn transform(state: &mut Records, edits: &[Edit], next: &Model) -> Result<usize>
 
 impl Records {
     pub(in crate::server::custom::services::data) fn recover_jobs(&mut self) -> bool {
-        let mut changed = false;
+        let mut changed = self.scheduler.recover(self.clock, false);
         for job in self.jobs.values_mut().filter(|j| j.state == "running") {
             job.state = "reconcile".into();
             changed = true;
@@ -191,6 +191,14 @@ impl Store {
                 };
                 let mut state = load(&tx, model, key)?.ok_or(STORE)?;
                 state.verify_links(true)?;
+                if snapshot.is_empty()
+                    && model
+                        .scheduler
+                        .as_ref()
+                        .is_some_and(|rules| !state.scheduler.compatible(rules))
+                {
+                    return Err(CONFLICT);
+                }
                 let before = state.indexes.clone();
                 let values = hash(&serde_json::to_vec(&state.rows).map_err(|_| STORE)?);
                 model.refresh(&mut state)?;
