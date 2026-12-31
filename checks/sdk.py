@@ -388,7 +388,39 @@ def manual_delivery(s):
     print("SDK manual delivery, streamed text, offered call, thinking block and Gemini response passed")
 
 
+def service_socket(peer):
+    import json
+    from services import manage
+    from websockets.sync.client import connect
+    assert version("websockets")=="17.4"
+    source=json.loads(Path("examples/service-sockets.json").read_text())
+    checked=manage(peer,"preview",expected=0,project=source)
+    manage(peer,"activate",expected=0,project=source,reviewed=checked["review"])
+    url=peer.data.replace("http://","ws://")+"/services/v1/updates/events"
+    with connect(url,additional_headers=peer.test,subprotocols=["shop-v1"],compression=None,
+                 proxy=None,open_timeout=5,close_timeout=3) as ws:
+        assert ws.subprotocol=="shop-v1"
+        hello=json.loads(ws.recv(timeout=4))
+        ws.send("hello")
+        assert ws.recv(timeout=4)=="welcome"
+        ws.send([b"ab",b"cd"])
+        assert ws.recv(timeout=4)==b"abcd"
+        ws.send(json.dumps(dict(op="subscribe",room="inventory")))
+        assert json.loads(ws.recv(timeout=4))["room"]=="inventory"
+        command=dict(op="send",service="updates",room="inventory",event="count",data={"n":4})
+        receipt=manage(peer,"socket_control",expected=1,request=command)
+        frame=json.loads(ws.recv(timeout=4))
+        assert frame["id"]==receipt["id"] and frame["data"]=={"n":4}
+        assert hello["session"]
+        ws.send(json.dumps(dict(op="ack",sequence=frame["sequence"])))
+        assert json.loads(ws.recv(timeout=4))["sequence"]==1
+    print("M53: websockets 17.4 negotiation, text, fragments, room event and acknowledgment passed")
+
+
 if __name__ == "__main__":
+    with Server(str(Path(sys.argv[1]).resolve()),"--services") as local:
+        service_socket(local)
+        local.shutdown()
     for package, pin in (("openai","3.76.1"), ("anthropic","2.25.0"), ("google-genai","3.12.0")):
         assert version(package) == pin
     with Server(str(Path(sys.argv[1]).resolve()),"--scenario",str(Path("examples/preview.yaml").resolve())) as peer:

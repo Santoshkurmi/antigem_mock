@@ -249,6 +249,12 @@ Store bounded run images with counters, visible records, receipts and event grou
 
 **31 December 2026.** Use [Database Studio](docs/database-studio.md) for scoped operations, reviewed table changes and synthetic seed selection. Keep private backups separate from seed export. Bind each restore to a matching model and an unused run. Restore job uncertainty explicitly. Keep attachment content and references inside the same durable transaction. Use targeted indexes and computed fields on bounded records. Migrate all datasets for one service in one commit. Record the approved successor definition in SQLite so a named startup can reconcile an interrupted handoff. [Recovery tests](evidence.md#run-m52b).
 
+<a id="m53"></a>
+
+## M53 general WebSockets
+
+**31 December 2026.** Require the existing optional realtime feature, a reviewed service profile, scoped host identity and an explicit application subprotocol. [General WebSocket sessions](docs/service-sockets.md) own their sequence, room membership, queue, command and replay windows. Use the data listener only. Keep the operator console and application control events separate. Use the browser's protocol list for a short-lived synthetic key only on the exact local data origin. Keep recordings free of credential material. Revisit on a new framing version or any remote grant. [Evidence](evidence.md#run-m53).
+
 ## Decisions still needed
 
 | When | Question | Evidence to gather |

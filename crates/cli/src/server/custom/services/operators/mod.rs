@@ -19,6 +19,7 @@ pub fn permission(action: &str) -> Option<&'static str> {
     Some(match action {
         "status"
         | "identities"
+        | "socket_status"
         | "data_status"
         | "attachments"
         | "project_capabilities"
@@ -26,7 +27,7 @@ pub fn permission(action: &str) -> Option<&'static str> {
         "preview" | "import" | "openapi_import" | "project_draft" => "draft",
         "validate" | "cases" | "project_validate" => "test",
         "activate" | "restore" | "drain" => "activate",
-        "queue" | "intervene" => "answer",
+        "socket_control" | "queue" | "intervene" => "answer",
         "project_create" | "project_clone" | "project_recover" | "project_save" | "data_manage"
         | "data_maintain" | "data_migrate" | "data_call" | "provision" | "revoke"
         | "revoke_issuer" | "purge_uploads" => "state",
@@ -240,6 +241,7 @@ fn template(name: &str) -> Result<Value> {
         "pricing" => include_bytes!("../../../../../../../examples/service-behavior.json"),
         "login" => include_bytes!("../../../../../../../examples/service-identities.json"),
         "uploads" => include_bytes!("../../../../../../../examples/service-uploads.json"),
+        "sockets" => include_bytes!("../../../../../../../examples/service-sockets.json"),
         "manual" => include_bytes!("../../../../../../../examples/service-manual.json"),
         _ => return Err(INVALID),
     };

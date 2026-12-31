@@ -8,10 +8,11 @@ import {Endpoints,blank} from "./service-editor"
 import {templates,operation,sampleFor,type Dict,type Endpoint,type Job,type Profile,type Project,type Review,type Rule,type View} from "./service-types"
 import "./services.css"
 import Database from "./service-database"
+import {SocketEditor,SocketConsole} from "./service-sockets"
 
 type Draft={project:Project;expected:number;label:string}
-type Page="Design"|"Test"|"Database"|"Live replies"|"Assistants"|"Activity"|"Source"|"Files"
-const tabs:Page[]=["Design","Test","Database","Live replies","Assistants","Activity","Source","Files"]
+type Page="Design"|"Test"|"Database"|"Sockets"|"Live replies"|"Assistants"|"Activity"|"Source"|"Files"
+const tabs:Page[]=["Design","Test","Database","Sockets","Live replies","Assistants","Activity","Source","Files"]
 const key="service-project-v1"
 const fresh=():Project=>({schema:"antigem.services/v1",id:"shop",services:[
   {kind:"http",id:"api",document:{schema:"antigem.routes/v2",routes:[blank(1)]}}
@@ -282,7 +283,9 @@ export default function Services(p:Context){
                   <code>/{profile()?.database?.mount}/{String(tables()[id]?.path??id)}</code></div>}</For>
                 <button onClick={()=>tab("Test")}>Inspect saved rows</button>
               </Panel>}</Show>
-              <Show when={endpoint()&&profile()} fallback={<Show when={!fields()}><Panel title="Service"><p>Add an HTTP endpoint or edit this service in Source.</p></Panel></Show>}>
+              <Show when={profile()?.kind==="socket"}><SocketEditor service={profile()!} base={p.workspace.service}
+                issue={issue} change={config=>change(s=>{s.config=config})} show={()=>tab("Sockets")}/></Show>
+              <Show when={endpoint()&&profile()} fallback={<Show when={!fields()&&profile()?.kind!=="socket"}><Panel title="Service"><p>Add an HTTP endpoint or edit this service in Source.</p></Panel></Show>}>
                 <Panel title={endpoint()?.id??"Endpoint"} tools={<span class="tag">{profile()?.document?.schema}</span>}>
                   <fieldset class="svc-unset" disabled={busy()||stale()}><Endpoints service={profile()!} route={endpoint()!} change={change} select={selectRoute} issue={issue}/></fieldset>
                   <div class="cluster"><button class="primary" onClick={()=>tab("Test")}><Icon name="scenarios"/>Try request</button><small>Dry runs leave service state unchanged.</small></div>
@@ -319,6 +322,8 @@ export default function Services(p:Context){
         <Match when={active()==="Database"}><Database api={p.api} view={view()!} work={work} say={say} issue={issue}
           updated={async()=>{await load();const v=view()?.active;if(v)replace(v,"Migrated schema")}}
           start={()=>{setTemplate("shop");void work(starter)}}/></Match>
+        <Match when={active()==="Sockets"}><SocketConsole {...common} view={view()!} base={p.workspace.service}
+          start={()=>{setTemplate("sockets");void work(starter)}}/></Match>
         <Match when={active()==="Live replies"}><LiveQueue {...common} apply={apply}/></Match>
         <Match when={active()==="Assistants"}><Access {...common}/></Match>
         <Match when={active()==="Activity"}>

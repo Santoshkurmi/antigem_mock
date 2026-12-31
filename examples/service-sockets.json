@@ -1,0 +1,23 @@
+{
+  "schema":"antigem.services/v1",
+  "id":"shop",
+  "services":[
+    {
+      "kind":"socket",
+      "id":"updates",
+      "config":{
+        "path":"/events","protocol":"shop-v1","auth":"default",
+        "rooms":["orders","inventory"],"window":4,"capacity":8,"replay":4,
+        "ttl_ms":300000,"heartbeat_ms":15000,"binary":true,
+        "text":{"hello":"welcome"},
+        "rules":[
+          {"event":"status","output":"order","target":"room",
+           "schema":{"type":"object","required":["state"],"properties":{"state":{"enum":["ready","paid"]}}}},
+          {"event":"question","output":"answer","target":"sender",
+           "when":{"field":"vars.message","eq":"stock"},"data":{"available":true}},
+          {"event":"notice","output":"notice","target":"broadcast","delivery":{"delay_ms":20}}
+        ]
+      }
+    }
+  ]
+}

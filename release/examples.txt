@@ -39,6 +39,7 @@ examples/service-data.json
 examples/service-identities.json
 examples/service-manual.json
 examples/service-openapi.json
+examples/service-sockets.json
 examples/service-uploads.json
 examples/services.json
 examples/slow-stream.yaml

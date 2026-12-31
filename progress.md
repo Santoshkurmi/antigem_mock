@@ -4,6 +4,8 @@
 
 ## Resume here
 
+**31 December 2026 · [M53](phases/08-services.md#m53) accepted.** [Evidence](evidence.md#run-m53) · [Handoff](#handoff-m53) · [Next M54](phases/09-workflows.md#m54).
+
 **31 December 2026 · [M52B](phases/08-services.md#m52b) accepted.** [Evidence](evidence.md#run-m52b) · [Handoff](#handoff-m52b) · [Next M53](phases/08-services.md#m53).
 
 **31 December 2026 · [M52A](phases/08-services.md#m52a) accepted.** [Evidence](evidence.md#run-m52a) · [Handoff](#handoff-m52a) · [Next M52B](phases/08-services.md#m52b).
@@ -34,10 +36,10 @@
 
 | Measure | Completed | Total |
 | --- | ---: | ---: |
-| Accepted phases | 63 | 93 |
-| Numbered work items | 189 | 279 |
-| Phase test gates | 63 | 93 |
-| Exit reviews | 63 | 93 |
+| Accepted phases | 64 | 93 |
+| Numbered work items | 192 | 279 |
+| Phase test gates | 64 | 93 |
+| Exit reviews | 64 | 93 |
 | SDK-verified discovery profiles | 3 | 3 in first preview |
 
 ## Phase ledger
@@ -53,7 +55,7 @@ Each milestone links to the authoritative checkboxes. Counts refer to accepted p
 | [5 · Agents and environments](phases/05-agents.md) | M28, M29, M30, M31, M32, M33, M34, M35 | 8/8 | Accepted |
 | [6 · Extended ecosystem](phases/06-ecosystem.md) | M36, M37, M38, M39, M40, M41, M42, M43 | 8/8 | Accepted |
 | [7 · Verification and delivery](phases/07-delivery.md) | M44, M45, M45A, M46, M47, M48, M49 | 7/7 | Accepted |
-| [8 · API and socket simulation](phases/08-services.md) | M50, M50A, M51, M51A, M51B, M51C, M51D, M52, M52A, M52B, M53 | 10/11 | In progress |
+| [8 · API and socket simulation](phases/08-services.md) | M50, M50A, M51, M51A, M51B, M51C, M51D, M52, M52A, M52B, M53 | 11/11 | Accepted |
 | [9 · API client and programmable workflows](phases/09-workflows.md) | M54, M54A, M54B, M54C, M54D, M55, M55A, M55B, M55C, M56, M56A, M56B | 0/12 | Planned |
 | [10 · Protocol adapters and interoperability](phases/10-protocols.md) | M57, M57A, M57B, M57C, M57D, M57E, M57F, M58 | 0/8 | Planned |
 | [11 · Documentation, Git and qualification](phases/11-collaboration.md) | M59, M60, M61, M62, M63, M64, M65, M66, M67 | 0/9 | Planned |
@@ -61,6 +63,16 @@ Each milestone links to the authoritative checkboxes. Counts refer to accepted p
 Lettered phases have the same weight as a numbered phase. Count one phase only after its numbered work, required checks, exit review, evidence update and local commit succeed. Keep commit pending visible if a local commit fails. Use Git history to recover the final hash. Keep the test and exit columns separate from work counts.
 
 ## Handoff history
+
+<a id="handoff-m53"></a>
+
+### 2026-12-31 · M53 · Serve WebSocket rooms and replay unacknowledged events
+
+- **Completed** — M53.1–M53.3, M53.T and M53.E. Completed milestone 8 with general typed socket peers, browser and native upgrades, membership, replay, scheduling and Studio and MCP controls. [Decision](DECISIONS.md#m53) · [Evidence](evidence.md#run-m53). 64/93 phases and 192/279 items.
+- **Limits** — Local realtime-enabled profiles only. Initial JSON application envelope, byte echo, text fixtures and absolute local browser origin. No Socket.IO claim.
+- **Recovery** — Drain sockets or return to the previous service profile. Reconnect within retention or refresh state explicitly on a stale cursor. Prior source 75955da.
+- **Subject** — `M53: Serve WebSocket rooms and replay unacknowledged events`.
+- **Next** — M54. Build the independent HTTP request editor, response inspector and interactive WebSocket client.
 
 <a id="handoff-m52b"></a>
 

@@ -3,10 +3,10 @@ export type Dict=Record<string,unknown>
 export type Example={name:string;title:string;detail:string}
 export type Rule={id:string;priority?:number;when?:Dict;mode?:string;choices:Dict[]}
 export type Endpoint={id:string;path:string;method:string;auth:string;extract?:Record<string,string>;response:{status:number;framing:string;records:unknown[];repeat?:number;headers?:Record<string,string>;event?:string}}
-export type Profile={id:string;kind:string;document?:{schema:string;routes:Endpoint[]};conditions?:Record<string,Dict>;contracts?:Record<string,Dict>;behaviors?:Record<string,{branches:Rule[];seed?:number}>;database?:{mount:string;collections:Record<string,Dict>};uploads?:Dict;identity?:Dict}
+export type Profile={id:string;kind:string;config?:Dict;document?:{schema:string;routes:Endpoint[]};conditions?:Record<string,Dict>;contracts?:Record<string,Dict>;behaviors?:Record<string,{branches:Rule[];seed?:number}>;database?:{mount:string;collections:Record<string,Dict>};uploads?:Dict;identity?:Dict}
 export type Project={id:string;schema:string;services:Profile[]}
 export type History={revision:number;route:string;status:number;media:string;bytes:number;selection?:{branch:string;choice:number;candidates:Dict[]};delivery?:{state:string;chunks:number;offered_bytes:number}}
-export type View={revision:number;active?:Project;restore:boolean;storage:string;decisions:History[]}
+export type View={revision:number;websocket?:boolean;active?:Project;restore:boolean;storage:string;decisions:History[]}
 export type Review={review:string;revision:number;diff:{added:string[];removed:string[];changed:string[]};project:Project;generated_routes?:Record<string,{path:string;method:string}[]>;lint:Dict[];decision?:History;response?:{base64:string;headers:Record<string,string>};comparison?:{changed:string[];decision:History;same_body:boolean;first_byte?:number};validation?:Dict}
 export type Job={id:string;revision:number;service:string;route:string;actor?:string;pending?:string;suggested?:string;state:string;sent:number;frames:number;finished:boolean;remaining_ms:number}
 export type Grant={name:string;scopes:string[];generation:number;remaining:number;seconds:number;review:boolean;approved?:string;pending?:{digest:string;operation:Dict}}
@@ -20,6 +20,7 @@ export const templates:Example[]=[
   {name:"forms",title:"Product search",detail:"Filters, forms, headers & cookies"},
   {name:"login",title:"Buyer accounts",detail:"Roles, tokens & protected orders"},
   {name:"uploads",title:"Image upload",detail:"Multipart, images & receipts"},
+  {name:"sockets",title:"WebSocket rooms",detail:"Live messages, delivery and reconnect"},
   {name:"manual",title:"Live support",detail:"Manual text and handoff"},
   {name:"inventory",title:"Inventory",detail:"Simple parameter matching"}
 ]

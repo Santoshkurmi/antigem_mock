@@ -6,6 +6,8 @@ pub mod files;
 mod http;
 pub(in crate::server) mod identity;
 pub mod operators;
+#[cfg(feature = "realtime")]
+pub(in crate::server) mod socket;
 pub(in crate::server) mod uploads;
 use super::*;
 use hyper::Uri;
@@ -51,6 +53,8 @@ enum Service {
     },
     Socket {
         id: String,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        config: Option<Value>,
     },
 }
 
@@ -64,7 +68,7 @@ struct Condition {
 impl Service {
     fn id(&self) -> &str {
         match self {
-            Self::Ai { id } | Self::Http { id, .. } | Self::Socket { id } => id,
+            Self::Ai { id } | Self::Http { id, .. } | Self::Socket { id, .. } => id,
         }
     }
 }
@@ -80,6 +84,8 @@ struct Plan {
     by_id: BTreeMap<String, usize>,
     routers: BTreeMap<String, http::Router>,
     models: BTreeMap<String, data::Model>,
+    #[cfg(feature = "realtime")]
+    socket_profiles: BTreeMap<String, Arc<socket::Profile>>,
 }
 
 impl Plan {
@@ -95,6 +101,8 @@ impl Plan {
         let mut ai = false;
         let mut routers = BTreeMap::new();
         let mut models = BTreeMap::new();
+        #[cfg(feature = "realtime")]
+        let mut socket_profiles = BTreeMap::new();
         for (index, service) in source.services.iter().enumerate() {
             let id = service.id();
             if !safe(id) || by_id.insert(id.to_owned(), index).is_some() {
@@ -103,6 +111,14 @@ impl Plan {
             match service {
                 Service::Ai { .. } if ai => return Err(COLLISION),
                 Service::Ai { .. } => ai = true,
+                #[cfg(feature = "realtime")]
+                Service::Socket {
+                    config: Some(config),
+                    ..
+                } => {
+                    socket_profiles
+                        .insert(id.to_owned(), Arc::new(socket::Profile::compile(config)?));
+                }
                 Service::Socket { .. } => return Err(UNSUPPORTED),
                 Service::Http {
                     document,
@@ -173,6 +189,8 @@ impl Plan {
             by_id,
             routers,
             models,
+            #[cfg(feature = "realtime")]
+            socket_profiles,
         })
     }
 
@@ -443,6 +461,13 @@ impl Sample {
 #[serde(tag = "action", rename_all = "snake_case", deny_unknown_fields)]
 enum Operation {
     Status {},
+    #[cfg(feature = "realtime")]
+    SocketStatus {},
+    #[cfg(feature = "realtime")]
+    SocketControl {
+        expected: u64,
+        request: Value,
+    },
     DataMaintain {
         expected: u64,
         request: Value,
@@ -536,6 +561,8 @@ pub struct Registry {
     decisions: VecDeque<(Value, Option<behavior::Monitor>)>,
     histories: behavior::Histories,
     database: data::Store,
+    #[cfg(feature = "realtime")]
+    sockets: socket::Hub,
     identities: identity::Directory,
     storage: uploads::Store,
 }
@@ -581,6 +608,12 @@ impl Registry {
         let operation: Operation = parse(bytes, Format::Json)?;
         match operation {
             Operation::Status {} => (),
+            #[cfg(feature = "realtime")]
+            Operation::SocketStatus {} => return Ok(self.sockets.status()),
+            #[cfg(feature = "realtime")]
+            Operation::SocketControl { expected, request } if expected == self.revision => {
+                return self.sockets.control(request, now);
+            }
             Operation::DataMaintain {
                 expected,
                 request,
@@ -619,6 +652,8 @@ impl Registry {
                     self.active = Some(next);
                     self.previous = None;
                     self.histories.clear();
+                    #[cfg(feature = "realtime")]
+                    self.sockets.reset();
                     self.runs.clear();
                     self.storage = Default::default();
                     self.identities = Default::default();
@@ -799,6 +834,8 @@ impl Registry {
                 self.database.reconcile(&plan)?;
                 self.previous = Some(self.active.replace(plan));
                 self.histories.clear();
+                #[cfg(feature = "realtime")]
+                self.sockets.reset();
                 self.identities = identity::Directory::default();
                 self.storage = uploads::Store::default();
                 self.revision += 1;
@@ -807,6 +844,8 @@ impl Registry {
                 self.previous = Some(self.active.take());
                 self.runs.clear();
                 self.histories.clear();
+                #[cfg(feature = "realtime")]
+                self.sockets.reset();
                 self.identities = identity::Directory::default();
                 self.storage = uploads::Store::default();
                 self.revision += 1;
@@ -817,6 +856,8 @@ impl Registry {
                 }
                 self.active = self.previous.take().ok_or(STALE_PROJECT)?;
                 self.histories.clear();
+                #[cfg(feature = "realtime")]
+                self.sockets.reset();
                 self.identities = identity::Directory::default();
                 self.storage = uploads::Store::default();
                 self.revision += 1;
@@ -827,6 +868,8 @@ impl Registry {
     }
 
     pub(in crate::server) fn sweep(&mut self, now: u64, live: impl Fn(u64) -> bool) {
+        #[cfg(feature = "realtime")]
+        self.sockets.sweep(now, &live);
         self.storage.sweep(now, &live);
         self.identities.sweep(now, &live);
         self.runs.retain(|(key, _), _| live(*key));
@@ -846,7 +889,7 @@ impl Registry {
             .collect::<Vec<_>>();
         json!({"revision":self.revision,"active":self.active.as_ref().map(|p|&p.source),
         "restore":self.previous.is_some(),"runs":self.runs.len(),"decisions":records,
-        "storage":self.database.mode(),"features":["http","ai","collections"],"limits":{"project_bytes":PROJECT_BYTES,"services":16,"runs":MAX_RUNS,"http_v2":{"selectors":48,"body":65536,"pairs":128,"binding":16384,"paths":24}}})
+        "storage":self.database.mode(),"websocket":cfg!(feature="realtime"),"features":["http","ai","collections"],"limits":{"project_bytes":PROJECT_BYTES,"services":16,"runs":MAX_RUNS,"http_v2":{"selectors":48,"body":65536,"pairs":128,"binding":16384,"paths":24}}})
     }
 
     fn dispatch(&mut self, g: &Grant, parts: &Parts, bytes: &[u8], now: u64) -> Result<Reply> {
@@ -1043,6 +1086,10 @@ pub(in crate::server) fn control(s: &State, method: &str, bytes: &[u8]) -> Reply
 
 fn failure(d: Diagnostic) -> Reply {
     match d {
+        #[cfg(feature = "realtime")]
+        socket::STALE => error(409, d.0),
+        #[cfg(feature = "realtime")]
+        socket::FULL => error(429, d.0),
         STALE_PROJECT | uploads::CONFLICT | behavior::TIE => error(409, d.0),
         behavior::EXHAUSTED => error(410, d.0),
         behavior::NO_MATCH => error(404, d.0),

@@ -157,6 +157,9 @@ fn screen_object(group: &str, value: &Value) -> Result<()> {
         *path = json!(raw.strip_prefix('/').ok_or(BAD_FILE)?);
         Ok(())
     }
+    if group == "services" && row["kind"] == "socket" {
+        target(row.get_mut("config").ok_or(BAD_FILE)?)?;
+    }
     if group == "collections" {
         target(&mut row)?;
     } else if group == "services" && row["kind"] == "http" {

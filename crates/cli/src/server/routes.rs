@@ -194,6 +194,13 @@ async fn handle(
         }
         return super::realtime::open(state, parts, body);
     }
+    #[cfg(feature = "realtime")]
+    if channel == Channel::Data
+        && parts.uri.path().starts_with("/services/v1/")
+        && parts.headers.contains_key(header::UPGRADE)
+    {
+        return super::services::socket::open(state, parts);
+    }
     if parts.headers.contains_key(header::UPGRADE) {
         return error(400, "upgrade_unsupported");
     }

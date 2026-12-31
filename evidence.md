@@ -969,6 +969,20 @@ A local edit initially removed part of the new write handler during normalizatio
 
 **Scope and recovery** — Single trusted local Linux host. Restore requires a matching portable definition and a fresh run. Database format 2 follows the first approved migration. Earlier binaries cannot open it. Preserve the private backup and original source, restore to an independent copy and verify the receipt and asset counts. Prior source bcc554f requires a format 1 store.
 
+<a id="run-m53"></a>
+
+## RUN-M53 · 2026-12-31 · Serve scoped WebSocket rooms and replay retained events
+
+**Target** — Linux x86-64, baseline `75955da`, Rust 1.97.0, Node 26.8.1, Python 3.14, pnpm 11.3.0 and Chromium 156.0.8078.4. [Phase](phases/08-services.md#m53) · [Decision](DECISIONS.md#m53) · [Limits](docs/service-sockets.md#delivery-and-reconnect).
+
+**Focused checks** — The [raw headless reader](checks/service_sockets.py) passed on 54 scoped connections, including S08, origin, protocol, grants, room isolation, fragmented binary, rejection, duplicate publication, held edit, loss, duplication, reordering, stalled acknowledgments, cancellation, resume, stale cursor, heartbeat, expiry and close. The [operator reader](checks/mcp-client/services.mjs) used 212 scoped connections, comparing the event ID and replaced data on an independently framed socket. The Python websockets 17.4 client passed negotiation, fragmented input and delivery on nine connections. A locked, offline server-only build without realtime refused socket activation and preserved HTTP preview on eight scoped connections. All observations used disposable namespaces. No outside attempts.
+
+The initial socket sample used a selector name reserved by the shared matcher. Exposed the approved application field through vars.message. Corrected a test helper that confused an HTTP status and a close code. The first browser test requested a second page in a single-page context. Repeated with a separate context. [Chromium](studio/sockets.mjs) passed the room editor, negotiated protocol, binary echo, held replacement, reconnect before acknowledgment, application replay, revocation, explicit close and narrow layouts. No public endpoint, provider access or application payload in the timeline.
+
+**Accepted** — The expanded raw test added 32 simultaneous peers, rejected the 33rd, compared every broadcast ID and verified cleanup. The Python handbook example passed on eight scoped connections. Full executable SHA-256 `d534f9faf104a4a8f6cc0988199fb229186028f2b26b0b73a71862228c53a129`. `bash checks/offline.sh` passed 182 Rust test executions, isolation, distribution, M41, M53 and D04 at 414,846 embedded bytes. The full M53 raw test observed 174 scoped connections including status polling. `bash checks/sdk.sh <pinned-module-directory>`, `OBSERVE=1 CHROMIUM=<local-headless-shell> bash checks/studio.sh`, `bash checks/large.sh` and `bash checks/conversations.sh` passed, covering the declared clients, browser, observed L03–L05 and two passes of L01–L07. SDK, large and conversation observations counted 186 and 159, 135 and 11,202 scoped connections. No outside attempts or provider spend.
+
+**Scope and recovery** — Local realtime-enabled profiles only. Initial JSON application envelope, byte echo, text fixtures and absolute local browser origin. No Socket.IO claim. Drain sockets or return to the previous service profile. Reconnect within retention or refresh state explicitly on a stale cursor. Prior source 75955da.
+
 ## Template for phase results
 
 - **Identity** — Stable evidence ID, date, phase and step IDs, target OS and architecture, build features, candidate digest, dependency versions, profile and client versions.

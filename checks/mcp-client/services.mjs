@@ -7,6 +7,8 @@ import {tmpdir} from "node:os"
 import {join, resolve} from "node:path"
 import {createInterface} from "node:readline"
 import {once} from "node:events"
+import {createConnection} from "node:net"
+import {randomBytes} from "node:crypto"
 import assert from "node:assert/strict"
 
 const exe = resolve(process.argv[2])
@@ -299,6 +301,53 @@ try {
   const last=(await tool(writer,"restore",{expected:activeQuote.revision}))
   assert.equal(last.active,null)
   console.log("M52A: named delegate tool list, owner approval, CLI and HTTP parity, revocation, stale operator and restore passed")
+  if(last.websocket){
+    const spec=JSON.parse(await readFile("examples/service-sockets.json","utf8"))
+    const preview=await tool(reader,"preview",{expected:last.revision,project:spec})
+    const started=await tool(writer,"activate",{expected:last.revision,project:spec,reviewed:preview.review})
+    await tool(author,"project_create",{slot:"notifications",project:spec})
+    assert.deepEqual((await tool(inspect,"project_open",{slot:"notifications"})).project,spec)
+    const url=new URL(info.data)
+    assert.equal(url.hostname,"127.0.0.1")
+    const socket=createConnection({port:Number(url.port),host:url.hostname})
+    const chunks=socket[Symbol.asyncIterator]()
+    let pending=Buffer.alloc(0)
+    const more=async()=>{
+      const part=await chunks.next()
+      if(part.done)throw Error("socket ended")
+      pending=Buffer.concat([pending,part.value])
+    }
+    const jsonFrame=async()=>{
+      while(pending.length<4)await more()
+      const extended=pending[1]===126
+      const n=extended?pending.readUInt16BE(2):pending[1], start=extended?4:2
+      while(pending.length<start+n)await more()
+      const result=JSON.parse(pending.subarray(start,start+n).toString())
+      pending=pending.subarray(start+n)
+      return result
+    }
+    try{
+      await once(socket,"connect")
+      socket.setTimeout(4000,()=>socket.destroy())
+      socket.write(["GET /services/v1/updates/events HTTP/1.1","Host: "+url.host,"Upgrade: websocket","Connection: Upgrade",
+        "Sec-WebSocket-Version: 13","Sec-WebSocket-Protocol: shop-v1","Sec-WebSocket-Key: "+randomBytes(16).toString("base64"),
+        "Authorization: Bearer "+keys.test,"",""].join("\r\n"))
+      while(!pending.includes("\r\n\r\n"))await more()
+      assert(pending.toString().startsWith("HTTP/1.1 101"))
+      pending=pending.subarray(pending.indexOf("\r\n\r\n")+4)
+      const hello=await jsonFrame()
+      assert.equal(hello.type,"connected")
+      const push=async request=>tool(author,"socket_control",{expected:started.revision,request})
+      const msg=await push({op:"send",service:"updates",session:hello.session,event:"ready",data:1,delivery:{hold:true}})
+      assert.equal((await tool(inspect,"socket_status")).sessions[0].queued[0].id,msg.id)
+      await push({op:"release",session:hello.session,id:msg.id,data:2})
+      const delivered=await jsonFrame()
+      assert.equal(delivered.data,2)
+      assert.equal(delivered.id,msg.id)
+      await push({op:"drain",service:"updates"})
+      console.log("M53: MCP held and replaced a live WebSocket event, verified by independent raw reader")
+    }finally{socket.destroy()}
+  }
   console.log("M50: independent MCP client verified read and write tools, wire parity and instance pin")
 } finally {
   await Promise.allSettled(clients.map(c=>c.close()))

@@ -132,8 +132,8 @@ After [M52A](../phases/08-services.md#m52a). Manage a saved backend without oper
 
 After [M52B](../phases/08-services.md#m52b). Simulate a live application without a provider-specific session.
 
-- [ ] **M53.1** Support separate WebSocket paths, upgrade policy, origin, subprotocol, synthetic auth, session lifecycle, heartbeat, close codes and expiry. Expose typed text, JSON and binary messages with validation, fragmentation limits and state per connection.
-- [ ] **M53.2** Add subscriptions, rooms, targeted delivery, broadcasts, acknowledgments, ordered sequence numbers, replay windows and resume cursors. Control delays, loss, duplication, reordering, backpressure and disconnects with a virtual clock and bounded queues.
-- [ ] **M53.3** Extend Studio, CLI and delegated tools with message matching, event scheduling, send and close controls, an inspectable bidirectional timeline and intervention on pending messages. Keep application events separate from protocol control frames.
-- [ ] **M53.T** Use independent browser and headless peers. Exercise two rooms, unauthorized upgrade and subscription, malformed input, fragmented binary, paused reader, expiry, disconnect before acknowledgment and resume inside and outside the window. Compare recipients and event IDs.
-- [ ] **M53.E** Report negotiated features and bounded cleanup. Drain sockets, revoke a subscription and disable the new adapter while preserving M41 provider behavior.
+- [x] **M53.1** Support separate WebSocket paths, upgrade policy, origin, subprotocol, synthetic auth, session lifecycle, heartbeat, close codes and expiry. Expose typed text, JSON and binary messages with validation, fragmentation limits and state per connection.
+- [x] **M53.2** Add subscriptions, rooms, targeted delivery, broadcasts, acknowledgments, ordered sequence numbers, replay windows and resume cursors. Control delays, loss, duplication, reordering, backpressure and disconnects with a virtual clock and bounded queues.
+- [x] **M53.3** Extend Studio, CLI and delegated tools with message matching, event scheduling, send and close controls, an inspectable bidirectional timeline and intervention on pending messages. Keep application events separate from protocol control frames.
+- [x] **M53.T** Use independent browser and headless peers. Exercise two rooms, unauthorized upgrade and subscription, malformed input, fragmented binary, paused reader, expiry, disconnect before acknowledgment and resume inside and outside the window. Compare recipients and event IDs.
+- [x] **M53.E** Report negotiated features and bounded cleanup. Drain sockets, revoke a subscription and disable the new adapter while preserving M41 provider behavior.

@@ -159,7 +159,7 @@ fn schema(action: &str) -> Value {
     let project = json!({"type":"object","required":["schema","id","services"],
         "properties":{"schema":{"const":"antigem.services/v1"},"id":{"type":"string"},
         "services":{"type":"array","minItems":1,"maxItems":16,"items":{"type":"object",
-            "required":["kind","id"],"properties":{"kind":{"enum":["ai","http"]},"id":{"type":"string"},
+            "required":["kind","id"],"properties":{"kind":{"enum":["ai","http","socket"]},"id":{"type":"string"},
             "document":{"type":"object","description":"antigem.routes/v1 fixtures or antigem.routes/v2 typed HTTP"},
             "database":{"type":"object"},"behaviors":{"type":"object"},"contracts":{"type":"object"},"identity":{"type":"object"},"uploads":{"type":"object"},"conditions":{"type":"object","description":"Route ID to a field and scalar equals value"}}}}},
         "additionalProperties":false});
@@ -170,8 +170,13 @@ fn schema(action: &str) -> Value {
         "additionalProperties":false});
     let (props, required) = match action {
         "templates" => (
-            json!({"name":{"enum":["inventory","forms","pricing","booking","shop","login","uploads","manual"]}}),
+            json!({"name":{"enum":["inventory","sockets","forms","pricing","booking","shop","login","uploads","manual"]}}),
             json!(["name"]),
+        ),
+        "socket_status" => (json!({}), json!([])),
+        "socket_control" => (
+            json!({"expected":revision,"request":{"type":"object","required":["op"]}}),
+            json!(["expected", "request"]),
         ),
         "queue" => (json!({}), json!([])),
         "intervene" => (
@@ -294,6 +299,15 @@ impl Peer<'_> {
             } else {
                 &IDENTITY_TOOLS[..1]
             })
+        }
+        if self.projects && cfg!(feature = "realtime") {
+            entries.push((
+                "socket_status",
+                "Read service sessions, rooms and a bounded metadata timeline.",
+            ));
+            if self.write {
+                entries.push(("socket_control","Send, hold, release, cancel, revoke a subscription, disconnect or drain a local socket service."))
+            }
         }
         if self.projects {
             entries.push(("data_status","List generated collection routes, row counts, revisions and pending event and receipt counts for a tenant run."));
