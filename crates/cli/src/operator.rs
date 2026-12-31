@@ -174,6 +174,31 @@ fn schema(action: &str) -> Value {
         "additionalProperties":false});
     let scope = json!({"type":"object","required":["service","tenant","run"],"properties":{"service":{"type":"string"},"tenant":{"type":"string"},"run":{"type":"string"}},"additionalProperties":false});
     let (props, required) = match action {
+        "action_status" => (json!({}), json!([])),
+        "action_define" => (
+            json!({"expected":revision,"profile":{"type":"object","required":["id","project","service","tenant","adapter","input","output","fields"]}}),
+            json!(["expected", "profile"]),
+        ),
+        "action_review" | "action_invoke" => {
+            let mut args = json!({"expected":revision,"scope":{"type":"object","required":["service","tenant","actor","run","key_id"]},
+                "request":{"type":"object","required":["id","name","input","mode"],"properties":{"id":{"type":"string"},"name":{"type":"string"},"input":{"type":"object"},
+                "mode":{"enum":["fixture","manual","live","record","replay","hybrid"]},"branch":{"type":"string"},"source":{"type":"string"}}}});
+            let mut required = json!(["expected", "scope", "request"]);
+            if action == "action_review" {
+                args["via"] = json!({"enum":["operator","service","collection"]});
+                required.as_array_mut().unwrap().push(json!("via"));
+            }
+            (args, required)
+        }
+        "action_result" => (json!({"receipt":{"type":"string"}}), json!(["receipt"])),
+        "action_answer" => (
+            json!({"expected":revision,"receipt":{"type":"string"},"value":{"type":"object"}}),
+            json!(["expected", "receipt", "value"]),
+        ),
+        "action_cancel" | "action_revoke" => (
+            json!({"expected":revision,"receipt":{"type":"string"}}),
+            json!(["expected", "receipt"]),
+        ),
         "script_status" => (json!({}), json!([])),
         "script_review" => (
             json!({"expected":revision,"script":{"type":"object","required":["schema","id","service","target","hook","source"],
@@ -409,6 +434,18 @@ impl Peer<'_> {
         }
         if self.projects {
             client_tools::extend(&mut entries, self.write);
+            entries.extend([("action_status","List private adapter names, pending reviews and external action receipts without code or arguments."),
+                ("action_result","Inspect an individual action receipt and any approved output.")]);
+            if self.write {
+                entries.extend([
+                ("action_define","Register a synthetic fixture or manual adapter in this service session. Cannot register commands or targets."),
+                ("action_review","Propose one call to a named host capability with exact scope, arguments and mode. The host must approve separately."),
+                ("action_invoke","Execute a fixture, manual action or replay, or use a one-time host grant with the exact reviewed request."),
+                ("action_answer","Provide a screened human or delegated result to an open manual operation."),
+                ("action_revoke","Revoke one pending or active external operation."),
+                ("action_cancel","Cancel an operation. Inspect the receipt to distinguish prior writes from a known cancellation.")
+            ])
+            }
             entries.extend([
                 ("script_status","Read the local JavaScript API version, resource limits, pending reviews and session approvals."),
                 ("script_result","Read an isolated fixture job, checkpoint or assertion result."),
@@ -519,7 +556,8 @@ impl Peer<'_> {
                 cmd["action"] = json!(action);
                 if let Some(delegate) = &self.delegate {
                     cmd = json!({"command":"invoke","name":delegate.name,"generation":delegate.generation,"operation":cmd});
-                } else if action.starts_with("script_")
+                } else if action.starts_with("action_")
+                    || action.starts_with("script_")
                     || matches!(action, "templates" | "queue" | "intervene" | "capture")
                 {
                     cmd = json!({"command":"owner","operation":cmd});

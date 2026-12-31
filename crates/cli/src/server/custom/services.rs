@@ -4,6 +4,7 @@ pub(in crate::server) mod client_runs;
 mod contracts;
 mod data;
 pub(in crate::server) use data::scheduler;
+pub mod actions;
 pub mod files;
 mod http;
 pub(in crate::server) mod identity;
@@ -661,6 +662,7 @@ pub struct Registry {
     flows: data::flow::Desk,
     active_jobs: scheduler::Active,
     pub(in crate::server) scripts: scripts::Desk,
+    pub(in crate::server) actions: actions::Desk,
     #[cfg(feature = "realtime")]
     sockets: socket::Hub,
     #[cfg(feature = "realtime")]
@@ -670,6 +672,9 @@ pub struct Registry {
 }
 
 impl Registry {
+    pub(in crate::server) fn load_actions(&mut self, path: &std::path::Path) -> Result<()> {
+        self.actions.load(path, &self.database)
+    }
     pub(in crate::server) fn start(
         &mut self,
         root: Option<&std::path::Path>,
@@ -792,6 +797,7 @@ impl Registry {
                     self.flows.drain();
                     self.active_jobs.clear();
                     self.scripts.clear();
+                    self.actions.clear();
                     self.runs.clear();
                     self.storage = Default::default();
                     self.identities = Default::default();
@@ -982,6 +988,7 @@ impl Registry {
                 self.database.reconcile(&plan)?;
                 self.active_jobs.clear();
                 self.scripts.clear();
+                self.actions.clear();
                 if let Some(p) = &self.active {
                     p.hooks.revoke(None);
                 }
@@ -1003,6 +1010,7 @@ impl Registry {
                 self.flows.drain();
                 self.active_jobs.clear();
                 self.scripts.clear();
+                self.actions.clear();
                 self.runs.clear();
                 self.histories.clear();
                 #[cfg(feature = "realtime")]
@@ -1024,6 +1032,7 @@ impl Registry {
                 self.active = restored;
                 self.active_jobs.clear();
                 self.scripts.clear();
+                self.actions.clear();
                 self.histories.clear();
                 #[cfg(feature = "realtime")]
                 self.sockets.reset();
@@ -1047,6 +1056,7 @@ impl Registry {
             self.active_jobs.warning = self.database.tick_schedules(plan, now).err().map(|e| e.0);
             self.active_jobs.reconcile(&mut self.database, plan, now);
         }
+        self.actions.sweep(&live);
         self.storage.sweep(now, &live);
         self.identities.sweep(now, &live);
         self.runs.retain(|(key, _), _| live(*key));

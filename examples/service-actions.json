@@ -1,0 +1,109 @@
+{
+  "schema": "antigem.actions/v1",
+  "actions": [
+    {
+      "id": "thumbnail",
+      "project": "shop",
+      "service": "inventory",
+      "tenant": "default",
+      "adapter": {
+        "kind": "fixture"
+      },
+      "input": {
+        "type": "object",
+        "required": [
+          "image"
+        ],
+        "properties": {
+          "image": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "required": [
+          "width",
+          "height"
+        ],
+        "properties": {
+          "width": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "height": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      },
+      "fields": [
+        "width",
+        "height"
+      ],
+      "fixture": {
+        "width": 240,
+        "height": 160
+      }
+    },
+    {
+      "id": "discount",
+      "project": "shop",
+      "service": "inventory",
+      "tenant": "default",
+      "post_path": "sale",
+      "effect": "read",
+      "retain": true,
+      "timeout_ms": 1500,
+      "ttl_ms": 120000,
+      "adapter": {
+        "kind": "command",
+        "runtime": "bash",
+        "sha256": "575e03ac834b739349a4484de481abcd06a6f7193cefc795260a32a1943f20a5",
+        "source": "read -r input\nprintf '{\"cents\":%s}\\n' \"$(( (10#$1 * 75 + 50) / 100 ))\"",
+        "args": [
+          {
+            "field": "cents"
+          }
+        ]
+      },
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "cents"
+        ],
+        "properties": {
+          "cents": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10000000
+          }
+        }
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "cents"
+        ],
+        "properties": {
+          "cents": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000000
+          }
+        }
+      },
+      "fields": [
+        "cents"
+      ],
+      "fixture": {
+        "cents": 840
+      }
+    }
+  ]
+}

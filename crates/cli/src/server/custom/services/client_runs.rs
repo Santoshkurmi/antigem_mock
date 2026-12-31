@@ -27,6 +27,7 @@ pub(in crate::server) struct Source {
 }
 pub(in crate::server) struct Launch<'a> {
     pub service: &'a str,
+    pub collection: &'a str,
     pub expected: u64,
     pub key_id: u64,
     pub subject: Option<&'a str>,
@@ -70,6 +71,7 @@ pub(in crate::server) fn check(
 impl CaseRun {
     pub fn begin(s: &Arc<State>, args: Launch<'_>) -> Result<Self> {
         let Launch {
+            collection,
             service,
             expected,
             key_id,
@@ -133,6 +135,10 @@ impl CaseRun {
             case.handle = Some(handle);
             case.credentials = Some(secret);
         }
+        book.actions.cases.insert(
+            (key_id, case.run.clone()),
+            (service.into(), collection.into()),
+        );
         drop(book);
         Ok(case)
     }
@@ -166,6 +172,7 @@ impl CaseRun {
         if book.revision != self.revision {
             return Err(STALE_PROJECT);
         }
+        book.actions.cases.remove(&(self.key_id, self.run.clone()));
         if let Some(handle) = self.handle.take() {
             book.identities.retire(&handle)
         }

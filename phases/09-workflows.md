@@ -108,11 +108,11 @@ After [M55A](../phases/09-workflows.md#m55a). Add optional scripting for cases b
 
 After [M55B](../phases/09-workflows.md#m55b). Let an API depend on a named, explicitly granted operation.
 
-- [ ] **M55C.1** Define typed adapters for fixtures, manual answers, approved files, local service and MCP calls, pinned executables and interpreter scripts. Map stdin, arguments, output, exit code, timeout and error branches. Never compose shell source from client input.
-- [ ] **M55C.2** Implement a separate worker with verified filesystem, process and network confinement, limited resources, clean environment, cancellation and child cleanup. Bind host grants to exact code, inputs, output policy and effect class. Qualify Bash, Python, Node and PowerShell separately on named targets.
-- [ ] **M55C.3** Expose fixture, live, record, replay and explicit hybrid modes. Add reviewed output parsing, scoped cache keys, receipts and intervention. Support invocation by any service or collection through the same permission checks.
-- [ ] **M55C.T** Run S10 with synthetic inputs and an approved read-only worker. Test denied files, changed arguments, expiry, failed parsing, timeout, interruption, unknown completion and restart. Observe child processes, destinations and cleanup independently.
-- [ ] **M55C.E** Publish per-host support and exclusions. Disable live operation on unverified hosts, revoke grants and replay a sanitized result without spawning any process.
+- [x] **M55C.1** Define typed adapters for fixtures, manual answers, approved files, local service and MCP calls, pinned executables and interpreter scripts. Map stdin, arguments, output, exit code, timeout and error branches. Never compose shell source from client input.
+- [x] **M55C.2** Implement a separate worker with verified filesystem, process and network confinement, limited resources, clean environment, cancellation and child cleanup. Bind host grants to exact code, inputs, output policy and effect class. Qualify Bash, Python, Node and PowerShell separately on named targets.
+- [x] **M55C.3** Expose fixture, live, record, replay and explicit hybrid modes. Add reviewed output parsing, scoped cache keys, receipts and intervention. Support invocation by any service or collection through the same permission checks.
+- [x] **M55C.T** Run S10 with synthetic inputs and an approved read-only worker. Test denied files, changed arguments, expiry, failed parsing, timeout, interruption, unknown completion and restart. Observe child processes, destinations and cleanup independently.
+- [x] **M55C.E** Publish per-host support and exclusions. Disable live operation on unverified hosts, revoke grants and replay a sanitized result without spawning any process.
 
 <a id="m56"></a>
 

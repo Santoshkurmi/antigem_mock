@@ -23,7 +23,13 @@ await writeFile(targetFile,JSON.stringify({schema:"antigem.targets/v1",targets:[
   id:"echo",kind:"fixture",host:"127.0.0.1",address:"127.0.0.1",port:peer.address().port,transport:"http",
   methods:["GET"],paths:["/echo"],effect:"read",data:"synthetic",ttl_seconds:90,calls:4,per_second:4,operators:["owner"]
 }]}),{mode:0o600})
-const server = spawn(exe, ["serve", "--services", "--scripts", "--service-root", temp, "--ready", ready, "--client-targets",targetFile], {stdio:["ignore","pipe","inherit"]})
+const actionsFile=join(temp,"actions.json")
+const thumbnail=JSON.parse(await readFile("examples/service-actions.json","utf8")).actions[0]
+const adapter={...thumbnail,id:"approval",fields:["approved"],retain:true,
+  output:{type:"object",required:["approved"],properties:{approved:{type:"boolean"}}},fixture:{approved:false},
+  adapter:{kind:"http",port:peer.address().port,path:"/echo"}}
+await writeFile(actionsFile,JSON.stringify({schema:"antigem.actions/v1",actions:[adapter]}),{mode:0o600})
+const server = spawn(exe, ["serve", "--services", "--scripts", "--service-actions", actionsFile, "--service-root", temp, "--ready", ready, "--client-targets",targetFile], {stdio:["ignore","pipe","inherit"]})
 const lines = createInterface(server.stdout)
 // Subscribe before yielding to fixture I/O. A fast server emits readiness only once.
 const firstLine = once(lines,"line")
@@ -154,6 +160,38 @@ try {
       await new Promise(r=>setTimeout(r,12))
     }
     throw Error("operator client timeout")
+  }
+  {
+    const names=(await author.listTools()).tools.map(t=>t.name)
+    assert(names.includes("service_action_review") && !names.includes("service_action_decide") && !names.includes("service_action_reconcile"))
+    const expected=1,scope={key_id:keys.id,tenant:"default",actor:"default",service:"inventory",run:"main"}
+    const fixture={expected,scope,request:{id:"shot",name:"thumbnail",input:{image:"synthetic.png"},mode:"fixture"}}
+    await assert.rejects(inspect.callTool({name:"service_action_define",arguments:{expected,profile:thumbnail}}))
+    await tool(author,"action_define",{expected,profile:thumbnail})
+    assert.equal((await tool(author,"action_invoke",{...fixture,expected:0},true)).error.code,"action_stale")
+    const preview=await tool(author,"action_invoke",fixture)
+    const receipt=await pollTool("action_result",{receipt:preview.receipt},r=>r.state==="complete")
+    const wire=await fetch(info.data+"/services/v1/inventory/_actions/thumbnail/shot",{headers:{Authorization:"Bearer "+keys.test}})
+    assert.deepEqual((await wire.json()).result,receipt.result)
+    const manual={...thumbnail,id:"decision",adapter:{kind:"manual"}}
+    await tool(author,"action_define",{expected,profile:manual})
+    const paused=await tool(author,"action_invoke",{...fixture,request:{...fixture.request,id:"ask",name:"decision",mode:"manual"}})
+    await tool(author,"action_cancel",{expected,receipt:paused.receipt})
+    await pollTool("action_result",{receipt:paused.receipt},r=>r.state==="cancelled")
+    const live={...fixture,request:{...fixture.request,id:"oneuse",name:"approval",mode:"record"}}
+    const plan=await tool(author,"action_review",{...live,via:"operator"})
+    const decision={expected,receipt:plan.receipt,reviewed:plan.review,approve:true}
+    assert.equal((await tool(author,"action_invoke",live,true)).error.code,"action_denied")
+    await assert.rejects(author.callTool({name:"service_action_decide",arguments:decision}))
+    assert.equal((await tool(inspect,"action_status")).approvals[0].details,undefined)
+    const host=JSON.parse(execFileSync(exe,["api",ready,"POST","/control/v1/service-actions","-"],
+      {input:JSON.stringify({action:"action_decide",...decision})}))
+    assert(host.approvals[0].approved)
+    const started=await tool(author,"action_invoke",live)
+    assert((await pollTool("action_result",{receipt:started.receipt},r=>r.state==="complete")).result.approved)
+    const copy=await tool(author,"action_invoke",{...live,request:{...live.request,id:"readback",mode:"replay",source:started.receipt}})
+    assert((await pollTool("action_result",{receipt:copy.receipt},r=>r.state==="complete")).result.approved)
+    console.log("M55C: MCP fixture, manual cancellation, stale revision, reviewed local action, replay and independent receipt passed")
   }
   const firstRun=await tool(author,"client_collection_run",{batch:{...casePlan,expected:1,interrupt_after:"find"}})
   const progress=id=>pollTool("client_collection_status",{id},r=>r.state!=="running")

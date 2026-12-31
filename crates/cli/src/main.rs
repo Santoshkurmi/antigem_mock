@@ -47,6 +47,10 @@ fn run() -> Result<ExitCode> {
         .map(|v| v.into_string().map_err(|_| Diagnostic("invalid_arg")))
         .collect::<Result<Vec<_>>>()?;
     #[cfg(feature = "server")]
+    if args == ["__action_worker"] {
+        return server::services::actions::worker().map(|_| ExitCode::SUCCESS);
+    }
+    #[cfg(feature = "server")]
     if args == ["__script_worker"] {
         return server::services::scripts::worker().map(|_| ExitCode::SUCCESS);
     }

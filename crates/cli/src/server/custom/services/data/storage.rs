@@ -79,6 +79,21 @@ fn private_file(key: &str, readonly: bool) -> Result<(Connection, File)> {
 }
 
 impl Store {
+    // This sidecar does not belong to a dataset. Restoring a project snapshot
+    // must never erase an external delivery intent or re-enable a grant.
+    pub(in crate::server::custom::services) fn action_journal(
+        &self,
+    ) -> Result<(Connection, Option<File>)> {
+        if self.readonly {
+            return Err(DENIED);
+        }
+        if let Some(id) = &self.location {
+            let (db, lock) = private_file(&format!("actions-{id}"), false)?;
+            Ok((db, Some(lock)))
+        } else {
+            Ok((Connection::open_in_memory().map_err(|_| STORE)?, None))
+        }
+    }
     pub fn configure(&mut self, root: Option<&Path>, slot: Option<&str>, mode: &str) -> Result<()> {
         self.seeded = mode == "seeded";
         self.readonly = mode == "readonly";

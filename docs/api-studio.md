@@ -4,7 +4,7 @@
 
 Use [Service flows](service-flows.md) to replace generated CRUD handlers with a typed graph and debug a seeded request. Open [Scheduler](service-jobs.md) for pending work and local webhook fixtures.
 
-For algorithms or checks beyond the graph, see [JavaScript hooks](service-scripts.md). A local owner must approve each script.
+For algorithms or checks beyond the graph, see [JavaScript hooks](service-scripts.md). A local owner must approve each script. Use [External actions](service-actions.md) for a named command, private file, manual answer or local receiver.
 
 ## Start a visual project
 

@@ -1103,6 +1103,20 @@ The first expiry test discarded a cookie-authenticated read and expected its pre
 
 **Scope and recovery** — QuickJS-NG 0.18.0 on Linux x86-64 with explicit --scripts opt-in. Synchronous JSON only. Postman scripts require translation. Script approvals stay private to the session. Revoke a grant or disable the engine and reconcile existing writes by receipt. Restart for fresh approval. Prior source 9e0ecb9 retains declarative projects.
 
+<a id="run-m55c"></a>
+
+## RUN-M55C · 2027-01-01 · Run a named action with an exact local grant
+
+**Target** — Linux x86-64 on baseline `1762b43`, Rust 1.97.0, Bubblewrap 0.12.0, Landlock 0.4.8 bindings, Bash 5.3.15, Python 3.14.7, Node 26.8.1, GNU coreutils 9.11, pnpm 11.3.0 and Chromium 156.0.8078.4. [Phase](phases/09-workflows.md#m55c) · [Decision](DECISIONS.md#m55c) · [Host matrix](docs/service-actions.md#qualified-host).
+
+**Focused checks** — [S10, file and local peer tests](checks/service_actions.py) passed on 111 scoped connections with studio,realtime,development,scripting,commands and 110 with server only. Verified image input mismatch, scoped storage, wrong collection expectation, manual response and cancellation, changed arguments, stale file bytes and symlink rejection, expiry, replacement of a named delegate, HTTP projection and no redirect, MCP session negotiation and exact tool call. The independent receiver observed six requests even after repeated sends, replay, forced server loss and recovery of an uncertain write. An independent SQLite reader found no sample input, omitted field, session, credential or private marker. [Management MCP](checks/mcp-client/services.mjs) exercised discovery, grant denial, stale revision, owner decision and independent readback on 469 connections.
+
+**Worker and Studio** — [Observed commands](checks/service_commands.sh) with [process probes](checks/service_commands.py) passed on 117 connections. Observed 14 actual program executions, none during replay. All five supported programs returned the independently expected data. Verified the direct sale endpoint, single authorized collection case, refusal of changed arguments and a forged collection name, file and fork denial, exit 17 mapping, malformed result, time budget, cancellation, revocation and worker death after host loss. The command-free server rejected live execution and completed a fixture with seven connections. PowerShell was absent and rejected. [Browser tests](studio/actions.mjs) exercised one-use approval, redaction, duplicate-free replay, manual answer, cancellation, global stop and 320-pixel layout.
+
+**Accepted** — Full executable SHA-256 `25b8dfaecc883b115fd6c33635bba12c0c9cca301640e9d9ab2f54b6446b5ecc`. `bash checks/offline.sh` passed 184 Rust test executions, 109 scoped action connections, 469 MCP connections and 108 host worker test connections including 14 independently observed program executions. D04 measured 155,168 initial and 580,753 total bytes. Checked 162 Rust package notices. Tested the embedded profiles and independent CLI readback with automatic sign-in denied in an empty desktop directory on 13 scoped connections without spawning a tool. `bash checks/sdk.sh <pinned-module-directory>`, `OBSERVE=1 CHROMIUM=<local-headless-shell> bash checks/studio.sh`, `bash checks/large.sh` and `bash checks/conversations.sh` passed with observed L03–L05 and paired L01–L07. SDK, large and conversation traces counted 186 and 159, 135 and 11,204 scoped connections. No outside attempts or live spend.
+
+**Scope and recovery** — Verified the five named programs only on this Linux x86-64 host. PowerShell is absent and denied. Commands have no host write access. Network actions are explicit synthetic loopback operations. Disable live calls, reconcile uncertain receipts separately and relaunch without the private profile. Keep the private action journal for recovery. Prior source 1762b43 leaves this journal unused.
+
 ## Template for phase results
 
 - **Identity** — Stable evidence ID, date, phase and step IDs, target OS and architecture, build features, candidate digest, dependency versions, profile and client versions.

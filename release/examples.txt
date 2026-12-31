@@ -36,6 +36,7 @@ examples/project.json
 examples/reasoning.json
 examples/repair.graph.json
 examples/retry.yaml
+examples/service-actions.json
 examples/service-behavior.json
 examples/service-collection-inventory.json
 examples/service-collection-shop.json

@@ -57,6 +57,7 @@ docs/runner.md
 docs/safety.md
 docs/scenarios.md
 docs/server.md
+docs/service-actions.md
 docs/service-behavior.md
 docs/service-contracts.md
 docs/service-data.md

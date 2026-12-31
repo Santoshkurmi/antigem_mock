@@ -303,6 +303,12 @@ Store bounded run images with counters, visible records, receipts and event grou
 
 **1 January 2027.** Pin QuickJS-NG 0.18.0 through the MIT rquickjs 0.15.0 bindings in a separate restricted child on Linux x86-64. Expose the [versioned simulator API](docs/service-scripts.md) through JSON only. Disable startup execution and automatic owner login. Separate fixture approval from live assignment. Check owner decisions against the entire declaration, revision and fresh nonce. Keep editor imports and Postman source inactive. Remain usable without scripting. Rhai remains a possible additional expression language. [Evidence](evidence.md#run-m55b).
 
+<a id="m55c"></a>
+
+## M55C host-granted external actions
+
+**1 January 2027.** Require private host profiles and a separate exact, expiring decision for each live [action](docs/service-actions.md). Any service or collection can invoke a named profile. Allow only synthetic fixtures and manual adapters through session registration. Pin interpreter and executable versions, use separate read-only workers with Landlock and seccomp, and keep loopback HTTP and MCP effects separate from commands. Commit each intent before delivery and preserve unknown outcomes in a private journal. [Evidence](evidence.md#run-m55c).
+
 ## Decisions still needed
 
 | When | Question | Evidence to gather |

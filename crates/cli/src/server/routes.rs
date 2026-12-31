@@ -326,6 +326,7 @@ async fn handle(
         && path != "/control/v1/services"
         && path != "/control/v1/service-journeys"
         && path != "/control/v1/service-jobs"
+        && path != "/control/v1/service-actions"
         && path != "/control/v1/service-scripts"
         && path != "/control/v1/service-client"
         && path != "/control/v1/service-operators"
@@ -391,6 +392,9 @@ async fn handle(
         #[cfg(feature = "realtime")]
         if path == "/control/v1/service-journeys" && method == "POST" {
             return super::services::journey::control(state, &bytes).await;
+        }
+        if path == "/control/v1/service-actions" && method == "POST" {
+            return super::services::actions::manage(state, &bytes, true, "owner", None);
         }
         if path == "/control/v1/service-scripts" && method == "POST" {
             return super::services::scripts::manage(state, &bytes, true);
@@ -519,6 +523,9 @@ async fn handle(
         grant.tool_offer = Some(id);
     }
     if path.starts_with("/services/v1/") {
+        if let Some(reply) = super::services::actions::route(state, &grant, parts, &bytes).await {
+            return reply;
+        }
         if let Some(reply) = super::services::scheduler::route(state, &grant, parts, &bytes) {
             return reply;
         }

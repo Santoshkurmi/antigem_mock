@@ -30,6 +30,12 @@ pub fn permission(action: &str) -> Option<&'static str> {
             "test"
         }
         "client_history" | "client_collection_list" | "client_collection_template" => "read",
+        "action_status" => "read",
+        "action_result" => "test",
+        "action_review" => "draft",
+        "action_define" => "state",
+        "action_revoke" | "action_cancel" | "action_invoke" => "state",
+        "action_answer" => "answer",
         "script_status" => "read",
         "script_review" => "draft",
         "script_test" | "script_result" => "test",
@@ -121,6 +127,7 @@ impl Drop for GrantSpec {
     }
 }
 struct GrantSpec {
+    lifetime: Arc<()>,
     client: std::sync::Arc<client::Lab>,
     generation: u64,
     scopes: BTreeSet<String>,
@@ -226,6 +233,7 @@ impl Access {
                 self.grants.insert(
                     name,
                     GrantSpec {
+                        lifetime: Arc::new(()),
                         client,
                         generation: self.revision,
                         scopes,
@@ -337,6 +345,25 @@ async fn run(s: &std::sync::Arc<State>, name: &str, until: Instant, op: &Value) 
         #[cfg(feature = "realtime")]
         key if key.starts_with("journey_") && permission(key).is_some() => {
             journey::control(s, &data).await
+        }
+        key if key.starts_with("action_") && permission(key).is_some() => {
+            let lease = if name == "owner" {
+                None
+            } else {
+                let access = s.service_ops.access.lock().unwrap();
+                let Some(grant) = access
+                    .grants
+                    .get(name)
+                    .filter(|g| g.until == until && until > Instant::now())
+                else {
+                    return fail_op(DENY);
+                };
+                Some(actions::Lease {
+                    until,
+                    owner: Arc::downgrade(&grant.lifetime),
+                })
+            };
+            actions::manage(s, &data, false, name, lease)
         }
         key if key.starts_with("script_") && permission(key).is_some() => {
             scripts::manage(s, &data, false)

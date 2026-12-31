@@ -314,6 +314,7 @@ impl Work {
             s,
             client_runs::Launch {
                 service: &c.service,
+                collection: &c.id,
                 expected: plan.batch.expected,
                 key_id: binding.map_or(1, |v| v.key_id),
                 subject: binding.map(|v| v.subject.as_str()),

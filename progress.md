@@ -4,6 +4,8 @@
 
 ## Resume here
 
+**1 January 2027 · [M55C](phases/09-workflows.md#m55c) accepted.** [Evidence](evidence.md#run-m55c) · [Handoff](#handoff-m55c) · [Next M56](phases/09-workflows.md#m56).
+
 **1 January 2027 · [M55B](phases/09-workflows.md#m55b) accepted.** [Evidence](evidence.md#run-m55b) · [Handoff](#handoff-m55b) · [Next M55C](phases/09-workflows.md#m55c).
 
 **1 January 2027 · [M55A](phases/09-workflows.md#m55a) accepted.** [Evidence](evidence.md#run-m55a) · [Handoff](#handoff-m55a) · [Next M55B](phases/09-workflows.md#m55b).
@@ -52,10 +54,10 @@
 
 | Measure | Completed | Total |
 | --- | ---: | ---: |
-| Accepted phases | 72 | 93 |
-| Numbered work items | 216 | 279 |
-| Phase test gates | 72 | 93 |
-| Exit reviews | 72 | 93 |
+| Accepted phases | 73 | 93 |
+| Numbered work items | 219 | 279 |
+| Phase test gates | 73 | 93 |
+| Exit reviews | 73 | 93 |
 | SDK-verified discovery profiles | 3 | 3 in first preview |
 
 ## Phase ledger
@@ -72,13 +74,23 @@ Each milestone links to the authoritative checkboxes. Counts refer to accepted p
 | [6 · Extended ecosystem](phases/06-ecosystem.md) | M36, M37, M38, M39, M40, M41, M42, M43 | 8/8 | Accepted |
 | [7 · Verification and delivery](phases/07-delivery.md) | M44, M45, M45A, M46, M47, M48, M49 | 7/7 | Accepted |
 | [8 · API and socket simulation](phases/08-services.md) | M50, M50A, M51, M51A, M51B, M51C, M51D, M52, M52A, M52B, M53 | 11/11 | Accepted |
-| [9 · API client and programmable workflows](phases/09-workflows.md) | M54, M54A, M54B, M54C, M54D, M55, M55A, M55B, M55C, M56, M56A, M56B | 8/12 | In progress |
+| [9 · API client and programmable workflows](phases/09-workflows.md) | M54, M54A, M54B, M54C, M54D, M55, M55A, M55B, M55C, M56, M56A, M56B | 9/12 | In progress |
 | [10 · Protocol adapters and interoperability](phases/10-protocols.md) | M57, M57A, M57B, M57C, M57D, M57E, M57F, M58 | 0/8 | Planned |
 | [11 · Documentation, Git and qualification](phases/11-collaboration.md) | M59, M60, M61, M62, M63, M64, M65, M66, M67 | 0/9 | Planned |
 
 Lettered phases have the same weight as a numbered phase. Count one phase only after its numbered work, required checks, exit review, evidence update and local commit succeed. Keep commit pending visible if a local commit fails. Use Git history to recover the final hash. Keep the test and exit columns separate from work counts.
 
 ## Handoff history
+
+<a id="handoff-m55c"></a>
+
+### 2027-01-01 · M55C · Grant named service actions and isolate command workers
+
+- **Completed** — M55C.1–M55C.3, M55C.T and M55C.E. Added synthetic, manual, private file, local HTTP, MCP and pinned command adapters with a one-use host decision, collection binding, screened receipts, replay, recovery and SolidJS controls. [Decision](DECISIONS.md#m55c) · [Evidence](evidence.md#run-m55c). 73/93 phases and 219/279 items.
+- **Limits** — Verified the five named programs only on this Linux x86-64 host. PowerShell is absent and denied. Commands have no host write access. Network actions are explicit synthetic loopback operations.
+- **Recovery** — Disable live calls, reconcile uncertain receipts separately and relaunch without the private profile. Keep the private action journal for recovery. Prior source 1762b43 leaves this journal unused.
+- **Subject** — `M55C: Grant named service actions and isolate command workers`.
+- **Next** — M56. Add independent service assertions, suites, negative controls, progress and offline CI reports.
 
 <a id="handoff-m55b"></a>
 

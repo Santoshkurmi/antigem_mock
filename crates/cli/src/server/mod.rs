@@ -65,13 +65,14 @@ use std::{
 };
 use tokio::{net::TcpListener, sync::Notify, task::JoinSet, time::timeout};
 
-pub const HELP: &str = "antigem-mock serve [--services [--scripts] [--client-peer PORT [--client-peer-capture]] [--client-targets PRIVATE.json [--allow-development]] [--service-root DIRECTORY [--service-project SLOT]] [--service-storage persistent|memory|seeded|readonly]] [--host 127.0.0.1|0.0.0.0] [--require-key] [--ready NEW_FILE] [--port N] [--control-port N] [--credentials NEW_FILE] [--allow-query-key] [--catalog SNAPSHOT.json] [--scenario RULES] [--faults POLICY] [--state PRIVATE_DB] [--ledger PRIVATE_DB] [--team PRIVATE_DB] [--no-stream] [--response-ttl SECONDS] [--connection-timeout SECONDS] [--gemini-api v1|v1beta|both]";
+pub const HELP: &str = "antigem-mock serve [--services [--scripts] [--service-actions PRIVATE.json] [--client-peer PORT [--client-peer-capture]] [--client-targets PRIVATE.json [--allow-development]] [--service-root DIRECTORY [--service-project SLOT]] [--service-storage persistent|memory|seeded|readonly]] [--host 127.0.0.1|0.0.0.0] [--require-key] [--ready NEW_FILE] [--port N] [--control-port N] [--credentials NEW_FILE] [--allow-query-key] [--catalog SNAPSHOT.json] [--scenario RULES] [--faults POLICY] [--state PRIVATE_DB] [--ledger PRIVATE_DB] [--team PRIVATE_DB] [--no-stream] [--response-ttl SECONDS] [--connection-timeout SECONDS] [--gemini-api v1|v1beta|both]";
 
 #[derive(Default)]
 struct Config {
     desktop: bool,
     services: bool,
     scripts: bool,
+    service_actions: Option<PathBuf>,
     service_project: Option<String>,
     client_peer: Option<u16>,
     peer_capture: bool,
@@ -144,6 +145,9 @@ impl Config {
                 "--service-root" => config.service_root = Some(iter.next().ok_or(bad)?.into()),
                 "--services" => config.services = true,
                 "--scripts" => config.scripts = true,
+                "--service-actions" => {
+                    config.service_actions = Some(iter.next().ok_or(bad)?.into())
+                }
                 "--require-key" => config.local_studio = false,
                 "--ready" => config.ready = Some(iter.next().ok_or(bad)?.into()),
                 "--host" => {
@@ -194,7 +198,10 @@ impl Config {
         if config.scripts && (!config.services || !services::scripts::AVAILABLE) {
             return Err(Diagnostic("script_disabled"));
         }
-        if config.scripts {
+        if config.service_actions.is_some() && !config.services {
+            return Err(bad);
+        }
+        if config.scripts || config.service_actions.is_some() {
             config.local_studio = false;
         }
         if (config.peer_capture && config.client_peer.is_none())
@@ -380,6 +387,9 @@ fn initialize(
             config.service_project.as_deref(),
             config.service_storage.as_deref().unwrap_or("persistent"),
         )?;
+        if let Some(path) = &config.service_actions {
+            book.load_actions(path)?;
+        }
         Some(Mutex::new(book))
     } else {
         None
@@ -521,6 +531,15 @@ async fn serve(mut config: Config, packed: Option<mock_core::rules::Scenario>) -
             .port(),
         config.client_peer,
     )?;
+    if let Some(book) = &state.services {
+        book.lock().unwrap().actions.check_ports(
+            port,
+            owner
+                .local_addr()
+                .map_err(|_| Diagnostic("bind_failed"))?
+                .port(),
+        )?
+    }
     let _ = state.endpoint.set(format!("http://{data_host}"));
     let _file = private::Handoff::create(&path, secrets.to_string().as_bytes())?;
     let ready = json!({"ready":true,"instance":id,"credentials":path,

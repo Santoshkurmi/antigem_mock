@@ -96,7 +96,7 @@ fn private(s: &str) -> bool {
 fn permitted(s: &str) -> bool {
     safe(s) && !private(s) && !matches!(s, "__proto__" | "prototype" | "constructor")
 }
-fn screen(v: &Value) -> Result<()> {
+pub(super) fn screen(v: &Value) -> Result<()> {
     match v {
         Value::String(s) if mock_core::pack::sensitive(s) || s.len() > 8192 => Err(ACCESS),
         Value::Object(map) => {

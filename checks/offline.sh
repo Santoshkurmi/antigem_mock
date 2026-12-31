@@ -33,6 +33,7 @@ if [[ ${1:-} != --inside ]]; then
     # This gate needs the real host's view of root-owned runtime files. The
     # launcher creates separate, independently observed namespaces itself.
     bash checks/workspace.sh "$target/release/antigem-mock"
+    bash checks/service_commands.sh "$target/release/antigem-mock"
     exit
 fi
 ip link set lo up
@@ -131,6 +132,8 @@ for mode in --no-default-features --all-features; do
         trace_network timeout 60s python3 -B checks/service_jobs.py "$exe"
         python3 -B checks/network.py "$TMPDIR/trace" --loopback
         trace_network timeout 60s python3 -B checks/service_scripts.py "$exe"
+        python3 -B checks/network.py "$TMPDIR/trace" --loopback
+        trace_network timeout 60s python3 -B checks/service_actions.py "$exe"
         python3 -B checks/network.py "$TMPDIR/trace" --loopback
         node checks/mcp-client/audit.mjs
         trace_network timeout 60s node checks/mcp-client/services.mjs "$exe"

@@ -6,6 +6,10 @@ The [Linux boundary review](boundary-review.md) maps these controls to implement
 
 Treat the request, client, operator, imported pack, extension, tool worker, local inference process and stored trace as separate trust domains. A scenario may describe a failure or request an action. Only the trusted host can grant a capability.
 
+## Named service actions
+
+[External actions](service-actions.md) use a separate opt-in host file and one-use grants. They have no access to the disposable workspace supervisor. Only the five pinned read-only programs in the Linux command profile can execute. Preflight and confinement failures stop the operation. No project import can register a live adapter. An uncertain delivery needs a separate observation before reconciliation.
+
 ## Optional development client
 
 The [approved target client](client-targets.md) requires an explicit private host configuration. Development profiles additionally require the matching build feature and startup opt-in. They never extend the simulator routing table. An operator can request access. The trusted host controls approval, retention and revocation. A project cannot add a target. Keep connection details and credentials outside every portable project.
