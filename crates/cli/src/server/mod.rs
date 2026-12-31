@@ -64,12 +64,13 @@ use std::{
 };
 use tokio::{net::TcpListener, sync::Notify, task::JoinSet, time::timeout};
 
-pub const HELP: &str = "antigem-mock serve [--services] [--host 127.0.0.1|0.0.0.0] [--require-key] [--ready NEW_FILE] [--port N] [--control-port N] [--credentials NEW_FILE] [--allow-query-key] [--catalog SNAPSHOT.json] [--scenario RULES] [--faults POLICY] [--state PRIVATE_DB] [--ledger PRIVATE_DB] [--team PRIVATE_DB] [--no-stream] [--response-ttl SECONDS] [--connection-timeout SECONDS] [--gemini-api v1|v1beta|both]";
+pub const HELP: &str = "antigem-mock serve [--services [--service-root DIRECTORY]] [--host 127.0.0.1|0.0.0.0] [--require-key] [--ready NEW_FILE] [--port N] [--control-port N] [--credentials NEW_FILE] [--allow-query-key] [--catalog SNAPSHOT.json] [--scenario RULES] [--faults POLICY] [--state PRIVATE_DB] [--ledger PRIVATE_DB] [--team PRIVATE_DB] [--no-stream] [--response-ttl SECONDS] [--connection-timeout SECONDS] [--gemini-api v1|v1beta|both]";
 
 #[derive(Default)]
 struct Config {
     desktop: bool,
     services: bool,
+    service_root: Option<PathBuf>,
     local_studio: bool,
     lan: bool,
     ready: Option<PathBuf>,
@@ -103,6 +104,7 @@ impl Config {
                 return Err(bad);
             }
             match key.as_str() {
+                "--service-root" => config.service_root = Some(iter.next().ok_or(bad)?.into()),
                 "--services" => config.services = true,
                 "--require-key" => config.local_studio = false,
                 "--ready" => config.ready = Some(iter.next().ok_or(bad)?.into()),
@@ -151,8 +153,13 @@ impl Config {
                 _ => return Err(bad),
             }
         }
-        if config.services && (config.lan || config.allow_query) {
+        if (config.services && (config.lan || config.allow_query))
+            || (config.service_root.is_some() && !config.services)
+        {
             return Err(bad);
+        }
+        if config.service_root.is_some() {
+            config.local_studio = false;
         }
         Ok(config)
     }
@@ -173,6 +180,7 @@ struct State {
     doc_resources: bool,
     runner: Mutex<runner::Desk>,
     services: Option<Mutex<services::Registry>>,
+    service_root: Option<Arc<services::files::Folder>>,
     custom: Mutex<custom::Registry>,
     #[cfg(feature = "realtime")]
     realtime: Mutex<realtime::Hub>,
@@ -304,6 +312,12 @@ fn initialize(
         doc_resources: config.doc_resources,
         runner: Mutex::default(),
         services: config.services.then(Mutex::default),
+        service_root: config
+            .service_root
+            .as_deref()
+            .map(services::files::Folder::open)
+            .transpose()?
+            .map(Arc::new),
         custom: Mutex::default(),
         #[cfg(feature = "realtime")]
         realtime: Mutex::default(),

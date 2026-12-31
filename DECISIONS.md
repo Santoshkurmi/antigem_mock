@@ -169,7 +169,7 @@ Ship the [six portable builds](docs/updates.md) with checksums, notices and a us
 | Review point | Proposed default | Question to resolve |
 | --- | --- | --- |
 | [M50](#m50) | Opt-in service profile and separate management transport | Revisit when an additional adapter is ready for qualification. |
-| M50A and M52 | Deterministic project files and private SQLite per saved project | How are moved projects identified, migrated and restored without sending runtime state to Git? |
+| M52 | Private SQLite per saved project | How are moved projects identified, migrated and restored without sending runtime state to Git? |
 | M51–M53 | Typed adapters, explicit matching and bounded event delivery | Which inputs and failure paths can be represented losslessly and which require an unsupported result? |
 | M54–M56B | Shared typed commands, isolated client, optional JS and per-action workers | Which runtimes and host boundaries can be independently verified, disabled and recovered? |
 | M57–M58 | Independently selectable protocol profiles | Which versions, client libraries, transports and feature subsets pass the matrix? |
@@ -182,6 +182,14 @@ Ship the [six portable builds](docs/updates.md) with checksums, notices and a us
 **31 December 2026.** Use [a separate launch profile](docs/services.md) with a default key limited to the service namespace, an explicit AI switch, no general socket adapter and the established loopback data and owner listeners. Share the M42 parser and encoder for declarative routes. Keep its model and extension bindings in the original API pending a separate capability decision. Pin named service runs to a revision and reject stale continuations. A single atomic swap and one rollback slot keep interrupted draft review independent of live operation.
 
 The [operator](docs/services.md#mcp-operator) uses a separate stdio invocation, the already reviewed local handoff, a fixed management route and read-only tools by default. The original fixture MCP peer cannot make an operator request. M50A adds portable files. M52 adds persistent application data. Restart currently forgets active service revisions. See [verification](evidence.md#run-m50).
+
+<a id="m50a"></a>
+
+## M50A portable design files
+
+**31 December 2026.** Adopt a [dedicated project folder](docs/service-files.md) within a trusted parent on the Linux profile. Make service, request and test IDs independent of their local slot. A checked copy preserves identity and definitions. File revision and runtime revision are separate. Recheck the graph and exact reviewed result under a directory lock before installing a complete generation. Keep interrupted drafts separate. Require owner credentials on the control listener when a file root is bound. Keep project tools opt-in on the operator.
+
+Store only screened declarative synthetic input. Runtime SQLite, credentials and local leases have no representation in this format. Use a typed migration for each future file version. Revisit locking on other filesystems or for untrusted concurrent writers and revisit data export before sharing records. [Checks](evidence.md#run-m50a).
 
 ## Decisions still needed
 

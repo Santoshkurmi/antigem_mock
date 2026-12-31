@@ -2,7 +2,7 @@
 
 [Example](../examples/services.json) · [Existing custom routes](custom-apis.md) · [Roadmap](../phases/08-services.md#m50) · [Wire checks](../checks/services.py) · [Independent MCP client](../checks/mcp-client/services.mjs)
 
-This first profile serves synthetic HTTP fixtures and can enable the existing AI providers on the same local data listener. It requires a build with the server feature. The ordinary AI demo and the existing custom API designer keep their original startup behavior. Saved project directories, database-backed application records and general socket services are [separate phases](../ROADMAP.md#service-expansion).
+This first profile serves synthetic HTTP fixtures and can enable the existing AI providers on the same local data listener. It requires a build with the server feature. The ordinary AI demo and the existing custom API designer keep their original startup behavior. Save this design using [portable project files](service-files.md). Database-backed application records and general socket services are [separate phases](../ROADMAP.md#service-expansion).
 
 ## First request
 

@@ -100,6 +100,10 @@ fn run() -> Result<ExitCode> {
         return server::acp_stdio(&args[1..]).map(|_| ExitCode::SUCCESS);
     }
     #[cfg(feature = "server")]
+    if args.first().is_some_and(|k| k == "services") {
+        return operator::files(&args[1..]);
+    }
+    #[cfg(feature = "server")]
     if args.first().is_some_and(|k| k == "mcp") {
         if args.get(1).is_some_and(|s| s == "--operator") {
             return operator::run(&args[2..]).map(|_| ExitCode::SUCCESS);
@@ -179,7 +183,7 @@ fn run() -> Result<ExitCode> {
         );
         #[cfg(feature = "server")]
         println!(
-            "antigem-mock ask [READY_FILE] TEXT [--json]\nantigem-mock api [READY_FILE] GET|POST|PUT|PATCH|DELETE /PATH [JSON|@FILE|-]\nantigem-mock mcp --stdio --docs\nantigem-mock mcp --operator READY_FILE [--write]"
+            "antigem-mock ask [READY_FILE] TEXT [--json]\nantigem-mock api [READY_FILE] GET|POST|PUT|PATCH|DELETE /PATH [JSON|@FILE|-]\nantigem-mock mcp --stdio --docs\nantigem-mock mcp --operator READY_FILE [--write] [--projects]\nantigem-mock services ROOT init|open|validate SLOT\nantigem-mock services ROOT exec JSON|@FILE|-"
         );
         #[cfg(feature = "updates")]
         println!("{}", antigem_mock::updates::HELP);

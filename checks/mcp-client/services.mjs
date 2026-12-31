@@ -12,20 +12,20 @@ import assert from "node:assert/strict"
 const exe = resolve(process.argv[2])
 const temp = await mkdtemp(join(tmpdir(), "service-operator-"))
 const ready = join(temp, "instance.json")
-const server = spawn(exe, ["serve", "--services", "--ready", ready], {stdio:["ignore","pipe","inherit"]})
+const server = spawn(exe, ["serve", "--services", "--service-root", temp, "--ready", ready], {stdio:["ignore","pipe","inherit"]})
 const lines = createInterface(server.stdout)
 const closed = once(server,"exit")
 const version = "2025-11-25"
 const project = JSON.parse(await readFile("examples/services.json", "utf8"))
 const sample = {method:"GET", target:"/services/v1/inventory/items/p1?region=north", account:"default"}
 const clients = []
-async function connect(write) {
+async function connect(write,files=false) {
   const c = new Client({name:"independent-operator",version:"1.0.0"}, {
     supportedProtocolVersions:[version], versionNegotiation:{mode:"legacy"},capabilities:{},logger:{}
   })
   clients.push(c)
   await c.connect(new StdioClientTransport({command:exe,
-    args:["mcp","--operator",ready,...write?["--write"]:[]],
+    args:["mcp","--operator",ready,...(write?["--write"]:[]),...(files?["--projects"]:[])],
     env:{PATH:"/usr/bin:/bin",ANTIGEM_NO_UPDATE:"1"}, stderr:"inherit"}))
   assert.equal(c.getNegotiatedProtocolVersion(),version)
   assert.equal(c.getServerVersion().name,"antigem-service-operator")
@@ -45,6 +45,29 @@ try {
   assert.equal((await writer.listTools()).tools.length,6)
   await assert.rejects(reader.callTool({name:"service_activate",arguments:{}}))
   await assert.rejects(reader.callTool({name:"service_status",arguments:{action:"drain",expected:0}}))
+  const inspect = await connect(false,true), author = await connect(true,true)
+  const available = (await inspect.listTools()).tools.map(t=>t.name)
+  assert(available.includes("service_project_open") && !available.includes("service_project_save"))
+  await assert.rejects(inspect.callTool({name:"service_project_create",arguments:{slot:"shop"}}))
+  await assert.rejects(writer.callTool({name:"service_project_open",arguments:{slot:"shop"}}))
+  assert.equal((await tool(inspect,"project_capabilities")).schema,"antigem.project/v1")
+  const starter=await tool(author,"project_create",{slot:"shop"})
+  assert.equal(starter.revision,1)
+  assert.deepEqual((await tool(inspect,"project_open",{slot:"shop"})).project,project)
+  assert.equal((await tool(inspect,"project_read",{slot:"shop",kind:"collections",id:"stock"})).value.service,"inventory")
+  const edit={slot:"shop",expected:1,changes:[{op:"rename",kind:"services",id:"inventory",to:"warehouse"}]}
+  const plan=await tool(inspect,"project_draft",edit)
+  assert(plan.impact.includes("collections/stock"))
+  assert(plan.validation.passed)
+  const save={...edit,reviewed:plan.review}
+  assert.equal((await tool(author,"project_save",save)).receipt,plan.summary.receipt)
+  assert.equal((await tool(author,"project_save",save,true)).error.code,"project_conflict")
+  const copy=await tool(author,"project_clone",{slot:"shop",to:"second",expected:2})
+  assert.equal(copy.digest,plan.summary.digest)
+  assert.equal((await tool(inspect,"project_validate",{slot:"second"})).passed,true)
+  assert.deepEqual((await tool(author,"project_recover",{slot:"shop"})).retained,[])
+  assert.equal((await tool(reader,"status")).active,null)
+  console.log("M50A: MCP project scopes, receipts, conflict, clone and synthetic test passed")
   const source = await tool(reader,"import",{id:"shop",service:"inventory",document:project.services[0].document})
   assert.equal(source.activatable,true)
   const draft = await tool(reader,"preview",{project,expected:0,sample})
@@ -68,6 +91,17 @@ try {
   assert.equal((await tool(reader,"status",{},true)).error.code,"operator_unavailable")
   await writeFile(ready,path)
   assert.equal((await tool(reader,"status")).revision,3)
+  const reopened=await tool(inspect,"project_open",{slot:"second"})
+  const live={expected:3,project:reopened.project}
+  const next=await tool(reader,"preview",live)
+  assert.equal(next.diff.added[0],"warehouse")
+  const installed=await tool(writer,"activate",{...live,reviewed:next.review})
+  assert.equal(installed.revision,4)
+  const current=await fetch(info.data+sample.target.replace("inventory","warehouse"),{
+    headers:{Authorization:"Bearer "+keys.test},redirect:"error"
+  })
+  assert.equal(current.status,200)
+  assert.deepEqual(await current.json(),{item:"p1",available:true})
   console.log("M50: independent MCP client verified read and write tools, wire parity and instance pin")
 } finally {
   await Promise.allSettled(clients.map(c=>c.close()))

@@ -851,6 +851,20 @@ Scope is the documentation and draft sample data only. This entry does not close
 
 **Recovery** — Withhold a failed revision, inspect the active service list and restore the previous one or restart the original AI profile. No changes to saved project data, real providers, model spend, publication or remote user projects.
 
+<a id="run-m50a"></a>
+
+## RUN-M50A · 2026-12-31 · Save portable service files and review agent edits
+
+**Target** — Linux x86-64, prior commit `3f49c34`, Rust 1.97.0, Node 26.8.1, Python 3.14 and pnpm 11.3.0. [Phase](phases/08-services.md#m50a) · [Decision](DECISIONS.md#m50a) · [Guide](docs/service-files.md).
+
+**Focused checks** — `cargo build --offline --locked -p antigem-mock` and isolated `python3 -B checks/service_files.py target/debug/antigem-mock` with `node checks/mcp-client/services.mjs target/debug/antigem-mock`. The first starter failed because the generic secret screen classified every leading slash as a local path. Handled the slash only for declared route and request targets and repeated the suite. The first Clippy check also identified a repeated enum prefix. Added typed capability discovery and checked the revised interface.
+
+A local Git clone reproduced the selected tree byte for byte. Renamed a service and saved request atomically. Two concurrent writers produced one success. Killed a real 64-edit writer during staging, recovered the prior view, simulated both directory move boundaries and discarded the response of a successful save. Recovered a complete pending draft in its own slot. Rejected unsupported versions, changed contents, extra files, executable inputs, links, missing references, duplicate IDs and secret markers. The independent reader and writer clients verified separate permissions, preview, receipt, conflict and clone. The guide and deliberate expectation mismatch ran with zero network connections.
+
+**Accepted** — `bash checks/offline.sh` passed 80 minimal and 97 full Rust test executions, CLI, distribution, isolated protocol and worker suites, D04 and the prior M41/M42 checks. Linux full executable SHA-256 `393093031463748b3ed99c860b902841b0949a2a90bbb322afeba8493d0f4e55`. The M50, M50A and operator exercises observed 350, 15 and 46 scoped connections respectively. Reopened the copy from MCP, activated the renamed service after preview and compared its HTTP result. `bash checks/sdk.sh <pinned-module-directory>` passed with 177 and 159 scoped connections. `OBSERVE=1 CHROMIUM=<local-headless-shell> bash checks/studio.sh` passed including observed L03–L05. No outside attempts or provider spend. Project-file operations are separate from the conversation ledger, virtual scheduler and generator. No new long-run performance claim.
+
+**Limits and recovery** — [File contract](docs/service-files.md#format-and-recovery) covers a trusted local Linux directory and cooperating writers. No live Git service, automatic activation, executable import, saved application rows or publication. Restore the prior tree and retain uncertain drafts using `project_recover`. Preserve a damaged tree and restore an independently validated checkout to a fresh slot. Version v1 accepts no migration steps.
+
 ## Template for phase results
 
 - **Identity** — Stable evidence ID, date, phase and step IDs, target OS and architecture, build features, candidate digest, dependency versions, profile and client versions.

@@ -210,7 +210,14 @@ pub fn service_control(ready: &str, pin: &str, command: &Value) -> Result<(bool,
     let mut response = request(
         ready,
         "POST",
-        "/control/v1/services",
+        if command["action"]
+            .as_str()
+            .is_some_and(|op| op.starts_with("project_"))
+        {
+            "/control/v1/service-files"
+        } else {
+            "/control/v1/services"
+        },
         command.to_string().as_bytes(),
         Some(pin),
     )?;

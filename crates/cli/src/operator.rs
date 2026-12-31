@@ -35,7 +35,90 @@ const TOOLS: [(&str, &str); 6] = [
     ),
 ];
 
+const FILE_TOOLS: [(&str, &str); 9] = [
+    (
+        "project_capabilities",
+        "Get project formats, limits and operation classes. Use tool discovery for current grants.",
+    ),
+    (
+        "project_open",
+        "Read a portable project. Use its project field for service_preview. No activation.",
+    ),
+    (
+        "project_validate",
+        "Check references and run saved synthetic expectations in memory.",
+    ),
+    (
+        "project_read",
+        "Read one named object from services, collections or tests.",
+    ),
+    (
+        "project_draft",
+        "Preview an atomic batch. Return affected IDs, review digest and test results.",
+    ),
+    (
+        "project_create",
+        "Create a new named project. Omit project for an inventory starter with a request and test.",
+    ),
+    (
+        "project_save",
+        "Save reviewed changes at the exact file revision. Inspect the receipt on lost reply.",
+    ),
+    (
+        "project_clone",
+        "Clone the reviewed version to a new slot with no credentials or live state.",
+    ),
+    (
+        "project_recover",
+        "Restore the prior complete folder and preserve interrupted drafts separately.",
+    ),
+];
+fn file_schema(action: &str) -> Value {
+    if action == "project_capabilities" {
+        return json!({"type":"object","properties":{},"additionalProperties":false});
+    }
+    let name = json!({"type":"string","pattern":"^[A-Za-z0-9_-]{1,64}$"});
+    let mut fields = json!({"slot":name});
+    let mut required = vec!["slot"];
+    let kind = json!({"enum":["services","collections","tests"]});
+    if matches!(action, "project_draft" | "project_save" | "project_clone") {
+        fields["expected"] = json!({"type":"integer","minimum":1});
+        required.push("expected");
+    }
+    if matches!(action, "project_draft" | "project_save") {
+        fields["changes"] = json!({"type":"array","minItems":1,"maxItems":64,"items":{"type":"object",
+            "required":["op","kind"],"properties":{"kind":kind,"op":{"enum":["rename","put","remove"]},
+            "value":{"type":"object","description":"Complete object with id for put"},"id":name,"to":name},
+            "additionalProperties":false}});
+        required.push("changes");
+    }
+    match action {
+        "project_read" => {
+            fields["kind"] = kind;
+            fields["id"] = name;
+            required.extend(["kind", "id"])
+        }
+        "project_create" => {
+            fields["project"] =
+                json!({"type":"object","description":"Optional antigem.services/v1 draft"})
+        }
+        "project_save" => {
+            fields["reviewed"] = json!({"type":"string"});
+            required.push("reviewed")
+        }
+        "project_clone" => {
+            fields["to"] = name;
+            required.push("to")
+        }
+        _ => (),
+    }
+    json!({"type":"object","properties":fields,"required":required,"additionalProperties":false})
+}
+
 fn schema(action: &str) -> Value {
+    if action.starts_with("project_") {
+        return file_schema(action);
+    }
     let revision = json!({"type":"integer","minimum":0});
     let project = json!({"type":"object","required":["schema","id","services"],
         "properties":{"schema":{"const":"antigem.services/v1"},"id":{"type":"string"},
@@ -67,12 +150,21 @@ struct Peer<'a> {
     ready: &'a str,
     instance: String,
     write: bool,
+    projects: bool,
     stage: u8,
 }
 
 impl Peer<'_> {
-    fn tools(&self) -> &'static [(&'static str, &'static str)] {
-        if self.write { &TOOLS } else { &TOOLS[..3] }
+    fn tools(&self) -> Vec<(&'static str, &'static str)> {
+        let mut entries = if self.write { &TOOLS[..] } else { &TOOLS[..3] }.to_vec();
+        if self.projects {
+            entries.extend_from_slice(if self.write {
+                &FILE_TOOLS[..]
+            } else {
+                &FILE_TOOLS[..5]
+            })
+        }
+        entries
     }
     fn handle(&mut self, request: Value) -> Option<Value> {
         let id = &request["id"];
@@ -132,13 +224,19 @@ pub fn run(args: &[String]) -> Result<()> {
     let [ready, opts @ ..] = args else {
         return Err(Diagnostic("operator_usage"));
     };
-    if !opts.is_empty() && opts != ["--write"] {
+    if opts
+        .iter()
+        .any(|o| !matches!(o.as_str(), "--write" | "--projects"))
+        || opts.len() > 2
+        || (opts.len() == 2 && opts[0] == opts[1])
+    {
         return Err(Diagnostic("operator_usage"));
     }
     let mut peer = Peer {
         ready,
         instance: client::service_instance(ready)?,
-        write: !opts.is_empty(),
+        write: opts.iter().any(|s| s == "--write"),
+        projects: opts.iter().any(|s| s == "--projects"),
         stage: 0,
     };
     let mut input = io::stdin().lock();
@@ -168,4 +266,44 @@ pub fn run(args: &[String]) -> Result<()> {
                 .map_err(|_| BAD)?
         }
     }
+}
+
+pub fn files(args: &[String]) -> Result<std::process::ExitCode> {
+    use antigem_mock::server::services::files::Folder;
+    use std::process::ExitCode;
+    let bad = Diagnostic("services_usage");
+    let [parent, verb, slot] = args else {
+        return Err(bad);
+    };
+    let root = Folder::open(std::path::Path::new(parent))?;
+    let bytes = match verb.as_str() {
+        "init" | "open" | "validate" => {
+            let op = match verb.as_str() {
+                "init" => "project_create",
+                "open" => "project_open",
+                _ => "project_validate",
+            };
+            json!({"action":op,"slot":slot}).to_string().into_bytes()
+        }
+        "exec" if slot == "-" => {
+            let mut bytes = vec![];
+            io::stdin()
+                .take(MAX as u64 + 1)
+                .read_to_end(&mut bytes)
+                .map_err(|_| BAD)?;
+            bytes
+        }
+        "exec" => match slot.strip_prefix('@') {
+            Some(path) => antigem_mock::read_input(path)?.0,
+            None => slot.as_bytes().to_vec(),
+        },
+        _ => return Err(bad),
+    };
+    let result = root.execute(&bytes)?;
+    writeln!(io::stdout().lock(), "{result}").map_err(|_| BAD)?;
+    Ok(if result["passed"] == false {
+        ExitCode::FAILURE
+    } else {
+        ExitCode::SUCCESS
+    })
 }

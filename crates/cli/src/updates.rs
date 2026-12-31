@@ -391,7 +391,16 @@ pub fn startup(op: &str) {
     if disabled()
         || matches!(
             op,
-            "mcp" | "acp" | "api" | "ask" | "example" | "docs" | "--version" | "-V" | "fault-peer"
+            "mcp"
+                | "acp"
+                | "services"
+                | "api"
+                | "ask"
+                | "example"
+                | "docs"
+                | "--version"
+                | "-V"
+                | "fault-peer"
         )
         || (!io::stderr().is_terminal() && op != "ui")
     {

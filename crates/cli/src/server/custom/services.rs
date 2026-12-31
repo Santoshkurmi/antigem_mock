@@ -1,4 +1,5 @@
 //! Opt-in service projects. The fixture MCP peer never receives this authority.
+pub mod files;
 use super::*;
 use hyper::Uri;
 use std::collections::VecDeque;

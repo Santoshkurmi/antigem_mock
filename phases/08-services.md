@@ -24,11 +24,11 @@ After [M49](../phases/07-delivery.md#m49). Start a service without creating a mo
 
 After [M50](../phases/08-services.md#m50). Let a clean checkout describe the service completely.
 
-- [ ] **M50A.1** Define the [project layout](../docs/service-scenarios.md#git-and-github-project-boundary), version constraints, stable object IDs, typed references, migration ledger, semantic digest and explicit exclusions for private state. Support create, open, validate, clone and save in a dedicated or nested directory.
-- [ ] **M50A.2** Expose revision-checked patches, atomic multi-file drafts, bounded resource reads, capability discovery, impact analysis and structured receipts through operator MCP and CLI. Preserve unsupported source without silently executing or discarding it.
-- [ ] **M50A.3** Implement deterministic serialization, conflict detection, inert import and recovery from interrupted saves. Generate a minimal self-contained starter service, client example and portable test manifest. Keep credentials and runtime data outside the tree.
-- [ ] **M50A.T** Round-trip a project from an independent folder, rename an object with dependents, race two writers, abort a multi-file save and lose its receipt. Reject path escapes, duplicate IDs, broken references, future versions, executable imports and secret markers.
-- [ ] **M50A.E** Publish the file contract and migration procedure. Prove a clone has no inherited privileges. Recover the prior complete tree with the original draft still available.
+- [x] **M50A.1** Define the [project layout](../docs/service-scenarios.md#git-and-github-project-boundary), version constraints, stable object IDs, typed references, migration ledger, semantic digest and explicit exclusions for private state. Support create, open, validate, clone and save in a dedicated or nested directory.
+- [x] **M50A.2** Expose revision-checked patches, atomic multi-file drafts, bounded resource reads, capability discovery, impact analysis and structured receipts through operator MCP and CLI. Preserve unsupported source without silently executing or discarding it.
+- [x] **M50A.3** Implement deterministic serialization, conflict detection, inert import and recovery from interrupted saves. Generate a minimal self-contained starter service, client example and portable test manifest. Keep credentials and runtime data outside the tree.
+- [x] **M50A.T** Round-trip a project from an independent folder, rename an object with dependents, race two writers, abort a multi-file save and lose its receipt. Reject path escapes, duplicate IDs, broken references, future versions, executable imports and secret markers.
+- [x] **M50A.E** Publish the file contract and migration procedure. Prove a clone has no inherited privileges. Recover the prior complete tree with the original draft still available.
 
 <a id="m51"></a>
 
