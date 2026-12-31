@@ -8,6 +8,8 @@ The first user is a developer testing a coding agent. The broader audience inclu
 
 Check the [client matrix](docs/clients.md) for the exact Python and TypeScript versions, operations, failure cases and protocol peers tested on loopback.
 
+For an offline Linux build, see [review packages](docs/packaging.md) and the [operator guide](release/PACKAGE.md).
+
 ## Open the studio
 
 Follow the [one-time setup](docs/preview.md#start) and launch the preview on Linux.

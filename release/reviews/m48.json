@@ -1,0 +1,85 @@
+{
+  "schema": "antigem.package-review/v1",
+  "version": "0.1.0",
+  "release": false,
+  "date": "2026-12-31",
+  "snapshot": "8132d8d958cc8c92a342f3d52790009fea780f0f",
+  "run": 52886382789,
+  "trees": {
+    "crates": "cf970ee0c23db7625e15001d49d47382e4d62925",
+    "fixtures": "d803dae9745987b9dc5db1733f3f3e87442603c1",
+    "examples": "9e4546921fc17219fc9bc0ab38fc8be68ee32b84",
+    "studio": "65ed7bfe532050d952ba19d59e164273b51fcb61",
+    "checks": "f6595187891619f38c3e537e97362b39405c6c28"
+  },
+  "inputs": "e64e15e6d2919bccdd4eaf142e357bd8abe6d9f2d74ac777ab77bf62dd3ecc9d",
+  "rustc": "1.97.0",
+  "node": "24.24.0",
+  "pnpm": "11.3.0",
+  "python": "3.14.10",
+  "chromium": "161.0.8219.4",
+  "reproduced_in": [
+    52883619471,
+    52884863174,
+    52886382789
+  ],
+  "candidate": {
+    "target": "x86_64-unknown-linux-gnu",
+    "job": 163727491314,
+    "packages": {
+      "minimal": {
+        "tar": "antigem-mock-0.1.0-x86_64-unknown-linux-gnu-minimal.tar",
+        "bytes": 5191680,
+        "sha256": "af2b0370730d58e6607aea0d258081a11d314cc37730731132f332df59f54a3a",
+        "executable": "f3b393ee8fb105e8ba97e9e07c08cb4261de941aff6fb5cae79e975b5808c652"
+      },
+      "studio": {
+        "tar": "antigem-mock-0.1.0-x86_64-unknown-linux-gnu-studio.tar",
+        "bytes": 15001600,
+        "sha256": "1b106e2416c182673c2cb84a437ea9752e5167a92584b176cc47687dabf8ffa0",
+        "executable": "a27be23891fefabcb88455e6d8837e3e3bcea7a789ea0668b7577c8d768aa1e6"
+      }
+    },
+    "isolated_connections": 55,
+    "outside_attempts": 0
+  },
+  "rehearsal": {
+    "target": "aarch64-unknown-linux-gnu",
+    "job": 163727491693,
+    "packages": {
+      "minimal": {
+        "tar": "antigem-mock-0.1.0-aarch64-unknown-linux-gnu-minimal.tar",
+        "bytes": 4608000,
+        "sha256": "9e7233edf5ea54dec0153dc581fc2e5f05df144d620c006c3ad2a2cb7f4cb9f2",
+        "executable": "598dcdebd5f90be65ff47091e6034bf19be5d6fa35e1ba9491a035b7914b2ca9"
+      },
+      "studio": {
+        "tar": "antigem-mock-0.1.0-aarch64-unknown-linux-gnu-studio.tar",
+        "bytes": 13291520,
+        "sha256": "1f92470cdd27d2010e1d0b7d8e6943f1e5909e1f68516034a1b7d4099e1f6318",
+        "executable": "94585052fe5759d431de3ba92d71a57b521fe41fc8d7821686239e416175b85b"
+      }
+    },
+    "isolated_connections": 55,
+    "outside_attempts": 0
+  },
+  "container": {
+    "target": "x86_64-unknown-linux-gnu",
+    "profile": "studio",
+    "image": "sha256:a153b14d45b0d85de4d610e390266431262a5abb446fa639233ee0a396129262",
+    "uid": 65532,
+    "network": "none",
+    "storage": "tmpfs",
+    "published": false
+  },
+  "compile_only": {
+    "job": 163727491739,
+    "linked": false,
+    "targets": [
+      "x86_64-pc-windows-msvc",
+      "aarch64-pc-windows-msvc",
+      "x86_64-apple-darwin",
+      "aarch64-apple-darwin"
+    ]
+  }
+}

@@ -72,11 +72,11 @@ After [M46](../phases/07-delivery.md#m46). Identify precisely what a support cla
 
 After [M47](../phases/07-delivery.md#m47). Produce reviewable artifacts for each approved host.
 
-- [ ] **M48.1** Build minimal and studio-enabled packages for selected Linux, Windows and macOS architectures, with ARM64 evidence per host. Prepare a non-root container with explicit private networking and writable test storage. Keep optional workers separate.
-- [ ] **M48.2** Bundle SolidJS assets, help, schemas, example packs, third-party notices and an inventory of components. Document offline deployment, port selection, CI readiness, credentials, local data, backup, uninstall and recovery.
-- [ ] **M48.3** Prepare reproducibility records and artifact checksums. Test configuration and workspace migration, version refusal, backed-up downgrade, interrupted upgrade and restoration of older recordings. Separate publication credentials from build jobs.
-- [ ] **M48.T** On each target, use an isolated clean host for startup, SDK smoke, browser launch, no-network operation, data migration, rollback and shutdown. Compare package contents and D04 dependencies to approved inventory.
-- [ ] **M48.E** Attach target-specific results. Withdraw failed artifacts, retain verified backups and leave distribution to explicit authorization.
+- [x] **M48.1** Build minimal and studio-enabled packages for selected Linux, Windows and macOS architectures, with ARM64 evidence per host. Prepare a non-root container with explicit private networking and writable test storage. Keep optional workers separate.
+- [x] **M48.2** Bundle SolidJS assets, help, schemas, example packs, third-party notices and an inventory of components. Document offline deployment, port selection, CI readiness, credentials, local data, backup, uninstall and recovery.
+- [x] **M48.3** Prepare reproducibility records and artifact checksums. Test configuration and workspace migration, version refusal, backed-up downgrade, interrupted upgrade and restoration of older recordings. Separate publication credentials from build jobs.
+- [x] **M48.T** On each target, use an isolated clean host for startup, SDK smoke, browser launch, no-network operation, data migration, rollback and shutdown. Compare package contents and D04 dependencies to approved inventory.
+- [x] **M48.E** Attach target-specific results. Withdraw failed artifacts, retain verified backups and leave distribution to explicit authorization.
 
 <a id="m49"></a>
 

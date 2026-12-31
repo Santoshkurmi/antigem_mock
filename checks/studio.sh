@@ -4,6 +4,7 @@ set -eu
 tmp=$(mktemp -d)
 trap 'rm -rf -- "$tmp"' EXIT
 env -i PATH=/usr/bin:/bin HOME="$tmp" TMPDIR="$tmp" CHROMIUM="${CHROMIUM:?path to headless browser}" \
+    PACKAGE_REVIEW="${PACKAGE_REVIEW:-0}" \
     OBSERVE="${OBSERVE:-0}" SHOTS="${SHOTS:-}" unshare --user --map-root-user --net bash -ec '
       ip link set lo up
       [[ $(ip -o link | wc -l) == 1 ]]

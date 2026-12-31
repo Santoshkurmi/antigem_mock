@@ -1,5 +1,5 @@
 import assert from "node:assert/strict"
-import {execFileSync} from "node:child_process"
+import {execFileSync,spawnSync} from "node:child_process"
 import {readFile} from "node:fs/promises"
 import {launch,button,label,show,screenshot} from "./harness.mjs"
 
@@ -40,12 +40,24 @@ await launch(async({open,command})=>{
   assert.deepEqual(diff,JSON.parse(execFileSync(exe,["project","run","examples/project.json","examples/project-steps.json","--diff"])))
   await page.getByText("Disposable file test").click()
   const [job]=await Promise.all([page.waitForEvent("download"),click("Export review job")])
-  const preview=JSON.parse(execFileSync(exe,["workspace","preview",await job.path()]))
+  const args=["workspace","preview",await job.path()]
+  const packaged=process.env.PACKAGE_REVIEW==="1"
+  if(packaged){
+    const result=spawnSync(exe,args,{timeout:5000,encoding:"utf8"})
+    assert.equal(result.status,2)
+    assert.equal(result.stderr,"")
+    assert.deepEqual(JSON.parse(result.stdout),{
+      available:false,mode:"virtual",reason:"effects_feature_or_target_unavailable"
+    })
+  }
+  // Only the separately built source profile may preview this exported job.
+  const preview=JSON.parse(execFileSync(packaged?"target/preview-worker":exe,args,{timeout:5000}))
   assert.equal(preview.effects,0)
   assert.equal(preview.steps[0].before,old)
   assert.equal(preview.steps[2].requested,old)
   assert.equal(preview.steps[1].action,"assert_text")
   assert.equal(preview.steps[0].requested,old.replace("a - b","a + b"))
+  if(packaged)console.log("M48: Studio package refused worker access and the separate preview reported zero effects")
   await page.getByText("Disposable file test").click()
   const other=await open()
   await show(other,"Virtual files")

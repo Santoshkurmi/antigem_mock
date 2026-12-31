@@ -134,6 +134,10 @@
 
 **M47 · 31 December 2026.** Check exact request bodies before comparing decoded fields. Keep version-specific iterator counts and errors explicit in the [client matrix](docs/clients.md). Maintain separate SDK, raw protocol and unverified external rows. [Evidence](evidence.md#run-m47).
 
+<a id="m48"></a>
+
+**M48 · 31 December 2026.** Use unsigned, offline review archives for Linux x86-64. The Studio profile enables server, YAML, realtime and extensions while the real workspace worker and inference companion stay separate. Record Linux ARM64 as a native packaging rehearsal and Windows and macOS as source checks only. [Target boundaries](docs/packaging.md#platform-boundaries) follow R09. A checksum identifies a build without authorizing distribution. [Evidence](evidence.md#run-m48).
+
 ## Decisions still needed
 
 | When | Question | Evidence to gather |

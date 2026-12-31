@@ -4,14 +4,14 @@
 
 ## Resume here
 
-**31 December 2026 · [M47](phases/07-delivery.md#m47) accepted.** The [client matrix](docs/clients.md) and [regression run](evidence.md#run-m47) cover the pinned Linux target. Next is [M48](phases/07-delivery.md#m48), packaging and upgrade tests.
+**31 December 2026 · [M48](phases/07-delivery.md#m48) accepted.** The [package record](release/reviews/m48.json) identifies both Linux profiles and [RUN-M48](evidence.md#run-m48) documents coverage. Next is [M49](phases/07-delivery.md#m49), the final candidate review for Linux x86-64.
 
 | Measure | Completed | Total |
 | --- | ---: | ---: |
-| Accepted phases | 51 | 53 |
-| Numbered work items | 153 | 159 |
-| Phase test gates | 51 | 53 |
-| Exit reviews | 51 | 53 |
+| Accepted phases | 52 | 53 |
+| Numbered work items | 156 | 159 |
+| Phase test gates | 52 | 53 |
+| Exit reviews | 52 | 53 |
 | SDK-verified discovery profiles | 3 | 3 in first preview |
 
 ## Phase ledger
@@ -26,11 +26,19 @@ Each milestone links to the authoritative checkboxes. Counts refer to accepted p
 | [4 · Interactive studio](phases/04-studio.md) | M21, M22, M23, M24, M25, M26, M27 | 7/7 | Accepted |
 | [5 · Agents and environments](phases/05-agents.md) | M28, M29, M30, M31, M32, M33, M34, M35 | 8/8 | Accepted |
 | [6 · Extended ecosystem](phases/06-ecosystem.md) | M36, M37, M38, M39, M40, M41, M42, M43 | 8/8 | Accepted |
-| [7 · Verification and delivery](phases/07-delivery.md) | M44, M45, M45A, M46, M47, M48, M49 | 5/7 | Active |
+| [7 · Verification and delivery](phases/07-delivery.md) | M44, M45, M45A, M46, M47, M48, M49 | 6/7 | Active |
 
 The three lettered phases each have the same weight as a numbered phase. Count one phase only after its numbered work, required checks, exit review, evidence update and local commit succeed. Keep commit pending visible if a local commit fails. Use Git history to recover the final hash. Keep the test and exit columns separate from work counts.
 
 ## Handoff history
+
+### 2026-12-31 · M48 · Package the offline CLI and Studio and rehearse recovery
+
+- **Completed** — M48.1–M48.3, M48.T and M48.E. Assembled and verified minimal and Studio archives, a non-root disposable container and an operator recovery guide. Rehearsed an interrupted upgrade, schema refusal and restoration. Counts moved from 51/53 and 153/159 to 52/53 and 156/159.
+- **Evidence** — [RUN-M48](evidence.md#run-m48) and [decision](DECISIONS.md#m48). Three builds reproduced each Linux archive. Native x86-64 and ARM64 startup, SDK, browser and restoration passed. Windows and macOS have source evidence only.
+- **Recovery** — Keep the old installation and a verified database backup together. Restore into a separate directory and follow the [operator guide](release/PACKAGE.md). Baseline was `4e17252`.
+- **Commit subject** — `M48: Verify unsigned Linux packages, container isolation and rollback`.
+- **Next** — M49. Freeze the named packages, run all eight long workloads on the exact candidate and record the release decision.
 
 ### 2026-12-31 · M47 · Compare official clients and independent protocol peers
 
