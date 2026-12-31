@@ -6,6 +6,7 @@ use serde_json::Map;
 use std::collections::VecDeque;
 
 mod columns;
+pub(super) mod flow;
 mod query;
 mod storage;
 mod write;
@@ -45,6 +46,8 @@ pub(super) struct Model {
     pub seeds: BTreeMap<String, BTreeMap<String, Vec<Value>>>,
     #[serde(skip)]
     pub digest: String,
+    #[serde(skip)]
+    pub program: Option<Arc<flow::Program>>,
 }
 #[derive(Deserialize, Default, PartialEq)]
 #[serde(rename_all = "snake_case")]

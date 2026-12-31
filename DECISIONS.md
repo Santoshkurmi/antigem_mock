@@ -279,6 +279,12 @@ Store bounded run images with counters, visible records, receipts and event grou
 
 **31 December 2026.** Keep the [approved target client](docs/client-targets.md) separate from simulator handlers. Use an owner-only startup file and two distinct approvals for access and capture. Restrict development profiles to explicitly opted-in TLS with private CA and numeric address pins. Use the existing rustls provider and add tokio-rustls 0.26.4 as an optional async adapter. Bind short-lived reviews to exact payloads. Reject all redirects and never retry uncertain writes. Leave private target files disabled on unqualified hosts. Keep single-peer inspection and retention opt-in too. [Evidence](evidence.md#run-m54c).
 
+<a id="m54d"></a>
+
+## M54D typed service workflows
+
+**31 December 2026.** Compile the [workflow graph](docs/service-flows.md) alongside the service model while retaining an independent schema digest. Use deterministic simulated lanes and reject conflicting access before activation. Stage a whole graph in private memory, release the store while waiting and reevaluate the pinned program against the current authorized records before committing. Protect replaced operations against bulk bypass. Keep the debugger on synthetic seeds and compare with real client outcomes. [Evidence](evidence.md#run-m54d).
+
 ## Decisions still needed
 
 | When | Question | Evidence to gather |

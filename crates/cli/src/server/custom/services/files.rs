@@ -227,7 +227,7 @@ fn screen_object(group: &str, value: &Value) -> Result<()> {
     }
     screen(&row)
 }
-fn screen(v: &Value) -> Result<()> {
+pub(super) fn screen(v: &Value) -> Result<()> {
     match v {
         Value::Object(items) => {
             for (k, v) in items {

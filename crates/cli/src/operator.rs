@@ -165,7 +165,7 @@ fn schema(action: &str) -> Value {
         "services":{"type":"array","minItems":1,"maxItems":16,"items":{"type":"object",
             "required":["kind","id"],"properties":{"kind":{"enum":["ai","http","socket"]},"id":{"type":"string"},
             "document":{"type":"object","description":"antigem.routes/v1 fixtures or antigem.routes/v2 typed HTTP"},
-            "database":{"type":"object"},"behaviors":{"type":"object"},"contracts":{"type":"object"},"identity":{"type":"object"},"uploads":{"type":"object"},"conditions":{"type":"object","description":"Route ID to a field and scalar equals value"}}}}},
+            "database":{"type":"object"},"workflows":{"type":"object"},"behaviors":{"type":"object"},"contracts":{"type":"object"},"identity":{"type":"object"},"uploads":{"type":"object"},"conditions":{"type":"object","description":"Route ID to a field and scalar equals value"}}}}},
         "additionalProperties":false});
     let sample = json!({"type":"object","required":["method","target","account"],
         "properties":{"method":{"type":"string"},"target":{"type":"string"},"account":{"type":"string"},
@@ -174,8 +174,27 @@ fn schema(action: &str) -> Value {
         "additionalProperties":false});
     let (props, required) = match action {
         "templates" => (
-            json!({"name":{"enum":["inventory","buyers","sockets","forms","pricing","booking","shop","login","uploads","manual"]}}),
+            json!({"name":{"enum":["inventory","buyers","workflow","sockets","forms","pricing","booking","shop","login","uploads","manual"]}}),
             json!(["name"]),
+        ),
+        "flow_status" => (json!({}), json!([])),
+        "flow_cancel" => (
+            json!({"expected":revision,"id":{"type":"integer","minimum":1}}),
+            json!(["expected", "id"]),
+        ),
+        "flow_scaffold" => (
+            json!({"expected":revision,"service":{"type":"string"},"project":project,"route":{"type":"object","required":["collection","operation","flow"],
+                "properties":{"collection":{"type":"string"},"operation":{"enum":["list","get","create","patch","replace","delete"]},"flow":{"type":"string"}}}}),
+            json!(["expected", "service", "project"]),
+        ),
+        "flow_edit" => (
+            json!({"expected":revision,"service":{"type":"string"},"project":project,"edits":{"type":"array","items":{"type":"object"}},"baseline":{"type":"object"}}),
+            json!(["expected", "service", "project"]),
+        ),
+        "flow_debug" => (
+            json!({"expected":revision,"service":{"type":"string"},"project":project,"sample":{"type":"object","required":["tenant","actor","method","path"]},
+        "controls":{"type":"object","properties":{"steps":{"type":"integer"},"after":{"type":"integer"},"breakpoints":{"type":"array","items":{"type":"string"}},"cancel_at":{"type":"string"},"ignore_breakpoints":{"type":"boolean"}}}}),
+            json!(["expected", "service", "project", "sample"]),
         ),
         "socket_status" => (json!({}), json!([])),
         "socket_control" => (
@@ -315,6 +334,16 @@ impl Peer<'_> {
         }
         if self.projects {
             client_tools::extend(&mut entries, self.write);
+            entries.push((
+                "flow_status",
+                "List in-flight and completed workflow receipts without request bodies.",
+            ));
+            entries.push(("flow_scaffold","Add checkout and catalog flows to an existing compatible products and orders schema. Returns an inert draft."));
+            entries.push(("flow_edit","Compile a complete service-flow graph or apply typed node edits to a private draft and inspect its edit log."));
+            entries.push(("flow_debug","Step through seeded data without committing. Use controls for breakpoints, cancellation and masked inspection."));
+            if self.write {
+                entries.push(("flow_cancel","Cancel a waiting service transaction before commit at an exact service revision."))
+            }
             entries.push(("data_status","List generated collection routes, row counts, revisions and pending event and receipt counts for a tenant run."));
             if self.write {
                 entries.push(("data_migrate","Preview or commit a versioned service database migration across all tenant runs and snapshots."));

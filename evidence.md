@@ -1045,6 +1045,22 @@ The first expiry test discarded a cookie-authenticated read and expected its pre
 
 **Scope and recovery** — The Linux x86-64 development client requires an explicit opt-in, pinned numeric address and private CA. Loopback TLS and local fixtures tested. No real development host or live interoperability claim. Revoke grants, inspect uncertain writes, then restart without target options. Prior source 2a983f8 lacks the profile and capture controls.
 
+<a id="run-m54d"></a>
+
+## RUN-M54D · 2026-12-31 · Design and run typed service workflows
+
+**Target** — Linux x86-64, baseline `eb66f70`, Rust 1.97.0, Node 26.8.1, Python 3.14, pnpm 11.3.0 and Chromium 156.0.8078.4. [Phase](phases/09-workflows.md#m54d) · [Decision](DECISIONS.md#m54d) · [Walkthrough](docs/service-flows.md#keyboard-walkthrough).
+
+**Focused checks** — [Independent wire client](checks/service_flows.py) passed with server only and studio,realtime,development on 159 and 158 scoped connections. Verified generated handlers for six CRUD operations, seeded debugging without commit, validation, masked values, branch order, recursion and join refusal, type and resource conflicts, and cancellation inside a staged branch. S02 compared filtered cursor pages and rejected other scopes. S06 found a single 1,120-cent order, event group and receipt across a lost response and restart. S07 staged two simultaneous requests on one unit and returned one 201 and one 409. Canceled checkout, rejected payment, revoked identity and read-only cases left state unchanged. Verified an old in-flight price of 1,260 against a newly restored price of 1,120.
+
+**Corrections** — Moved structural join checks ahead of reachability to identify a broken edge. The first payment refusal check waited on a paused clock. Changed the reader to verify two staged stock changes, advance virtual time and then assert rollback. A concurrent generic scaffold exercise ran against an older debug executable. Repeated all six operations after the build completed.
+
+**Clients** — The [MCP reader](checks/mcp-client/services.mjs) generated a draft, edited pricing, stopped at save, canceled a live transaction and compared the resulting checked request with independent HTTP on 344 scoped connections. [Studio](studio/flows.mjs) passed keyboard navigation, node editing, undo, revision restore, breakpoints, masked inspection, real cancellation, a new product detail handler, JSON source comparison against the retained visual baseline and edit-log download. Checked layouts down to 320 px.
+
+**Accepted** — Full executable SHA-256 `29890df2a3db15662bd7b5120deaebc7175f8d3dc4b9bf8ff3b303fee92157ee`. `bash checks/offline.sh` passed 184 Rust test executions, distribution, isolation and D04 at 155,168 initial and 527,227 total bytes. Independent full-build repeats recorded 159 and 160 scoped workflow connections. `bash checks/sdk.sh <pinned-module-directory>`, `OBSERVE=1 CHROMIUM=<local-headless-shell> bash checks/studio.sh`, `bash checks/large.sh` and `bash checks/conversations.sh` passed. Includes visual and source parity, observed L03–L05 and paired L01–L07. SDK, large and conversation observers saw 186 and 159, 135 and 11,203 scoped connections. No outside attempts or real spend.
+
+**Scope and recovery** — One service database per flow. Parallel lanes use a deterministic simulated clock and disjoint access. Live waits reevaluate state at commit. The debugger uses seeds and cannot commit. Cancel waiting work by transaction ID. Use receipt replay after a lost acknowledgment. Restore an earlier function into a new draft or restore a reviewed project. Prior source eb66f70 requires definitions without workflow fields.
+
 ## Template for phase results
 
 - **Identity** — Stable evidence ID, date, phase and step IDs, target OS and architecture, build features, candidate digest, dependency versions, profile and client versions.

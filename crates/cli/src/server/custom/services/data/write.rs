@@ -3,14 +3,14 @@ use super::*;
 #[derive(Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub(super) struct Change {
-    op: String,
-    collection: String,
-    id: Option<String>,
-    value: Option<Value>,
-    expected: Option<String>,
+    pub(super) op: String,
+    pub(super) collection: String,
+    pub(super) id: Option<String>,
+    pub(super) value: Option<Value>,
+    pub(super) expected: Option<String>,
 }
 
-fn single<'a>(parts: &'a Parts, name: &str) -> Result<Option<&'a str>> {
+pub(super) fn single<'a>(parts: &'a Parts, name: &str) -> Result<Option<&'a str>> {
     let mut values = parts.headers.get_all(name).iter();
     let item = values
         .next()
@@ -21,7 +21,11 @@ fn single<'a>(parts: &'a Parts, name: &str) -> Result<Option<&'a str>> {
     }
     Ok(item)
 }
-fn decode_input(table: Option<&Collection>, request: &Parts, data: &[u8]) -> Result<Value> {
+pub(super) fn decode_input(
+    table: Option<&Collection>,
+    request: &Parts,
+    data: &[u8],
+) -> Result<Value> {
     if data.len() > 131072 {
         return Err(QUOTA);
     }
@@ -95,7 +99,7 @@ impl Records {
 }
 
 impl Model {
-    fn find(&self, path: &str) -> Result<(&String, &Collection)> {
+    pub(super) fn find(&self, path: &str) -> Result<(&String, &Collection)> {
         self.collections
             .iter()
             .find(|(name, c)| c.path.as_ref().unwrap_or(name).as_str() == path)
@@ -174,6 +178,17 @@ impl Model {
         change: Change,
         changes: &mut Vec<Value>,
     ) -> Result<Answer> {
+        self.stage_change(state, who, change, changes, false)
+    }
+
+    pub(super) fn stage_change(
+        &self,
+        state: &mut Records,
+        who: &Actor,
+        change: Change,
+        changes: &mut Vec<Value>,
+        replaced: bool,
+    ) -> Result<Answer> {
         let Change {
             op,
             collection,
@@ -241,7 +256,7 @@ impl Model {
             if expected.is_some() {
                 return Err(PRECONDITION);
             }
-            if let Some(check) = &table.checkout {
+            if !replaced && let Some(check) = &table.checkout {
                 self.checkout(check, state, &mut document, version, changes)?;
             }
         } else {
@@ -294,6 +309,14 @@ impl Model {
         request: &Parts,
         data: &[u8],
     ) -> Result<Answer> {
+        if let Some(program) = &self.program
+            && let Some(input) = program.request(self, path, request, data)?
+        {
+            return program
+                .execute(self, state, who, &input, None)?
+                .answer
+                .ok_or(BAD);
+        }
         let method = request.method.as_str();
         let query = request.uri.query().unwrap_or("");
         let (collection, id) = match path.split_once('/') {
@@ -313,6 +336,13 @@ impl Model {
                 serde_json::from_value(decode_input(None, request, data)?).map_err(|_| BAD)?;
             if !(1..=32).contains(&items.len()) || expected.is_some() {
                 return Err(BAD);
+            }
+            if self.program.as_ref().is_some_and(|p| {
+                items
+                    .iter()
+                    .any(|item| p.matches_change(&item.collection, &item.op))
+            }) {
+                return Err(METHOD);
             }
             (items, "batch")
         } else {

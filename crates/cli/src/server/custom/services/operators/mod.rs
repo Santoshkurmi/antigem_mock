@@ -30,6 +30,10 @@ pub fn permission(action: &str) -> Option<&'static str> {
             "test"
         }
         "client_history" | "client_collection_list" | "client_collection_template" => "read",
+        "flow_edit" | "flow_scaffold" => "draft",
+        "flow_debug" => "test",
+        "flow_status" => "read",
+        "flow_cancel" => "state",
         "client_target_status" => "read",
         "client_target_preview" => "test",
         "client_target_send"
@@ -304,6 +308,7 @@ fn template(name: &str) -> Result<Value> {
         "shop" => include_bytes!("../../../../../../../examples/service-data.json"),
         "booking" => include_bytes!("../../../../../../../examples/service-contracts.json"),
         "pricing" => include_bytes!("../../../../../../../examples/service-behavior.json"),
+        "workflow" => include_bytes!("../../../../../../../examples/service-flow.json"),
         "buyers" => include_bytes!("../../../../../../../examples/service-collection-shop.json"),
         "login" => include_bytes!("../../../../../../../examples/service-identities.json"),
         "uploads" => include_bytes!("../../../../../../../examples/service-uploads.json"),

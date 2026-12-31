@@ -444,3 +444,58 @@ impl Store {
         Ok(())
     }
 }
+
+impl Store {
+    pub fn workflow(
+        &mut self,
+        model: &Model,
+        job: &flow::Job,
+        now: u64,
+        finish: bool,
+    ) -> Result<flow::Outcome> {
+        if self.readonly && job.program.mutates(&job.request) {
+            return Err(DENIED);
+        }
+        let actor = &job.actor;
+        let now = self.epoch.saturating_add(now);
+        let db = &mut self.db.as_mut().ok_or(STORE)?.sql;
+        let tx = db
+            .transaction_with_behavior(if self.readonly {
+                TransactionBehavior::Deferred
+            } else {
+                TransactionBehavior::Immediate
+            })
+            .map_err(|_| STORE)?;
+        let key = Key {
+            service: &actor.service,
+            tenant: &actor.tenant,
+            run: &actor.run,
+            snapshot: "",
+        };
+        let mut state = match load(&tx, model, key)? {
+            Some(v) => v,
+            None => model.seed(&actor.tenant, now)?,
+        };
+        if state.expire(now)? {
+            model.refresh(&mut state)?
+        }
+        let version = state.revision;
+        let outcome = job
+            .program
+            .execute(model, &mut state, actor, &job.request, None)?;
+        if state.revision != version && self.readonly {
+            return Err(DENIED);
+        }
+        if (finish || outcome.elapsed == 0)
+            && outcome.state == "complete"
+            && !self.readonly
+            && state.revision != version
+        {
+            save(&tx, model, key, &state)?;
+            tx.commit().map_err(|_| STORE)?;
+        } else {
+            tx.rollback().map_err(|_| STORE)?
+        }
+        Ok(outcome)
+    }
+}

@@ -456,6 +456,39 @@ try {
       console.log("M53: MCP held and replaced a live WebSocket event, verified by independent raw reader")
     }finally{socket.destroy()}
   }
+  {
+    const state=await tool(reader,"status")
+    const source=JSON.parse(await readFile("examples/service-data.json","utf8"))
+    const built=await tool(inspect,"flow_scaffold",{project:source,service:"shop",expected:state.revision})
+    assert.equal(built.routes.length,15)
+    const flow=JSON.parse(await readFile("examples/service-flow.json","utf8"))
+    const prepared=await tool(inspect,"flow_edit",{expected:state.revision,project:flow,service:"shop",edits:[
+      {op:"put",function:"pricing",node:"offer",value:{kind:"return",value:10}},
+      {op:"put",function:"pricing",node:"delay",value:{kind:"wait",ms:1000,next:"match"}}]})
+    assert(prepared.changes.some(v=>v.field==="pricing.nodes.offer"))
+    const args={expected:state.revision,project:prepared.project,service:"shop",sample:{
+      method:"POST",path:"/api/orders",tenant:"default",actor:"buyer",
+      body:{items:[{id:"p1",quantity:1},{id:"p3",quantity:1}],coupon:"SAVE20"}}}
+    const paused=await tool(inspect,"flow_debug",{...args,controls:{breakpoints:["checkout.save"]}})
+    assert.equal(paused.paused.variables.total,1260)
+    const completed=await tool(inspect,"flow_debug",args)
+    assert.equal(completed.committed,false)
+    await assert.rejects(inspect.callTool({name:"service_flow_cancel",arguments:{expected:state.revision,id:1}}))
+    const cleared=state.active?await tool(writer,"drain",{expected:state.revision}):state
+    const draft={project:prepared.project,expected:cleared.revision}
+    const review=await tool(reader,"preview",draft)
+    const active=await tool(writer,"activate",{...draft,reviewed:review.review})
+    const live=run=>fetch(info.data+"/services/v1/shop/api/orders",{method:"POST",headers:{
+      Authorization:"Bearer "+keys.test,"Content-Type":"application/json","X-Mock-Run":run},body:JSON.stringify(args.sample.body)})
+    const interrupted=live("abort")
+    const open=await pollTool("flow_status",{},v=>v.pending.length>0)
+    await tool(author,"flow_cancel",{expected:active.revision,id:open.pending[0].id})
+    assert.equal((await interrupted).status,409)
+    const answer=await live("compare")
+    assert.equal(answer.status,201)
+    assert.deepEqual(await answer.json(),completed.answer.body)
+    console.log("M54D: MCP generated database flows, edited a function, paused, cancelled and matched a separate HTTP client")
+  }
   console.log("M50: independent MCP client verified read and write tools, wire parity and instance pin")
 } finally {
   await Promise.allSettled(clients.map(c=>c.close()))

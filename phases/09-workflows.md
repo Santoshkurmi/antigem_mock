@@ -60,11 +60,11 @@ After [M54B](../phases/09-workflows.md#m54b). Keep a testing client independent 
 
 After [M54C](../phases/09-workflows.md#m54c). Compose business logic visually and reuse it across endpoints.
 
-- [ ] **M54D.1** Create a typed graph for parameters, validation, lookup, map, calculations, branch, loop, parallel join, transaction, wait, response, event and error handling. Provide reusable functions, middleware ordering and subflows with input and output contracts.
-- [ ] **M54D.2** Compile graphs and source edits into the same bounded plan. Detect cycles, unbound data, resource conflicts and unreachable outputs. Provide single-step execution, breakpoints, masked variable inspection and undo.
-- [ ] **M54D.3** Build a no-code shop from a schema and seed. Generate CRUD and replace checkout with the visual flow. Add source and visual diffs, accessible keyboard navigation and a machine-readable edit log.
-- [ ] **M54D.T** Compare the graph and an independent scripted client on S02, S06 and S07. Reject a recursive flow and a missing join. Cancel a parallel branch during a write and reconcile a dropped response.
-- [ ] **M54D.E** Publish the complete keyboard walkthrough and sample. Restore an old subflow revision without changing active runs or losing newer drafts.
+- [x] **M54D.1** Create a typed graph for parameters, validation, lookup, map, calculations, branch, loop, parallel join, transaction, wait, response, event and error handling. Provide reusable functions, middleware ordering and subflows with input and output contracts.
+- [x] **M54D.2** Compile graphs and source edits into the same bounded plan. Detect cycles, unbound data, resource conflicts and unreachable outputs. Provide single-step execution, breakpoints, masked variable inspection and undo.
+- [x] **M54D.3** Build a no-code shop from a schema and seed. Generate CRUD and replace checkout with the visual flow. Add source and visual diffs, accessible keyboard navigation and a machine-readable edit log.
+- [x] **M54D.T** Compare the graph and an independent scripted client on S02, S06 and S07. Reject a recursive flow and a missing join. Cancel a parallel branch during a write and reconcile a dropped response.
+- [x] **M54D.E** Publish the complete keyboard walkthrough and sample. Restore an old subflow revision without changing active runs or losing newer drafts.
 
 <a id="m55"></a>
 

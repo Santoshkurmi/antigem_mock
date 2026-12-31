@@ -41,6 +41,7 @@ examples/service-collection-shop.json
 examples/service-collection.json
 examples/service-contracts.json
 examples/service-data.json
+examples/service-flow.json
 examples/service-identities.json
 examples/service-manual.json
 examples/service-openapi.json

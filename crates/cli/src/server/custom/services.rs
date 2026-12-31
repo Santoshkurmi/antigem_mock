@@ -49,6 +49,8 @@ enum Service {
         behaviors: BTreeMap<String, Value>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
         database: Option<Value>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        workflows: Option<Value>,
         #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
         conditions: BTreeMap<String, Condition>,
     },
@@ -129,10 +131,19 @@ impl Plan {
                     contracts,
                     behaviors,
                     database,
+                    workflows,
                     ..
                 } => {
                     if let Some(model) = database {
-                        models.insert(id.to_owned(), data::Model::compile(model, document)?);
+                        let mut model = data::Model::compile(model, document)?;
+                        if let Some(graph) = workflows {
+                            files::screen(graph)?;
+                            model.program =
+                                Some(Arc::new(data::flow::Program::compile(graph, &model)?));
+                        }
+                        models.insert(id.to_owned(), model);
+                    } else if workflows.is_some() {
+                        return Err(INVALID);
                     }
                     for (key, settings) in uploads {
                         if document.schema != "antigem.routes/v2"
@@ -462,6 +473,33 @@ impl Sample {
 #[serde(tag = "action", rename_all = "snake_case", deny_unknown_fields)]
 enum Operation {
     Status {},
+    FlowScaffold {
+        route: Option<Value>,
+        expected: u64,
+        project: Project,
+        service: String,
+    },
+    FlowEdit {
+        expected: u64,
+        project: Project,
+        service: String,
+        #[serde(default)]
+        edits: Vec<Value>,
+        baseline: Option<Value>,
+    },
+    FlowDebug {
+        expected: u64,
+        project: Project,
+        service: String,
+        sample: Value,
+        #[serde(default)]
+        controls: data::flow::Controls,
+    },
+    FlowStatus {},
+    FlowCancel {
+        expected: u64,
+        id: u64,
+    },
     #[cfg(feature = "realtime")]
     SocketStatus {},
     #[cfg(feature = "realtime")]
@@ -562,6 +600,7 @@ pub struct Registry {
     decisions: VecDeque<(Value, Option<behavior::Monitor>)>,
     histories: behavior::Histories,
     database: data::Store,
+    flows: data::flow::Desk,
     #[cfg(feature = "realtime")]
     sockets: socket::Hub,
     identities: identity::Directory,
@@ -609,6 +648,34 @@ impl Registry {
         let operation: Operation = parse(bytes, Format::Json)?;
         match operation {
             Operation::Status {} => (),
+            Operation::FlowScaffold {
+                route,
+                expected,
+                project,
+                service,
+            } if expected == self.revision => return data::flow::scaffold(project, route, service),
+            Operation::FlowEdit {
+                expected,
+                project,
+                service,
+                edits,
+                baseline,
+            } if expected == self.revision => {
+                return data::flow::edit(project, service, edits, baseline);
+            }
+            Operation::FlowDebug {
+                expected,
+                project,
+                service,
+                sample,
+                controls,
+            } if expected == self.revision => {
+                return data::flow::debug(project, service, sample, controls);
+            }
+            Operation::FlowStatus {} => return Ok(self.flows.status()),
+            Operation::FlowCancel { expected, id } if expected == self.revision => {
+                return self.flows.cancel(id);
+            }
             #[cfg(feature = "realtime")]
             Operation::SocketStatus {} => return Ok(self.sockets.status()),
             #[cfg(feature = "realtime")]
@@ -655,6 +722,7 @@ impl Registry {
                     self.histories.clear();
                     #[cfg(feature = "realtime")]
                     self.sockets.reset();
+                    self.flows.drain();
                     self.runs.clear();
                     self.storage = Default::default();
                     self.identities = Default::default();
@@ -745,6 +813,7 @@ impl Registry {
                         contracts: BTreeMap::new(),
                         behaviors: BTreeMap::new(),
                         database: None,
+                        workflows: None,
                     }],
                 };
                 return Ok(
@@ -760,6 +829,14 @@ impl Registry {
                 let plan = Plan::compile(project)?;
                 let mut result = json!({"review":review(expected,&plan),"revision":expected,
                     "project":plan.source,"diff":plan.diff(self.active.as_ref()),"lint":plan.lint()});
+                let workflows = plan
+                    .models
+                    .iter()
+                    .filter_map(|(k, v)| v.program.as_ref().map(|p| (k, p.summary())))
+                    .collect::<BTreeMap<_, _>>();
+                if !workflows.is_empty() {
+                    result["workflows"] = json!(workflows)
+                }
                 if !plan.models.is_empty() {
                     result["generated_routes"] = json!(
                         plan.models
@@ -843,6 +920,7 @@ impl Registry {
             }
             Operation::Drain { expected } if expected == self.revision && self.active.is_some() => {
                 self.previous = Some(self.active.take());
+                self.flows.drain();
                 self.runs.clear();
                 self.histories.clear();
                 #[cfg(feature = "realtime")]
@@ -951,6 +1029,32 @@ impl Registry {
                 _ => None,
             };
             let actor = data::Actor::new(id, g, policy, principal.as_ref())?;
+            if let Some(program) = &model.program {
+                match program.request(model, path, parts, bytes) {
+                    Ok(Some(request)) => {
+                        let witness = principal
+                            .as_ref()
+                            .map(|p| identity::Directory::witness(g.id, id, p, &parts.headers))
+                            .transpose()?;
+                        let job = data::flow::Job {
+                            program: program.clone(),
+                            request,
+                            actor,
+                            project: plan.source.id.clone(),
+                            model: model.digest.clone(),
+                            key: g.id,
+                            witness,
+                            revision: self.revision,
+                        };
+                        return Ok(self
+                            .flows
+                            .start(&mut self.database, model, job, now)
+                            .unwrap_or_else(data::failure));
+                    }
+                    Err(e) => return Ok(data::failure(e)),
+                    Ok(None) => (),
+                }
+            }
             return Ok(self
                 .database
                 .request(model, &actor, path, parts, bytes, now)
@@ -1104,6 +1208,9 @@ fn failure(d: Diagnostic) -> Reply {
     }
 }
 
+pub(in crate::server) async fn deliver(s: &State, g: &Grant, reply: Reply) -> Reply {
+    data::flow::deliver(s, g, reply).await
+}
 pub(in crate::server) fn allows(s: &State, path: &str) -> bool {
     if let Some(book) = &s.services {
         return path == "/health"

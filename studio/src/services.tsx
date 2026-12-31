@@ -1,4 +1,4 @@
-import {For,Index,Show,Switch,Match,createMemo,createSignal,onMount} from "solid-js"
+import {For,Index,Show,Switch,Match,createMemo,createSignal,onMount,lazy,Suspense} from "solid-js"
 import {type Context,Panel} from "./sections"
 import {download,errorText} from "./api"
 import {pretty,differences,type Json} from "./doc"
@@ -10,9 +10,10 @@ import "./services.css"
 import Database from "./service-database"
 import {SocketEditor,SocketConsole} from "./service-sockets"
 
+const Flows=lazy(()=>import("./service-flows"))
 type Draft={project:Project;expected:number;label:string}
-type Page="Design"|"Test"|"Database"|"Sockets"|"Live replies"|"Assistants"|"Activity"|"Source"|"Files"
-const tabs:Page[]=["Design","Test","Database","Sockets","Live replies","Assistants","Activity","Source","Files"]
+type Page="Design"|"Test"|"Database"|"Flows"|"Sockets"|"Live replies"|"Assistants"|"Activity"|"Source"|"Files"
+const tabs:Page[]=["Design","Test","Database","Flows","Sockets","Live replies","Assistants","Activity","Source","Files"]
 const key="service-project-v1"
 const fresh=():Project=>({schema:"antigem.services/v1",id:"shop",services:[
   {kind:"http",id:"api",document:{schema:"antigem.routes/v2",routes:[blank(1)]}}
@@ -318,6 +319,13 @@ export default function Services(p:Context){
             <Show when={body()!==undefined}><pre>{response(body()!)}</pre></Show>
             <details><summary>Decision details</summary><pre>{pretty(o().decision)}</pre></details>
           </Panel>}</Show>
+        </Match>
+        <Match when={active()==="Flows"&&profile()}>
+          <Suspense fallback={<p>Loading flow editor…</p>}>
+            <Flows api={p.api} profile={profile()!} project={project()!} expected={draft()!.expected} work={work} say={say} issue={issue}
+              busy={busy()} stale={stale()} apply={graph=>change(s=>{s.workflows=graph})}
+              starter={()=>void work(async()=>{setTemplate("workflow");await starter();setActive("Flows")})}/>
+          </Suspense>
         </Match>
         <Match when={active()==="Database"}><Database api={p.api} view={view()!} work={work} say={say} issue={issue}
           updated={async()=>{await load();const v=view()?.active;if(v)replace(v,"Migrated schema")}}

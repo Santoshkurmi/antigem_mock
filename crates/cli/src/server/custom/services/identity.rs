@@ -598,3 +598,50 @@ impl Directory {
         self.entries.remove(handle);
     }
 }
+
+// Keep only a digest of the already-checked synthetic proof during a workflow wait.
+pub(super) struct Witness {
+    key: u64,
+    service: String,
+    subject: String,
+    scheme: Scheme,
+    digest: String,
+}
+impl Directory {
+    pub(super) fn witness(
+        key: u64,
+        service: &str,
+        principal: &Principal,
+        headers: &HeaderMap,
+    ) -> Result<Witness> {
+        let (scheme, digest) = proof(headers)?.ok_or(UNAUTH)?;
+        Ok(Witness {
+            key,
+            service: service.into(),
+            subject: principal.subject.clone(),
+            scheme,
+            digest,
+        })
+    }
+    pub(super) fn still_valid(&self, proof: &Witness, now: u64) -> bool {
+        self.entries.values().any(|e| {
+            e.service == proof.service
+                && e.key == proof.key
+                && e.subject == proof.subject
+                && e.expires > now
+                && match proof.scheme {
+                    Scheme::Basic => e.basic == proof.digest,
+                    Scheme::ApiKey => e.api == proof.digest,
+                    Scheme::Bearer => e
+                        .tokens
+                        .as_ref()
+                        .is_some_and(|v| v.expires > now && v.access == proof.digest),
+                    Scheme::Cookie => e
+                        .tokens
+                        .as_ref()
+                        .is_some_and(|v| v.expires > now && v.cookie == proof.digest),
+                    Scheme::Anonymous => false,
+                }
+        })
+    }
+}

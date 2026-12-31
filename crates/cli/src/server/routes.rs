@@ -507,6 +507,7 @@ async fn handle(
     }
     if path.starts_with("/services/v1/") {
         let reply = super::services::dispatch(state, &grant, parts, &bytes);
+        let reply = super::services::deliver(state, &grant, reply).await;
         return super::services::behavior::schedule(state, grant.id, reply).await;
     }
     if let Some(reply) = state.team.data(state, &grant, parts, &bytes).await {
