@@ -540,6 +540,7 @@ impl Input<'_> {
     }
 }
 struct Pattern {
+    behavior: Option<behavior::Program>,
     contract: Option<Box<contracts::Program>>,
     method: String,
     path: Vec<Part>,
@@ -576,9 +577,14 @@ pub(super) struct Router {
     patterns: Vec<Pattern>,
 }
 impl Router {
-    pub fn compile(doc: &Document, contracts: &BTreeMap<String, Value>) -> Result<Self> {
+    pub fn compile(
+        doc: &Document,
+        contracts: &BTreeMap<String, Value>,
+        behaviors: &BTreeMap<String, Value>,
+    ) -> Result<Self> {
         if contracts
             .keys()
+            .chain(behaviors.keys())
             .any(|id| !doc.routes.iter().any(|r| r.id == *id))
         {
             return Err(INVALID);
@@ -644,7 +650,19 @@ impl Router {
             {
                 return Err(INVALID);
             }
+            let behavior = behaviors
+                .get(&route.id)
+                .map(|value| {
+                    behavior::Program::compile(
+                        value,
+                        &names,
+                        contract.as_ref().is_some_and(|p| p.checks_output()),
+                        &route.method,
+                    )
+                })
+                .transpose()?;
             patterns.push(Pattern {
+                behavior,
                 contract,
                 method: route.method.clone(),
                 path,
@@ -764,9 +782,38 @@ impl Router {
             return Err(MISS);
         }
         let fields = vars.clone();
-        let (mime, mut payload) = route.response.encode(&mut vars)?;
+        let (mime, mut payload, status, action) = if let Some(program) = &pattern.behavior {
+            let result = program.render(route, &vars, &origins, &context.session, headers)?;
+            if let Some(error) = result.problem {
+                return Ok(Decision {
+                    route,
+                    origins,
+                    fields,
+                    invalid: true,
+                    negative: false,
+                    status: result.status,
+                    conditional: true,
+                    head_length: None,
+                    validation: Some(error),
+                    batch: None,
+                    mime: result.mime,
+                    payload: result.payload,
+                    action: Some(result.action),
+                });
+            }
+            (
+                result.mime,
+                result.payload,
+                result.status,
+                Some(result.action),
+            )
+        } else {
+            let (media, payload) = route.response.encode(&mut vars)?;
+            (media, payload, route.response.status, None)
+        };
         let mut validation = None;
         if let Some(contract) = &pattern.contract
+            && status != 304
             && contract.checks_output()
         {
             let value = decode(&payload, Format::Json)?;
@@ -779,7 +826,7 @@ impl Router {
                 return Err(Diagnostic("negative_fixture_valid"));
             }
         }
-        acceptable(headers, mime)?;
+        acceptable(headers, mime.split(';').next().unwrap_or(mime))?;
         let head_length = (method == "HEAD").then_some(payload.len());
         if method == "HEAD" {
             payload.clear()
@@ -790,7 +837,8 @@ impl Router {
             payload,
             conditional: condition.is_some(),
             head_length,
-            status: route.response.status,
+            status,
+            action,
             invalid: false,
             negative: validation.is_some(),
             validation,
@@ -826,7 +874,7 @@ pub(super) fn sample_headers(
     let mut result = HeaderMap::new();
     for (name, value) in headers {
         let key = name.to_ascii_lowercase();
-        if !(allowed_header(&key) || matches!(key.as_str(), "accept" | "cookie"))
+        if !(allowed_header(&key) || matches!(key.as_str(), "accept" | "cookie" | "if-none-match"))
             || value.len() > 2048
             || mock_core::pack::sensitive(value)
         {

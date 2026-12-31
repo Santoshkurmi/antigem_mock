@@ -54,6 +54,8 @@ struct Request {
     base64: Option<String>,
     fixture: Option<uploads::Fixture>,
     principal: Option<identity::Principal>,
+    #[serde(default)]
+    timeline: behavior::SampleHints,
 }
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -426,6 +428,7 @@ impl Tree {
                 base64: req.base64,
                 fixture: req.fixture,
                 principal: req.principal,
+                timeline: req.timeline,
                 headers: req.headers,
                 content_type: req.content_type,
             };

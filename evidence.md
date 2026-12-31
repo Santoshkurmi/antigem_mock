@@ -915,6 +915,18 @@ A local Git clone reproduced the selected tree byte for byte. Renamed a service 
 
 **Scope and recovery** — Linux loopback. Typed exchange covers a declared OpenAPI 3.1 example subset. Standalone event validation does not establish a socket transport claim. Inspect diagnostics, restore the previous service revision and rerun independent cases. Keep the original OpenAPI document and the prior 5d7ef5e checkout.
 
+<a id="run-m51d"></a>
+
+## RUN-M51D · 2026-12-31 · Select conditional replies and schedule HTTP faults
+
+**Target** — Linux x86-64, baseline `64553b1`, Rust 1.97.0, Python 3.14, Node 26.8.1 and pnpm 11.3.0. [Phase](phases/08-services.md#m51d) · [Decision](DECISIONS.md#m51d) · [Delivery limits](docs/service-behavior.md#timing-failure-and-recovery).
+
+**Focused checks** — The isolated [Python consumer](checks/service_behavior.py) passed on 93 scoped connections. Changed a filter, tag, header, nested value, application claim and attachment separately. Tested status binding, header refusal, guard short-circuiting, capture, conditional omission, independent attempts, a 429 followed by success, cache hits, HEAD and 204, JSON, text, binary, multipart, arrays and independent SSE and NDJSON readers. Compared the interrupt after five bytes, cancellation before headers and after the first frame, a revoked key, timeout and dropped connection. Verified a complete reply after removing the fault. The same eight weighted outcomes repeated from the same seed. [MCP](checks/mcp-client/services.mjs) ran on 117 connections with a two-sample comparison, first differing byte, quoted project and fresh reopen. No outside attempts.
+
+**Accepted** — A virtual-clock extension initially mistook an earlier rejected request for an active delivery. Selected records with a delivery, then verified 49 ms pending, completion at 50 ms and the previous branch as an input. The final `bash checks/offline.sh` passed 181 Rust test executions, distribution, isolation, D04, the new Python cases on 115 connections, the operator on 117 and the earlier regressions. The full executable SHA-256 was `baa88c0c6a3d026e3a1852f3b774058ff56e8f254eee4b14d984c117e08e2ae6`. The guide passed on eight scoped connections. `bash checks/sdk.sh <pinned-module-directory>`, `OBSERVE=1 CHROMIUM=<local-headless-shell> bash checks/studio.sh`, `bash checks/large.sh` and `bash checks/conversations.sh` passed with observed L03–L05 and two passes of L01–L07. SDK, large and conversation observation counted 178 and 159, 135 and 11,203 scoped connections respectively. No unauthorized traffic or actual provider spend.
+
+**Scope and recovery** — Local synthetic HTTP only. Offered bytes are a producer observation. Sequence history resets on revision changes. Remove a delivery override, reactivate and compare the same seed and input. Drain or restore the service, or return to 64553b1.
+
 ## Template for phase results
 
 - **Identity** — Stable evidence ID, date, phase and step IDs, target OS and architecture, build features, candidate digest, dependency versions, profile and client versions.

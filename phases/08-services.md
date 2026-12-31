@@ -84,11 +84,11 @@ After [M51B](../phases/08-services.md#m51b). Explain precisely why a request, re
 
 After [M51C](../phases/08-services.md#m51c). Make a single route answer differently on every relevant input.
 
-- [ ] **M51D.1** Extend [matching](../docs/matching.md) with nested all, any and negation, existence, typed comparisons, bounded patterns, array quantifiers, captures, request history, time and seeded choices. Explain priorities, skipped predicates, conflicts, exhausted sequences and misses.
-- [ ] **M51D.2** Compose dynamic status, safe headers, cookies, JSON, text, binary, multipart responses, generated collections, SSE and NDJSON. Use typed escaping, conditional fields, bounded loops and weighted or sequential alternatives. Honor HEAD, empty responses, negotiation and cache validators.
-- [ ] **M51D.3** Schedule latency, jitter, throttling, retries, partial delivery, stream pauses, timeouts and disconnects at named boundaries. Attach faults by route, actor, occurrence or clock. Preview the plan, estimated cost and exact first difference for a changed request.
-- [ ] **M51D.T** Hold the route fixed and change a filter, header, nested value, attachment or claim separately. Test a tie, miss, invalid output header, seeded retry, 304, slow consumer and cancellation before and after headers. Compare independent bytes, logical events and final dispositions.
-- [ ] **M51D.E** Reproduce a failure from its seed and input revision. Disable injection and replay the ordinary response. Preserve provider stream and v1 framing regressions.
+- [x] **M51D.1** Extend [matching](../docs/matching.md) with nested all, any and negation, existence, typed comparisons, bounded patterns, array quantifiers, captures, request history, time and seeded choices. Explain priorities, skipped predicates, conflicts, exhausted sequences and misses.
+- [x] **M51D.2** Compose dynamic status, safe headers, cookies, JSON, text, binary, multipart responses, generated collections, SSE and NDJSON. Use typed escaping, conditional fields, bounded loops and weighted or sequential alternatives. Honor HEAD, empty responses, negotiation and cache validators.
+- [x] **M51D.3** Schedule latency, jitter, throttling, retries, partial delivery, stream pauses, timeouts and disconnects at named boundaries. Attach faults by route, actor, occurrence or clock. Preview the plan, estimated cost and exact first difference for a changed request.
+- [x] **M51D.T** Hold the route fixed and change a filter, header, nested value, attachment or claim separately. Test a tie, miss, invalid output header, seeded retry, 304, slow consumer and cancellation before and after headers. Compare independent bytes, logical events and final dispositions.
+- [x] **M51D.E** Reproduce a failure from its seed and input revision. Disable injection and replay the ordinary response. Preserve provider stream and v1 framing regressions.
 
 <a id="m52"></a>
 

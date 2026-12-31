@@ -33,6 +33,7 @@ examples/project.json
 examples/reasoning.json
 examples/repair.graph.json
 examples/retry.yaml
+examples/service-behavior.json
 examples/service-contracts.json
 examples/service-identities.json
 examples/service-openapi.json

@@ -194,6 +194,17 @@ try {
   assert(tests.review_required && tests.cases.some(c=>c.code==="maximum"))
   assert.equal((await tool(reader,"status")).revision,6)
   console.log("M51C: MCP field checks, inert project, OpenAPI round trip and case drafts passed")
+  const quote=JSON.parse(await readFile("examples/service-behavior.json","utf8"))
+  const buy={method:"POST",account:"default",target:"/services/v1/sales/quote?tag=sale&filter[price][gte]=5",
+    body:{order:{qty:3,item:"p4"},details:true},headers:[["X-Client-Locale","en"]],timeline:{turn:1,actor:"slow"}}
+  const retry=await tool(reader,"preview",{expected:6,project:quote,sample:buy,versus:{...buy,timeline:{turn:2,actor:"slow"}}})
+  assert.equal(retry.decision.status,429)
+  assert.equal(retry.comparison.same_status,false)
+  assert.equal(retry.comparison.decision.selection.branch,"special")
+  assert.equal(retry.comparison.first_byte,2)
+  await tool(author,"project_create",{slot:"quotes",project:quote})
+  assert.deepEqual((await tool(inspect,"project_open",{slot:"quotes"})).project,quote)
+  console.log("M51D: MCP quote retry, masked branch comparison and project round trip passed")
   console.log("M50: independent MCP client verified read and write tools, wire parity and instance pin")
 } finally {
   await Promise.allSettled(clients.map(c=>c.close()))

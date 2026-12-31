@@ -89,6 +89,7 @@ impl Rejection {
             conditional: false,
             head_length: None,
             batch: None,
+            action: None,
             origins: BTreeMap::new(),
             fields: BTreeMap::new(),
         }

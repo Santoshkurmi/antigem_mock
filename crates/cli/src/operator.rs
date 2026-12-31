@@ -160,11 +160,11 @@ fn schema(action: &str) -> Value {
         "services":{"type":"array","minItems":1,"maxItems":16,"items":{"type":"object",
             "required":["kind","id"],"properties":{"kind":{"enum":["ai","http"]},"id":{"type":"string"},
             "document":{"type":"object","description":"antigem.routes/v1 fixtures or antigem.routes/v2 typed HTTP"},
-            "contracts":{"type":"object"},"identity":{"type":"object"},"uploads":{"type":"object"},"conditions":{"type":"object","description":"Route ID to a field and scalar equals value"}}}}},
+            "behaviors":{"type":"object"},"contracts":{"type":"object"},"identity":{"type":"object"},"uploads":{"type":"object"},"conditions":{"type":"object","description":"Route ID to a field and scalar equals value"}}}}},
         "additionalProperties":false});
     let sample = json!({"type":"object","required":["method","target","account"],
         "properties":{"method":{"type":"string"},"target":{"type":"string"},"account":{"type":"string"},
-        "principal":{"type":"object","properties":{"subject":{"type":"string"},"scheme":{"enum":["basic","api_key","bearer","cookie"]}},"required":["subject","scheme"],"additionalProperties":false},"fixture":{"type":"object","required":["source","sha256","label"]},"body":{},"raw":{"type":"string"},"base64":{"type":"string"},"content_type":{"type":"string"},
+        "timeline":{"type":"object"},"principal":{"type":"object","properties":{"subject":{"type":"string"},"scheme":{"enum":["basic","api_key","bearer","cookie"]}},"required":["subject","scheme"],"additionalProperties":false},"fixture":{"type":"object","required":["source","sha256","label"]},"body":{},"raw":{"type":"string"},"base64":{"type":"string"},"content_type":{"type":"string"},
         "headers":{"type":"array","items":{"type":"array","items":{"type":"string"},"minItems":2,"maxItems":2}}},
         "additionalProperties":false});
     let (props, required) = match action {

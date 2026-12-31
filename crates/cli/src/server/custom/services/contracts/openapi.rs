@@ -212,12 +212,14 @@ pub(in crate::server::custom::services) fn export(
         conditions,
         uploads,
         contracts,
+        behaviors,
         ..
     }) = plan.lookup(&service)
     else {
         return Err(LOSS);
     };
-    if !conditions.is_empty()
+    if !behaviors.is_empty()
+        || !conditions.is_empty()
         || !uploads.is_empty()
         || document.schema != "antigem.routes/v2"
         || document.routes.is_empty()

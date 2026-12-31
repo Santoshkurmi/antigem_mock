@@ -12,6 +12,9 @@ pub(in crate::server::custom::services) struct Owner {
     subject: Option<String>,
 }
 impl Owner {
+    pub fn host(&self) -> u64 {
+        self.key
+    }
     pub fn new(service: &str, g: &Grant, subject: Option<&str>) -> Self {
         Self {
             service: service.into(),

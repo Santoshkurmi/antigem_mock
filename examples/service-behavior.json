@@ -1,0 +1,32 @@
+{
+  "schema":"antigem.services/v1","id":"shop",
+  "services":[{
+    "id":"sales","kind":"http",
+    "document":{"schema":"antigem.routes/v2","routes":[{
+      "id":"quote","method":"POST","path":"/quote","auth":"default",
+      "extract":{"quantity":"body.order.qty","minimum":"filter.price.gte|int",
+                 "labels":"query.tag[]","locale":"header.x-client-locale?",
+                 "details":"body.details","item":"body.order.item"},
+      "response":{"status":404,"framing":"json","records":[{}]}
+    }]},
+    "behaviors":{"quote":{"seed":17,"branches":[
+      {"id":"retry","priority":20,"when":{"all":[{"field":"turn","eq":1},{"field":"actor","eq":"slow"}]},
+       "choices":[{"status":429,"headers":{"retry-after":"1"},"body":{"reason":"busy"}}]},
+      {"id":"special","priority":10,
+       "when":{"all":[
+         {"field":"vars.quantity","gte":2},
+         {"field":"vars.minimum","lt":100},
+         {"field":"vars.locale","eq":"en"},
+         {"field":"vars.labels[*]","select":"any","eq":"sale"},
+         {"not":{"field":"vars.quantity","gt":9}},
+         {"field":"vars.item","regex":"^p[0-9]+$","capture":"product"}
+       ]},
+       "choices":[{
+         "headers":{"x-fixture-locale":{"$get":"locale"}},
+         "body":{"discount":20,"item":{"$get":"product"},"quantity":{"$if":"details","then":{"$get":"quantity"}}},
+         "delivery":{"latency_ms":10,"jitter_ms":5,"chunk_bytes":16,"interval_ms":3}
+       }]},
+      {"id":"standard","choices":[{"body":{"discount":0}}]}
+    ]}}
+  }]
+}

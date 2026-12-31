@@ -40,6 +40,26 @@ pub struct Context {
     bytes: usize,
 }
 impl Context {
+    /// Only explicitly selected service bindings and simulation hints enter the matcher.
+    pub fn service(vars: &Value, hints: &Hints) -> Self {
+        let mut root =
+            json!({"vars":vars,"attempt":hints.attempt,"turn":hints.turn,"time_ms":hints.time_ms});
+        for (key, value) in [
+            ("actor", &hints.actor),
+            ("run", &hints.run),
+            ("last_rule", &hints.last_rule),
+            ("route", &hints.route),
+        ] {
+            if let Some(s) = value {
+                root[key] = json!(s)
+            }
+        }
+        Self {
+            root,
+            remaining: 32768,
+            bytes: 2 << 20,
+        }
+    }
     pub fn new(provider: &str, turn: &Turn, hints: &Hints) -> Self {
         let messages: Vec<_> = turn
             .messages
@@ -260,7 +280,12 @@ impl Guard {
         }
     }
     pub fn compile(v: &Value) -> Result<Self> {
-        Self::node(v, 0, &mut BTreeSet::new(), &mut 128, false)
+        Self::node(v, 0, &mut BTreeSet::new(), &mut 128, false, false)
+    }
+    pub fn service(v: &Value) -> Result<(Self, BTreeSet<String>)> {
+        let mut names = BTreeSet::new();
+        let guard = Self::node(v, 0, &mut names, &mut 128, false, true)?;
+        Ok((guard, names))
     }
     fn node(
         v: &Value,
@@ -268,6 +293,7 @@ impl Guard {
         names: &mut BTreeSet<String>,
         remaining: &mut usize,
         negative: bool,
+        service: bool,
     ) -> Result<Self> {
         if depth > 8 || *remaining == 0 {
             return Err(Diagnostic("guard_limit"));
@@ -282,6 +308,7 @@ impl Guard {
                     names,
                     remaining,
                     true,
+                    service,
                 )?)));
             }
             for mode in ["all", "any"] {
@@ -292,7 +319,9 @@ impl Guard {
                         .ok_or(BAD)?;
                     let children = list
                         .iter()
-                        .map(|child| Self::node(child, depth + 1, names, remaining, negative))
+                        .map(|child| {
+                            Self::node(child, depth + 1, names, remaining, negative, service)
+                        })
                         .collect::<Result<Vec<_>>>()?;
                     return Ok(if mode == "all" {
                         Self::All(children)
@@ -344,7 +373,25 @@ impl Guard {
             return Err(BAD);
         }
         let raw = name.strip_prefix("$.").unwrap_or(&name);
-        let literal = raw == "last_user.text"
+        if service
+            && !matches!(
+                raw.split('.').next(),
+                Some(
+                    "vars"
+                        | "turn"
+                        | "actor"
+                        | "attempt"
+                        | "time_ms"
+                        | "route"
+                        | "run"
+                        | "last_rule"
+                )
+            )
+        {
+            return Err(BAD);
+        }
+        let literal = (service && raw.starts_with("vars."))
+            || raw == "last_user.text"
             || raw.ends_with(".text")
             || raw.starts_with("native.metadata.")
             || raw.ends_with(".content")

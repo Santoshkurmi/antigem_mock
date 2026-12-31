@@ -223,6 +223,12 @@ Adopt PNG 0.18.1 and jpeg-decoder 0.3.2 without parallel JPEG workers. Limit ima
 
 Accept only the [documented OpenAPI profile](docs/service-contracts.md#openapi-feature-matrix) and reject an export that loses supported constraints. Emit examples as review drafts and compare against independent cases. Revisit the restricted exchange at M59. [Evidence](evidence.md#run-m51c).
 
+<a id="m51d"></a>
+
+## M51D reply selection and transfer
+
+**31 December 2026.** Apply the existing bounded matcher to explicit service bindings and simulation hints. Preserve separate AI guard compilation. Scope history by owner, service and route. Reserve a successful selection before delivery so a lost reply can exercise a retry. Revisions reset history. Ties, misses and exhausted sequences never choose a fallback implicitly. A pull-driven body reports local production, interruption and cancellation separately from client evidence. Keep delays outside the registry lock. [Guide](docs/service-behavior.md) · [Evidence](evidence.md#run-m51d).
+
 ## Decisions still needed
 
 | When | Question | Evidence to gather |

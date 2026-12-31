@@ -1,4 +1,5 @@
 //! Opt-in service projects. The fixture MCP peer never receives this authority.
+pub(in crate::server) mod behavior;
 mod contracts;
 pub mod files;
 mod http;
@@ -40,6 +41,8 @@ enum Service {
         #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
         contracts: BTreeMap<String, Value>,
         #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+        behaviors: BTreeMap<String, Value>,
+        #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
         conditions: BTreeMap<String, Condition>,
     },
     Socket {
@@ -63,6 +66,7 @@ impl Service {
 }
 
 struct Execution<'a> {
+    session: behavior::Session<'a>,
     principal: Option<&'a identity::Principal>,
     store: Option<(&'a uploads::Store, &'a uploads::Owner)>,
 }
@@ -100,6 +104,7 @@ impl Plan {
                     identity,
                     uploads,
                     contracts,
+                    behaviors,
                     ..
                 } => {
                     for (key, settings) in uploads {
@@ -117,9 +122,12 @@ impl Plan {
                         policy.validate(document)?;
                     }
                     if document.schema == "antigem.routes/v2" {
-                        routers.insert(id.to_owned(), http::Router::compile(document, contracts)?);
+                        routers.insert(
+                            id.to_owned(),
+                            http::Router::compile(document, contracts, behaviors)?,
+                        );
                     } else {
-                        if !contracts.is_empty() {
+                        if !contracts.is_empty() || !behaviors.is_empty() {
                             return Err(INVALID);
                         }
                         document.validate()?;
@@ -291,6 +299,7 @@ impl Plan {
                 payload,
                 conditional: condition.is_some(),
                 head_length: None,
+                action: None,
                 status: route.response.status,
                 invalid: false,
                 negative: false,
@@ -315,6 +324,7 @@ struct Decision<'a> {
     invalid: bool,
     validation: Option<Value>,
     batch: Option<uploads::Batch>,
+    action: Option<behavior::Action>,
     fields: BTreeMap<String, Value>,
     origins: BTreeMap<String, Value>,
 }
@@ -322,6 +332,9 @@ impl Decision<'_> {
     fn record(&self) -> Value {
         let mut result = json!({"route":self.route.id,"status":self.status,"media":self.mime,
             "bytes":self.payload.len(),"conditional":self.conditional});
+        if let Some(action) = &self.action {
+            result["selection"] = action.details.clone()
+        }
         if self.negative {
             result["negative_fixture"] = json!(true)
         }
@@ -358,6 +371,8 @@ struct Sample {
     base64: Option<String>,
     fixture: Option<uploads::Fixture>,
     principal: Option<identity::Principal>,
+    #[serde(default)]
+    timeline: behavior::SampleHints,
 }
 
 impl Sample {
@@ -405,6 +420,7 @@ impl Sample {
             &bytes,
             Execution {
                 principal: self.principal.as_ref(),
+                session: behavior::Session::Preview(&self.timeline),
                 store: None,
             },
         )
@@ -477,7 +493,8 @@ pub struct Registry {
     active: Option<Plan>,
     previous: Option<Option<Plan>>,
     runs: BTreeMap<(u64, String), u64>,
-    decisions: VecDeque<Value>,
+    decisions: VecDeque<(Value, Option<behavior::Monitor>)>,
+    histories: behavior::Histories,
     identities: identity::Directory,
     storage: uploads::Store,
 }
@@ -536,6 +553,7 @@ impl Registry {
                         identity: None,
                         uploads: BTreeMap::new(),
                         contracts: BTreeMap::new(),
+                        behaviors: BTreeMap::new(),
                     }],
                 };
                 return Ok(
@@ -571,10 +589,28 @@ impl Registry {
                                     || decision.origins.get(key) != second.origins.get(key)
                             })
                             .collect();
-                        result["comparison"] = json!({"decision":second.record(),"changed":changed,
+                        let first = match decision
+                            .payload
+                            .iter()
+                            .zip(&second.payload)
+                            .position(|(a, b)| a != b)
+                        {
+                            Some(n) => Some(n),
+                            None if decision.payload.len() != second.payload.len() => {
+                                Some(decision.payload.len().min(second.payload.len()))
+                            }
+                            _ => None,
+                        };
+                        result["comparison"] = json!({"decision":second.record(),"changed":changed,"first_byte":first,
+                            "same_status":decision.status==second.status,
                             "same_body":decision.payload==second.payload});
                     } else {
-                        result["response"] = json!({"headers":decision.route.response.headers,
+                        let headers = decision
+                            .action
+                            .as_ref()
+                            .map(|a| &a.headers)
+                            .unwrap_or(&decision.route.response.headers);
+                        result["response"] = json!({"headers":headers,
                             "base64":STANDARD.encode(&decision.payload)});
                     }
                 }
@@ -597,6 +633,7 @@ impl Registry {
                     return Err(STALE_PROJECT);
                 }
                 self.previous = Some(self.active.replace(plan));
+                self.histories.clear();
                 self.identities = identity::Directory::default();
                 self.storage = uploads::Store::default();
                 self.revision += 1;
@@ -604,12 +641,14 @@ impl Registry {
             Operation::Drain { expected } if expected == self.revision && self.active.is_some() => {
                 self.previous = Some(self.active.take());
                 self.runs.clear();
+                self.histories.clear();
                 self.identities = identity::Directory::default();
                 self.storage = uploads::Store::default();
                 self.revision += 1;
             }
             Operation::Restore { expected } if expected == self.revision => {
                 self.active = self.previous.take().ok_or(STALE_PROJECT)?;
+                self.histories.clear();
                 self.identities = identity::Directory::default();
                 self.storage = uploads::Store::default();
                 self.revision += 1;
@@ -623,10 +662,22 @@ impl Registry {
         self.storage.sweep(now, &live);
         self.identities.sweep(now, &live);
         self.runs.retain(|(key, _), _| live(*key));
+        self.histories.retain(|owner, _| live(owner.host()));
     }
     fn view(&self) -> Value {
+        let records = self
+            .decisions
+            .iter()
+            .map(|(record, monitor)| {
+                let mut result = record.clone();
+                if let Some(monitor) = monitor {
+                    result["delivery"] = monitor.status()
+                }
+                result
+            })
+            .collect::<Vec<_>>();
         json!({"revision":self.revision,"active":self.active.as_ref().map(|p|&p.source),
-        "restore":self.previous.is_some(),"runs":self.runs.len(),"decisions":self.decisions,
+        "restore":self.previous.is_some(),"runs":self.runs.len(),"decisions":records,
         "features":["http","ai"],"limits":{"project_bytes":PROJECT_BYTES,"services":16,"runs":MAX_RUNS,"http_v2":{"selectors":48,"body":65536,"pairs":128,"binding":16384,"paths":24}}})
     }
 
@@ -686,10 +737,23 @@ impl Registry {
             bytes,
             Execution {
                 principal: principal.as_ref(),
+                session: behavior::Session::Live(&g.hints, self.histories.get(&owner)),
                 store: Some((&self.storage, &owner)),
             },
         )?;
         if decision.invalid {
+            if decision.action.is_some() {
+                let mut record = decision.record();
+                record["revision"] = json!(self.revision);
+                if record.to_string().len() > 8192 {
+                    record["selection"]["candidates"] = json!([]);
+                    record["truncated"] = json!(true);
+                }
+                if self.decisions.len() >= 32 {
+                    self.decisions.pop_front();
+                }
+                self.decisions.push_back((record, None));
+            }
             return Ok(json_reply(
                 decision.status,
                 decision.validation.unwrap_or(Value::Null),
@@ -701,11 +765,17 @@ impl Registry {
         {
             return Err(LIMIT);
         }
+        if decision.action.is_some()
+            && !self.histories.contains_key(&owner)
+            && self.histories.len() >= 256
+        {
+            return Err(LIMIT);
+        }
         let operation = if let Some(batch) = decision.batch.take()
             && !decision.negative
             && decision.status < 300
         {
-            Some(self.storage.publish(owner, parts, batch, now)?)
+            Some(self.storage.publish(owner.clone(), parts, batch, now)?)
         } else {
             None
         };
@@ -717,11 +787,29 @@ impl Registry {
         if self.decisions.len() >= 32 {
             self.decisions.pop_front();
         }
-        self.decisions.push_back(record);
-        let mut reply = decision
-            .route
-            .response
-            .reply(decision.mime, decision.payload)?;
+        let mut reply = if let Some(action) = decision.action {
+            let monitor = behavior::Monitor::default();
+            let log = self
+                .histories
+                .entry(owner)
+                .or_default()
+                .entry(decision.route.id.clone())
+                .or_default();
+            log.turn = log.turn.saturating_add(1);
+            log.last = action.branch.clone();
+            if record.to_string().len() > 8192 {
+                record["selection"]["candidates"] = json!([]);
+                record["truncated"] = json!(true);
+            }
+            self.decisions.push_back((record, Some(monitor.clone())));
+            action.reply(decision.status, decision.mime, decision.payload, monitor)?
+        } else {
+            self.decisions.push_back((record, None));
+            decision
+                .route
+                .response
+                .reply(decision.mime, decision.payload)?
+        };
         if decision.negative {
             reply
                 .headers_mut()
@@ -765,7 +853,9 @@ pub(in crate::server) fn control(s: &State, method: &str, bytes: &[u8]) -> Reply
 
 fn failure(d: Diagnostic) -> Reply {
     match d {
-        STALE_PROJECT | uploads::CONFLICT => error(409, d.0),
+        STALE_PROJECT | uploads::CONFLICT | behavior::TIE => error(409, d.0),
+        behavior::EXHAUSTED => error(410, d.0),
+        behavior::NO_MATCH => error(404, d.0),
         identity::UNAUTH => error(401, d.0),
         identity::DENY => error(403, d.0),
         identity::RATE => error(429, d.0),
