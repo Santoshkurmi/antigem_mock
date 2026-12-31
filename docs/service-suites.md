@@ -12,6 +12,8 @@
 
 Use **Use HTTP draft** to start from a credential-free local request. Enter an expected status independently. Expand **Suite source and matrix** for additional steps, assertions or iteration data. **Generate boundary cases** makes an inactive draft from a schema and a valid object. It tries missing and null fields, bounds and adjacent integers. Supply expected statuses for every case before running. Schema-generated examples cannot establish the expected behavior of the service under test.
 
+Use [performance profiles](service-performance.md) to repeat reviewed cases with warmup, independent lanes and explicit throughput and latency limits.
+
 ## Run in CI
 
 The [executable CI example](../checks/service_suite_ci.sh) runs in an isolated Linux network namespace with a temporary home. It creates the shop from embedded examples, starts a memory-only service, executes two shards, checks the expected negative control, shuts down and parses both JUnit reports. Run it from the workspace root with the path to an existing full executable.

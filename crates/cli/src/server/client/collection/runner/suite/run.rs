@@ -28,7 +28,12 @@ async fn observe(work: &mut Work, s: &Arc<State>, step: &Step, rule: &Expect) ->
     {
         return Err(DENIED);
     }
-    let (prepared, key) = work.prepare(s)?;
+    let (mut prepared, key) = work.prepare(s)?;
+    if work.measured {
+        prepared
+            .headers
+            .insert("x-mock-measure", "1".parse().unwrap());
+    }
     let before = work.case.as_ref().ok_or(BAD)?.run.proof()?;
     let start = Instant::now();
     let deadline = start
@@ -76,6 +81,16 @@ async fn observe(work: &mut Work, s: &Arc<State>, step: &Step, rule: &Expect) ->
             }
         };
         let time = micros(now);
+        if work.measured {
+            result["request_us"] = json!(time);
+            result["dispatch_us"] = json!(
+                reply
+                    .headers
+                    .iter()
+                    .find(|(k, _)| k == "x-service-dispatch-us")
+                    .and_then(|(_, v)| v.parse::<u64>().ok())
+            );
+        }
         let complete = reply.outcome == "complete";
         if complete || key.is_none() {
             case.run.preserve = false;
@@ -161,13 +176,13 @@ fn terminal(control: Option<&Negative>, rows: &[Value]) -> (bool, Value) {
         && control.is_some_and(|c| c.step == first["step"] && c.code == delta["code"]);
     (detected, delta)
 }
-fn status(lab: &Lab, id: u64, edit: impl FnOnce(&mut Value)) -> Result<()> {
+pub(super) fn status(lab: &Lab, id: u64, edit: impl FnOnce(&mut Value)) -> Result<()> {
     let mut desk = lab.suites.lock().unwrap();
     let item = desk.jobs.get_mut(&id).ok_or(MISSING)?;
     edit(&mut item.report);
     Ok(())
 }
-async fn attempt(
+pub(super) async fn attempt(
     s: &Arc<State>,
     lab: &Lab,
     id: u64,
@@ -290,9 +305,14 @@ pub(super) async fn launch(
     signal: Arc<Signal>,
 ) {
     let now = Instant::now();
-    let outcome = run(&s, &lab, &plan, id, &signal).await;
+    let outcome = if let Some(profile) = &plan.profile {
+        measure::run(&s, &lab, &plan, profile, id, &signal).await
+    } else {
+        run(&s, &lab, &plan, id, &signal).await
+    };
     let _ = status(&lab, id, |v| {
         let passed = outcome.is_ok()
+            && (plan.profile.is_none() || v["measurement"]["within_budget"] == true)
             && v["completed"] == v["selected"]
             && v["results"]
                 .as_array()

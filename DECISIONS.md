@@ -321,6 +321,12 @@ Store bounded run images with counters, visible records, receipts and event grou
 
 **1 January 2027.** Bind [trace capture](docs/service-traces.md) to an explicit host decision, a synthetic key scope and a bounded field projection. Observe producer completion and exclude interrupted responses from inference. Compare definition, stimulus, response, timing and branch changes independently. Keep required-field candidates advisory. Require a separately reviewed oracle before handing off an inert regression to Suites. Retain records across design changes in memory only. [Evidence](evidence.md#run-m56a).
 
+<a id="m56b"></a>
+
+## M56B bounded performance profiles
+
+**1 January 2027.** Pin [service workloads](docs/service-performance.md) separately from long-run qualification. Measure client completion and actual server response readiness in a reviewed suite. Require a full count before comparing rates. Keep warmup samples separate and disable load profiles where a host action policy is installed. Verify process, storage, peer, queue and observer costs with independent synthetic clients and an isolated disk-backed workload. [Evidence](evidence.md#run-m56b).
+
 ## Decisions still needed
 
 | When | Question | Evidence to gather |

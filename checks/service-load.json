@@ -1,0 +1,25 @@
+{
+  "schema":"antigem.service-load/v1",
+  "target":{"machine":"x86_64","cpu":"AMD Ryzen 5 4500U with Radeon Graphics","cpus":6,"min_ram_mib":6800,"min_free_mib":768},
+  "seed":137,
+  "passes":["baseline","observed"],
+  "warmup_waves":1,"waves":3,"warmup_reads":12,
+  "sample_ms":20,"cooldown_ms":250,"slow_reader_ms":130,
+  "workloads":{
+    "crud":{"tenants":["default","north"],"cycles":12,"operations":5},
+    "files":{"bytes":262144,"count":4,"overflow_bytes":1},
+    "collection":{"steps":48,"rows":2},
+    "socket":{"peers":8,"messages":4,"window":2,"capacity":2},
+    "jobs":{"count":12,"cancellations":3,"delay_ms":1000,"work_ms":25},
+    "editing":{"operators":2,"rounds":3},
+    "recovery":{"requests":8,"omit":4,"copies":1},
+    "suite":{"lanes":2,"warmup":1,"waves":4,"deadline_ms":9000,"min_rps":2,"p95_us":1500000}
+  },
+  "limits":{
+    "wave_ms":30000,"pass_s":165,"errors":0,"cancel_ms":3000,"drain_ms":4000,
+    "min_crud_rps":8,"crud_p99_ms":1500,"max_fairness_ratio":12,"queue_limit":12,
+    "max_rss_kib":147456,"settled_growth_kib":24576,"max_handles":110,"settled_extra_handles":2,
+    "max_disk_bytes":16777216,"settled_db_extra_pages":4,"max_observer_ratio":15,
+    "min_complete_ratio":1,"rejected_overflow":2,"false_success":0
+  }
+}

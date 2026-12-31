@@ -260,6 +260,7 @@ pub(super) struct Work {
     runs: Vec<String>,
     size: usize,
     receipt: Option<String>,
+    measured: bool,
     interrupted: bool,
     failed: bool,
 }
@@ -274,6 +275,7 @@ impl Work {
             runs: vec![],
             size: 0,
             receipt: None,
+            measured: false,
             interrupted: false,
             failed: false,
         }

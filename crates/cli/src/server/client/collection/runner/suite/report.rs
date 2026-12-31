@@ -12,7 +12,9 @@ pub(super) fn render(report: &Value, format: &str) -> Result<Value> {
     let suite = report["suite"].as_str().ok_or(BAD)?;
     let partial = state != "done";
     let rows = report["results"].as_array().ok_or(BAD)?;
-    let failed = rows.iter().filter(|r| r["passed"] != true).count();
+    let measured = report["measurement"].is_object();
+    let over = measured && report["measurement"]["within_budget"] != true;
+    let failed = rows.iter().filter(|r| r["passed"] != true).count() + usize::from(over);
     let xml = format == "junit";
     let mut out = String::new();
     let environment = report["environment"].as_str().ok_or(BAD)?;
@@ -42,7 +44,7 @@ pub(super) fn render(report: &Value, format: &str) -> Result<Value> {
                 r#"<?xml version="1.0" encoding="UTF-8"?>
 <testsuite name="{}" tests="{}" failures="{}" errors="{}">"#,
                 escape(suite),
-                rows.len() + usize::from(partial),
+                rows.len() + usize::from(partial) + usize::from(measured),
                 failed,
                 usize::from(partial)
             );
@@ -66,6 +68,35 @@ pub(super) fn render(report: &Value, format: &str) -> Result<Value> {
         _ => return Err(WRONG),
     }
     if format != "json" {
+        if measured {
+            let m = &report["measurement"];
+            if xml {
+                let _ = writeln!(out, r#"<testcase name="performance">"#);
+                if over {
+                    let _ = writeln!(
+                        out,
+                        r#"<failure message="{}"/>"#,
+                        escape(&m["limits_failed"].to_string())
+                    );
+                }
+                let _ = writeln!(
+                    out,
+                    "<system-out>{}</system-out></testcase>",
+                    escape(&m.to_string())
+                );
+            } else {
+                let _ = writeln!(
+                    out,
+                    "Requests {}/{} · {:.2} requests/s · client p95 {} µs · dispatch p95 {} µs · failed checks {}",
+                    m["received"],
+                    m["requested"],
+                    m["rps"].as_f64().unwrap_or_default(),
+                    m["client_us"]["p95"],
+                    m["dispatch_us"]["p95"],
+                    m["limits_failed"]
+                );
+            }
+        }
         for row in rows {
             let id = row["id"].as_str().ok_or(WRONG)?;
             let passed = row["passed"] == true;
@@ -82,8 +113,9 @@ pub(super) fn render(report: &Value, format: &str) -> Result<Value> {
                     first["actual"]
                 )
             };
+            let case = row["case"].as_str().unwrap_or(id);
             let cmd = format!(
-                "antigem-mock suite READY SUITE.json --only {id} --expected {}",
+                "antigem-mock suite READY SUITE.json --only {case} --expected {}",
                 report["revision"]
             );
             let trace = row["steps"]

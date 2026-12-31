@@ -238,6 +238,19 @@ impl CaseRun {
         Ok(out)
     }
 }
+pub(in crate::server) fn measurable(s: &State) -> Result<()> {
+    if s.services
+        .as_ref()
+        .ok_or(MISS)?
+        .lock()
+        .unwrap()
+        .actions
+        .has_host_profiles()
+    {
+        return Err(SCOPE);
+    }
+    Ok(())
+}
 pub(in crate::server) fn pin(s: &State) -> Result<Value> {
     let book = s.services.as_ref().ok_or(MISS)?.lock().unwrap();
     let plan = book.active.as_ref().ok_or(MISS)?;

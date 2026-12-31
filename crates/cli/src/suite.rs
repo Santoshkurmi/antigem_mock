@@ -9,7 +9,7 @@ const BAD: Diagnostic = Diagnostic("usage_suite");
 pub fn run(args: &[String]) -> Result<ExitCode> {
     if args == ["--help"] {
         println!(
-            "antigem-mock suite READY SUITE.json [--format text|json|junit|markdown] [--only CASE-ROW | --shard INDEX/TOTAL] [--expected REVISION]"
+            "antigem-mock suite READY SUITE.json [--format text|json|junit|markdown] [--only CASE-ROW | --shard INDEX/TOTAL] [--expected REVISION] [--profile PROFILE.json]"
         );
         return Ok(ExitCode::SUCCESS);
     }
@@ -38,6 +38,10 @@ pub fn run(args: &[String]) -> Result<ExitCode> {
         match flag.as_str() {
             "--format" if matches!(value.as_str(), "text" | "markdown" | "json" | "junit") => {
                 display = value
+            }
+            "--profile" => {
+                let (bytes, format) = read_input(value)?;
+                batch["profile"] = decode(&bytes, format)?;
             }
             "--only" => batch["only"] = json!(value),
             "--shard" => {

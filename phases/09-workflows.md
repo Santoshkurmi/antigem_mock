@@ -144,8 +144,8 @@ After [M56](../phases/09-workflows.md#m56). Turn an observed failure into an und
 
 After [M56A](../phases/09-workflows.md#m56a). Measure server, client, database and observer costs separately.
 
-- [ ] **M56B.1** Define repeatable local workloads for CRUD, file transfer, large collections, socket fan-out, mixed jobs and concurrent MCP editing. Freeze a manifest with target, resources, durations and error thresholds.
-- [ ] **M56B.2** Build an isolated generator with separate client and service timings, warmup, slow readers, cancellation, tenant fairness and cleanup checks. Never target a production environment implicitly.
-- [ ] **M56B.3** Compare throughput, tail latency, memory, descriptors, storage growth, queue depth and observer overhead. Preserve failed cases and minimize a bad schedule for replay.
-- [ ] **M56B.T** Run paired baseline and instrumented sweeps. Inject stalled consumers, quota exhaustion and forced cancellation. Include a deliberately insufficient budget and detect missing requests after recovery.
-- [ ] **M56B.E** Record host-specific limits and uncertainty. Restore the last safe configuration, drain all jobs and verify no persistent growth across repeated waves.
+- [x] **M56B.1** Define repeatable local workloads for CRUD, file transfer, large collections, socket fan-out, mixed jobs and concurrent MCP editing. Freeze a manifest with target, resources, durations and error thresholds.
+- [x] **M56B.2** Build an isolated generator with separate client and service timings, warmup, slow readers, cancellation, tenant fairness and cleanup checks. Never target a production environment implicitly.
+- [x] **M56B.3** Compare throughput, tail latency, memory, descriptors, storage growth, queue depth and observer overhead. Preserve failed cases and minimize a bad schedule for replay.
+- [x] **M56B.T** Run paired baseline and instrumented sweeps. Inject stalled consumers, quota exhaustion and forced cancellation. Include a deliberately insufficient budget and detect missing requests after recovery.
+- [x] **M56B.E** Record host-specific limits and uncertainty. Restore the last safe configuration, drain all jobs and verify no persistent growth across repeated waves.

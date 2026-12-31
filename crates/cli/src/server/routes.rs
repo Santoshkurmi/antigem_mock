@@ -533,12 +533,23 @@ async fn handle(
         if let Some(reply) = super::services::scheduler::route(state, &grant, parts, &bytes) {
             return reply;
         }
+        let measure = parts
+            .headers
+            .get("x-mock-measure")
+            .filter(|v| *v == "1")
+            .map(|_| std::time::Instant::now());
         let reply = super::services::dispatch(state, &grant, parts, &bytes);
         let mut reply = super::services::deliver(state, &grant, reply).await;
         let stamp = reply
             .extensions_mut()
             .remove::<super::services::traces::Stamp>();
-        let reply = super::services::behavior::schedule(state, grant.id, reply).await;
+        let mut reply = super::services::behavior::schedule(state, grant.id, reply).await;
+        if let Some(start) = measure {
+            let elapsed = start.elapsed().as_micros() as u64;
+            reply
+                .headers_mut()
+                .insert("x-service-dispatch-us", elapsed.into());
+        }
         return super::services::traces::observe(reply, stamp);
     }
     if let Some(reply) = state.team.data(state, &grant, parts, &bytes).await {

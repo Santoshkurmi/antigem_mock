@@ -55,7 +55,7 @@ pub fn permission(action: &str) -> Option<&'static str> {
         "flow_debug" => "test",
         "flow_status" => "read",
         "flow_cancel" => "state",
-        "client_suite_template" | "client_suite_status" => "read",
+        "client_suite_template" | "client_suite_status" | "client_suite_compare" => "read",
         "client_suite_boundary" => "draft",
         "client_suite_validate" => "test",
         "client_suite_run" | "client_suite_cancel" => "state",

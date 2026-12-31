@@ -264,6 +264,7 @@ async fn transmit<T: tokio::io::AsyncRead + tokio::io::AsyncWrite + Unpin + Send
             key,
             "content-type"
                 | "x-service-revision"
+                | "x-service-dispatch-us"
                 | "content-length"
                 | "cache-control"
                 | "etag"

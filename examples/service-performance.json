@@ -1,0 +1,8 @@
+{
+  "lanes": 2,
+  "warmup": 1,
+  "waves": 4,
+  "deadline_ms": 9000,
+  "min_rps": 2,
+  "p95_us": 1500000
+}

@@ -2,6 +2,7 @@
 //! row gets independent state. Only bounded verification data leaves the job.
 use super::*;
 mod check;
+mod measure;
 mod report;
 mod run;
 use check::{Expect, missing};
@@ -58,6 +59,7 @@ struct Shard {
 struct Selection {
     suite: Value,
     expected: u64,
+    profile: Option<measure::Profile>,
     only: Option<String>,
     shard: Option<Shard>,
     #[serde(default)]
@@ -69,6 +71,7 @@ struct Task {
     negative: Option<Negative>,
     retries: u8,
 }
+#[derive(Clone)]
 struct Unit {
     id: String,
     index: usize,
@@ -79,6 +82,7 @@ struct Schedule {
     pin: Value,
     view: Value,
     units: Vec<Unit>,
+    profile: Option<measure::Profile>,
 }
 
 fn scenario(t: &Test, environment: &str) -> Result<Value> {
@@ -130,6 +134,7 @@ fn schedule(s: &State, lab: &Lab, selection: Selection) -> Result<Schedule> {
         expected,
         only,
         shard,
+        profile,
         bindings,
     } = selection;
     if suite.to_string().len() > 196608 {
@@ -268,15 +273,22 @@ fn schedule(s: &State, lab: &Lab, selection: Selection) -> Result<Schedule> {
         .map(|u| &u.task.plan.fingerprint)
         .collect::<Vec<_>>();
     let suite_hash = digest(&suite);
-    let review = digest(&json!([suite_hash, pin, profiles, order, part]));
+    let review = digest(&json!([suite_hash, pin, profiles, order, part, profile]));
+    if let Some(p) = &profile {
+        p.check(&units, s)?
+    }
     let filter = only
         .as_ref()
         .map(|v| format!("--only {v}"))
         .unwrap_or_else(|| format!("--shard {}/{}", part.index, part.total));
-    let command =
+    let mut command =
         format!("antigem-mock suite READY SUITE.json --expected {expected} {filter} --format json");
+    if profile.is_some() {
+        command.push_str(" --profile PROFILE.json")
+    }
+    let factor = profile.as_ref().map_or(1, |p| p.lanes * p.waves);
     let view = json!({"schema":VERSION,"suite":spec.id,"digest":suite_hash,"review":review,"order":order,
-        "selected":units.len(),"available":total,"environment":spec.environment,"seed":spec.seed,
+        "selected":units.len()*factor,"available":total,"profile":profile,"environment":spec.environment,"seed":spec.seed,
         "revision":expected,"pin":pin,"writes_in_suite":writes,"steps_in_suite":steps,"shard":part,
         "only":only,"reset":"new run per attempt","command":command});
     Ok(Schedule {
@@ -284,6 +296,7 @@ fn schedule(s: &State, lab: &Lab, selection: Selection) -> Result<Schedule> {
         pin,
         view,
         units,
+        profile,
     })
 }
 #[derive(Default)]
@@ -298,6 +311,7 @@ struct Signal {
 impl Signal {
     fn stop(&self) {
         self.stopped.store(true, Ordering::Release);
+        self.wake.notify_waiters();
         self.wake.notify_one()
     }
 }
@@ -380,6 +394,8 @@ enum Action {
     Restore { id: u64 },
     #[serde(rename = "client_suite_cancel")]
     Cancel { id: u64 },
+    #[serde(rename = "client_suite_compare")]
+    Compare { first: u64, second: u64 },
     #[serde(rename = "client_suite_report")]
     Report { id: u64, format: String },
 }
@@ -445,6 +461,13 @@ pub(in crate::server::client) fn command(
             }
             lab.suites.lock().unwrap().start(s, lab, plan)
         }
+        Action::Compare { first, second } => {
+            let desk = lab.suites.lock().unwrap();
+            measure::compare(
+                &desk.jobs.get(&first).ok_or(MISSING)?.report,
+                &desk.jobs.get(&second).ok_or(MISSING)?.report,
+            )
+        }
         Action::Status { id }
         | Action::Restore { id }
         | Action::Cancel { id }
@@ -452,9 +475,9 @@ pub(in crate::server::client) fn command(
             let desk = lab.suites.lock().unwrap();
             let job = desk.jobs.get(&id).ok_or(MISSING)?;
             match command {
-                Action::Restore { .. } => {
-                    Ok(json!({"suite":job.source,"digest":job.report["digest"],"enabled":false}))
-                }
+                Action::Restore { .. } => Ok(
+                    json!({"suite":job.source,"digest":job.report["digest"],"profile":job.report["profile"],"enabled":false}),
+                ),
                 Action::Cancel { .. } => {
                     if job.report["state"] != "running" {
                         return Err(STALE);

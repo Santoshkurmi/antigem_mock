@@ -5,6 +5,7 @@ pub(super) fn extend(items: &mut Vec<(&'static str, &'static str)>, write: bool)
         ("client_suite_template","Get the shop or inventory API suite. Use its explicit statuses and independent assertions as a starting point."),
         ("client_suite_boundary","Create an inactive schema boundary draft. Fill each expected status independently before validating."),
         ("client_suite_validate","Compile scenarios and collections with a seed, optional matrix, shard or one case. A preview never sends traffic."),
+        ("client_suite_compare","Compare two measured runs of the same suite, scope and seed. Check request coverage before comparing rates."),
         ("client_suite_status","Read progress, row verdicts, first differences and trace bookmarks from one private job."),
         ("client_suite_report","Export a screened text, JSON, JUnit or Markdown report, including partial or interrupted results."),
         ("client_suite_restore","Recover an inert suite definition from a retained job without handles."),
@@ -94,8 +95,10 @@ pub(super) fn schema(action: &str) -> Value {
             "schema":{"const":"antigem.api-suite/v1"},"id":text,"environment":text,"seed":{"type":"integer"},
             "cases":{"type":"array","minItems":1,"maxItems":48,"items":{"type":"object","required":["id"]}}}},
         "expected":{"type":"integer","minimum":0},"only":text,"shard":{"type":"object","required":["index","total"]},
+        "profile":{"type":"object","required":["waves","warmup","lanes","deadline_ms","min_rps","p95_us"],"additionalProperties":{"type":"integer","minimum":0}},
         "bindings":{"type":"object","additionalProperties":text}},"additionalProperties":false});
     let (fields, required) = match action {
+        "client_suite_compare" => (json!({"first":id,"second":id}), json!(["first", "second"])),
         "client_suite_template" => (
             json!({"name":{"enum":["shop","inventory"]}}),
             json!(["name"]),

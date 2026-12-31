@@ -1145,6 +1145,38 @@ The first expiry test discarded a cookie-authenticated read and expected its pre
 
 **Scope and recovery** — Named JSON-object HTTP routes with explicit synthetic scope only. Observations count bytes produced by the server. Client confirmation requires an independent reader. Projected examples and required-field suggestions need independent review. Stop capture, remove projected records separately, restore the prior contract and recheck the saved regression. Prior source 8fb2fc3 ignores the optional analysis tools.
 
+<a id="run-m56b"></a>
+
+## RUN-M56B · 2027-01-01 · Bound local service load and detect incomplete recovery
+
+**Target** — Linux x86-64 on baseline `487e814`, AMD Ryzen 5 4500U, six CPUs, Linux 7.2.3-zen1-2-zen, Rust 1.97.0, Python 3.14.7, Node 26.8.1, pnpm 11.3.0 and Chromium 156.0.8078.4. [Frozen host manifest](checks/service-load.json) SHA-256 `3dd1432d0769ee86406b6689cdbed3058df1808fde0b7308aced7cd583346cac` recorded before the first run. [Phase](phases/09-workflows.md#m56b) · [Decision](DECISIONS.md#m56b) · [Exercise and limits](docs/service-performance.md).
+
+**Focused checks** — [Suite profile](checks/service_bench.py) passed on 375 scoped connections with studio,realtime,development,scripting,commands and 376 with server only. The first probe detected missing dispatch timings on 16 deferred purchases. Attach the header to the finalized response. Verified 40/40 client and server observations, two equal lanes, warmup exclusion, an impossible one-microsecond p95, a canceled case, an interrupted deadline, disabled live destinations, restored profile and one-case replay. [Studio](studio/bench.mjs) exercised export, rejection, comparison and stop through 320-pixel width.
+
+**Workload preparation** — Corrected unequal tenant seed data, the editor revision field, and the transition from queued to running before advancing work time. A deliberate kill left a private credential handoff outside the exercise directory. Moved that handoff into the disposable root and verified empty homes. The temporary filesystem gave zero physical writes, so the [harness](checks/service_load.sh) now requires a disk-backed home. Host limits and workloads stayed pinned. Development baseline and instrumented passes repeated all waves on Btrfs with eight settled SQLite pages, two live pages and three datasets. [Independent operators](checks/mcp-client/service-load.mjs) raced writes and restored the original design while both tenants issued CRUD requests.
+
+**Paired release exercise** — `bash checks/service_load.sh target/release/antigem-mock` ran two fresh, loopback-only namespaces and disk-backed Btrfs homes. Baseline 8.631 s, traced 8.758 s, 2,033 scoped connections, zero outside attempts. Each pass measured three waves after 12 reads and a full warmup. Per wave, two tenants completed 60 CRUD requests each. Verified 2 MiB of file transfer, 96 collection steps, 32 socket deliveries, both quota refusals, three canceled and nine completed jobs, three MCP conflicts and six commits including cleanup. Two measured profiles per wave included the intentionally insufficient budget. Both restarts identified missing index 4 of eight, replayed just that index, confirmed eight receipts, avoided a duplicate effect and restored seeds. Independent verification also detected deleted work and an insufficient rate.
+
+| Release observation | Baseline | Network observer |
+| --- | --- | --- |
+| Median CRUD requests per second | 240.393 | 210.441 |
+| Median of per-wave client p99, ms | 21.118 | 23.299 |
+| Highest per-wave client p99, ms | 23.252 | 123.600 |
+| Highest dispatch p99, ms | 14.848 | 14.650 |
+| Peak RSS, KiB | 25,556 | 25,284 |
+| Peak then settled handles | 24 then 15 | 23 then 15 |
+| Median server, driver, editor CPU, s | 0.360, 0.304, 0.381 | 0.410, 0.337, 0.392 |
+| Maximum tenant time ratio | 1.013 | 1.002 |
+| Maximum cancel and job drain, ms | 3.522 and 17.916 | 3.625 and 20.503 |
+| Peak queue depths for sockets and jobs | 2 and 12 | 2 and 12 |
+| Median kernel write accounting per wave, bytes | 34,070,528 | 32,333,824 |
+
+The median ratio of paired wave durations was 0.996. The spread of client latency and the different CRUD rates make a speedup claim unwarranted. SQLite settled at 32,768 bytes, eight pages, two live pages and three datasets throughout. An additional 16-wave diagnostic without a restart filled the eight-job history. Settled RSS ranged from 27,288 to 27,524 KiB across waves 9–16, identical for waves 15 and 16. All 16 ended at 15 handles, eight pages and two live pages. This only bounds the measured period.
+
+**Accepted** — Full executable SHA-256 `1f321c97b8f521e68d286dd6d9427bf2dfd1609199e195fda1217e683b859429`. `bash checks/offline.sh` passed 184 Rust test executions, 351 scoped performance profile connections, 527 management MCP connections and the cumulative S01–S11 checks. D04 measured 155,168 initial and 613,053 total bytes. `bash checks/sdk.sh <pinned-module-directory>`, `OBSERVE=1 CHROMIUM=<local-headless-shell> bash checks/studio.sh`, `bash checks/large.sh` and `bash checks/conversations.sh` passed with observed L03–L05 and paired L01–L07. SDK, large and conversation traces counted 186 and 159, 135 and 11,202 scoped connections. No outside attempts or live spend.
+
+**Scope and recovery** — Measurements apply to the named Linux host, storage and workload only. Client time includes local scheduling. Network observation has nonuniform overhead. Stop the job, reconcile any interrupted mutation, restore the previous suite or profile and run a single failure. The host exercise drains queues and removes its private roots. Prior source 487e814 reads the base suite.
+
 ## Template for phase results
 
 - **Identity** — Stable evidence ID, date, phase and step IDs, target OS and architecture, build features, candidate digest, dependency versions, profile and client versions.

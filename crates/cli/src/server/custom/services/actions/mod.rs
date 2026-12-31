@@ -235,6 +235,9 @@ impl Desk {
         }
         Ok(())
     }
+    pub(super) fn has_host_profiles(&self) -> bool {
+        !self.fixed.is_empty()
+    }
     pub(super) fn clear(&mut self) {
         for (id, active) in std::mem::take(&mut self.running) {
             active.stop();
