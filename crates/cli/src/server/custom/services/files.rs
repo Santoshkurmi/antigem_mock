@@ -91,6 +91,7 @@ enum Command {
     Capabilities {},
     ProjectCreate {
         slot: String,
+        starter: Option<String>,
         project: Option<Value>,
     },
     ProjectOpen {
@@ -802,7 +803,19 @@ impl Folder {
                 "operations":{"read":["project_open","project_read","project_draft","project_validate","project_capabilities"],
                     "write":["project_create","project_save","project_recover","project_clone"]}}),
             ),
-            Command::ProjectCreate { slot, project } => {
+            Command::ProjectCreate {
+                slot,
+                project,
+                starter,
+            } => {
+                let project = match (starter.as_deref(), project) {
+                    (None, v) => v,
+                    (Some("store"), None) => Some(decode(
+                        include_bytes!("../../../../../../examples/service-data.json"),
+                        Format::Json,
+                    )?),
+                    _ => return Err(BAD_FILE),
+                };
                 self.slot(&slot)?.save(&Tree::new(project)?, None)
             }
             Command::ProjectOpen { slot } => {

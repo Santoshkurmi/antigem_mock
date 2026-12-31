@@ -1,0 +1,352 @@
+use super::*;
+use rusqlite::{Connection, OptionalExtension, TransactionBehavior, params};
+use std::{
+    fs::File,
+    path::Path,
+    time::{SystemTime, UNIX_EPOCH},
+};
+
+const APP: i64 = 0x41475331;
+const MAX_RUNS: usize = 128;
+struct Db {
+    sql: Connection,
+    project: String,
+    _lock: Option<File>,
+}
+#[derive(Default)]
+pub(in crate::server::custom::services) struct Store {
+    location: Option<String>,
+    db: Option<Db>,
+    epoch: u64,
+    seeded: bool,
+}
+
+fn private_file(key: &str) -> Result<(Connection, File)> {
+    let folder = crate::local_session::prepare()?;
+    let path = folder.join(format!("services-{key}.sqlite3"));
+    let mut options = File::options();
+    options.read(true).write(true).create(true).truncate(false);
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::{MetadataExt, OpenOptionsExt};
+        options.mode(0o600);
+        if path
+            .symlink_metadata()
+            .is_ok_and(|m| !m.is_file() || m.nlink() != 1 || m.mode() & 0o077 != 0)
+        {
+            return Err(STORE);
+        }
+    }
+    if path
+        .symlink_metadata()
+        .is_ok_and(|m| !m.is_file() || m.len() == 0)
+    {
+        return Err(STORE);
+    }
+    let lock = options.open(&path).map_err(|_| STORE)?;
+    lock.try_lock()
+        .map_err(|_| Diagnostic("service_database_busy"))?;
+    let db = Connection::open_with_flags(
+        &path,
+        rusqlite::OpenFlags::SQLITE_OPEN_READ_WRITE | rusqlite::OpenFlags::SQLITE_OPEN_NOFOLLOW,
+    )
+    .map_err(|_| STORE)?;
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::MetadataExt;
+        let saved = lock.metadata().map_err(|_| STORE)?;
+        let current = path.symlink_metadata().map_err(|_| STORE)?;
+        if (saved.dev(), saved.ino()) != (current.dev(), current.ino())
+            || current.nlink() != 1
+            || current.mode() & 0o077 != 0
+        {
+            return Err(STORE);
+        }
+    }
+    Ok((db, lock))
+}
+
+impl Store {
+    pub fn configure(&mut self, root: Option<&Path>, slot: Option<&str>, mode: &str) -> Result<()> {
+        self.seeded = mode == "seeded";
+        if mode == "persistent" {
+            let root = root
+                .unwrap_or(Path::new("."))
+                .canonicalize()
+                .map_err(|_| STORE)?;
+            self.location = Some(hash(
+                json!([root.to_str().ok_or(STORE)?, slot])
+                    .to_string()
+                    .as_bytes(),
+            ));
+            self.epoch = SystemTime::now()
+                .duration_since(UNIX_EPOCH)
+                .map_err(|_| STORE)?
+                .as_millis() as u64;
+        }
+        Ok(())
+    }
+    pub fn mode(&self) -> &'static str {
+        if self.location.is_some() {
+            "persistent"
+        } else if self.seeded {
+            "seeded"
+        } else {
+            "memory"
+        }
+    }
+    pub fn bind(&mut self, plan: &Plan) -> Result<()> {
+        if plan.models.is_empty() {
+            return Ok(());
+        }
+        let project = &plan.source.id;
+        if self.db.as_ref().is_none_or(|db| db.project != *project) || self.seeded {
+            let (sql, lock) = if let Some(ref location) = self.location {
+                let id = hash(json!([location, project]).to_string().as_bytes());
+                let (conn, lock) = private_file(&id)?;
+                (conn, Some(lock))
+            } else {
+                (Connection::open_in_memory().map_err(|_| STORE)?, None)
+            };
+            sql.execute_batch("PRAGMA trusted_schema=OFF; PRAGMA synchronous=FULL; PRAGMA secure_delete=ON; PRAGMA max_page_count=16384;").map_err(|_|STORE)?;
+            let version: i64 = sql
+                .query_row("PRAGMA user_version", [], |r| r.get(0))
+                .map_err(|_| STORE)?;
+            let app: i64 = sql
+                .query_row("PRAGMA application_id", [], |r| r.get(0))
+                .map_err(|_| STORE)?;
+            if version == 0 && app == 0 {
+                let tables: i64 = sql
+                    .query_row("SELECT count(*) FROM sqlite_master", [], |r| r.get(0))
+                    .map_err(|_| STORE)?;
+                if tables != 0 {
+                    return Err(STORE);
+                }
+                sql.execute_batch(&format!("BEGIN IMMEDIATE;
+                    CREATE TABLE datasets(service TEXT, tenant TEXT, run TEXT, snapshot TEXT,
+                    model TEXT NOT NULL, payload BLOB NOT NULL, PRIMARY KEY(service,tenant,run,snapshot)) WITHOUT ROWID;
+                    PRAGMA application_id={APP}; PRAGMA user_version=1; COMMIT;")).map_err(|_|STORE)?;
+            } else if version != 1 || app != APP {
+                return Err(Diagnostic("service_database_version"));
+            }
+            let integrity: String = sql
+                .query_row("PRAGMA quick_check(1)", [], |r| r.get(0))
+                .map_err(|_| STORE)?;
+            if integrity != "ok" {
+                return Err(STORE);
+            }
+            self.db = Some(Db {
+                sql,
+                project: project.clone(),
+                _lock: lock,
+            });
+        }
+        let db = self.db.as_ref().ok_or(STORE)?;
+        for (name, model) in &plan.models {
+            let changed: bool = db
+                .sql
+                .query_row(
+                    "SELECT EXISTS(SELECT 1 FROM datasets WHERE service=? AND model<>?)",
+                    params![name, model.digest],
+                    |r| r.get(0),
+                )
+                .map_err(|_| STORE)?;
+            if changed {
+                return Err(Diagnostic("service_migration_required"));
+            }
+        }
+        Ok(())
+    }
+    pub fn request(
+        &mut self,
+        model: &Model,
+        actor: &Actor,
+        path: &str,
+        request: &Parts,
+        data: &[u8],
+        now: u64,
+    ) -> Result<Answer> {
+        let now = self.epoch.saturating_add(now);
+        let db = &mut self.db.as_mut().ok_or(STORE)?.sql;
+        let tx = db
+            .transaction_with_behavior(TransactionBehavior::Immediate)
+            .map_err(|_| STORE)?;
+        let key = Key {
+            service: &actor.service,
+            tenant: &actor.tenant,
+            run: &actor.run,
+            snapshot: "",
+        };
+        let existing = load(&tx, model, key)?;
+        let new = existing.is_none();
+        let mut state = match existing {
+            Some(v) => v,
+            None => model.seed(&actor.tenant, now)?,
+        };
+        let first = state.revision;
+        let changed = state.expire(now)?;
+        let result = model.dispatch(&mut state, actor, path, request, data)?;
+        if changed || new || first != state.revision {
+            save(&tx, model, key, &state)?
+        }
+        if actor.preview {
+            tx.rollback().map_err(|_| STORE)?;
+        } else {
+            tx.commit().map_err(|_| STORE)?;
+        }
+        Ok(result)
+    }
+    pub fn admin(
+        &mut self,
+        models: &BTreeMap<String, Model>,
+        op: Manage,
+        now: u64,
+    ) -> Result<Value> {
+        let Manage {
+            service,
+            tenant,
+            run,
+            command,
+            expected,
+            snapshot,
+            target,
+        } = op;
+        if !safe(&service)
+            || !safe(&tenant)
+            || !safe(&run)
+            || snapshot.as_deref().is_some_and(|v| !safe(v))
+            || target.as_deref().is_some_and(|v| !safe(v))
+        {
+            return Err(INVALID_DATA);
+        }
+        let model = models.get(&service).ok_or(EMPTY)?;
+        let mode = self.mode();
+        let now = self.epoch.saturating_add(now);
+        let db = &mut self.db.as_mut().ok_or(STORE)?.sql;
+        let tx = db
+            .transaction_with_behavior(TransactionBehavior::Immediate)
+            .map_err(|_| STORE)?;
+        let live = Key {
+            service: &service,
+            tenant: &tenant,
+            run: &run,
+            snapshot: "",
+        };
+        let mut state = load(&tx, model, live)?.unwrap_or(model.seed(&tenant, now)?);
+        if state.expire(now)? {
+            save(&tx, model, live, &state)?
+        }
+        if command != "status" && expected.as_deref() != Some(&state.version()) {
+            return Err(CONFLICT);
+        }
+        let mut slot = live;
+        match command.as_str() {
+            "status" => (),
+            "snapshot" => {
+                slot.snapshot = snapshot.as_deref().ok_or(INVALID_DATA)?;
+                if load(&tx, model, slot)?.is_some() {
+                    return Err(CONFLICT);
+                }
+                save(&tx, model, slot, &state)?;
+            }
+            "fork" => {
+                slot.run = target.as_deref().ok_or(INVALID_DATA)?;
+                if slot.run == live.run || load(&tx, model, slot)?.is_some() {
+                    return Err(CONFLICT);
+                }
+                if let Some(label) = snapshot.as_deref() {
+                    state = load(
+                        &tx,
+                        model,
+                        Key {
+                            snapshot: label,
+                            ..live
+                        },
+                    )?
+                    .ok_or(EMPTY)?;
+                }
+                state.generation = state.generation.checked_add(1).ok_or(LIMIT)?;
+                state.receipts.clear();
+                state.events.clear();
+                state.expire(now)?;
+                save(&tx, model, slot, &state)?;
+            }
+            "reset" => {
+                let next = state.generation.checked_add(1).ok_or(LIMIT)?;
+                state = model.seed(&tenant, now)?;
+                state.generation = next;
+                save(&tx, model, slot, &state)?;
+            }
+            "drop_snapshot" => {
+                let label = snapshot.as_deref().ok_or(INVALID_DATA)?;
+                if tx.execute("DELETE FROM datasets WHERE service=? AND tenant=? AND run=? AND snapshot=?",params![service,tenant,run,label]).map_err(|_|STORE)?!=1{return Err(EMPTY)}
+            }
+            _ => return Err(INVALID_DATA),
+        }
+        tx.commit().map_err(|_| STORE)?;
+        let counts = model
+            .collections
+            .keys()
+            .map(|name| (name, state.rows.get(name).map_or(0, BTreeMap::len)))
+            .collect::<BTreeMap<_, _>>();
+        Ok(
+            json!({"mode":mode,"service":service,"tenant":tenant,"run":slot.run,"snapshot":slot.snapshot,
+            "version":state.version(),"counts":counts,"events":state.events.len(),"receipts":state.receipts.len(),"routes":model.routes()}),
+        )
+    }
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(in crate::server::custom::services) struct Manage {
+    pub service: String,
+    pub tenant: String,
+    pub run: String,
+    pub command: String,
+    pub expected: Option<String>,
+    pub snapshot: Option<String>,
+    pub target: Option<String>,
+}
+
+#[derive(Clone, Copy)]
+struct Key<'a> {
+    service: &'a str,
+    tenant: &'a str,
+    run: &'a str,
+    snapshot: &'a str,
+}
+
+fn load(sql: &Connection, model: &Model, key: Key<'_>) -> Result<Option<Records>> {
+    let read=sql.query_row("SELECT model,payload FROM datasets WHERE service=? AND tenant=? AND run=? AND snapshot=? AND length(payload)<=?",
+        params![key.service,key.tenant,key.run,key.snapshot,MAX_BYTES],|r|Ok((r.get::<_,String>(0)?,r.get::<_,Vec<u8>>(1)?))).optional().map_err(|_|STORE)?;
+    let Some((digest, bytes)) = read else {
+        let exists:bool=sql.query_row("SELECT EXISTS(SELECT 1 FROM datasets WHERE service=? AND tenant=? AND run=? AND snapshot=?)",params![key.service,key.tenant,key.run,key.snapshot],|r|r.get(0)).map_err(|_|STORE)?;
+        if exists {
+            return Err(STORE);
+        }
+        return Ok(None);
+    };
+    if digest != model.digest {
+        return Err(CONFLICT);
+    }
+    let state: Records = serde_json::from_slice(&bytes).map_err(|_| STORE)?;
+    model.check(&state)?;
+    Ok(Some(state))
+}
+fn save(sql: &Connection, model: &Model, key: Key<'_>, records: &Records) -> Result<()> {
+    model.check(records)?;
+    let bytes = serde_json::to_vec(records).map_err(|_| STORE)?;
+    if bytes.len() > MAX_BYTES {
+        return Err(QUOTA);
+    }
+    sql.execute("INSERT INTO datasets(service,tenant,run,snapshot,model,payload) VALUES (?,?,?,?,?,?)
+       ON CONFLICT(service,tenant,run,snapshot) DO UPDATE SET model=excluded.model,payload=excluded.payload",
+       params![key.service,key.tenant,key.run,key.snapshot,model.digest,bytes]).map_err(|_|STORE)?;
+    let n: usize = sql
+        .query_row("SELECT count(*) FROM datasets", [], |r| r.get(0))
+        .map_err(|_| STORE)?;
+    if n > MAX_RUNS {
+        return Err(QUOTA);
+    }
+    Ok(())
+}

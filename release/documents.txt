@@ -53,6 +53,7 @@ docs/scenarios.md
 docs/server.md
 docs/service-behavior.md
 docs/service-contracts.md
+docs/service-data.md
 docs/service-files.md
 docs/service-http.md
 docs/service-identities.md

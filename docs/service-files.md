@@ -15,7 +15,7 @@ antigem-mock services projects open shop
 antigem-mock services projects validate shop
 ```
 
-The test called `available` should pass. It evaluates the example against the service plan in memory. For an actual HTTP check, start the [service profile](services.md) and use the project in a preview. The files store the design and test inputs. Stored CRUD records are [M52](../phases/08-services.md#m52) work.
+The test called `available` should pass. It evaluates the example against the service plan in memory. For an actual HTTP check, start the [service profile](services.md) and use the project in a preview. The files store the design and test inputs. For stored CRUD records use the [saved shop](service-data.md).
 
 ```text
 projects/shop/

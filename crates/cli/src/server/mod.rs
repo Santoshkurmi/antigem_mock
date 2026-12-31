@@ -64,12 +64,14 @@ use std::{
 };
 use tokio::{net::TcpListener, sync::Notify, task::JoinSet, time::timeout};
 
-pub const HELP: &str = "antigem-mock serve [--services [--service-root DIRECTORY]] [--host 127.0.0.1|0.0.0.0] [--require-key] [--ready NEW_FILE] [--port N] [--control-port N] [--credentials NEW_FILE] [--allow-query-key] [--catalog SNAPSHOT.json] [--scenario RULES] [--faults POLICY] [--state PRIVATE_DB] [--ledger PRIVATE_DB] [--team PRIVATE_DB] [--no-stream] [--response-ttl SECONDS] [--connection-timeout SECONDS] [--gemini-api v1|v1beta|both]";
+pub const HELP: &str = "antigem-mock serve [--services [--service-root DIRECTORY [--service-project SLOT]] [--service-storage persistent|memory|seeded]] [--host 127.0.0.1|0.0.0.0] [--require-key] [--ready NEW_FILE] [--port N] [--control-port N] [--credentials NEW_FILE] [--allow-query-key] [--catalog SNAPSHOT.json] [--scenario RULES] [--faults POLICY] [--state PRIVATE_DB] [--ledger PRIVATE_DB] [--team PRIVATE_DB] [--no-stream] [--response-ttl SECONDS] [--connection-timeout SECONDS] [--gemini-api v1|v1beta|both]";
 
 #[derive(Default)]
 struct Config {
     desktop: bool,
     services: bool,
+    service_project: Option<String>,
+    service_storage: Option<String>,
     service_root: Option<PathBuf>,
     local_studio: bool,
     lan: bool,
@@ -104,6 +106,17 @@ impl Config {
                 return Err(bad);
             }
             match key.as_str() {
+                "--service-project" => {
+                    config.service_project = Some(iter.next().ok_or(bad)?.clone())
+                }
+                "--service-storage" => {
+                    config.service_storage = Some(
+                        iter.next()
+                            .filter(|s| matches!(s.as_str(), "persistent" | "memory" | "seeded"))
+                            .ok_or(bad)?
+                            .clone(),
+                    )
+                }
                 "--service-root" => config.service_root = Some(iter.next().ok_or(bad)?.into()),
                 "--services" => config.services = true,
                 "--require-key" => config.local_studio = false,
@@ -154,7 +167,9 @@ impl Config {
             }
         }
         if (config.services && (config.lan || config.allow_query))
-            || (config.service_root.is_some() && !config.services)
+            || ((config.service_root.is_some() || config.service_storage.is_some())
+                && !config.services)
+            || (config.service_project.is_some() && config.service_root.is_none())
         {
             return Err(bad);
         }
@@ -306,18 +321,31 @@ fn initialize(
         None,
     )?;
     let secrets = json!({"owner":owner_key,"test":test_key,"id":key_id,"instance":id});
+    let service_root = config
+        .service_root
+        .as_deref()
+        .map(services::files::Folder::open)
+        .transpose()?
+        .map(Arc::new);
+    let services = if config.services {
+        let mut book = services::Registry::default();
+        book.start(
+            config.service_root.as_deref(),
+            service_root.as_deref(),
+            config.service_project.as_deref(),
+            config.service_storage.as_deref().unwrap_or("persistent"),
+        )?;
+        Some(Mutex::new(book))
+    } else {
+        None
+    };
     let state = Arc::new(State {
         #[cfg(feature = "studio")]
         studio: studio::Access::new(config.local_studio)?,
         doc_resources: config.doc_resources,
         runner: Mutex::default(),
-        services: config.services.then(Mutex::default),
-        service_root: config
-            .service_root
-            .as_deref()
-            .map(services::files::Folder::open)
-            .transpose()?
-            .map(Arc::new),
+        services,
+        service_root,
         custom: Mutex::default(),
         #[cfg(feature = "realtime")]
         realtime: Mutex::default(),

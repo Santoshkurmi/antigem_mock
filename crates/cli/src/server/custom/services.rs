@@ -1,6 +1,7 @@
 //! Opt-in service projects. The fixture MCP peer never receives this authority.
 pub(in crate::server) mod behavior;
 mod contracts;
+mod data;
 pub mod files;
 mod http;
 pub(in crate::server) mod identity;
@@ -42,6 +43,8 @@ enum Service {
         contracts: BTreeMap<String, Value>,
         #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
         behaviors: BTreeMap<String, Value>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        database: Option<Value>,
         #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
         conditions: BTreeMap<String, Condition>,
     },
@@ -75,6 +78,7 @@ struct Plan {
     ai: bool,
     by_id: BTreeMap<String, usize>,
     routers: BTreeMap<String, http::Router>,
+    models: BTreeMap<String, data::Model>,
 }
 
 impl Plan {
@@ -89,6 +93,7 @@ impl Plan {
         let mut by_id = BTreeMap::new();
         let mut ai = false;
         let mut routers = BTreeMap::new();
+        let mut models = BTreeMap::new();
         for (index, service) in source.services.iter().enumerate() {
             let id = service.id();
             if !safe(id) || by_id.insert(id.to_owned(), index).is_some() {
@@ -105,8 +110,12 @@ impl Plan {
                     uploads,
                     contracts,
                     behaviors,
+                    database,
                     ..
                 } => {
+                    if let Some(model) = database {
+                        models.insert(id.to_owned(), data::Model::compile(model, document)?);
+                    }
                     for (key, settings) in uploads {
                         if document.schema != "antigem.routes/v2"
                             || !document.routes.iter().any(|r| {
@@ -162,6 +171,7 @@ impl Plan {
             ai,
             by_id,
             routers,
+            models,
         })
     }
 
@@ -192,6 +202,7 @@ impl Plan {
         for service in &self.source.services {
             if let Service::Http { id, document, .. } = service
                 && document.routes.is_empty()
+                && !self.models.contains_key(id)
             {
                 notices.push(json!({"service":id,"code":"empty_routes"}));
             }
@@ -431,6 +442,19 @@ impl Sample {
 #[serde(tag = "action", rename_all = "snake_case", deny_unknown_fields)]
 enum Operation {
     Status {},
+    DataCall {
+        expected: u64,
+        request: data::Call,
+    },
+    DataStatus {
+        service: String,
+        tenant: String,
+        run: String,
+    },
+    DataManage {
+        expected: u64,
+        request: data::Manage,
+    },
     Validate {
         contract: Value,
         context: Value,
@@ -495,16 +519,75 @@ pub struct Registry {
     runs: BTreeMap<(u64, String), u64>,
     decisions: VecDeque<(Value, Option<behavior::Monitor>)>,
     histories: behavior::Histories,
+    database: data::Store,
     identities: identity::Directory,
     storage: uploads::Store,
 }
 
 impl Registry {
+    pub(in crate::server) fn start(
+        &mut self,
+        root: Option<&std::path::Path>,
+        folder: Option<&files::Folder>,
+        slot: Option<&str>,
+        mode: &str,
+    ) -> Result<()> {
+        self.database.configure(root, slot, mode)?;
+        if let Some(name) = slot {
+            let draft = folder.ok_or(INVALID)?.execute(
+                json!({"action":"project_open","slot":name})
+                    .to_string()
+                    .as_bytes(),
+            )?;
+            let source = serde_json::from_value(draft["project"].clone()).map_err(|_| INVALID)?;
+            let plan = Plan::compile(source)?;
+            self.database.bind(&plan)?;
+            self.active = Some(plan);
+            self.revision = 1;
+        }
+        Ok(())
+    }
+
     /// Execute a single strict JSON management request without opening a socket.
     pub fn execute(&mut self, bytes: &[u8]) -> Result<Value> {
+        self.execute_at(bytes, 0)
+    }
+    fn execute_at(&mut self, bytes: &[u8], now: u64) -> Result<Value> {
         let operation: Operation = parse(bytes, Format::Json)?;
         match operation {
             Operation::Status {} => (),
+            Operation::DataCall { expected, request } if expected == self.revision => {
+                return self
+                    .database
+                    .call(self.active.as_ref().ok_or(MISS)?, request, now);
+            }
+            Operation::DataStatus {
+                service,
+                tenant,
+                run,
+            } => {
+                let request = data::Manage {
+                    service,
+                    tenant,
+                    run,
+                    command: "status".into(),
+                    expected: None,
+                    snapshot: None,
+                    target: None,
+                };
+                return self.database.admin(
+                    &self.active.as_ref().ok_or(MISS)?.models,
+                    request,
+                    now,
+                );
+            }
+            Operation::DataManage { expected, request } if expected == self.revision => {
+                return self.database.admin(
+                    &self.active.as_ref().ok_or(MISS)?.models,
+                    request,
+                    now,
+                );
+            }
             Operation::Validate {
                 contract,
                 context,
@@ -554,6 +637,7 @@ impl Registry {
                         uploads: BTreeMap::new(),
                         contracts: BTreeMap::new(),
                         behaviors: BTreeMap::new(),
+                        database: None,
                     }],
                 };
                 return Ok(
@@ -569,6 +653,14 @@ impl Registry {
                 let plan = Plan::compile(project)?;
                 let mut result = json!({"review":review(expected,&plan),"revision":expected,
                     "project":plan.source,"diff":plan.diff(self.active.as_ref()),"lint":plan.lint()});
+                if !plan.models.is_empty() {
+                    result["generated_routes"] = json!(
+                        plan.models
+                            .iter()
+                            .map(|(id, m)| (id, m.routes()))
+                            .collect::<BTreeMap<_, _>>()
+                    )
+                }
                 if versus.is_some() && sample.is_none() {
                     return Err(INVALID);
                 }
@@ -632,6 +724,7 @@ impl Registry {
                 {
                     return Err(STALE_PROJECT);
                 }
+                self.database.bind(&plan)?;
                 self.previous = Some(self.active.replace(plan));
                 self.histories.clear();
                 self.identities = identity::Directory::default();
@@ -647,6 +740,9 @@ impl Registry {
                 self.revision += 1;
             }
             Operation::Restore { expected } if expected == self.revision => {
+                if let Some(Some(plan)) = &self.previous {
+                    self.database.bind(plan)?;
+                }
                 self.active = self.previous.take().ok_or(STALE_PROJECT)?;
                 self.histories.clear();
                 self.identities = identity::Directory::default();
@@ -678,7 +774,7 @@ impl Registry {
             .collect::<Vec<_>>();
         json!({"revision":self.revision,"active":self.active.as_ref().map(|p|&p.source),
         "restore":self.previous.is_some(),"runs":self.runs.len(),"decisions":records,
-        "features":["http","ai"],"limits":{"project_bytes":PROJECT_BYTES,"services":16,"runs":MAX_RUNS,"http_v2":{"selectors":48,"body":65536,"pairs":128,"binding":16384,"paths":24}}})
+        "storage":self.database.mode(),"features":["http","ai","collections"],"limits":{"project_bytes":PROJECT_BYTES,"services":16,"runs":MAX_RUNS,"http_v2":{"selectors":48,"body":65536,"pairs":128,"binding":16384,"paths":24}}})
     }
 
     fn dispatch(&mut self, g: &Grant, parts: &Parts, bytes: &[u8], now: u64) -> Result<Reply> {
@@ -728,6 +824,22 @@ impl Registry {
             .1;
         if let Some(file_path) = tail.strip_prefix("_files/") {
             return self.storage.request(&owner, file_path, parts, bytes);
+        }
+        if let Some(model) = plan.models.get(id)
+            && let Some(path) = tail
+                .strip_prefix(&model.mount)
+                .and_then(|s| s.strip_prefix('/'))
+        {
+            let policy = match plan.lookup(id) {
+                Some(Service::Http { identity, .. }) => identity.as_deref(),
+                _ => None,
+            };
+            let actor = data::Actor::new(id, g, policy, principal.as_ref())?;
+            return Ok(self
+                .database
+                .request(model, &actor, path, parts, bytes, now)
+                .and_then(|answer| answer.reply())
+                .unwrap_or_else(data::failure));
         }
         let mut decision = plan.evaluate(
             parts.method.as_str(),
@@ -847,8 +959,8 @@ pub(in crate::server) fn control(s: &State, method: &str, bytes: &[u8]) -> Reply
     if method == "GET" {
         return json_reply(200, book.view());
     }
-    book.execute(bytes)
-        .map_or_else(failure, |result| json_reply(200, result))
+    book.execute_at(bytes, s.clock.now())
+        .map_or_else(data::failure, |result| json_reply(200, result))
 }
 
 fn failure(d: Diagnostic) -> Reply {

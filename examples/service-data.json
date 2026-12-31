@@ -1,0 +1,54 @@
+{
+  "schema": "antigem.services/v1",
+  "id": "store",
+  "services": [{
+    "kind": "http",
+    "id": "shop",
+    "document": {"schema": "antigem.routes/v2", "routes": []},
+    "database": {
+      "mount": "api",
+      "collections": {
+        "products": {
+          "prefix": "p", "unique": ["sku"], "hidden": ["cost"],
+          "schema": {
+            "type": "object", "required": ["name","price","stock","sku"], "additionalProperties": false,
+            "properties": {
+              "name": {"type":"string","minLength":1,"maxLength":120},
+              "price": {"type":"integer","minimum":0,"maximum":10000000},
+              "stock": {"type":"integer","minimum":0,"maximum":10000},
+              "cost": {"type":"integer","minimum":0},
+              "sku": {"type":"string","minLength":1},
+              "description": {"type":"string"}
+            }
+          }
+        },
+        "orders": {
+          "prefix":"o",
+          "checkout":{"products":"products","price":"price","stock":"stock","coupons":{"SAVE20":20}},
+          "disabled":["replace","patch","delete"],
+          "schema":{
+            "type":"object","required":["items","total_cents"],"additionalProperties":false,
+            "properties":{
+              "items":{"type":"array","minItems":1,"items":{"type":"object","required":["id","quantity"]}},
+              "coupon":{"type":"string"},
+              "total_cents":{"type":"integer","minimum":0}
+            }
+          }
+        },
+        "favorites": {
+          "prefix":"f","foreign":{"item":"products"},"visibility":"actor","conditional":true,
+          "schema":{"type":"object","properties":{"item":{"type":"string"},"note":{"type":"string"}},
+                    "required":["item"],"additionalProperties":false}
+        }
+      },
+      "seeds":{
+        "default":{"products":[
+          {"id":"p1","sku":"A-1","name":"Blue mug","price":500,"stock":1,"cost":300},
+          {"id":"p2","sku":"A-2","name":"Green mug","price":500,"stock":1,"cost":250},
+          {"id":"p3","sku":"A-3","name":"Small lamp","price":900,"stock":1,"cost":400}
+        ]},
+        "B":{"products":[{"id":"p4","sku":"B-1","name":"Notebook","price":100,"stock":1,"cost":50}]}
+      }
+    }
+  }]
+}

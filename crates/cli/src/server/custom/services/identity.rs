@@ -80,6 +80,14 @@ fn set_ok(items: &BTreeSet<String>) -> bool {
 }
 
 impl Policy {
+    pub fn data_identity(&self, subject: &str) -> Result<(String, BTreeSet<String>)> {
+        let user = self
+            .subjects
+            .get(subject)
+            .filter(|u| u.audience == self.audience)
+            .ok_or(DENY)?;
+        Ok((user.tenant.clone(), user.scopes.clone()))
+    }
     pub fn validate(&self, doc: &Document) -> Result<()> {
         if doc.schema != "antigem.routes/v2"
             || !safe(&self.issuer)

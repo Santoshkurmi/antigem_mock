@@ -209,6 +209,7 @@ pub(in crate::server::custom::services) fn export(
     let Some(Service::Http {
         document,
         identity: None,
+        database: None,
         conditions,
         uploads,
         contracts,

@@ -35,6 +35,7 @@ examples/repair.graph.json
 examples/retry.yaml
 examples/service-behavior.json
 examples/service-contracts.json
+examples/service-data.json
 examples/service-identities.json
 examples/service-openapi.json
 examples/service-uploads.json

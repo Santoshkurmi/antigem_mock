@@ -134,6 +134,7 @@ fn file_schema(action: &str) -> Value {
             required.extend(["kind", "id"])
         }
         "project_create" => {
+            fields["starter"] = json!({"enum":["store"]});
             fields["project"] =
                 json!({"type":"object","description":"Optional antigem.services/v1 draft"})
         }
@@ -160,7 +161,7 @@ fn schema(action: &str) -> Value {
         "services":{"type":"array","minItems":1,"maxItems":16,"items":{"type":"object",
             "required":["kind","id"],"properties":{"kind":{"enum":["ai","http"]},"id":{"type":"string"},
             "document":{"type":"object","description":"antigem.routes/v1 fixtures or antigem.routes/v2 typed HTTP"},
-            "behaviors":{"type":"object"},"contracts":{"type":"object"},"identity":{"type":"object"},"uploads":{"type":"object"},"conditions":{"type":"object","description":"Route ID to a field and scalar equals value"}}}}},
+            "database":{"type":"object"},"behaviors":{"type":"object"},"contracts":{"type":"object"},"identity":{"type":"object"},"uploads":{"type":"object"},"conditions":{"type":"object","description":"Route ID to a field and scalar equals value"}}}}},
         "additionalProperties":false});
     let sample = json!({"type":"object","required":["method","target","account"],
         "properties":{"method":{"type":"string"},"target":{"type":"string"},"account":{"type":"string"},
@@ -168,6 +169,23 @@ fn schema(action: &str) -> Value {
         "headers":{"type":"array","items":{"type":"array","items":{"type":"string"},"minItems":2,"maxItems":2}}},
         "additionalProperties":false});
     let (props, required) = match action {
+        "data_call" => (
+            json!({"expected":revision,"request":{"type":"object","properties":{
+            "service":{"type":"string"},"tenant":{"type":"string"},"run":{"type":"string"},"actor":{"type":"string"},
+            "subject":{"type":"string"},"method":{"enum":["GET","POST","PATCH","PUT","DELETE"]},"path":{"type":"string"},
+            "body":{},"preview":{"type":"boolean"},"if_match":{"type":"string"},"idempotency_key":{"type":"string"}},
+            "required":["service","tenant","run","actor","method","path"]}}),
+            json!(["expected", "request"]),
+        ),
+        "data_status" => (
+            json!({"service":{"type":"string"},"tenant":{"type":"string"},"run":{"type":"string"}}),
+            json!(["service", "tenant", "run"]),
+        ),
+        "data_manage" => (
+            json!({"expected":revision,"request":{"type":"object","properties":{
+            "service":{"type":"string"},"tenant":{"type":"string"},"run":{"type":"string"},"command":{"enum":["snapshot","fork","reset","drop_snapshot"]},"expected":{"type":"string"},"snapshot":{"type":"string"},"target":{"type":"string"}},"required":["service","tenant","run","command","expected"]}}),
+            json!(["expected", "request"]),
+        ),
         "purge_uploads" => (
             json!({"expected":revision,"service":{"type":"string"},"key_id":{"type":"integer"},"run":{"type":"string"}}),
             json!(["expected", "service", "key_id", "run"]),
@@ -240,6 +258,11 @@ impl Peer<'_> {
             })
         }
         if self.projects {
+            entries.push(("data_status","List generated collection routes, row counts, revisions and pending event and receipt counts for a tenant run."));
+            if self.write {
+                entries.push(("data_call","Read or change synthetic rows in a named service. Only generated collection paths are allowed."));
+                entries.push(("data_manage","Snapshot, fork or reset a named run after checking its version and service revision."));
+            }
             entries.push((
                 "attachments",
                 "Inspect attachment count and size without downloading private data.",
@@ -369,6 +392,9 @@ pub fn files(args: &[String]) -> Result<std::process::ExitCode> {
     };
     let root = Folder::open(std::path::Path::new(parent))?;
     let bytes = match verb.as_str() {
+        "init-store" => json!({"action":"project_create","slot":slot,"starter":"store"})
+            .to_string()
+            .into_bytes(),
         "init" | "open" | "validate" => {
             let op = match verb.as_str() {
                 "init" => "project_create",

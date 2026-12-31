@@ -205,6 +205,36 @@ try {
   await tool(author,"project_create",{slot:"quotes",project:quote})
   assert.deepEqual((await tool(inspect,"project_open",{slot:"quotes"})).project,quote)
   console.log("M51D: MCP quote retry, masked branch comparison and project round trip passed")
+  const store=JSON.parse(await readFile("examples/service-data.json","utf8"))
+  await tool(author,"project_create",{slot:"newshop",starter:"store"})
+  assert.deepEqual((await tool(inspect,"project_open",{slot:"newshop"})).project,store)
+  const drained=await tool(writer,"drain",{expected:6})
+  const dbDraft=await tool(inspect,"preview",{expected:drained.revision,project:store})
+  assert.equal(dbDraft.generated_routes.shop.length,15)
+  const liveDb=await tool(author,"activate",{expected:drained.revision,project:store,reviewed:dbDraft.review})
+  assert.equal(liveDb.storage,"persistent")
+  const dataScope={service:"shop",tenant:"default",run:"mcp"}
+  const dataCall={expected:liveDb.revision,request:{...dataScope,actor:"main",method:"POST",path:"/api/products",
+    body:{sku:"QA",name:"Yellow pin",stock:4,price:150},idempotency_key:"first"}}
+  await assert.rejects(inspect.callTool({name:"service_data_call",arguments:dataCall}))
+  const trial=await tool(author,"data_call",{...dataCall,request:{...dataCall.request,preview:true}})
+  assert.equal(trial.status,201)
+  assert.equal((await tool(inspect,"data_status",dataScope)).events,0)
+  const saved=await tool(author,"data_call",dataCall)
+  assert.deepEqual(saved,trial)
+  const record=await fetch(info.data+"/services/v1/shop/api/products/"+saved.body.id,
+    {headers:{Authorization:"Bearer "+keys.test,"X-Mock-Run":"mcp"},redirect:"error"})
+  assert.equal(record.status,200)
+  assert.deepEqual(await record.json(),saved.body)
+  assert.equal(record.headers.get("etag"),saved.etag)
+  const counts=await tool(inspect,"data_status",dataScope)
+  assert.equal(counts.counts.products,4)
+  assert.equal(counts.events,1)
+  assert.equal(counts.receipts,1)
+  const reset={expected:liveDb.revision,request:{...dataScope,command:"reset",expected:counts.version}}
+  assert.equal((await tool(author,"data_manage",reset)).counts.products,3)
+  assert((await tool(author,"data_manage",reset,true)).error)
+  console.log("M52: MCP transaction preview, HTTP readback, stored receipt, scoped reset and stale denial passed")
   console.log("M50: independent MCP client verified read and write tools, wire parity and instance pin")
 } finally {
   await Promise.allSettled(clients.map(c=>c.close()))

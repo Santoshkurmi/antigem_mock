@@ -345,7 +345,7 @@ impl Selector {
 }
 
 type Pairs = Vec<(String, String)>;
-fn pairs(raw: &str) -> Result<Pairs> {
+pub(super) fn pairs(raw: &str) -> Result<Pairs> {
     if raw.is_empty() {
         return Ok(vec![]);
     }

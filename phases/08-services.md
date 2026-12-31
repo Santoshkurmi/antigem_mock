@@ -96,11 +96,11 @@ After [M51C](../phases/08-services.md#m51c). Make a single route answer differen
 
 After [M51D](../phases/08-services.md#m51d). Make writes, queries and retries agree.
 
-- [ ] **M52.1** Use embedded SQLite by default for saved projects and opt-in in-memory or disposable seeded runs. Generate editable REST endpoints from isolated collections, relationships, fixture seeds, generated IDs, uniqueness, foreign keys, TTL, counters, ownership and per-actor sessions. Support CRUD, partial updates, transactional batches, snapshots, reset and independent forks.
-- [ ] **M52.2** Implement typed filter operators, search, sorting with a stable tie-breaker, projection, offset and cursor pagination, totals and aggregates. Scope rows and fields before filtering or counting. Bound cost and reject unknown operators and stale cursors.
-- [ ] **M52.3** Apply state-dependent validation and conditional writes with revisions, preconditions, idempotency keys, durable receipts for retained runs and a bounded queue for committed events. Define concurrent conflicts, expiration, cancellation and uncertain delivery.
-- [ ] **M52.T** Save a form POST, restart, fetch, PATCH, PUT and DELETE from another client. Contrast an ephemeral restart. Run the [order cases](../docs/service-scenarios.md#cases), including identical sort keys, cross-tenant totals, a stale update and two buyers racing for one item. Drop the response after commit, retry, restart a retained run and verify one order and one event record.
-- [ ] **M52.E** Compare state and receipts with independently computed results. Restore a checkpoint into a separate run, invalidate old handles and demonstrate quota recovery without touching another tenant.
+- [x] **M52.1** Use embedded SQLite by default for saved projects and opt-in in-memory or disposable seeded runs. Generate editable REST endpoints from isolated collections, relationships, fixture seeds, generated IDs, uniqueness, foreign keys, TTL, counters, ownership and per-actor sessions. Support CRUD, partial updates, transactional batches, snapshots, reset and independent forks.
+- [x] **M52.2** Implement typed filter operators, search, sorting with a stable tie-breaker, projection, offset and cursor pagination, totals and aggregates. Scope rows and fields before filtering or counting. Bound cost and reject unknown operators and stale cursors.
+- [x] **M52.3** Apply state-dependent validation and conditional writes with revisions, preconditions, idempotency keys, durable receipts for retained runs and a bounded queue for committed events. Define concurrent conflicts, expiration, cancellation and uncertain delivery.
+- [x] **M52.T** Save a form POST, restart, fetch, PATCH, PUT and DELETE from another client. Contrast an ephemeral restart. Run the [order cases](../docs/service-scenarios.md#cases), including identical sort keys, cross-tenant totals, a stale update and two buyers racing for one item. Drop the response after commit, retry, restart a retained run and verify one order and one event record.
+- [x] **M52.E** Compare state and receipts with independently computed results. Restore a checkpoint into a separate run, invalidate old handles and demonstrate quota recovery without touching another tenant.
 
 <a id="m52a"></a>
 

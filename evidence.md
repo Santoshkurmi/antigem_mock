@@ -927,6 +927,20 @@ A local Git clone reproduced the selected tree byte for byte. Renamed a service 
 
 **Scope and recovery** — Local synthetic HTTP only. Offered bytes are a producer observation. Sequence history resets on revision changes. Remove a delivery override, reactivate and compare the same seed and input. Drain or restore the service, or return to 64553b1.
 
+<a id="run-m52"></a>
+
+## RUN-M52 · 2026-12-31 · Persist local application records and test atomic checkout
+
+**Target** — Linux x86-64, baseline `aa65822`, Rust 1.97.0, Python 3.14, Node 26.8.1 and pnpm 11.3.0. [Phase](phases/08-services.md#m52) · [Decision](DECISIONS.md#m52) · [Store guide](docs/service-data.md).
+
+**Focused checks** — The [independent data client](checks/service_data.py) exercised S01, S02, S06 and S07 on 163 scoped connections with no external attempts. Checked form creation, restart, PUT versus PATCH, DELETE, typed filtering, stable ties, aggregate and field privacy, stale cursors, conditional writes, protected subjects, foreign keys, rollback, one of two competing buyers, expiry at exactly 500 ms, cross-tenant quota isolation, snapshot and fork, reset and a second writer refusal. Checked memory and seeded modes separately. After killing the server, an independent read-only SQLite inspection found one order at 1,120 cents, one receipt, one event and both inventory counts at zero. Reordered JSON input returned the same order. A conflicting retry failed. Project files were unchanged.
+
+A local edit initially removed part of the new write handler during normalization work. Restored the transaction code and repeated the focused suite. A first authenticated test sent two credential sources. Corrected the client to supply only the intended host header and application proof. [Operator checks](checks/mcp-client/services.mjs) on 140 scoped connections verified starter creation, reviewed activation, a rolled-back preview, a committed write, matching HTTP GET and ETag, reset and stale reset denial. The guide passed in an empty directory with 12 scoped connections and the same product across two process lifetimes.
+
+**Accepted** — Full executable SHA-256 `104ae0348e398e6636454de204caf989cbe8e70ca5d6679807e59a3cf44ccf4e`. `bash checks/offline.sh` passed all 181 Rust test executions, distribution, D04, isolation, wire tests and the database and management exercises. The optimized executable reproduced the handbook restart. `bash checks/sdk.sh <pinned-module-directory>` passed with 176 and 159 scoped connections. `OBSERVE=1 CHROMIUM=<local-headless-shell> bash checks/studio.sh` passed with observed L03–L05. `bash checks/conversations.sh` passed L05–L07 twice with 11,202 scoped connections in the audit. No shared generator or L08 workload change, provider spend or outside attempts.
+
+**Scope and recovery** — Local synthetic records use bounded per-run SQLite images. The application serves a declared generated REST subset. Store layouts are pinned. No automatic Git replication or real payment. Reconcile an uncertain write using its idempotency key. Fork a snapshot into an unused run or preserve the private database before returning to aa65822, which has no record store.
+
 ## Template for phase results
 
 - **Identity** — Stable evidence ID, date, phase and step IDs, target OS and architecture, build features, candidate digest, dependency versions, profile and client versions.

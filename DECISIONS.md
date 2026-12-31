@@ -169,7 +169,7 @@ Ship the [six portable builds](docs/updates.md) with checksums, notices and a us
 | Review point | Proposed default | Question to resolve |
 | --- | --- | --- |
 | [M50](#m50) | Opt-in service profile and separate management transport | Revisit when an additional adapter is ready for qualification. |
-| M52 | Private SQLite per saved project | How are moved projects identified, migrated and restored without sending runtime state to Git? |
+| [M52](#m52) and M52B | Private SQLite per saved project | Verify moves and migration before permitting changes to a saved store layout. |
 | M51–M53 | Typed adapters, explicit matching and bounded event delivery | Which inputs and failure paths can be represented losslessly and which require an unsupported result? |
 | M54–M56B | Shared typed commands, isolated client, optional JS and per-action workers | Which runtimes and host boundaries can be independently verified, disabled and recovered? |
 | M57–M58 | Independently selectable protocol profiles | Which versions, client libraries, transports and feature subsets pass the matrix? |
@@ -228,6 +228,14 @@ Accept only the [documented OpenAPI profile](docs/service-contracts.md#openapi-f
 ## M51D reply selection and transfer
 
 **31 December 2026.** Apply the existing bounded matcher to explicit service bindings and simulation hints. Preserve separate AI guard compilation. Scope history by owner, service and route. Reserve a successful selection before delivery so a lost reply can exercise a retry. Revisions reset history. Ties, misses and exhausted sequences never choose a fallback implicitly. A pull-driven body reports local production, interruption and cancellation separately from client evidence. Keep delays outside the registry lock. [Guide](docs/service-behavior.md) · [Evidence](evidence.md#run-m51d).
+
+<a id="m52"></a>
+
+## M52 persistent service records
+
+**31 December 2026.** Apply D08 to generated application records. Use [private SQLite](docs/service-data.md#storage-and-sharing) by default, with explicit memory and seeded alternatives. A named startup slot chooses a portable design and a distinct storage identity. Keep the server's host-selected location outside project data. Preserve existing AI session defaults and ephemeral file grants.
+
+Store bounded run images with counters, visible records, receipts and event groups in one SQLite transaction per accepted mutation. Authorize rows before query operations. Reuse the schema checker for record constraints and reserve the mount to prevent ambiguous custom routes. Fork a verified snapshot under a fresh run and invalidate earlier preconditions. Make incompatible definitions a visible migration requirement. Revisit image storage for larger workloads after measurements. [Evidence](evidence.md#run-m52).
 
 ## Decisions still needed
 
