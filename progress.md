@@ -4,14 +4,14 @@
 
 ## Resume here
 
-**31 December 2026 · [M46](phases/07-delivery.md#m46) accepted.** The [boundary review](docs/boundary-review.md) passed the [full gate](evidence.md#run-m46). Next is [M47](phases/07-delivery.md#m47), the SDK and protocol matrix.
+**31 December 2026 · [M47](phases/07-delivery.md#m47) accepted.** The [client matrix](docs/clients.md) and [regression run](evidence.md#run-m47) cover the pinned Linux target. Next is [M48](phases/07-delivery.md#m48), packaging and upgrade tests.
 
 | Measure | Completed | Total |
 | --- | ---: | ---: |
-| Accepted phases | 50 | 53 |
-| Numbered work items | 150 | 159 |
-| Phase test gates | 50 | 53 |
-| Exit reviews | 50 | 53 |
+| Accepted phases | 51 | 53 |
+| Numbered work items | 153 | 159 |
+| Phase test gates | 51 | 53 |
+| Exit reviews | 51 | 53 |
 | SDK-verified discovery profiles | 3 | 3 in first preview |
 
 ## Phase ledger
@@ -26,11 +26,19 @@ Each milestone links to the authoritative checkboxes. Counts refer to accepted p
 | [4 · Interactive studio](phases/04-studio.md) | M21, M22, M23, M24, M25, M26, M27 | 7/7 | Accepted |
 | [5 · Agents and environments](phases/05-agents.md) | M28, M29, M30, M31, M32, M33, M34, M35 | 8/8 | Accepted |
 | [6 · Extended ecosystem](phases/06-ecosystem.md) | M36, M37, M38, M39, M40, M41, M42, M43 | 8/8 | Accepted |
-| [7 · Verification and delivery](phases/07-delivery.md) | M44, M45, M45A, M46, M47, M48, M49 | 4/7 | Active |
+| [7 · Verification and delivery](phases/07-delivery.md) | M44, M45, M45A, M46, M47, M48, M49 | 5/7 | Active |
 
 The three lettered phases each have the same weight as a numbered phase. Count one phase only after its numbered work, required checks, exit review, evidence update and local commit succeed. Keep commit pending visible if a local commit fails. Use Git history to recover the final hash. Keep the test and exit columns separate from work counts.
 
 ## Handoff history
+
+### 2026-12-31 · M47 · Compare official clients and independent protocol peers
+
+- **Completed** — M47.1–M47.3, M47.T and M47.E. Pinned two TypeScript client sets, compared them with the current Python clients and linked native and agent protocol evidence. Counts moved from 50/53 and 150/159 to 51/53 and 153/159.
+- **Evidence** — [RUN-M47](evidence.md#run-m47) and [decision](DECISIONS.md#m47). All declared clients passed. The optional external AntiGem Agent and additional language SDKs remain unverified. No live services or tool effects.
+- **Recovery** — Pin the last verified client and profile, withdraw a failing row and rerun from a clean checkout. Use `0a8b389` for the prior server baseline.
+- **Commit subject** — `M47: Verify Python and TypeScript SDKs against pinned local profiles`.
+- **Next** — M48. Build offline review packages and test backup, migration and restoration on the approved target.
 
 ### 2026-12-31 · M46 · Audit Linux isolation and recover interrupted migrations
 

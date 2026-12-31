@@ -1,5 +1,7 @@
 # First provider feature matrix
 
+This page preserves the first Python baseline. See the [dated multi-client matrix](../docs/clients.md) for the current test scope, including Open Responses and the two Messages revisions.
+
 **29 December 2026 · Linux x86_64 local fixtures** · [Evidence](../evidence.md) · [Official client exercise](../checks/sdk.py) · [Catalog backlog](providers.md)
 
 SDK means the pinned client executed that example against the local service. Raw means an independent protocol reader. Claims apply to the named subset only. A synthetic SDK pass cannot establish live vendor acceptance, licensing, prices, latency, reasoning quality, signature authenticity or actual tool execution.

@@ -1,0 +1,27 @@
+{
+  "profiles": [
+    ["/openai/v1/chat/completions", null, "chat"],
+    ["/openai/v1/responses", null, "responses"],
+    ["/openresponses/v1/responses", null, "responses"],
+    ["/anthropic/v1/messages", "2023-06-01", "messages"],
+    ["/anthropic/v1/messages", "2026-10-21", "messages"],
+    ["/gemini/v1/models/demo-a:generateContent", null, "generate"],
+    ["/gemini/v1beta/models/demo-a:generateContent", null, "generate"]
+  ],
+  "bodies": {
+    "chat": {"model":"demo-a","messages":[{"role":"user","content":"Hello"}]},
+    "responses": {"model":"demo-a","input":"Hello"},
+    "messages": {"model":"demo-a","messages":[{"role":"user","content":"Hello"}],"max_tokens":128},
+    "generate": {"contents":[{"parts":[{"text":"Hello"}],"role":"user"}]}
+  },
+  "answer": ["Hello, local client! 🌲", 7],
+  "tool_inputs": [{"id":12},{"id":13}],
+  "events": {
+    "python": [[5,10,9,3],[99,104,197,97]],
+    "typescript": [[5,10,7,3],[99,104,101,97]]
+  },
+  "errors": {
+    "python": ["NotFoundError","BadRequestError","BadRequestError","ClientError"],
+    "typescript": ["NotFoundError","BadRequestError","BadRequestError","ApiError"]
+  }
+}

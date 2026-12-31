@@ -12,4 +12,8 @@ env -i HOME="$tmp/home" TMPDIR="$tmp" PATH=/usr/bin:/bin PYTHONPATH="$deps" \
         [[ $(ip -o link | wc -l) == 1 ]]
         "$1" -f -qq -s 0 -e trace=network -o "$TMPDIR/trace" python3 -B checks/sdk.py target/release/antigem-mock
         python3 -B checks/network.py "$TMPDIR/trace" --loopback
+        node checks/sdk-client/audit.mjs
+        checks/sdk-client/node_modules/.bin/tsc -p checks/sdk-client
+        "$1" -f -qq -s 0 -e trace=network -o "$TMPDIR/trace" timeout 300s python3 -B checks/clients.py target/release/antigem-mock
+        python3 -B checks/network.py "$TMPDIR/trace" --loopback
     ' bash "$tracer"

@@ -6,6 +6,8 @@ Test a real AI client against a local, programmable provider. Decide what it say
 
 The first user is a developer testing a coding agent. The broader audience includes anyone building an SDK, chat interface, gateway, evaluation suite or agent workflow. The Rust server runs independently of AntiGem Agent. The web inspector uses **SolidJS and TypeScript**.
 
+Check the [client matrix](docs/clients.md) for the exact Python and TypeScript versions, operations, failure cases and protocol peers tested on loopback.
+
 ## Open the studio
 
 Follow the [one-time setup](docs/preview.md#start) and launch the preview on Linux.

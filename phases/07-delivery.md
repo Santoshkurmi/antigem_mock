@@ -60,11 +60,11 @@ After [M45A](../phases/07-delivery.md#m45a). Verify boundaries across enabled su
 
 After [M46](../phases/07-delivery.md#m46). Identify precisely what a support claim covers.
 
-- [ ] **M47.1** Pin official Python and TypeScript clients for the four primary API families and reference clients for native and agent protocols. Add Rust, Go, JVM, .NET and additional SDK targets explicitly by user demand and isolation feasibility.
-- [ ] **M47.2** Compare request bytes, parsed responses, assembled text and tools, usage, retry behavior, error classes and cancellation against independent reference fixtures. Add differential testing across SDK versions and profile revisions with reviewed normalization.
-- [ ] **M47.3** Review upstream drift, deprecations and known differences. Test AntiGem Agent as an optional external client on an isolated project without coupling the products. Preserve exact version and feature evidence, failures and retirement dates.
-- [ ] **M47.T** Run the full declared client matrix, with positive, unsupported, malformed, lost delivery and long-stream cases. Deliberately break an expectation to prove detection. Record disabled and unverified surfaces separately.
-- [ ] **M47.E** Publish a dated operation-level matrix with evidence links. Pin the last compatible revision or withdraw a broken row.
+- [x] **M47.1** Pin official Python and TypeScript clients for the four primary API families and reference clients for native and agent protocols. Add Rust, Go, JVM, .NET and additional SDK targets explicitly by user demand and isolation feasibility.
+- [x] **M47.2** Compare request bytes, parsed responses, assembled text and tools, usage, retry behavior, error classes and cancellation against independent reference fixtures. Add differential testing across SDK versions and profile revisions with reviewed normalization.
+- [x] **M47.3** Review upstream drift, deprecations and known differences. Test AntiGem Agent as an optional external client on an isolated project without coupling the products. Preserve exact version and feature evidence, failures and retirement dates.
+- [x] **M47.T** Run the full declared client matrix, with positive, unsupported, malformed, lost delivery and long-stream cases. Deliberately break an expectation to prove detection. Record disabled and unverified surfaces separately.
+- [x] **M47.E** Publish a dated operation-level matrix with evidence links. Pin the last compatible revision or withdraw a broken row.
 
 <a id="m48"></a>
 

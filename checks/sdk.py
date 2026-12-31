@@ -209,6 +209,7 @@ def reasoning(s):
 
 def tool_turn(s):
     import json
+    assembled=[]
     model="demo-b"
     schema={"type":"object","properties":{"id":{"type":"integer"}},"required":["id"]}
     tool={"name":"read_note","parameters":schema}
@@ -225,6 +226,7 @@ def tool_turn(s):
                         args[c.index]=args.get(c.index,"")+c.function.arguments
                         seen.append(c.index)
         assert seen==[0,1,0,1] and json.loads(args[1])=={"id":13}
+        assembled.append([json.loads(args[i]) for i in (0,1)])
         returned=[{"role":"tool","tool_call_id":ids[i],"content":"ok"} for i in [1,0]]
         assert client.chat.completions.create(model=model,messages=text+returned).choices[0].message.content=="Both receipts arrived."
         with client.responses.create(model=model,input="Notes",tools=[{"type":"function",**tool}],stream=True,store=True) as stream:
@@ -233,6 +235,7 @@ def tool_turn(s):
         calls=[item for item in reply.output if item.type=="function_call"]
         assert len(calls)==2 and all(c.id!=c.call_id for c in calls)
         assert [e.output_index for e in events if e.type=="response.function_call_arguments.delta"]==[1,2,1,2]
+        assembled.append([json.loads(c.arguments) for c in calls])
         outputs=[{"type":"function_call_output","call_id":c.call_id,"output":"ok"} for c in reversed(calls)]
         assert client.responses.create(model=model,previous_response_id=reply.id,input=outputs).output_text=="Both receipts arrived."
     with anthropic.Anthropic(api_key=key,base_url=s.data+"/anthropic",max_retries=0) as client:
@@ -240,6 +243,7 @@ def tool_turn(s):
             reply=stream.get_final_message()
         calls=[p for p in reply.content if p.type=="tool_use"]
         assert [c.input for c in calls]==[{"id":12},{"id":13}]
+        assembled.append([c.input for c in calls])
         results=[{"type":"tool_result","tool_use_id":c.id,"content":"ok"} for c in reversed(calls)]
         out=client.messages.create(model=model,max_tokens=100,messages=text+[
             {"role":"assistant","content":reply.content},{"role":"user","content":results}])
@@ -249,10 +253,12 @@ def tool_turn(s):
         reply=client.models.generate_content(model=model,contents="Notes",config=config)
         calls=reply.function_calls
         assert [c.args for c in calls]==[{"id":12},{"id":13}]
+        assembled.append([c.args for c in calls])
         results=[{"function_response":{"id":c.id,"name":c.name,"response":{"result":"ok"}}} for c in reversed(calls)]
         out=client.models.generate_content(model=model,contents=[reply.candidates[0].content,{"role":"user","parts":results}])
         assert out.text=="Both receipts arrived."
     print("SDK parallel tool loops passed on Chat, Responses, Messages and GenerateContent")
+    return assembled
 
 
 def structured(s):

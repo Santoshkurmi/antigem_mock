@@ -4,7 +4,7 @@
 
 ## Start
 
-Use the [pinned Rust environment](replay.md#run-a-turn) on Linux x86_64. For the inspector prepare Node 26, pnpm 11.3.0 and the packages in the [frontend lock](../studio/pnpm-lock.yaml). For a fresh checkout with approved dependency access, prepare the caches with `cargo fetch --locked` and `pnpm --dir studio install --frozen-lockfile --ignore-scripts`. With an existing pnpm store add `--offline`. No browser or model install is part of startup.
+Use the [pinned Rust environment](replay.md#run-a-turn) on Linux x86_64. For the inspector prepare Node 24.24.0, pnpm 11.3.0 and the packages in the [frontend lock](../studio/pnpm-lock.yaml). For a fresh checkout with approved dependency access, prepare the caches with `cargo fetch --locked` and `pnpm --dir studio install --frozen-lockfile --ignore-scripts`. With an existing pnpm store add `--offline`. No browser or model install is part of startup.
 
 ```sh
 pnpm --dir studio start
@@ -65,4 +65,4 @@ POST `/openai/v1/chat/completions` accepts the [strict request subset](inspectio
 
 ## Repeat the checks
 
-After preparing dependencies run `bash checks/offline.sh --clean`. This creates fresh Rust build outputs, checks frontend sources and assets and traces the raw client and service tests. It leaves no release binary in the usual target directory. Build `pnpm --dir studio run build` and `cargo build --offline --locked --release --features studio` for the additional [SDK check](catalog.md#verify-locally) and `CHROMIUM=/path/to/local/headless-shell bash checks/studio.sh`. The [test-only browser launcher](performance.md#reproduce-the-linux-profile) needs a C11 compiler and libseccomp development files. It uses a fresh local profile in an IPv4 loopback-only test environment. Set SHOTS to a private directory if local screenshots are desired. Distribution is outside this review.
+After preparing dependencies run `bash checks/offline.sh --clean`. This creates fresh Rust build outputs, checks frontend sources and assets and traces the raw client and service tests. It leaves no release binary in the usual target directory. Build `pnpm --dir studio run build` and `cargo build --offline --locked --release --workspace --all-features` for the additional [SDK check](catalog.md#verify-locally) and `CHROMIUM=/path/to/local/headless-shell bash checks/studio.sh`. The [test-only browser launcher](performance.md#reproduce-the-linux-profile) needs a C11 compiler and libseccomp development files. It uses a fresh local profile in an IPv4 loopback-only test environment. Set SHOTS to a private directory if local screenshots are desired. Distribution is outside this review.

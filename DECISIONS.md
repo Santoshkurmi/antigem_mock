@@ -130,6 +130,10 @@
 
 **M46 · 31 December 2026.** Reserve private migration backups exclusively, keep incomplete snapshots for operator review and inspect all Studio downloads before creating a file URL. The [boundary review](docs/boundary-review.md) limits acceptance to synthetic single-user operation on Linux. [Evidence](evidence.md#run-m46).
 
+<a id="m47"></a>
+
+**M47 · 31 December 2026.** Check exact request bodies before comparing decoded fields. Keep version-specific iterator counts and errors explicit in the [client matrix](docs/clients.md). Maintain separate SDK, raw protocol and unverified external rows. [Evidence](evidence.md#run-m47).
+
 ## Decisions still needed
 
 | When | Question | Evidence to gather |

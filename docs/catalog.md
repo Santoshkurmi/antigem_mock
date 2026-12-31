@@ -54,3 +54,5 @@ Use the owner address, bearer credential and JSON POST bodies. The catalog contr
 ## Verify locally
 
 The [offline gate](replay.md#reproduce-the-linux-gate) uses a raw HTTP picker against a separate process. The supplemental SDK gate uses [pinned test wheels](../checks/sdk-requirements.txt) for CPython 3.14 on Linux x86_64, separate from Rust dependencies. Prepare a private dependency directory outside the checkout using the pinned hashes. For example, download wheels during authorized setup and unpack into a fresh directory. Run `bash checks/sdk.sh MODULE_DIRECTORY` after the full release build. The wrapper creates fresh local state and traces network activity in a private loopback namespace. It never needs an actual model or provider credential.
+
+The same gate now runs two TypeScript client sets. Prepare the [test-only pnpm packages](clients.md#reproduce) before disconnecting. Use the all-features binary to include the realtime SDK cases.
