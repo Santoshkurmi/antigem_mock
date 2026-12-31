@@ -11,7 +11,7 @@ workspace = true
 
 [features]
 default = ["yaml", "server"]
-server = ["dep:ureq","dep:base64","dep:tokio", "dep:hyper", "dep:hyper-util", "dep:http-body-util", "dep:getrandom", "dep:serde", "dep:form_urlencoded", "dep:socket2", "dep:rusqlite", "dep:sha2"]
+server = ["dep:jpeg-decoder","dep:png","dep:ureq","dep:base64","dep:tokio", "dep:hyper", "dep:hyper-util", "dep:http-body-util", "dep:getrandom", "dep:serde", "dep:form_urlencoded", "dep:socket2", "dep:rusqlite", "dep:sha2"]
 yaml = ["mock-core/yaml"]
 studio = ["server"]
 updates = ["server", "ureq/rustls-no-provider", "ureq/rustls-webpki-roots", "dep:rustls", "dep:self-replace", "dep:tempfile"]
@@ -21,6 +21,8 @@ realtime = ["server", "dep:tokio-tungstenite", "dep:futures-util"]
 effects = ["dep:rustix","dep:seccompiler","dep:libc","dep:serde","dep:sha2","dep:getrandom"]
 
 [dependencies]
+jpeg-decoder = { version = "=0.3.2", default-features = false, optional = true }
+png = { version = "=0.18.1", optional = true }
 ureq = { version = "=3.6.1", default-features = false, optional = true }
 rustls = { version = "0.23", features = ["ring", "std", "tls12"], default-features = false, optional = true }
 self-replace = { version = "=1.5.1", optional = true }

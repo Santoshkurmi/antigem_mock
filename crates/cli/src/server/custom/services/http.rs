@@ -171,6 +171,7 @@ impl Selector {
                             | "audience"
                     )
             }
+            "file" | "part" => uploads::selector(&key, source),
             "path" => !many && params.contains(key.as_str()),
             "query" | "form" => {
                 safe(&key)
@@ -246,6 +247,10 @@ impl Selector {
         };
         let mut raw = match self.source.as_str() {
             "claim" => one(input.claims.get(&self.key).cloned()),
+            "file" | "part" => match &input.body {
+                Body::Upload(batch) => batch.values(&self.source, &self.key)?,
+                _ => return Err(http::MEDIA),
+            },
             "query" => strings(&input.query),
             "filter" => strings(&input.filters),
             "path" => one(input.path.get(&self.key).cloned()),
@@ -380,6 +385,7 @@ fn filters(pairs: &Pairs) -> Result<Pairs> {
 }
 
 enum Body<'a> {
+    Upload(uploads::Batch),
     Empty,
     Json(Value),
     Form(Pairs),
@@ -552,7 +558,7 @@ impl Router {
                 .enumerate()
                 .map(|(i, s)| Part::parse(s, i + 1 == parts.len()))
                 .collect::<Result<Vec<_>>>()?;
-            if matches!(path.first(),Some(Part::Literal(s)) if matches!(s.as_str(),"_auth"|"control"|"health"|"services"|"custom"|"oauth"|"openai"|"anthropic"|"gemini"))
+            if matches!(path.first(),Some(Part::Literal(s)) if matches!(s.as_str(),"_auth"|"_files"|"control"|"health"|"services"|"custom"|"oauth"|"openai"|"anthropic"|"gemini"))
             {
                 return Err(COLLISION);
             }
@@ -617,7 +623,8 @@ impl Router {
             tail,
             account,
             policy,
-            principal,
+            uploads,
+            context,
             headers,
             body,
         } = request;
@@ -646,8 +653,8 @@ impl Router {
             return Err(BAD);
         }
         let claims = if let Some(policy) = policy {
-            policy.authorize(&route.id, &path, principal)?
-        } else if principal.is_some() {
+            policy.authorize(&route.id, &path, context.principal)?
+        } else if context.principal.is_some() {
             return Err(SCOPE);
         } else {
             Value::Null
@@ -655,7 +662,11 @@ impl Router {
         let query = pairs(uri.query().unwrap_or_default())?;
         let input = Input {
             claims,
-            body: Body::parse(headers, body)?,
+            body: if let Some(settings) = uploads.get(&route.id) {
+                Body::Upload(settings.prepare(headers, body, context.store)?)
+            } else {
+                Body::parse(headers, body)?
+            },
             headers,
             path,
             cookies: cookies(headers)?,
@@ -688,6 +699,11 @@ impl Router {
             payload,
             conditional: condition.is_some(),
             head_length,
+            batch: if let Body::Upload(batch) = input.body {
+                Some(batch)
+            } else {
+                None
+            },
             origins,
             fields,
         })
@@ -696,7 +712,8 @@ impl Router {
 
 pub(super) struct Incoming<'a> {
     pub policy: Option<&'a identity::Policy>,
-    pub principal: Option<&'a identity::Principal>,
+    pub uploads: &'a BTreeMap<String, uploads::Policy>,
+    pub context: Execution<'a>,
     pub method: &'a str,
     pub uri: &'a Uri,
     pub tail: &'a str,

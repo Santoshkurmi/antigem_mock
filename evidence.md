@@ -889,6 +889,20 @@ A local Git clone reproduced the selected tree byte for byte. Renamed a service 
 
 **Scope and recovery** — Linux loopback synthetic identity only. Opaque test credentials have no JWT, provider or ownership authority. No saved login sessions. Revoke a handle or all grants for a service, drain the profile or return to 9246bd4 with the original v2 document.
 
+<a id="run-m51b"></a>
+
+## RUN-M51B · 2026-12-31 · Stream and validate private attachment batches
+
+**Target** — Linux x86-64, `ace3aaa`, Rust 1.97.0, Python 3.14, Node 26.8.1 and pnpm 11.3.0. [Phase](phases/08-services.md#m51b) · [Decision](DECISIONS.md#m51b) · [Limits](docs/service-uploads.md#parser-and-storage-limits).
+
+**Inventory** — The locked cache supplied PNG 0.18.1, jpeg-decoder 0.3.2 and six transitive packages. Reviewed MIT alternatives and the full [153-package inventory](release/dependencies.tsv). `python3 -B checks/dependencies.py` and the notice collector in `release/package.py` succeeded. Cargo.lock SHA-256 `d46346120aa951b175ec3e1af034728be6dd7cb5851b211c001cfc5285ca22c0`. The JPEG input is a generated 24 × 16 single-color frame using the local ffmpeg test utility. The PNG is the existing [reviewed chart](fixtures/media/SHA256SUMS).
+
+**Focused checks** — `python3 -B checks/service_uploads.py target/debug/antigem-mock` passed S04 with 92 scoped connections. `node checks/mcp-client/services.mjs target/debug/antigem-mock` passed on 95, including the reviewed portable fixture, saved expectation, fresh clone and scoped purge. The handbook example passed with seven connections. Independent namespace and syscall observation saw no other destinations. Checked real three-byte HTTP chunks, order and digests, image dimensions, malformed sources, oversized pixel counts, MIME mismatches, duplicate and unsafe filenames, base64, key and application scope, replacement, masked decisions, partial uploads, lost replies, conflict, quota release and restart. During review, changed operation-derived references to per-upload random handles. Repeated the same operation after expiry and verified that the old handles could not fetch the new data.
+
+**Accepted** — The initial offline run rejected a stale embedded decision page after the sources changed during compilation. Held the pages fixed and repeated `bash checks/offline.sh`. All 177 Rust test executions, wire, distribution, D04 and isolation checks passed. Verified embedded decision and evidence bytes before appending the final record. Full executable SHA-256 `b93541ab06639c3e6908e3c5b106dd47be35fb319addf800355967359899b886`. With the same runtime sources and earlier embedded records, `bash checks/sdk.sh <pinned-module-directory>`, `OBSERVE=1 CHROMIUM=<local-headless-shell> bash checks/studio.sh`, `bash checks/large.sh` and `bash checks/conversations.sh` passed including L01–L07. The SDK passes observed 177 and 159 connections, the large and conversation passes 135 and 11,198. No unauthorized traffic or spend.
+
+**Scope and recovery** — Trusted Linux loopback. PNG and JPEG dimensions are checked by decoding. PDF recognition is by signature only. Files are temporary and excluded from project exports. Use the receipt before resending, purge the run or return to ace3aaa and a reviewed route list without uploads.
+
 ## Template for phase results
 
 - **Identity** — Stable evidence ID, date, phase and step IDs, target OS and architecture, build features, candidate digest, dependency versions, profile and client versions.

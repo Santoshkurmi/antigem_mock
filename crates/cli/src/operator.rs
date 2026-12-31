@@ -141,15 +141,19 @@ fn schema(action: &str) -> Value {
         "services":{"type":"array","minItems":1,"maxItems":16,"items":{"type":"object",
             "required":["kind","id"],"properties":{"kind":{"enum":["ai","http"]},"id":{"type":"string"},
             "document":{"type":"object","description":"antigem.routes/v1 fixtures or antigem.routes/v2 typed HTTP"},
-            "conditions":{"type":"object","description":"Route ID to a field and scalar equals value"}}}}},
+            "identity":{"type":"object"},"uploads":{"type":"object"},"conditions":{"type":"object","description":"Route ID to a field and scalar equals value"}}}}},
         "additionalProperties":false});
     let sample = json!({"type":"object","required":["method","target","account"],
         "properties":{"method":{"type":"string"},"target":{"type":"string"},"account":{"type":"string"},
-        "principal":{"type":"object","properties":{"subject":{"type":"string"},"scheme":{"enum":["basic","api_key","bearer","cookie"]}},"required":["subject","scheme"],"additionalProperties":false},"body":{},"raw":{"type":"string"},"base64":{"type":"string"},"content_type":{"type":"string"},
+        "principal":{"type":"object","properties":{"subject":{"type":"string"},"scheme":{"enum":["basic","api_key","bearer","cookie"]}},"required":["subject","scheme"],"additionalProperties":false},"fixture":{"type":"object","required":["source","sha256","label"]},"body":{},"raw":{"type":"string"},"base64":{"type":"string"},"content_type":{"type":"string"},
         "headers":{"type":"array","items":{"type":"array","items":{"type":"string"},"minItems":2,"maxItems":2}}},
         "additionalProperties":false});
     let (props, required) = match action {
-        "status" | "identities" => (json!({}), json!([])),
+        "purge_uploads" => (
+            json!({"expected":revision,"service":{"type":"string"},"key_id":{"type":"integer"},"run":{"type":"string"}}),
+            json!(["expected", "service", "key_id", "run"]),
+        ),
+        "status" | "identities" | "attachments" => (json!({}), json!([])),
         "provision" => (
             json!({"expected":revision,"service":{"type":"string"},"subject":{"type":"string"},
             "key_id":{"type":"integer","minimum":1},"ttl_ms":{"type":"integer","minimum":1,"maximum":86400000}}),
@@ -200,6 +204,16 @@ impl Peer<'_> {
             })
         }
         if self.projects {
+            entries.push((
+                "attachments",
+                "Inspect attachment count and size without downloading private data.",
+            ));
+            if self.write {
+                entries.push((
+                    "purge_uploads",
+                    "Purge a service run for one key and all its actors at a reviewed revision.",
+                ));
+            }
             entries.extend_from_slice(if self.write {
                 &FILE_TOOLS[..]
             } else {

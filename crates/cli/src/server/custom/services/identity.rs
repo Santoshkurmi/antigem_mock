@@ -71,7 +71,7 @@ pub(super) struct Policy {
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(super) struct Principal {
-    subject: String,
+    pub(super) subject: String,
     scheme: Scheme,
 }
 
@@ -264,6 +264,10 @@ enum Admin {
 }
 
 impl Directory {
+    pub fn sweep(&mut self, now: u64, live: &impl Fn(u64) -> bool) {
+        self.entries
+            .retain(|_, entry| entry.expires > now && live(entry.key));
+    }
     fn update(&mut self, request: Admin, plan: &Plan, revision: u64, now: u64) -> Result<Value> {
         self.entries.retain(|_, e| e.expires > now);
         match request {

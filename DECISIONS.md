@@ -207,6 +207,14 @@ Revisit accepted forms and binary descriptors at M51B and response composition a
 
 Prefer explicit invalidation on a revision change to accidentally carrying authorization into a changed policy. Revisit this rule before persistent application sessions. Keep provider OAuth and application claims separate. [Evidence](evidence.md#run-m51a).
 
+<a id="m51b"></a>
+
+## M51B private attachment batches
+
+**31 December 2026.** Use [bounded upload batches](docs/service-uploads.md) for explicit v2 routes. Check split boundaries during transfer, verify the complete batch before storage and isolate file handles by service, key, run, actor and subject. Keep opaque downloads inert. An identical operation can recover the original files until modification or expiry. A new registration always receives fresh random references. The embedded synthetic chart is the only approved portable image reference in this profile. Extend the catalog only with reviewed provenance.
+
+Adopt PNG 0.18.1 and jpeg-decoder 0.3.2 without parallel JPEG workers. Limit image dimensions, decoded memory, bytes and count independently. Revisit workloads and preservation when connecting uploaded records to M52. The initial store is process-local. [Evidence](evidence.md#run-m51b).
+
 ## Decisions still needed
 
 | When | Question | Evidence to gather |

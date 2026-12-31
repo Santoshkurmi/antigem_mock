@@ -60,11 +60,11 @@ After [M51](../phases/08-services.md#m51). Test login, permissions and credentia
 
 After [M51A](../phases/08-services.md#m51a). Let files influence decisions without exposing a host file path.
 
-- [ ] **M51B.1** Stream multipart fields, repeated and mixed files, raw uploads and declared base64 fields into bounded per-run storage. Limit bytes per part, request and tenant, part count, header size, decoding work and incomplete uploads.
-- [ ] **M51B.2** Expose safe filename metadata, part order, detected and declared type, length, digest, image format, width, height and pixel count. Support synthetic PNG and JPEG cases, opaque document fixtures and explicit fixture labels for simulated content checks.
-- [ ] **M51B.3** Add private attachment references, authorized download and replacement, expiry, deletion and quota cleanup. Reject traversal, active previews and remote fetches. Permit approved synthetic fixtures in reviewed packs with provenance and integrity checks.
-- [ ] **M51B.T** Upload JSON plus an image and two documents. Vary only MIME, bytes, dimensions, duplicate names and quota boundaries. Reject truncated or mislabeled images, excessive expansion, foreign references and unsafe filenames. Cancel between parts and lose the final reply. Verify cleanup and reconciliation.
-- [ ] **M51B.E** Publish a parser and storage matrix including unverified media. Purge a run, reclaim reservations after restart and prove no raw file, token or private metadata remains in reports.
+- [x] **M51B.1** Stream multipart fields, repeated and mixed files, raw uploads and declared base64 fields into bounded per-run storage. Limit bytes per part, request and tenant, part count, header size, decoding work and incomplete uploads.
+- [x] **M51B.2** Expose safe filename metadata, part order, detected and declared type, length, digest, image format, width, height and pixel count. Support synthetic PNG and JPEG cases, opaque document fixtures and explicit fixture labels for simulated content checks.
+- [x] **M51B.3** Add private attachment references, authorized download and replacement, expiry, deletion and quota cleanup. Reject traversal, active previews and remote fetches. Permit approved synthetic fixtures in reviewed packs with provenance and integrity checks.
+- [x] **M51B.T** Upload JSON plus an image and two documents. Vary only MIME, bytes, dimensions, duplicate names and quota boundaries. Reject truncated or mislabeled images, excessive expansion, foreign references and unsafe filenames. Cancel between parts and lose the final reply. Verify cleanup and reconciliation.
+- [x] **M51B.E** Publish a parser and storage matrix including unverified media. Purge a run, reclaim reservations after restart and prove no raw file, token or private metadata remains in reports.
 
 <a id="m51c"></a>
 

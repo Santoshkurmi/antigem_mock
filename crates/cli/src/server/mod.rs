@@ -479,6 +479,7 @@ async fn serve(mut config: Config, packed: Option<mock_core::rules::Scenario>) -
                 {
                     let keys=state.keys.lock().unwrap();
                     state.retrieval.lock().unwrap().retain(|id|keys.is_live(id));
+                    if let Some(services)=&state.services {services.lock().unwrap().sweep(state.clock.now(),|id|keys.is_live(id));}
                     state.media.lock().unwrap().sweep(state.clock.now(),|id|keys.is_live(id));
                     #[cfg(feature="realtime")]
                     state.realtime.lock().unwrap().retire(state.clock.now(),|id|keys.is_live(id));

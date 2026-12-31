@@ -148,6 +148,34 @@ try {
   await tool(issuer,"provision",grant)
   assert.equal((await tool(issuer,"revoke_issuer",{service:"shop",expected:5})).revoked,1)
   console.log("M51A: identity preview, scoped issue and revocation with no MCP credential disclosure passed")
+  const listing=JSON.parse(await readFile("examples/service-uploads.json","utf8"))
+  const reference=listing.services[0].uploads.photo.fixtures[0]
+  const uploadSample={method:"POST",account:"default",target:"/services/v1/listings/photo",fixture:reference}
+  const scan=await tool(reader,"preview",{project:listing,expected:5,sample:uploadSample})
+  assert.deepEqual(JSON.parse(Buffer.from(scan.response.base64,"base64")),{pixels:192,format:"png",label:"synthetic-chart"})
+  await tool(author,"project_create",{slot:"photos",project:listing})
+  const editFiles={slot:"photos",expected:1,changes:[
+    {op:"put",kind:"collections",value:{id:"photo",service:"listings",method:"POST",account:"default",
+      path:"/photo",fixture:reference}},
+    {op:"put",kind:"tests",value:{id:"inspect",request:"photo",status:200,
+      json:{pixels:192,format:"png",label:"synthetic-chart"}}}
+  ]}
+  const approvedFiles=await tool(inspect,"project_draft",editFiles)
+  assert(approvedFiles.validation.passed)
+  await tool(author,"project_save",{...editFiles,reviewed:approvedFiles.review})
+  await tool(author,"project_clone",{slot:"photos",expected:2,to:"gallery"})
+  assert((await tool(inspect,"project_validate",{slot:"gallery"})).passed)
+  assert.equal((await tool(inspect,"attachments")).bytes,0)
+  await tool(author,"activate",{project:listing,expected:5,reviewed:scan.review})
+  const posted=await fetch(info.data+uploadSample.target,{method:"POST",headers:{Authorization:"Bearer "+keys.test,
+    "Content-Type":"image/png","X-Mock-Run":"sample"},body:await readFile("fixtures/media/chart-16x12.png")})
+  assert.equal(posted.status,200)
+  assert.equal((await posted.json()).label,"synthetic-chart")
+  assert.equal((await tool(inspect,"attachments")).files,1)
+  const purge={expected:6,run:"sample",service:"listings",key_id:1}
+  await assert.rejects(inspect.callTool({name:"service_purge_uploads",arguments:purge}))
+  assert.equal((await tool(author,"purge_uploads",purge)).purged,1)
+  console.log("M51B: approved fixture, portable clone, private upload and scoped purge passed")
   console.log("M50: independent MCP client verified read and write tools, wire parity and instance pin")
 } finally {
   await Promise.allSettled(clients.map(c=>c.close()))

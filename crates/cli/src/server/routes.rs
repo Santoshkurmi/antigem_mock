@@ -127,6 +127,18 @@ async fn read(parts: &Parts, body: Incoming, max: usize) -> Result<Bytes, Reply>
     {
         return Err(error(413, "body_limit"));
     }
+    if parts.uri.path().starts_with("/services/v1/")
+        && let Some(mime) = parts
+            .headers
+            .get("content-type")
+            .and_then(|m| m.to_str().ok())
+        && mime
+            .split(';')
+            .next()
+            .is_some_and(|m| m.trim().eq_ignore_ascii_case("multipart/form-data"))
+    {
+        return super::services::uploads::read(body, mime).await;
+    }
     let data = timeout(Duration::from_secs(3), Limited::new(body, max).collect()).await;
     match data {
         Ok(Ok(c)) if c.trailers().is_none() => Ok(c.to_bytes()),

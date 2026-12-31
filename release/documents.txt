@@ -55,6 +55,7 @@ docs/service-files.md
 docs/service-http.md
 docs/service-identities.md
 docs/service-scenarios.md
+docs/service-uploads.md
 docs/services.md
 docs/sessions.md
 docs/stream-editor.md

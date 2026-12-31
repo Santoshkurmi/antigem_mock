@@ -2,6 +2,7 @@
 pub mod files;
 mod http;
 pub(in crate::server) mod identity;
+pub(in crate::server) mod uploads;
 use super::*;
 use hyper::Uri;
 use std::collections::VecDeque;
@@ -34,6 +35,8 @@ enum Service {
         #[serde(default, skip_serializing_if = "Option::is_none")]
         identity: Option<Box<identity::Policy>>,
         #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+        uploads: BTreeMap<String, uploads::Policy>,
+        #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
         conditions: BTreeMap<String, Condition>,
     },
     Socket {
@@ -56,6 +59,10 @@ impl Service {
     }
 }
 
+struct Execution<'a> {
+    principal: Option<&'a identity::Principal>,
+    store: Option<(&'a uploads::Store, &'a uploads::Owner)>,
+}
 struct Plan {
     source: Project,
     ai: bool,
@@ -88,8 +95,20 @@ impl Plan {
                     document,
                     conditions,
                     identity,
+                    uploads,
                     ..
                 } => {
+                    for (key, settings) in uploads {
+                        if document.schema != "antigem.routes/v2"
+                            || !document.routes.iter().any(|r| {
+                                r.id == *key
+                                    && matches!(r.method.as_str(), "POST" | "PUT" | "PATCH")
+                            })
+                        {
+                            return Err(INVALID);
+                        }
+                        settings.validate()?;
+                    }
                     if let Some(policy) = identity {
                         policy.validate(document)?;
                     }
@@ -178,7 +197,7 @@ impl Plan {
         account: &str,
         headers: &hyper::HeaderMap,
         body: &[u8],
-        principal: Option<&identity::Principal>,
+        context: Execution<'_>,
     ) -> Result<Decision<'_>> {
         let (id, tail) = uri
             .path()
@@ -189,6 +208,7 @@ impl Plan {
             document,
             conditions,
             identity,
+            uploads,
             ..
         }) = self.lookup(id)
         else {
@@ -204,7 +224,8 @@ impl Plan {
                     tail,
                     account,
                     policy: identity.as_deref(),
-                    principal,
+                    uploads,
+                    context,
                     headers,
                     body,
                 },
@@ -263,6 +284,7 @@ impl Plan {
                 payload,
                 conditional: condition.is_some(),
                 head_length: None,
+                batch: None,
                 fields,
                 origins: BTreeMap::new(),
             });
@@ -277,6 +299,7 @@ struct Decision<'a> {
     payload: Vec<u8>,
     conditional: bool,
     head_length: Option<usize>,
+    batch: Option<uploads::Batch>,
     fields: BTreeMap<String, Value>,
     origins: BTreeMap<String, Value>,
 }
@@ -303,6 +326,7 @@ struct Sample {
     content_type: Option<String>,
     raw: Option<String>,
     base64: Option<String>,
+    fixture: Option<uploads::Fixture>,
     principal: Option<identity::Principal>,
 }
 
@@ -317,15 +341,26 @@ impl Sample {
             return Err(INVALID);
         }
         let uri = self.target.parse::<Uri>().map_err(|_| INVALID)?;
-        let (bytes, mime) = match (&self.body, &self.raw, &self.base64) {
-            (Some(v), None, None) => (v.to_string().into_bytes(), Some("application/json")),
-            (None, Some(v), None) => (v.as_bytes().to_vec(), Some("text/plain")),
-            (None, None, Some(v)) => (
-                STANDARD.decode(v).map_err(|_| BAD)?,
-                Some("application/octet-stream"),
-            ),
-            (None, None, None) => (vec![], None),
-            _ => return Err(BAD),
+        let (bytes, mime) = if let Some(f) = &self.fixture {
+            if self.body.is_some()
+                || self.raw.is_some()
+                || self.base64.is_some()
+                || self.content_type.is_some()
+            {
+                return Err(BAD);
+            }
+            (f.data()?.to_vec(), Some("image/png"))
+        } else {
+            match (&self.body, &self.raw, &self.base64) {
+                (Some(v), None, None) => (v.to_string().into_bytes(), Some("application/json")),
+                (None, Some(v), None) => (v.as_bytes().to_vec(), Some("text/plain")),
+                (None, None, Some(v)) => (
+                    STANDARD.decode(v).map_err(|_| BAD)?,
+                    Some("application/octet-stream"),
+                ),
+                (None, None, None) => (vec![], None),
+                _ => return Err(BAD),
+            }
         };
         if !matches!(self.method.as_str(), "POST" | "PUT" | "PATCH" | "DELETE") && !bytes.is_empty()
         {
@@ -338,7 +373,10 @@ impl Sample {
             &self.account,
             &headers,
             &bytes,
-            self.principal.as_ref(),
+            Execution {
+                principal: self.principal.as_ref(),
+                store: None,
+            },
         )
     }
 }
@@ -347,6 +385,13 @@ impl Sample {
 #[serde(tag = "action", rename_all = "snake_case", deny_unknown_fields)]
 enum Operation {
     Status {},
+    Attachments {},
+    PurgeUploads {
+        expected: u64,
+        key_id: u64,
+        service: String,
+        run: String,
+    },
     Import {
         id: String,
         service: String,
@@ -381,6 +426,7 @@ pub struct Registry {
     runs: BTreeMap<(u64, String), u64>,
     decisions: VecDeque<Value>,
     identities: identity::Directory,
+    storage: uploads::Store,
 }
 
 impl Registry {
@@ -389,6 +435,15 @@ impl Registry {
         let operation: Operation = parse(bytes, Format::Json)?;
         match operation {
             Operation::Status {} => (),
+            Operation::Attachments {} => return Ok(self.storage.summary()),
+            Operation::PurgeUploads {
+                expected,
+                key_id,
+                service,
+                run,
+            } if expected == self.revision => {
+                return Ok(self.storage.purge(key_id, &service, &run));
+            }
             Operation::Import {
                 id,
                 service,
@@ -408,6 +463,7 @@ impl Registry {
                         document,
                         conditions: BTreeMap::new(),
                         identity: None,
+                        uploads: BTreeMap::new(),
                     }],
                 };
                 return Ok(
@@ -467,17 +523,20 @@ impl Registry {
                 }
                 self.previous = Some(self.active.replace(plan));
                 self.identities = identity::Directory::default();
+                self.storage = uploads::Store::default();
                 self.revision += 1;
             }
             Operation::Drain { expected } if expected == self.revision && self.active.is_some() => {
                 self.previous = Some(self.active.take());
                 self.runs.clear();
                 self.identities = identity::Directory::default();
+                self.storage = uploads::Store::default();
                 self.revision += 1;
             }
             Operation::Restore { expected } if expected == self.revision => {
                 self.active = self.previous.take().ok_or(STALE_PROJECT)?;
                 self.identities = identity::Directory::default();
+                self.storage = uploads::Store::default();
                 self.revision += 1;
             }
             _ => return Err(STALE_PROJECT),
@@ -485,6 +544,11 @@ impl Registry {
         Ok(self.view())
     }
 
+    pub(in crate::server) fn sweep(&mut self, now: u64, live: impl Fn(u64) -> bool) {
+        self.storage.sweep(now, &live);
+        self.identities.sweep(now, &live);
+        self.runs.retain(|(key, _), _| live(*key));
+    }
     fn view(&self) -> Value {
         json!({"revision":self.revision,"active":self.active.as_ref().map(|p|&p.source),
         "restore":self.previous.is_some(),"runs":self.runs.len(),"decisions":self.decisions,
@@ -527,18 +591,43 @@ impl Registry {
         } else {
             None
         };
-        let decision = plan.evaluate(
+        let owner = uploads::Owner::new(id, g, principal.as_ref().map(|p| p.subject.as_str()));
+        self.storage.expire(now);
+        let tail = parts
+            .uri
+            .path()
+            .strip_prefix(PREFIX)
+            .and_then(|v| v.split_once('/'))
+            .ok_or(MISS)?
+            .1;
+        if let Some(file_path) = tail.strip_prefix("_files/") {
+            return self.storage.request(&owner, file_path, parts, bytes);
+        }
+        let mut decision = plan.evaluate(
             parts.method.as_str(),
             &parts.uri,
             g.hints.account.as_deref().ok_or(SCOPE)?,
             &parts.headers,
             bytes,
-            principal.as_ref(),
+            Execution {
+                principal: principal.as_ref(),
+                store: Some((&self.storage, &owner)),
+            },
         )?;
+        if run
+            .as_ref()
+            .is_some_and(|r| self.runs.len() >= MAX_RUNS && !self.runs.contains_key(r))
+        {
+            return Err(LIMIT);
+        }
+        let operation = if let Some(batch) = decision.batch.take()
+            && decision.route.response.status < 300
+        {
+            Some(self.storage.publish(owner, parts, batch, now)?)
+        } else {
+            None
+        };
         if let Some(run) = run {
-            if self.runs.len() >= MAX_RUNS && !self.runs.contains_key(&run) {
-                return Err(LIMIT);
-            }
             self.runs.insert(run, self.revision);
         }
         let mut record = decision.record();
@@ -551,6 +640,11 @@ impl Registry {
             .route
             .response
             .reply(decision.mime, decision.payload)?;
+        if let Some(id) = operation {
+            reply
+                .headers_mut()
+                .insert("x-service-upload", id.parse().map_err(|_| BAD)?);
+        }
         if let Some(len) = decision.head_length {
             reply.headers_mut().insert("content-length", len.into());
         }
@@ -574,6 +668,7 @@ pub(in crate::server) fn control(s: &State, method: &str, bytes: &[u8]) -> Reply
         return error(404, "unknown_route");
     };
     let mut book = book.lock().unwrap();
+    book.storage.expire(s.clock.now());
     if method == "GET" {
         return json_reply(200, book.view());
     }
@@ -583,7 +678,7 @@ pub(in crate::server) fn control(s: &State, method: &str, bytes: &[u8]) -> Reply
 
 fn failure(d: Diagnostic) -> Reply {
     match d {
-        STALE_PROJECT => error(409, d.0),
+        STALE_PROJECT | uploads::CONFLICT => error(409, d.0),
         identity::UNAUTH => error(401, d.0),
         identity::DENY => error(403, d.0),
         identity::RATE => error(429, d.0),

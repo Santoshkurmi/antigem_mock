@@ -51,6 +51,7 @@ struct Request {
     content_type: Option<String>,
     raw: Option<String>,
     base64: Option<String>,
+    fixture: Option<uploads::Fixture>,
     principal: Option<identity::Principal>,
 }
 #[derive(Deserialize)]
@@ -348,6 +349,16 @@ impl Tree {
                 return Err(REF);
             }
             req.target()?;
+            if let Some(f) = &req.fixture {
+                f.data()?;
+                if req.body.is_some()
+                    || req.raw.is_some()
+                    || req.base64.is_some()
+                    || req.content_type.is_some()
+                {
+                    return Err(BAD_FILE);
+                }
+            }
             http::sample_headers(&req.headers, req.content_type.as_deref())?;
             if [&req.raw, &req.base64]
                 .iter()
@@ -383,6 +394,7 @@ impl Tree {
                 body: req.body,
                 raw: req.raw,
                 base64: req.base64,
+                fixture: req.fixture,
                 principal: req.principal,
                 headers: req.headers,
                 content_type: req.content_type,
