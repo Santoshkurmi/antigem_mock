@@ -4,6 +4,8 @@ use super::*;
 use std::sync::Weak;
 
 pub(in crate::server) struct CaseRun {
+    pub hooks: scripts::Hooks,
+    pub generation: u64,
     host: Weak<State>,
     service: String,
     revision: u64,
@@ -81,6 +83,8 @@ impl CaseRun {
         grant.hints.run = Some(new_run.clone());
         grant.hints.actor = Some("collection".into());
         let mut case = Self {
+            hooks: Default::default(),
+            generation: 0,
             host: Arc::downgrade(s),
             service: service.to_owned(),
             revision: expected,
@@ -94,6 +98,9 @@ impl CaseRun {
             retired: false,
         };
         let mut book = s.services.as_ref().ok_or(MISS)?.lock().unwrap();
+        if book.revision != expected {
+            return Err(STALE_PROJECT);
+        }
         let Registry {
             active,
             identities,
@@ -101,6 +108,8 @@ impl CaseRun {
             ..
         } = &mut *book;
         let plan = active.as_ref().ok_or(MISS)?;
+        case.hooks = plan.hooks.clone();
+        case.generation = plan.hooks.generation();
         let Some(Service::Http { identity, .. }) = plan.lookup(service) else {
             return Err(MISS);
         };

@@ -176,7 +176,8 @@ impl Hub {
                     return Ok(json!({"type":"accepted","id":command,"duplicate":true}).to_string());
                 }
                 let (output, body, target, timing) =
-                    p.profile.apply(&event, &data, p.turn + 1, now)?;
+                    p.profile
+                        .apply(&p.service, &event, &data, p.turn + 1, now)?;
                 let service = p.service.clone();
                 let room = if matches!(target, Target::Room) {
                     Some(room.ok_or(SCOPE)?)

@@ -46,6 +46,10 @@ fn run() -> Result<ExitCode> {
         .skip(1)
         .map(|v| v.into_string().map_err(|_| Diagnostic("invalid_arg")))
         .collect::<Result<Vec<_>>>()?;
+    #[cfg(feature = "server")]
+    if args == ["__script_worker"] {
+        return server::services::scripts::worker().map(|_| ExitCode::SUCCESS);
+    }
     #[cfg(feature = "updates")]
     {
         use antigem_mock::updates;

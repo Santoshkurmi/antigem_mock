@@ -297,6 +297,12 @@ Store bounded run images with counters, visible records, receipts and event grou
 
 **1 January 2027.** Record [scheduled work](docs/service-jobs.md) and delivery intents in the same private transaction as the producing event. Use a monotonic application clock and bounded background advances. Keep the earlier manual job records independent. Require a new host review for every loopback POST. Only a matching acknowledgment establishes success. Quarantine uncertain attempts and disable delivery on restored copies. Restrict inbound callbacks to a separate synthetic service account and a bounded ordered inbox. [Evidence](evidence.md#run-m55a).
 
+<a id="m55b"></a>
+
+## M55B opt-in JavaScript hooks
+
+**1 January 2027.** Pin QuickJS-NG 0.18.0 through the MIT rquickjs 0.15.0 bindings in a separate restricted child on Linux x86-64. Expose the [versioned simulator API](docs/service-scripts.md) through JSON only. Disable startup execution and automatic owner login. Separate fixture approval from live assignment. Check owner decisions against the entire declaration, revision and fresh nonce. Keep editor imports and Postman source inactive. Remain usable without scripting. Rhai remains a possible additional expression language. [Evidence](evidence.md#run-m55b).
+
 ## Decisions still needed
 
 | When | Question | Evidence to gather |

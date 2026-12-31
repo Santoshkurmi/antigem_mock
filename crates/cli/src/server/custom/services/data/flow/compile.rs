@@ -40,6 +40,59 @@ fn resources(model: &Model, name: &str, effects: &mut Effects) -> Result<()> {
     Ok(())
 }
 impl Program {
+    pub(in crate::server::custom::services) fn hookable(
+        &self,
+        target: &str,
+        reads: &[scripts::Projection],
+        events: bool,
+    ) -> bool {
+        let Some((name, key)) = target.split_once('.') else {
+            return false;
+        };
+        let Some(f) = self.graph.functions.get(name) else {
+            return false;
+        };
+        if !matches!(
+            f.nodes.get(key),
+            Some(Node::Calculate { .. } | Node::Map { .. } | Node::Return { .. })
+        ) || (events && !self.effects[name].events)
+        {
+            return false;
+        }
+        // A script may not add cross-lane read dependencies to a parallel step.
+        // Follow nested functions, including loops and nested parallel groups.
+        let mut seen = BTreeSet::new();
+        let mut pending = vec![];
+        for f in self.graph.functions.values() {
+            for node in f.nodes.values() {
+                if let Node::Parallel { lanes, .. } = node
+                    && lanes.values().any(|l| {
+                        reads
+                            .iter()
+                            .any(|p| self.effects[&l.flow].writes.contains(&p.table))
+                    })
+                {
+                    pending.extend(lanes.values().map(|l| &l.flow));
+                }
+            }
+        }
+        while let Some(id) = pending.pop() {
+            if id == name {
+                return false;
+            }
+            if !seen.insert(id) {
+                continue;
+            }
+            for n in self.graph.functions[id].nodes.values() {
+                match n {
+                    Node::Loop { flow, .. } | Node::Call { flow, .. } => pending.push(flow),
+                    Node::Parallel { lanes, .. } => pending.extend(lanes.values().map(|l| &l.flow)),
+                    _ => (),
+                }
+            }
+        }
+        true
+    }
     pub(in crate::server::custom::services) fn compile(
         source: &Value,
         model: &Model,
@@ -62,6 +115,7 @@ impl Program {
             return Err(INVALID_FLOW);
         }
         let mut p = Self {
+            hooks: Default::default(),
             source: source.clone(),
             graph,
             schemas: BTreeMap::new(),

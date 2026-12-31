@@ -116,7 +116,7 @@ fn safe_name(s: &str) -> bool {
         && !request::private_name(s)
         && !matches!(s, "auth" | "session" | "binding" | "run" | "iteration")
 }
-fn variables(values: &Variables, alias: Option<&str>) -> Result<()> {
+pub(super) fn variables(values: &Variables, alias: Option<&str>) -> Result<()> {
     if values.len() > 32 {
         return Err(LIMIT);
     }

@@ -7,6 +7,7 @@ examples/conversation.recording.json
 examples/custom-openapi.json
 examples/custom.json
 examples/days.json
+examples/discount-script.json
 examples/faults.yaml
 examples/gemini.json
 examples/hello.json

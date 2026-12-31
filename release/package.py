@@ -62,6 +62,13 @@ def notices():
         folder = Path(pkg["manifest_path"]).parent
         found = sorted(p for p in folder.iterdir() if p.is_file() and not p.is_symlink()
                        and re.search("LICEN[CS]E|COPYRIGHT|NOTICE", p.name, re.I))
+        if name in {"rquickjs-core","rquickjs-sys"}:
+            # These subcrates share the binding license in the matching rquickjs archive.
+            binding = next(p for p in external if p["name"]=="rquickjs" and p["version"]==version)
+            require(binding["license"]==license_id=="MIT","review changed JavaScript license")
+            found = [Path(binding["manifest_path"]).parent/"LICENSE"]
+            if name=="rquickjs-sys":
+                found.append(folder/"quickjs/LICENSE")
         if not found:
             # These dual-licensed archives omit their repository-root LICENSE.
             require(name in {"r-efi","wasmparser","wasmi","wasmi_core","wasmi_collections","wasmi_ir"}

@@ -5,6 +5,7 @@ use tokio::sync::Notify;
 pub(in crate::server::custom::services) struct Job {
     #[cfg(feature = "realtime")]
     pub link: Option<String>,
+    pub generation: u64,
     pub program: Arc<Program>,
     pub request: Request,
     pub actor: Actor,
@@ -124,7 +125,9 @@ fn commit(book: &mut Registry, ticket: &Ticket, now: u64) -> Result<Reply> {
     let pending = book.flows.pending.remove(&ticket.id).ok_or(MISS)?;
     let job = pending.job;
     let answer = (|| {
-        if ticket.cancelled.load(Ordering::Acquire) {
+        if ticket.cancelled.load(Ordering::Acquire)
+            || job.program.hooks.generation() != job.generation
+        {
             return Err(CANCEL);
         }
         #[cfg(feature = "realtime")]

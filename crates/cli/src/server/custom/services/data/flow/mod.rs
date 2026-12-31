@@ -226,6 +226,7 @@ impl Effects {
 pub(in crate::server::custom::services) struct Program {
     source: Value,
     graph: Graph,
+    pub(in crate::server::custom::services) hooks: scripts::Hooks,
     schemas: BTreeMap<String, Schema>,
     effects: BTreeMap<String, Effects>,
     digest: String,

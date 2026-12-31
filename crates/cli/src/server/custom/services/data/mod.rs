@@ -231,6 +231,20 @@ fn column(name: &str) -> bool {
 }
 
 impl Model {
+    pub(super) fn check_projection(&self, p: &scripts::Projection) -> Result<()> {
+        let c = self.collections.get(&p.table).ok_or(DENIED)?;
+        if c.disabled.contains("get")
+            || p.fields.iter().any(|k| {
+                c.hidden.contains(k)
+                    || (k != "id"
+                        && c.schema["properties"].get(k).is_none()
+                        && !c.computed.contains_key(k))
+            })
+        {
+            return Err(DENIED);
+        }
+        Ok(())
+    }
     pub fn compile(v: &Value, document: &Document) -> Result<Self> {
         let mut model: Model = serde_json::from_value(v.clone()).map_err(|_| INVALID_DATA)?;
         if model.version == 0

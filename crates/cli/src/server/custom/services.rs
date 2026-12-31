@@ -10,6 +10,7 @@ pub(in crate::server) mod identity;
 #[cfg(feature = "realtime")]
 pub(in crate::server) mod journey;
 pub mod operators;
+pub mod scripts;
 #[cfg(feature = "realtime")]
 pub(in crate::server) mod socket;
 pub(in crate::server) mod uploads;
@@ -95,6 +96,7 @@ struct Execution<'a> {
 }
 struct Plan {
     source: Project,
+    hooks: scripts::Hooks,
     ai: bool,
     by_id: BTreeMap<String, usize>,
     routers: BTreeMap<String, http::Router>,
@@ -114,6 +116,7 @@ impl Plan {
         if source.services.len() > 16 || json!(source).to_string().len() > PROJECT_BYTES {
             return Err(LIMIT);
         }
+        let hooks = scripts::Hooks::default();
         let mut by_id = BTreeMap::new();
         let mut ai = false;
         #[cfg(feature = "realtime")]
@@ -144,8 +147,10 @@ impl Plan {
                     config: Some(config),
                     ..
                 } => {
-                    socket_profiles
-                        .insert(id.to_owned(), Arc::new(socket::Profile::compile(config)?));
+                    socket_profiles.insert(
+                        id.to_owned(),
+                        Arc::new(socket::Profile::compile(config, hooks.clone())?),
+                    );
                 }
                 Service::Socket { .. } => return Err(UNSUPPORTED),
                 Service::Http {
@@ -164,8 +169,9 @@ impl Plan {
                         let mut model = data::Model::compile(model, document)?;
                         if let Some(graph) = workflows {
                             files::screen(graph)?;
-                            model.program =
-                                Some(Arc::new(data::flow::Program::compile(graph, &model)?));
+                            let mut program = data::flow::Program::compile(graph, &model)?;
+                            program.hooks = hooks.clone();
+                            model.program = Some(Arc::new(program));
                         }
                         if let Some(profile) = scheduler {
                             if identity.is_some()
@@ -237,6 +243,7 @@ impl Plan {
         }
         let plan = Self {
             source,
+            hooks,
             ai,
             by_id,
             routers,
@@ -653,6 +660,7 @@ pub struct Registry {
     database: data::Store,
     flows: data::flow::Desk,
     active_jobs: scheduler::Active,
+    pub(in crate::server) scripts: scripts::Desk,
     #[cfg(feature = "realtime")]
     sockets: socket::Hub,
     #[cfg(feature = "realtime")]
@@ -771,6 +779,9 @@ impl Registry {
                     self.database
                         .migrate(self.active.as_ref().ok_or(MISS)?, request, reviewed)?;
                 if let Some(next) = next {
+                    if let Some(p) = &self.active {
+                        p.hooks.revoke(None);
+                    }
                     self.active = Some(next);
                     self.previous = None;
                     self.histories.clear();
@@ -780,6 +791,7 @@ impl Registry {
                     self.journeys.reset();
                     self.flows.drain();
                     self.active_jobs.clear();
+                    self.scripts.clear();
                     self.runs.clear();
                     self.storage = Default::default();
                     self.identities = Default::default();
@@ -969,6 +981,10 @@ impl Registry {
                 self.database.bind(&plan)?;
                 self.database.reconcile(&plan)?;
                 self.active_jobs.clear();
+                self.scripts.clear();
+                if let Some(p) = &self.active {
+                    p.hooks.revoke(None);
+                }
                 self.previous = Some(self.active.replace(plan));
                 self.histories.clear();
                 #[cfg(feature = "realtime")]
@@ -980,9 +996,13 @@ impl Registry {
                 self.revision += 1;
             }
             Operation::Drain { expected } if expected == self.revision && self.active.is_some() => {
+                if let Some(p) = &self.active {
+                    p.hooks.revoke(None);
+                }
                 self.previous = Some(self.active.take());
                 self.flows.drain();
                 self.active_jobs.clear();
+                self.scripts.clear();
                 self.runs.clear();
                 self.histories.clear();
                 #[cfg(feature = "realtime")]
@@ -997,8 +1017,13 @@ impl Registry {
                 if let Some(Some(plan)) = &self.previous {
                     self.database.bind(plan)?;
                 }
-                self.active = self.previous.take().ok_or(STALE_PROJECT)?;
+                let restored = self.previous.take().ok_or(STALE_PROJECT)?;
+                if let Some(p) = &self.active {
+                    p.hooks.revoke(None);
+                }
+                self.active = restored;
                 self.active_jobs.clear();
+                self.scripts.clear();
                 self.histories.clear();
                 #[cfg(feature = "realtime")]
                 self.sockets.reset();
@@ -1136,6 +1161,7 @@ impl Registry {
                         let job = data::flow::Job {
                             #[cfg(feature = "realtime")]
                             link,
+                            generation: program.hooks.generation(),
                             program: program.clone(),
                             request,
                             actor,
@@ -1172,6 +1198,18 @@ impl Registry {
                 store: Some((&self.storage, &owner)),
             },
         )?;
+        if !decision.invalid
+            && !decision.negative
+            && decision.mime == "application/json"
+            && decision.action.is_none()
+            && decision.batch.is_none()
+            && parts.method != "HEAD"
+            && plan.hooks.http(id, &mut decision, parts, bytes)?
+            && let Some(router) = plan.routers.get(id)
+            && let Some(Service::Http { document, .. }) = plan.lookup(id)
+        {
+            router.recheck(document, &decision)?;
+        }
         if decision.invalid {
             if decision.action.is_some() {
                 let mut record = decision.record();
@@ -1294,7 +1332,13 @@ fn failure(d: Diagnostic) -> Reply {
         socket::STALE => error(409, d.0),
         #[cfg(feature = "realtime")]
         socket::FULL => error(429, d.0),
-        STALE_PROJECT | uploads::CONFLICT | behavior::TIE => error(409, d.0),
+        STALE_PROJECT | uploads::CONFLICT | behavior::TIE | Diagnostic("flow_cancelled") => {
+            error(409, d.0)
+        }
+        Diagnostic("script_validation" | "script_assertion") => error(422, d.0),
+        Diagnostic(
+            "script_failed" | "script_budget" | "script_isolation" | "script_permission",
+        ) => error(400, d.0),
         behavior::EXHAUSTED => error(410, d.0),
         behavior::NO_MATCH => error(404, d.0),
         identity::UNAUTH => error(401, d.0),

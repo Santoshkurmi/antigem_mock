@@ -65,12 +65,13 @@ use std::{
 };
 use tokio::{net::TcpListener, sync::Notify, task::JoinSet, time::timeout};
 
-pub const HELP: &str = "antigem-mock serve [--services [--client-peer PORT [--client-peer-capture]] [--client-targets PRIVATE.json [--allow-development]] [--service-root DIRECTORY [--service-project SLOT]] [--service-storage persistent|memory|seeded|readonly]] [--host 127.0.0.1|0.0.0.0] [--require-key] [--ready NEW_FILE] [--port N] [--control-port N] [--credentials NEW_FILE] [--allow-query-key] [--catalog SNAPSHOT.json] [--scenario RULES] [--faults POLICY] [--state PRIVATE_DB] [--ledger PRIVATE_DB] [--team PRIVATE_DB] [--no-stream] [--response-ttl SECONDS] [--connection-timeout SECONDS] [--gemini-api v1|v1beta|both]";
+pub const HELP: &str = "antigem-mock serve [--services [--scripts] [--client-peer PORT [--client-peer-capture]] [--client-targets PRIVATE.json [--allow-development]] [--service-root DIRECTORY [--service-project SLOT]] [--service-storage persistent|memory|seeded|readonly]] [--host 127.0.0.1|0.0.0.0] [--require-key] [--ready NEW_FILE] [--port N] [--control-port N] [--credentials NEW_FILE] [--allow-query-key] [--catalog SNAPSHOT.json] [--scenario RULES] [--faults POLICY] [--state PRIVATE_DB] [--ledger PRIVATE_DB] [--team PRIVATE_DB] [--no-stream] [--response-ttl SECONDS] [--connection-timeout SECONDS] [--gemini-api v1|v1beta|both]";
 
 #[derive(Default)]
 struct Config {
     desktop: bool,
     services: bool,
+    scripts: bool,
     service_project: Option<String>,
     client_peer: Option<u16>,
     peer_capture: bool,
@@ -142,6 +143,7 @@ impl Config {
                 }
                 "--service-root" => config.service_root = Some(iter.next().ok_or(bad)?.into()),
                 "--services" => config.services = true,
+                "--scripts" => config.scripts = true,
                 "--require-key" => config.local_studio = false,
                 "--ready" => config.ready = Some(iter.next().ok_or(bad)?.into()),
                 "--host" => {
@@ -188,6 +190,12 @@ impl Config {
                 "--allow-query-key" => config.allow_query = true,
                 _ => return Err(bad),
             }
+        }
+        if config.scripts && (!config.services || !services::scripts::AVAILABLE) {
+            return Err(Diagnostic("script_disabled"));
+        }
+        if config.scripts {
+            config.local_studio = false;
         }
         if (config.peer_capture && config.client_peer.is_none())
             || (config.development
@@ -365,6 +373,7 @@ fn initialize(
         .map(Arc::new);
     let services = if config.services {
         let mut book = services::Registry::default();
+        book.scripts.enabled = config.scripts;
         book.start(
             config.service_root.as_deref(),
             service_root.as_deref(),

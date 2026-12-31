@@ -4,6 +4,8 @@
 
 Use [Service flows](service-flows.md) to replace generated CRUD handlers with a typed graph and debug a seeded request. Open [Scheduler](service-jobs.md) for pending work and local webhook fixtures.
 
+For algorithms or checks beyond the graph, see [JavaScript hooks](service-scripts.md). A local owner must approve each script.
+
 ## Start a visual project
 
 Use a Studio-enabled build from this checkout. Run `antigem-mock ui --services` in a trusted local environment. Open the printed Studio URL. This profile opens API Studio with a pricing draft. An ordinary `ui` session keeps its AI start screen. A viewer cannot manage services. Once a project is active, open [API Client](api-client.md) to send requests and compare responses.

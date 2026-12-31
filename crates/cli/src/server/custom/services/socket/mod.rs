@@ -102,6 +102,7 @@ struct Pattern {
 pub(super) struct Profile {
     spec: Spec,
     patterns: BTreeMap<String, Pattern>,
+    hooks: scripts::Hooks,
 }
 fn payload(value: &Value) -> Result<()> {
     let bytes = value.to_string();
@@ -111,7 +112,10 @@ fn payload(value: &Value) -> Result<()> {
     Ok(())
 }
 impl Profile {
-    pub fn compile(config: &Value) -> Result<Self> {
+    pub fn has_event(&self, event: &str) -> bool {
+        self.patterns.contains_key(event)
+    }
+    pub fn compile(config: &Value, hooks: scripts::Hooks) -> Result<Self> {
         let mut spec: Spec = serde_json::from_value(config.clone()).map_err(|_| INVALID_SOCKET)?;
         if !safe(&spec.protocol)
             || !safe(&spec.auth)
@@ -158,10 +162,15 @@ impl Profile {
                 },
             );
         }
-        Ok(Self { spec, patterns })
+        Ok(Self {
+            spec,
+            patterns,
+            hooks,
+        })
     }
     fn apply(
         &self,
+        service: &str,
         event: &str,
         data: &Value,
         turn: u32,
@@ -185,9 +194,20 @@ impl Profile {
                 return Err(Diagnostic("socket_miss"));
             }
         }
+        let mut value = p.rule.data.clone().unwrap_or_else(|| data.clone());
+        if let Some(rule) = self.hooks.get("socket", service, event) {
+            value = rule
+                .live(scripts::Input {
+                    event: json!({"name":event,"data":data,"turn":turn}),
+                    value,
+                    ..Default::default()
+                })?
+                .value;
+            payload(&value)?;
+        }
         Ok((
             p.rule.output.clone(),
-            p.rule.data.clone().unwrap_or_else(|| data.clone()),
+            value,
             p.rule.target,
             p.rule.delivery.clone(),
         ))

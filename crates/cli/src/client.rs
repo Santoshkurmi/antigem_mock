@@ -234,6 +234,11 @@ pub fn service_control(ready: &str, pin: &str, command: &Value) -> Result<(bool,
             "/control/v1/service-jobs"
         } else if command["action"]
             .as_str()
+            .is_some_and(|op| op.starts_with("script_"))
+        {
+            "/control/v1/service-scripts"
+        } else if command["action"]
+            .as_str()
             .is_some_and(|op| matches!(op, "provision" | "revoke" | "revoke_issuer" | "identities"))
         {
             "/control/v1/service-identities"

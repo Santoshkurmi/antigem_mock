@@ -577,6 +577,21 @@ pub(super) struct Router {
     patterns: Vec<Pattern>,
 }
 impl Router {
+    pub(super) fn recheck(&self, document: &Document, decision: &Decision) -> Result<()> {
+        let index = document
+            .routes
+            .iter()
+            .position(|r| r.id == decision.route.id)
+            .ok_or(MISS)?;
+        if let Some(c) = &self.patterns[index].contract
+            && c.checks_output()
+            && c.output(&decode(&decision.payload, Format::Json)?, "default")?
+                .is_some()
+        {
+            return Err(Diagnostic("script_validation"));
+        }
+        Ok(())
+    }
     pub fn compile(
         doc: &Document,
         contracts: &BTreeMap<String, Value>,

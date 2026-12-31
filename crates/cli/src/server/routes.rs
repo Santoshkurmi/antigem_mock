@@ -326,6 +326,7 @@ async fn handle(
         && path != "/control/v1/services"
         && path != "/control/v1/service-journeys"
         && path != "/control/v1/service-jobs"
+        && path != "/control/v1/service-scripts"
         && path != "/control/v1/service-client"
         && path != "/control/v1/service-operators"
         && path != "/control/v1/service-files"
@@ -390,6 +391,9 @@ async fn handle(
         #[cfg(feature = "realtime")]
         if path == "/control/v1/service-journeys" && method == "POST" {
             return super::services::journey::control(state, &bytes).await;
+        }
+        if path == "/control/v1/service-scripts" && method == "POST" {
+            return super::services::scripts::manage(state, &bytes, true);
         }
         if path == "/control/v1/service-jobs" && method == "POST" {
             return super::services::scheduler::manage(state, &state.client, &bytes);

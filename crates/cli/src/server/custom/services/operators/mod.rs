@@ -30,6 +30,11 @@ pub fn permission(action: &str) -> Option<&'static str> {
             "test"
         }
         "client_history" | "client_collection_list" | "client_collection_template" => "read",
+        "script_status" => "read",
+        "script_review" => "draft",
+        "script_test" | "script_result" => "test",
+        "script_export" => "export",
+        "script_cancel" | "script_revoke" => "state",
         "job_status" => "read",
         "job_replay" => "export",
         "job_command" | "job_delivery" | "job_clock" => "state",
@@ -332,6 +337,9 @@ async fn run(s: &std::sync::Arc<State>, name: &str, until: Instant, op: &Value) 
         #[cfg(feature = "realtime")]
         key if key.starts_with("journey_") && permission(key).is_some() => {
             journey::control(s, &data).await
+        }
+        key if key.starts_with("script_") && permission(key).is_some() => {
+            scripts::manage(s, &data, false)
         }
         key if (key.starts_with("client_") || key.starts_with("job_"))
             && permission(key).is_some() =>

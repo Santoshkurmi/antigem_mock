@@ -23,7 +23,7 @@ await writeFile(targetFile,JSON.stringify({schema:"antigem.targets/v1",targets:[
   id:"echo",kind:"fixture",host:"127.0.0.1",address:"127.0.0.1",port:peer.address().port,transport:"http",
   methods:["GET"],paths:["/echo"],effect:"read",data:"synthetic",ttl_seconds:90,calls:4,per_second:4,operators:["owner"]
 }]}),{mode:0o600})
-const server = spawn(exe, ["serve", "--services", "--service-root", temp, "--ready", ready, "--client-targets",targetFile], {stdio:["ignore","pipe","inherit"]})
+const server = spawn(exe, ["serve", "--services", "--scripts", "--service-root", temp, "--ready", ready, "--client-targets",targetFile], {stdio:["ignore","pipe","inherit"]})
 const lines = createInterface(server.stdout)
 // Subscribe before yielding to fixture I/O. A fast server emits readiness only once.
 const firstLine = once(lines,"line")
@@ -478,6 +478,30 @@ try {
     const draft={project:prepared.project,expected:cleared.revision}
     const review=await tool(reader,"preview",draft)
     const active=await tool(writer,"activate",{...draft,reviewed:review.review})
+    const script=JSON.parse(await readFile("examples/discount-script.json","utf8"))
+    const expected=active.revision
+    const permissions=(await author.listTools()).tools.map(t=>t.name)
+    assert(permissions.includes("service_script_review") && !permissions.includes("service_script_decide"))
+    assert(!available.includes("service_script_review") && available.includes("service_script_status"))
+    const proposed=await tool(author,"script_review",{script,expected})
+    const command={expected,id:script.id,reviewed:proposed.digest}
+    const context={value:1120,rows:[{table:"products",id:"p1",data:{price:500}}]}
+    assert.equal((await tool(author,"script_test",{...command,context},true)).error.code,"script_revision")
+    await assert.rejects(author.callTool({name:"service_script_decide",arguments:{...command,mode:"live"}}))
+    assert.equal((await tool(inspect,"script_status")).pending[0].script,undefined)
+    const host=JSON.parse(execFileSync(exe,["api",ready,"POST","/control/v1/service-scripts","-"],
+      {input:JSON.stringify({action:"script_decide",...command,mode:"fixture"})}))
+    assert(!host.approved[0].live)
+    const pending=await tool(author,"script_test",{...command,context,delay_ms:2000})
+    assert.equal((await tool(author,"script_cancel",{job:pending.job})).state,"cancelled")
+    const job=await tool(author,"script_test",{...command,context})
+    const done=await pollTool("script_result",{job:job.job},v=>v.state!=="pending")
+    assert.equal(done.output.value,840)
+    assert.equal((await tool(inspect,"script_export",{id:script.id})).enabled,false)
+    assert.equal((await tool(author,"script_revoke",{id:script.id,expected:0},true)).error.code,"script_revision")
+    await tool(author,"script_revoke",{id:script.id,expected})
+    assert.equal((await tool(author,"script_test",{...command,context},true)).error.code,"script_revision")
+    console.log("M55B: MCP requested a linted discount, host limited it to fixtures, cancellation and revocation passed")
     const live=run=>fetch(info.data+"/services/v1/shop/api/orders",{method:"POST",headers:{
       Authorization:"Bearer "+keys.test,"Content-Type":"application/json","X-Mock-Run":run},body:JSON.stringify(args.sample.body)})
     const interrupted=live("abort")

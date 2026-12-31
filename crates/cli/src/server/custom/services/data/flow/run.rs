@@ -80,6 +80,7 @@ struct Machine<'a> {
     out: Outcome,
     index: u64,
     bytes: usize,
+    script_calls: u8,
 }
 impl Machine<'_> {
     fn before(&mut self, key: &str, scope: &Vars) -> Result<()> {
@@ -309,6 +310,47 @@ impl Machine<'_> {
                 Node::Return { value } => get(value)?,
                 Node::Error { status, code } => return Err(self.fail(*status, code)),
             };
+            let value = if let Some(rule) = program.hooks.get("workflow", &self.actor.service, &key)
+            {
+                self.script_calls += 1;
+                if self.script_calls > 8 {
+                    return Err(BUDGET);
+                }
+                let mut rows = vec![];
+                for projection in &rule.spec.reads {
+                    let col = &self.model.collections[&projection.table];
+                    let owner = col.permission(self.actor, "get")?;
+                    let row = state
+                        .rows
+                        .get(&projection.table)
+                        .and_then(|rows| rows.get(&projection.id))
+                        .filter(|r| r.owner == owner)
+                        .ok_or(EMPTY)?;
+                    rows.push(json!({"table":projection.table,"id":projection.id,"data":col.display(&projection.id,row)}));
+                }
+                let output=rule.live(scripts::Input{
+                    request:json!({"body":self.request.body,"query":self.request.params(),"headers":self.request.headers}),
+                    value, rows, now_ms:self.out.elapsed, ..Default::default()
+                })?;
+                match node {
+                    Node::Calculate { .. } if !output.value.is_i64() => return Err(TYPE),
+                    Node::Map { .. } if !output.value.is_object() => return Err(TYPE),
+                    _ => (),
+                }
+                for event in output.events {
+                    if self.out.events.len() >= 16
+                        || event.to_string().len() > 8192
+                        || mask(&event, 0) != event
+                    {
+                        return Err(CONSTRAINT);
+                    }
+                    self.out.events.push(event)
+                }
+                self.out.log[pos]["script"] = json!(true);
+                output.value
+            } else {
+                value
+            };
             let bytes = value.to_string().len();
             self.bytes += bytes;
             if self.bytes > 2097152 || bytes > 131072 {
@@ -488,6 +530,7 @@ impl Program {
             out: Outcome::empty(),
             index: 0,
             bytes: 0,
+            script_calls: 0,
         };
         let mut staged = state.clone();
         let run = (|| {

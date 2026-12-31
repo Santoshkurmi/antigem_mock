@@ -1089,6 +1089,20 @@ The first expiry test discarded a cookie-authenticated read and expected its pre
 
 **Scope and recovery** — Synthetic effects only. Each outgoing callback requires its own approval for a loopback fixture. Private snapshots carry job history. Manual job records remain separate. Drain work and reconcile delivery IDs before changing policies. Restore into an independent copy with delivery disabled. Prior source 9f0869a needs a database without scheduler records.
 
+<a id="run-m55b"></a>
+
+## RUN-M55B · 2027-01-01 · Review and execute scoped JavaScript hooks
+
+**Target** — Linux x86-64 on baseline `9e0ecb9`, Rust 1.97.0, QuickJS-NG 0.18.0, rquickjs 0.15.0, Python 3.14, Node 26.8.1, pnpm 11.3.0 and Chromium 156.0.8078.4. [Phase](phases/09-workflows.md#m55b) · [Decision](DECISIONS.md#m55b) · [API, engine comparison and recovery](docs/service-scripts.md).
+
+**Focused checks** — [Independent service tests](checks/service_scripts.py) passed on studio,realtime,development,scripting with 199 scoped connections. Tested all seven hooks, form selectors, actor-visible field projections, hidden and parallel-write denial, event staging, response contract enforcement, fixture breakpoints, pending cancellation and restart repeatability. Reproduced and corrected a QuickJS teardown failure by initializing promise classes. Keep promises hidden and reject pending jobs. An independent syscall trace of a worker showed seccomp in place and both a file open and socket pair denied with EPERM before the first stdin read. Verified infinite loop interruption, oversized output, memory pressure, syntax errors, non-JSON values, undeclared access, stale reviews, revocation and opt-out. Server only with no default features refused engine startup and test requests on four connections.
+
+**Recovery and clients** — Invalidating an attached grant during a staged purchase returned 409 with zero committed orders. The retried purchase saved 840 cents. The canceled client acknowledgment was reconciled with one stored order. A deliberately incorrect 841-cent assertion failed. A fresh process retained the order and required new approvals. [MCP](checks/mcp-client/services.mjs) tested discovery, human decision, cancellation, rejection and revocation on 433 scoped connections. [Studio](studio/scripts.mjs) exercised syntax refusal, debugger, an imported inactive envelope, assistant review, real HTTP purchase, engine disable and narrow widths through 320 pixels.
+
+**Accepted** — Full executable SHA-256 `2035699ae66a0e418db30e5862541441cc6a69eb965b2cf196cb7db2ec87e0ef`. `bash checks/offline.sh` passed 184 Rust test executions, 198 scoped script connections, 435 MCP connections, independent isolation and distribution checks. D04 measured 155,168 initial and 567,464 total bytes. Checked 159 Rust package notices including both MIT texts. An additional desktop launch verified service key denial, disabled automatic sign-in and removal of live grants after activation and restore on 14 scoped connections. Repeated syscall denial on the optimized worker. `bash checks/sdk.sh <pinned-module-directory>`, `OBSERVE=1 CHROMIUM=<local-headless-shell> bash checks/studio.sh`, `bash checks/large.sh` and `bash checks/conversations.sh` passed with observed L03–L05 and paired L01–L07. SDK, large and conversation traces counted 186 and 159, 135 and 11,203 scoped connections. No outside attempts or live spend.
+
+**Scope and recovery** — QuickJS-NG 0.18.0 on Linux x86-64 with explicit --scripts opt-in. Synchronous JSON only. Postman scripts require translation. Script approvals stay private to the session. Revoke a grant or disable the engine and reconcile existing writes by receipt. Restart for fresh approval. Prior source 9e0ecb9 retains declarative projects.
+
 ## Template for phase results
 
 - **Identity** — Stable evidence ID, date, phase and step IDs, target OS and architecture, build features, candidate digest, dependency versions, profile and client versions.

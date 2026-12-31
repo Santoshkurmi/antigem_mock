@@ -96,11 +96,11 @@ After [M55](../phases/09-workflows.md#m55). Keep asynchronous work correct throu
 
 After [M55A](../phases/09-workflows.md#m55a). Add optional scripting for cases beyond visual expressions.
 
-- [ ] **M55B.1** Compare isolated engines for licensing, deterministic time, resource controls and portability. Pin an approved runtime or leave the gate open. Define typed request, response, database, event, assertion and variable APIs.
-- [ ] **M55B.2** Support reviewed pre-request, validation, response, mapping, workflow, socket and post-response hooks. Limit memory, instructions, output, execution time and asynchronous work. Permit only declared simulator operations.
-- [ ] **M55B.3** Expose a script editor, lint, breakpoints, fixture tests, permissions, digest review and safe source exchange. Keep imported code disabled. Record differences from Postman script semantics.
-- [ ] **M55B.T** Run a discount calculation and a collection assertion. Reject undeclared I/O, stale approvals and excessive resources. Stop an infinite loop, cancel pending work and compare deterministic results after restart. Check a build without the engine.
-- [ ] **M55B.E** Record runtime and API versions, denial evidence and incompatible scripts. Revoke the engine and retain declarative workflows and safe exports.
+- [x] **M55B.1** Compare isolated engines for licensing, deterministic time, resource controls and portability. Pin an approved runtime or leave the gate open. Define typed request, response, database, event, assertion and variable APIs.
+- [x] **M55B.2** Support reviewed pre-request, validation, response, mapping, workflow, socket and post-response hooks. Limit memory, instructions, output, execution time and asynchronous work. Permit only declared simulator operations.
+- [x] **M55B.3** Expose a script editor, lint, breakpoints, fixture tests, permissions, digest review and safe source exchange. Keep imported code disabled. Record differences from Postman script semantics.
+- [x] **M55B.T** Run a discount calculation and a collection assertion. Reject undeclared I/O, stale approvals and excessive resources. Stop an infinite loop, cancel pending work and compare deterministic results after restart. Check a build without the engine.
+- [x] **M55B.E** Record runtime and API versions, denial evidence and incompatible scripts. Revoke the engine and retain declarative workflows and safe exports.
 
 <a id="m55c"></a>
 

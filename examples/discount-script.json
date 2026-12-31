@@ -1,0 +1,13 @@
+{
+  "schema": "antigem.javascript/v1",
+  "id": "loyalty",
+  "hook": "workflow",
+  "service": "shop",
+  "target": "charge.discount",
+  "access": ["value","assert","debug","clock","random"],
+  "seed": 42,
+  "variables": [],
+  "events": [],
+  "reads": [{"table":"products","id":"p1","fields":["price"]}],
+  "source": "const price = api.db.get('products', 'p1').price\napi.assert('catalog', price === 500)\nconst total = Math.round(api.value * 0.75)\napi.checkpoint('discount', {total, time: api.now(), draw: api.random()})\nreturn total"
+}

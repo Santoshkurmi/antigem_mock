@@ -174,6 +174,25 @@ fn schema(action: &str) -> Value {
         "additionalProperties":false});
     let scope = json!({"type":"object","required":["service","tenant","run"],"properties":{"service":{"type":"string"},"tenant":{"type":"string"},"run":{"type":"string"}},"additionalProperties":false});
     let (props, required) = match action {
+        "script_status" => (json!({}), json!([])),
+        "script_review" => (
+            json!({"expected":revision,"script":{"type":"object","required":["schema","id","service","target","hook","source"],
+            "properties":{"schema":{"const":"antigem.javascript/v1"},"id":{"type":"string"},"service":{"type":"string"},"target":{"type":"string"},
+            "hook":{"enum":["pre_request","validation","mapping","response","workflow","socket","post_response"]},"source":{"type":"string","maxLength":8192},
+            "access":{"type":"array","items":{"enum":["request","value","response","event","assert","debug","random","clock"]}},"variables":{"type":"array","items":{"type":"string"}},
+            "events":{"type":"array","items":{"type":"string"}},"reads":{"type":"array","items":{"type":"object","required":["table","id","fields"]}},"seed":revision},"additionalProperties":false}}),
+            json!(["expected", "script"]),
+        ),
+        "script_test" => (
+            json!({"expected":revision,"id":{"type":"string"},"reviewed":{"type":"string"},"context":{"type":"object"},"breakpoint":{"type":"string"},"delay_ms":revision}),
+            json!(["expected", "id", "reviewed", "context"]),
+        ),
+        "script_cancel" | "script_result" => (json!({"job":revision}), json!(["job"])),
+        "script_export" => (json!({"id":{"type":"string"}}), json!(["id"])),
+        "script_revoke" => (
+            json!({"expected":revision,"id":{"type":"string"}}),
+            json!(["expected", "id"]),
+        ),
         "job_clock" => (
             json!({"change":{"type":"object","required":["id","expected","op"],"properties":{
             "id":{"type":"string"},"expected":revision,"op":{"enum":["pause","advance","resume"]},"ms":revision}}}),
@@ -390,6 +409,19 @@ impl Peer<'_> {
         }
         if self.projects {
             client_tools::extend(&mut entries, self.write);
+            entries.extend([
+                ("script_status","Read the local JavaScript API version, resource limits, pending reviews and session approvals."),
+                ("script_result","Read an isolated fixture job, checkpoint or assertion result."),
+                ("script_export","Export inert JavaScript source and its capability declaration without host approval.")
+            ]);
+            if self.write {
+                entries.extend([
+                ("script_review","Lint an inert antigem.javascript/v1 script. Request a separate host decision before any evaluation."),
+                ("script_test","Run synthetic JSON against an approved script. Optional breakpoint names stop the fixture at a checkpoint."),
+                ("script_cancel","Cancel a pending JavaScript fixture."),
+                ("script_revoke","Remove an approved script and cancel its pending fixtures at an exact project revision.")
+            ])
+            }
             entries.push(("job_status","Read the scheduler, due times, attempts, subscription and application progress for one scope."));
             if self.write {
                 entries.push(("job_clock","Change the shared simulation clock using an exact clock revision. This affects all simulated services."));
@@ -487,7 +519,9 @@ impl Peer<'_> {
                 cmd["action"] = json!(action);
                 if let Some(delegate) = &self.delegate {
                     cmd = json!({"command":"invoke","name":delegate.name,"generation":delegate.generation,"operation":cmd});
-                } else if matches!(action, "templates" | "queue" | "intervene" | "capture") {
+                } else if action.starts_with("script_")
+                    || matches!(action, "templates" | "queue" | "intervene" | "capture")
+                {
                     cmd = json!({"command":"owner","operation":cmd});
                 }
                 let (ok, data) = client::service_control(self.ready, &self.instance, &cmd)

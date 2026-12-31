@@ -32,7 +32,7 @@ const MISSING: Diagnostic = Diagnostic("client_result_missing");
 const MAX_RESPONSE: usize = 262144;
 const MAX_HISTORY: usize = 24;
 
-fn credentials_in(text: &str) -> bool {
+pub(super) fn credentials_in(text: &str) -> bool {
     let lower = text.to_ascii_lowercase();
     [
         "mock-owner-",

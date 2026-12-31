@@ -241,6 +241,7 @@ impl Phase {
         }
     }
 }
+mod javascript;
 struct Case {
     run: CaseRun,
     jar: Jar,
@@ -332,8 +333,8 @@ impl Work {
         });
         Ok(())
     }
-    fn prepare(&self, s: &State) -> Result<(Prepared, Option<String>)> {
-        let case = self.case.as_ref().ok_or(BAD)?;
+    fn prepare(&mut self, s: &State) -> Result<(Prepared, Option<String>)> {
+        let case = self.case.as_mut().ok_or(BAD)?;
         let c = &self.plan.collection;
         let step = c.step(case.phase.current(c).ok_or(BAD)?)?;
         if !step.depends.iter().all(|id| case.completed.contains(id)) {
@@ -364,7 +365,9 @@ impl Work {
             spec.headers.push(("idempotency-key".into(), k.clone()));
             Some(k)
         };
-        Ok((spec.prepare(s, false, None)?, key))
+        let mut prepared = spec.prepare(s, false, None)?;
+        case.before(c, step, &mut prepared)?;
+        Ok((prepared, key))
     }
     fn save(&mut self, mut row: Value, next: Option<String>) -> Result<()> {
         let case = self.case.as_mut().ok_or(BAD)?;
@@ -401,6 +404,7 @@ impl Work {
         let mut next = step.next.clone();
         let evaluated = (|| {
             case.jar.observe(step, &answer)?;
+            case.after(c, step, &answer, &mut assertions)?;
             if answer.status != step.status {
                 return Err(FAILED);
             }
