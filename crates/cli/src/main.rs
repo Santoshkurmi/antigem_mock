@@ -1,5 +1,7 @@
 mod assertions;
 #[cfg(feature = "server")]
+mod client;
+#[cfg(feature = "server")]
 mod fault_peer;
 mod generate;
 mod journey;
@@ -42,6 +44,40 @@ fn run() -> Result<ExitCode> {
         .skip(1)
         .map(|v| v.into_string().map_err(|_| Diagnostic("invalid_arg")))
         .collect::<Result<Vec<_>>>()?;
+    #[cfg(feature = "updates")]
+    {
+        use antigem_mock::updates;
+        match args.first().map(String::as_str).unwrap_or("") {
+            "update" => return updates::command(&args[1..]).map(|()| ExitCode::SUCCESS),
+            "__update-background" => return updates::background().map(|()| ExitCode::SUCCESS),
+            op => updates::startup(op),
+        }
+    }
+    if args == ["--version"] || args == ["-V"] {
+        println!(
+            "antigem-mock {} {}",
+            antigem_mock::VERSION,
+            antigem_mock::TARGET
+        );
+        return Ok(ExitCode::SUCCESS);
+    }
+    if args.first().is_some_and(|v| v == "example") {
+        return antigem_mock::handbook::example(&args[1..]).map(|_| ExitCode::SUCCESS);
+    }
+    if args.first().is_some_and(|v| v == "docs") {
+        return antigem_mock::handbook::command(&args[1..]).map(|_| ExitCode::SUCCESS);
+    }
+    #[cfg(all(feature = "studio", feature = "yaml"))]
+    if args.first().is_some_and(|v| v == "ui") {
+        return server::ui(&args[1..]).map(|_| ExitCode::SUCCESS);
+    }
+    #[cfg(feature = "server")]
+    if args
+        .first()
+        .is_some_and(|v| matches!(v.as_str(), "ask" | "api"))
+    {
+        return client::run(&args);
+    }
     #[cfg(feature = "server")]
     if args
         .first()
@@ -124,7 +160,24 @@ fn run() -> Result<ExitCode> {
     if metrics {
         args.pop();
     }
-    if matches!(args.first().map(String::as_str), Some("-h" | "--help")) {
+    if args.is_empty() || matches!(args.first().map(String::as_str), Some("-h" | "--help")) {
+        println!(
+            "AntiGem API Mock {} · local API simulator\n",
+            antigem_mock::VERSION
+        );
+        #[cfg(all(feature = "studio", feature = "yaml"))]
+        println!(
+            "antigem-mock ui [--ready NEW_FILE] [--scenario FILE]    Open Studio with demo rules"
+        );
+        println!(
+            "antigem-mock docs [list|get PAGE|search TEXT] [--json]\nantigem-mock example [NAME]\nTry antigem-mock docs quick_start\n"
+        );
+        #[cfg(feature = "server")]
+        println!(
+            "antigem-mock ask READY_FILE TEXT [--json]\nantigem-mock api READY_FILE GET|POST|PUT|PATCH|DELETE /PATH [JSON|@FILE|-]\nantigem-mock mcp --stdio --docs"
+        );
+        #[cfg(feature = "updates")]
+        println!("{}", antigem_mock::updates::HELP);
         println!("{}", tests_cli::HELP);
         #[cfg(feature = "server")]
         println!("antigem-mock test serve PACK");

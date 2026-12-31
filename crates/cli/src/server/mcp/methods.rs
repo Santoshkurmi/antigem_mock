@@ -116,6 +116,11 @@ fn mime(path: &str, kind: &str) -> &'static str {
 }
 pub(super) fn resources(s: &State, peer: &Peer) -> (u64, Vec<Value>) {
     let mut list = vec![json!({"uri":HELP,"name":"start","mimeType":"text/plain"})];
+    if s.doc_resources && peer.stdio {
+        list.extend(crate::handbook::PAGES.iter().map(|(path,text)|json!({
+            "uri":format!("mock://docs/{path}"), "name":path, "mimeType":"text/markdown", "size":text.len()
+        })));
+    }
     let files =
         s.projects
             .lock()
@@ -133,6 +138,13 @@ pub(super) fn resources(s: &State, peer: &Peer) -> (u64, Vec<Value>) {
     (view["revision"].as_u64().unwrap_or(0), list)
 }
 fn file(s: &State, peer: &Peer, requested: &str) -> Rpc<Value> {
+    if s.doc_resources
+        && peer.stdio
+        && let Some(path) = requested.strip_prefix("mock://docs/")
+    {
+        let text = crate::handbook::exact(path).ok_or(RESOURCE)?;
+        return Ok(json!({"uri":requested,"mimeType":"text/markdown","text":text}));
+    }
     if requested == HELP {
         return Ok(
             json!({"uri":HELP,"mimeType":"text/plain","text":"Local fixtures only. Inspect synthetic results before use."}),

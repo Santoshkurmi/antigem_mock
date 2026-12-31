@@ -38,6 +38,7 @@ export RUST_BACKTRACE=0
 cargo fmt --all --check
 CI=1 npm_config_offline=true pnpm --dir studio run build
 python3 -B checks/review.py
+python3 -B checks/channel.py
 python3 -B checks/dependencies.py
 python3 -B checks/test_measure.py
 if CARGO_HOME="$TMPDIR/empty" cargo metadata --format-version 1 --offline --locked > /dev/null 2>"$TMPDIR/missing"; then
@@ -76,6 +77,8 @@ for mode in --no-default-features --all-features; do
         python3 -B checks/network.py "$TMPDIR/trace" --loopback
         echo "M45A: 32-turn stale reply reduced to a verified three-turn failure"
         trace_network timeout 90s unshare --mount --propagation private bash checks/boundaries.sh "$exe"
+        python3 -B checks/network.py "$TMPDIR/trace" --loopback
+        trace_network timeout 90s env ANTIGEM_NO_UPDATE=1 python3 -B checks/distribution.py "$exe"
         python3 -B checks/network.py "$TMPDIR/trace" --loopback
         trace_network python3 -B checks/server.py "$exe"
         python3 -B checks/network.py "$TMPDIR/trace" --loopback

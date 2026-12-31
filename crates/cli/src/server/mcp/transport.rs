@@ -217,6 +217,18 @@ struct Config {
     project: Option<mock_core::project::Fixture>,
 }
 pub fn stdio(args: &[String]) -> Result<()> {
+    let doc_resources = args.last().is_some_and(|s| s == "--docs");
+    let args = if doc_resources {
+        &args[..args.len() - 1]
+    } else {
+        args
+    };
+    let defaults = ["--stdio", "--revision", LEGACY, "--sample"].map(String::from);
+    let args = if args == ["--stdio"] && doc_resources {
+        &defaults[..]
+    } else {
+        args
+    };
     let [flag, option, version, extra @ ..] = args else {
         return Err(BAD);
     };
@@ -224,7 +236,7 @@ pub fn stdio(args: &[String]) -> Result<()> {
     {
         return Err(BAD);
     }
-    let config = match extra {
+    let mut config = match extra {
         [sample] if sample == "--sample" => Config {
             schema: "antigem.mcp/v1".into(),
             run: "demo".into(),
@@ -244,6 +256,9 @@ pub fn stdio(args: &[String]) -> Result<()> {
         }
         _ => return Err(BAD),
     };
+    if doc_resources && extra == ["--sample"] {
+        config.policy.page_size = 32;
+    }
     let scope = Scope {
         key_id: 1,
         run: config.run,
@@ -262,7 +277,10 @@ pub fn stdio(args: &[String]) -> Result<()> {
         .map_err(|_| BAD)?;
     runtime.block_on(async move {
         let (s, _) = host::initialize(
-            &host::Config::default(),
+            &host::Config {
+                doc_resources,
+                ..Default::default()
+            },
             "stdio".into(),
             host::scenario::Active::new(None),
             host::catalog::Registry::load(None)?,

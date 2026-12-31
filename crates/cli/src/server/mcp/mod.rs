@@ -43,8 +43,7 @@ const MAX_INPUT_RESPONSE: usize = 8192;
 const SESSION_TTL: Duration = Duration::from_secs(600);
 const INPUT_TTL: Duration = Duration::from_secs(20);
 const POLL: Duration = Duration::from_millis(25);
-const INFO_VALUE: fn() -> Value =
-    || json!({"name":"antigem-mock","version":env!("CARGO_PKG_VERSION")});
+const INFO_VALUE: fn() -> Value = || json!({"name":"antigem-mock","version":crate::VERSION});
 
 #[derive(Clone, Default, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]

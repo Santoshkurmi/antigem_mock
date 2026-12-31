@@ -24,3 +24,10 @@ pub fn load_scenario(path: &str) -> Result<Scenario> {
     let (bytes, format) = read_input(path)?;
     Scenario::load(&bytes, format)
 }
+
+pub mod handbook;
+pub const VERSION: &str = env!("ANTIGEM_VERSION");
+pub const TARGET: &str = env!("ANTIGEM_TARGET");
+
+#[cfg(feature = "updates")]
+pub mod updates;

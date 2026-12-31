@@ -59,13 +59,13 @@ def unpack(archive, expected, profile, target):
     for name,checksum in checksums.items():
         require(sha256(contents[name]).hexdigest()==checksum)
     manifest=json.loads(contents["PACKAGE.json"])
-    require(manifest["schema"]=="antigem.package/v1" and manifest["version"]=="0.1.0")
+    require(manifest["schema"]=="antigem.package/v1" and manifest["version"]==json.loads((ROOT/"version.json").read_bytes())["version"])
     require(manifest["profile"]==profile and not manifest["worker"] and not manifest["release"])
     require(manifest["target"]==os.uname().machine+"-unknown-linux-gnu")
     require(manifest["features"]==([] if profile=="minimal" else ["yaml","server","studio","realtime","extensions"]))
     require(manifest["inputs"]==hashfile(ROOT/"release/inputs.sha256"))
     require(manifest["sha256"]==checksums["bin/antigem-mock"]==hashfile(ROOT/"target/review"/profile))
-    require(len(contents["RUST.tsv"].splitlines())==117 and b"Apache License" in contents["NOTICES.txt"])
+    require(contents["RUST.tsv"] == (ROOT/"release/dependencies.tsv").read_bytes() and b"Apache License" in contents["NOTICES.txt"])
     if profile=="studio":
         require(set(manifest["frontend"])=={"solid-js","csstype","seroval","seroval-plugins"})
         require(b"solid-js 1.9.21" in contents["UI-NOTICES.txt"])

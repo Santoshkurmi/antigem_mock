@@ -1,0 +1,153 @@
+name: Portable releases
+on:
+  push:
+    branches: [main]
+    paths: [version.json]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      tag: ${{ steps.version.outputs.tag }}
+      publish: ${{ steps.version.outputs.publish }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - id: version
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          python3 -B checks/channel.py
+          python3 -B release/channel.py prepare
+          git ls-files '*.md' | LC_ALL=C sort | diff -u release/documents.txt -
+
+  build:
+    needs: plan
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: ubuntu-22.04, target: x86_64-unknown-linux-gnu}
+          - {os: ubuntu-22.04-arm, target: aarch64-unknown-linux-gnu}
+          - {os: macos-15-intel, target: x86_64-apple-darwin}
+          - {os: macos-26, target: aarch64-apple-darwin}
+          - {os: windows-2025, target: x86_64-pc-windows-msvc, ext: .exe}
+          - {os: ubuntu-24.04, target: aarch64-linux-android}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 50
+    defaults:
+      run:
+        shell: bash
+    env:
+      TARGET: ${{ matrix.target }}
+      EXT: ${{ matrix.ext }}
+      ANTIGEM_OFFICIAL_BUILD: '1'
+      ANTIGEM_NO_UPDATE: '1'
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24.24.0
+          package-manager-cache: false
+      - name: Compile and audit Studio
+        run: |
+          npm install --global --ignore-scripts --no-audit --no-fund pnpm@11.3.0
+          pnpm --dir studio install --frozen-lockfile --ignore-scripts
+          pnpm --dir studio run build
+      - name: Build the self-contained executable
+        run: |
+          rustup toolchain install 1.97.0 --profile minimal --target "$TARGET"
+          rustup override set 1.97.0
+          cargo fetch --locked
+          if [[ "$TARGET" == aarch64-linux-android ]]; then
+            bin="$ANDROID_NDK_LATEST_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin"
+            export AR_aarch64_linux_android="$bin/llvm-ar"
+            export CC_aarch64_linux_android="$bin/aarch64-linux-android26-clang"
+            export CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER="$CC_aarch64_linux_android"
+            export CARGO_TARGET_AARCH64_LINUX_ANDROID_RUSTFLAGS="-C link-arg=-Wl,-z,max-page-size=16384"
+          fi
+          cargo build --offline --locked --release --features distribution --target "$TARGET" -p antigem-mock
+          mkdir dist
+          cp "target/$TARGET/release/antigem-mock$EXT" "dist/antigem-mock-$TARGET$EXT"
+      - name: Test the standalone binary
+        run: |
+          exe="dist/antigem-mock-$TARGET$EXT"
+          if [[ "$TARGET" == aarch64-linux-android ]]; then
+            readelf -h "$exe" | grep AArch64
+            readelf -l "$exe" | grep '/system/bin/linker64'
+          elif [[ "$RUNNER_OS" == Windows ]]; then
+            python -B checks/distribution.py "$exe" "$TARGET"
+          else
+            python3 -B checks/distribution.py "$exe" "$TARGET"
+          fi
+          if [[ "$TARGET" == x86_64-unknown-linux-gnu ]]; then
+            python3 -B release/channel.py notices
+          fi
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: portable-${{ matrix.target }}
+          path: dist/*
+          if-no-files-found: error
+          retention-days: 5
+
+  bundle:
+    needs: [plan, build]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: portable-*
+          path: downloads
+          merge-multiple: true
+      - run: |
+          python3 -B release/channel.py assemble
+          (cd downloads && sha256sum -c SHA256SUMS)
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-bundle
+          path: |
+            downloads/
+            notes.md
+          if-no-files-found: error
+          retention-days: 5
+
+  publish:
+    needs: [plan, bundle]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.plan.outputs.publish == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    concurrency: antigem-publish
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release-bundle
+      - name: Publish the verified set from this commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ needs.plan.outputs.tag }}
+        run: |
+          (cd downloads && sha256sum -c SHA256SUMS)
+          test "$(gh api "repos/$GH_REPO/contents/version.json?ref=main" --jq .content | base64 -d | jq -r .version)" = "${TAG#v}"
+          if gh release view "$TAG" >/dev/null 2>&1 || gh api "repos/$GH_REPO/git/ref/tags/$TAG" >/dev/null 2>&1; then
+            echo "This version already exists. Never overwrite published tags."
+            exit 1
+          fi
+          gh release create "$TAG" --draft --target "$GITHUB_SHA" --title "AntiGem $TAG" --notes-file notes.md downloads/*
+          gh release edit "$TAG" --draft=false --latest

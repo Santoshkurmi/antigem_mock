@@ -5,6 +5,7 @@ import {Brand,Icon,SignalArt} from "./icons"
 import {Requests} from "./requests"
 import {Sections,Section,navigation} from "./sections"
 import {demo,exampleRows} from "./sample"
+import {useUpdates,UpdateNotice} from "./updates"
 import "./style.css"
 
 type Login={api:Api;workspace:Workspace}
@@ -13,6 +14,7 @@ function Studio(p:{login:Login;lock:()=>void}){
   const api=p.login.api
   const [workspace,setWorkspace]=createSignal(p.login.workspace)
   const owner=workspace().role==="owner"
+  const updates=useUpdates(api,owner)
   const sample=workspace().role==="sample"
   const [page,setPage]=createSignal<Section>("Requests")
   const [menu,setMenu]=createSignal(false)
@@ -139,6 +141,7 @@ function Studio(p:{login:Login;lock:()=>void}){
         <button class="lock" onClick={p.lock}><Icon name="lock" size={15}/>{sample?"Exit":"Lock"}</button>
       </header>
       <main ref={main} id="content" tabindex="-1">
+        <UpdateNotice updates={updates} settings={()=>go("Settings")}/>
         <Show when={exportBlocked()}>
           <div class="banner pair" role="alert">
             <span>Export blocked. Remove credentials or private markers from your draft and try again.</span>
@@ -150,7 +153,7 @@ function Studio(p:{login:Login;lock:()=>void}){
           <span>Some requests expired before display. Showing the latest 64.</span><button class="bare" onClick={()=>setGap(false)} aria-label="Dismiss gap"><Icon name="close"/></button>
         </div></Show>
         <ErrorBoundary fallback={(_,reset)=><div class="banner">This view is unavailable. <button onClick={reset}>Try again</button></div>}>
-          <Show when={page()==="Requests"} fallback={<Sections page={page()} api={api} workspace={workspace()} rows={rows()} total={total()} go={go} refresh={()=>void refresh()}/>}>
+          <Show when={page()==="Requests"} fallback={<Sections updates={updates} page={page()} api={api} workspace={workspace()} rows={rows()} total={total()} go={go} refresh={()=>void refresh()}/>}>
             <Requests api={api} role={workspace().role} finished={finished()?.stop} rows={rows()} total={total()} paused={paused()} disconnected={!!warning()} toggle={toggle} compact={compact()}/>
           </Show>
         </ErrorBoundary>

@@ -63,10 +63,12 @@ use std::{
 };
 use tokio::{net::TcpListener, sync::Notify, task::JoinSet, time::timeout};
 
-pub const HELP: &str = "antigem-mock serve [--port N] [--control-port N] [--credentials NEW_FILE] [--allow-query-key] [--catalog SNAPSHOT.json] [--scenario RULES] [--faults POLICY] [--state PRIVATE_DB] [--ledger PRIVATE_DB] [--team PRIVATE_DB] [--no-stream] [--response-ttl SECONDS] [--connection-timeout SECONDS] [--gemini-api v1|v1beta|both]";
+pub const HELP: &str = "antigem-mock serve [--ready NEW_FILE] [--port N] [--control-port N] [--credentials NEW_FILE] [--allow-query-key] [--catalog SNAPSHOT.json] [--scenario RULES] [--faults POLICY] [--state PRIVATE_DB] [--ledger PRIVATE_DB] [--team PRIVATE_DB] [--no-stream] [--response-ttl SECONDS] [--connection-timeout SECONDS] [--gemini-api v1|v1beta|both]";
 
 #[derive(Default)]
 struct Config {
+    ready: Option<PathBuf>,
+    doc_resources: bool,
     port: u16,
     control_port: u16,
     credentials: Option<PathBuf>,
@@ -93,6 +95,7 @@ impl Config {
                 return Err(bad);
             }
             match key.as_str() {
+                "--ready" => config.ready = Some(iter.next().ok_or(bad)?.into()),
                 "--port" => config.port = iter.next().ok_or(bad)?.parse().map_err(|_| bad)?,
                 "--control-port" => {
                     config.control_port = iter.next().ok_or(bad)?.parse().map_err(|_| bad)?
@@ -145,6 +148,7 @@ struct Metrics {
     written: Arc<AtomicU64>,
 }
 struct State {
+    doc_resources: bool,
     runner: Mutex<runner::Desk>,
     custom: Mutex<custom::Registry>,
     #[cfg(feature = "realtime")]
@@ -205,6 +209,27 @@ pub fn run(args: &[String]) -> Result<()> {
     }
     launch(Config::parse(args)?, None)
 }
+
+/// A packaged first run needs no checkout or pre-existing scenario file.
+#[cfg(all(feature = "studio", feature = "yaml"))]
+pub fn ui(args: &[String]) -> Result<()> {
+    if args == ["--help"] {
+        println!(
+            "antigem-mock ui [--ready NEW_FILE] [serve options]\nStarts Studio with built-in demo rules unless --scenario is supplied."
+        );
+        return Ok(());
+    }
+    let config = Config::parse(args)?;
+    let demo = if config.scenario.is_none() {
+        Some(mock_core::rules::Scenario::load(
+            include_bytes!("../../../../examples/preview.yaml"),
+            mock_core::Format::Yaml,
+        )?)
+    } else {
+        None
+    };
+    launch(config, demo)
+}
 /// Start a temporary, numeric loopback service from a verified logical pack.
 /// Normal server readiness, private credential handoff and shutdown apply.
 pub fn serve_pack(pack: mock_core::pack::Pack) -> Result<()> {
@@ -249,6 +274,7 @@ fn initialize(
     )?;
     let secrets = json!({"owner":owner_key,"test":test_key,"id":key_id,"instance":id});
     let state = Arc::new(State {
+        doc_resources: config.doc_resources,
         runner: Mutex::default(),
         custom: Mutex::default(),
         #[cfg(feature = "realtime")]
@@ -347,6 +373,19 @@ async fn serve(config: Config, packed: Option<mock_core::rules::Scenario>) -> Re
     let ready = json!({"ready":true,"instance":id,"credentials":path,
         "data":format!("http://{data_host}"),"control":format!("http://{owner_host}"),
         "allow_query_key":config.allow_query});
+    let _ready_file = config
+        .ready
+        .as_ref()
+        .map(|path| private::Handoff::create(path, ready.to_string().as_bytes()))
+        .transpose()?;
+    if std::io::IsTerminal::is_terminal(&std::io::stderr()) {
+        #[cfg(feature = "studio")]
+        eprintln!(
+            "Studio   http://{owner_host}\nChoose credential file   {}",
+            path.display()
+        );
+        eprintln!("Data     http://{data_host}\nPress Ctrl+C to stop.");
+    }
     {
         let mut out = std::io::stdout().lock();
         writeln!(out, "{ready}")

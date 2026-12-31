@@ -4,6 +4,7 @@ import {Icon, type Glyph} from "./icons"
 import {Empty, Stats, Badge} from "./requests"
 import {Models,Providers} from "./profiles"
 import {KeyEditor} from "./identities"
+import {UpdateSettings,type useUpdates} from "./updates"
 import {Manual} from "./manual"
 
 const Results=lazy(()=>import("./results"))
@@ -190,12 +191,12 @@ function Project(p:Context&{page:Section}){
     </Panel>
   </div>
 }
-export function Sections(p:Context&{page:Section}){
+export function Sections(p:Context&{page:Section;updates:ReturnType<typeof useUpdates>}){
   return <div class="stack section-page"><div class="titlebar"><h1>{p.page}</h1></div>
     <Switch>
       <Match when={p.page==="Manual queue"}><Manual {...p}/></Match>
       <Match when={p.page==="Overview"}><Overview {...p}/></Match>
-      <Match when={p.page==="Settings"}><div class="two"><Privacy {...p}/><ClockControl {...p}/><Viewers {...p}/></div></Match>
+      <Match when={p.page==="Settings"}><div class="two"><UpdateSettings updates={p.updates}/><Privacy {...p}/><ClockControl {...p}/><Viewers {...p}/></div></Match>
       <Match when={p.page==="Sessions"||p.page==="Agents"}>
         <Show when={p.page==="Agents"}><Suspense fallback={<p>Loading repair team…</p>}><Team {...p}/></Suspense></Show>
         <Conversations {...p} agents={p.page==="Agents"}/></Match>

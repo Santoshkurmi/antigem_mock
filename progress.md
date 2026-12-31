@@ -4,6 +4,8 @@
 
 ## Resume here
 
+**31 December 2026 · Portable CLI and Studio.** The post-M49 distribution work is recorded [below](#portable-handoff). See [quick start](docs/quick_start.md), [user guide](docs/user_guide.md), [updates](docs/updates.md), [D06](DECISIONS.md#portable-distribution-after-m49) and [evidence](evidence.md#portable-checks). This is a maintenance increment outside the original phase counts.
+
 **31 December 2026 · [M49](phases/07-delivery.md#m49) accepted.** All 53 phases are complete. [Release decision](docs/release.md) · [Final evidence](evidence.md#run-m49) · [Maintenance queue](docs/release.md#next-review-queue). The 0.1.0 Linux x86-64 packages are for offline review only. Public distribution is on hold.
 
 | Measure | Completed | Total |
@@ -31,6 +33,16 @@ Each milestone links to the authoritative checkboxes. Counts refer to accepted p
 The three lettered phases each have the same weight as a numbered phase. Count one phase only after its numbered work, required checks, exit review, evidence update and local commit succeed. Keep commit pending visible if a local commit fails. Use Git history to recover the final hash. Keep the test and exit columns separate from work counts.
 
 ## Handoff history
+
+<a id="portable-handoff"></a>
+
+### 2026-12-31 · Ship Studio, the offline handbook and versioned portable builds
+
+- **Scope** — Add an illustrated first run, the single-file distribution, example export, authenticated terminal requests, opt-in MCP resources, background checks, manual and optional automatic installation, Studio notifications and a six-target release workflow.
+- **Review** — [Verification record](evidence.md#portable-checks). The version baseline creates build artifacts only. A reviewed version increase on main can publish a new release. No release, public tag or signing operation was performed for this increment.
+- **Recovery** — Disable checks using `ANTIGEM_NO_UPDATE=1`. Keep a verified previous executable and an independent backup of any persistent state. The previous checkout is `929ca20`. Use [recovery instructions](docs/updates.md#what-a-check-does) for a failed upgrade.
+- **Follow-up** — Test the Android binary on a phone. Before increasing the version, review the target list, downloads, notes and signing status. Verify a real upgrade once a newer release exists. The prior 0.1.0 hold remains specific to the M49 archives.
+- **Subject** — `Ship Studio, the offline handbook and versioned portable builds`.
 
 ### 2026-12-31 · M49 · Review the 0.1.0 Linux x86-64 candidate and hold distribution
 

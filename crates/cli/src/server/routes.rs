@@ -320,6 +320,12 @@ async fn handle(
         if viewer.is_some() {
             return error(403, "read_only");
         }
+        if path == "/control/v1/updates" {
+            #[cfg(feature = "updates")]
+            return update_control(method, &bytes).await;
+            #[cfg(not(feature = "updates"))]
+            return json_reply(200, Value::Null);
+        }
         if path == "/control/v1/runner" {
             return super::runner::handle(state, method, &bytes).await;
         }
@@ -626,6 +632,36 @@ pub(super) fn provider_reply(
     }
 }
 
+#[cfg(feature = "updates")]
+async fn update_control(method: &str, body: &[u8]) -> Reply {
+    use crate::updates;
+    if method == "GET" {
+        return json_reply(200, updates::status());
+    }
+    if method != "POST" {
+        return error(405, "unsupported_method");
+    }
+    if updates::disabled() {
+        return error(403, "updates_disabled");
+    }
+    let action = serde_json::from_slice::<Value>(body).unwrap_or_default();
+    // Only a local CLI invocation can opt in to installing executables.
+    let job = if action == json!({"action":"check"}) {
+        tokio::task::spawn_blocking(|| updates::refresh(false, false))
+    } else if action == json!({"action":"off"}) || action == json!({"action":"notify"}) {
+        tokio::task::spawn_blocking(move || {
+            updates::set_mode(action["action"].as_str().unwrap())?;
+            Ok(updates::status())
+        })
+    } else {
+        return error(400, "invalid_update_action");
+    };
+    match job.await {
+        Ok(Ok(state)) => json_reply(200, state),
+        Ok(Err(d)) => error(409, d.0),
+        Err(_) => error(500, "update_worker_failed"),
+    }
+}
 fn control(parts: &Parts, body: &[u8], state: &State) -> Reply {
     let path = parts.uri.path();
     match (parts.method.as_str(), path) {

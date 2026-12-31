@@ -1,0 +1,8 @@
+{
+  "version": "0.1.0",
+  "changes": [
+    "Open Studio with built-in demo rules or use the CLI without a browser.",
+    "Read and search the complete offline handbook from the CLI or an MCP client.",
+    "Check for target-specific GitHub releases and choose an update policy."
+  ]
+}

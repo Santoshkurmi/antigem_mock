@@ -14,6 +14,12 @@
 | D04 | SolidJS and TypeScript throughout the frontend. Never use React. | Includes the first inspector, dashboard, graph and timeline editors, widgets and previews. Use Solid-native or framework-independent libraries. Exclude React runtimes, wrappers, compatibility layers and embedded components. |
 | D05 | MIT for original project material, selected 29 December 2026 | [License](LICENSE) and separate [Models.dev attribution](research/models-dev-LICENSE.txt). Review new third-party obligations independently. |
 
+## Portable distribution after M49
+
+**D06 · 31 December 2026.** The owner requested a single Rust executable, an illustrated handbook, AI access, updates and automated releases on version changes. Use the existing loopback Studio and scoped stdio MCP peer. Embed reviewed text and examples at compile time. Keep automatic installation opt-in, require a stable target-specific digest and offer an environment kill switch. Browser owners can request checks or disable the feature. The installer runs only through the CLI.
+
+The initial [version file](version.json) and manual workflow dispatch rehearse builds. A subsequent reviewed version increase on main authorizes the [release workflow](docs/updates.md#cut-a-release) for that new version. Retain the original hold on the specific M49 archives. No signing or support commitment was made. Revisit this policy before adding another release source, privileged installer, platform target or signing service.
+
 ## M00 design freeze
 
 29 December 2026 · Adopt R01–R09 for the [Linux preview](research/first-target.md) following the [reuse comparison](research/prior-art.md#selection). The project is **AntiGem API Mock** and the executable is `antigem-mock`. This is a local naming decision, without a public registry reservation. D04 and D05 are binding. New evidence can reopen an engineering choice without changing the owner requirements.
@@ -146,4 +152,4 @@
 
 | When | Question | Evidence to gather |
 | --- | --- | --- |
-| Before any distribution | Which target, signing process, channel and support dates does the owner authorize? | Follow the [review queue](docs/release.md#next-review-queue). The current decision is hold. |
+| Before claiming signed or supported builds | Which signing identities and support dates does the owner authorize? | Keep the [review queue](docs/release.md#next-review-queue) for the original candidate separate from [portable releases](docs/updates.md). |

@@ -227,3 +227,5 @@ dt{color:var(--muted)}dd{text-align:right;font-weight:535}.pilltext:not(.bad){co
 .suite-row{display:flex;flex-wrap:wrap;justify-content:space-between;padding:11px}
 .suite-row[aria-pressed=true]{background:var(--soft);border-color:var(--accent)}
 .suite-row code{overflow-wrap:anywhere}
+.release-note{background:#f0edff;border:1px solid #d7cffb;border-radius:12px;padding:12px 16px;color:#423397;gap:12px;flex-wrap:wrap;margin-bottom:16px;overflow-wrap:anywhere}
+.release-note b{color:#382188}

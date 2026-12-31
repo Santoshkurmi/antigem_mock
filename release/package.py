@@ -8,7 +8,6 @@ import re
 import subprocess
 import sys
 import tarfile
-import tomllib
 import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -95,7 +94,7 @@ def payload(profile, binary, shared, files):
     probe=subprocess.run([binary,"workspace","probe"],capture_output=True,timeout=10)
     require(probe.returncode==2 and json.loads(probe.stdout)["reason"]=="effects_feature_or_target_unavailable",
             "unexpected real worker")
-    version=tomllib.loads(Path("Cargo.toml").read_text())["workspace"]["package"]["version"]
+    version=json.loads(Path("version.json").read_bytes())["version"]
     require(re.fullmatch(r"\d+\.\d+\.\d+",version),"unreviewed version")
     out={"bin/antigem-mock":body,"HELP.txt":help_text,"NOTICES.txt":shared}
     for name,data in files.items():

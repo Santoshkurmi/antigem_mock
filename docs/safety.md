@@ -6,6 +6,10 @@ The [Linux boundary review](boundary-review.md) maps these controls to implement
 
 Treat the request, client, operator, imported pack, extension, tool worker, local inference process and stored trace as separate trust domains. A scenario may describe a failure or request an action. Only the trusted host can grant a capability.
 
+## Release maintenance
+
+The standalone release has a [separate update client](updates.md). It contacts GitHub for release metadata at interactive startup or when starting the demo. Automatic installation is opt-in. Set `ANTIGEM_NO_UPDATE=1` before launching for a fully offline session. Developer builds begin with automatic checks off. The owner can request a check from Settings unless updates are disabled by the environment. Keep the independent network boundary for tests and untrusted clients in place.
+
 ## Profiles
 
 | Profile | Enabled | Excluded by default |

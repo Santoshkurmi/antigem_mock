@@ -226,7 +226,7 @@ pub fn read(parts: &Parts, state: &State, viewer: Option<Viewer>) -> Option<Repl
                 "service":state.endpoint.get(),"offline":true,"instance":state.id,
                 "project":project,"clock":state.clock.status(),"catalog":catalog.revision,
                 "models":catalog.snapshot.models.len(),"sessions":active,
-                "active":state.metrics.active.load(Ordering::Relaxed),"version":env!("CARGO_PKG_VERSION")}),
+                "active":state.metrics.active.load(Ordering::Relaxed),"version":crate::VERSION}),
             )
         }
         "/control/v1/requests" => json_reply(200, state.inspector.lock().unwrap().list()),

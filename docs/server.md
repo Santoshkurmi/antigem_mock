@@ -2,6 +2,10 @@
 
 [Home](../README.md) · [Replay](replay.md) · [Isolation](safety.md)
 
+## Standalone commands
+
+See the [quick start](quick_start.md) for the single-file desktop build. Run `antigem-mock ui --ready ready.json` for the embedded demo or `antigem-mock serve --ready ready.json --scenario RULES` for your own file. Both serve Studio in the distribution build. The optional new ready file contains the same JSON as stdout. Use it with `antigem-mock ask ready.json Hello` and the [local API commands](user_guide.md#read-a-request). The credentials file holds the keys separately. Keep both paths in a trusted private directory. On Windows the server uses the system whoami and icacls tools to grant the current user access to each new handoff before writing its contents.
+
 ## Start and stop on Linux
 
 Build with default features and the [prepared cache](replay.md#run-a-turn). Only ephemeral local HTTP on IPv4 loopback is supported. A new server has new credentials. This is a development peer for synthetic data.

@@ -2,6 +2,8 @@
 
 [Local server](server.md) · [Model discovery](catalog.md) · [Rules](rules.md) · [Example scenario](../examples/preview.yaml)
 
+With the [portable executable](quick_start.md), run `antigem-mock ui --ready ready.json` and then `antigem-mock ask ready.json Hello` from another terminal. The following instructions also support a checkout with the developer build.
+
 ## Start
 
 Use the [pinned Rust environment](replay.md#run-a-turn) on Linux x86_64. For the inspector prepare Node 24.24.0, pnpm 11.3.0 and the packages in the [frontend lock](../studio/pnpm-lock.yaml). For a fresh checkout with approved dependency access, prepare the caches with `cargo fetch --locked` and `pnpm --dir studio install --frozen-lockfile --ignore-scripts`. With an existing pnpm store add `--offline`. No browser or model install is part of startup.

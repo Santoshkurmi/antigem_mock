@@ -59,7 +59,7 @@ export class Api {
     const result=await fetch("/control/v1/"+path,{
       method,headers,body:body===undefined?undefined:typeof body==="string"?body:JSON.stringify(body),credentials:"omit",
       cache:"no-store",redirect:"error",referrerPolicy:"no-referrer",
-      signal:AbortSignal.any([this.#closed.signal,signal??AbortSignal.timeout(path==="editor"?20000:8000)])})
+      signal:AbortSignal.any([this.#closed.signal,signal??AbortSignal.timeout(path==="editor"||path==="updates"?20000:8000)])})
     if(!result.ok){
       if(result.status===401)this.denied()
       const error=await result.json().catch(()=>({}))

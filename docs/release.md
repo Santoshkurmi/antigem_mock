@@ -4,6 +4,8 @@
 
 **Decision for 31 December 2026 — hold public distribution.** Keep the two unsigned archives as offline developer builds. The source revision under review is [afa507f](https://github.com/Santoshkurmi/antigem_mock/commit/afa507fcbc7a23098cf23b1a3f0d0ef4d588d621). The candidate file identifies the exact minimal and Studio binaries, archives, fixtures, checks, dependencies and support boundaries. The manifest retains an empty public claims list. This review grants no permission to sign, tag, upload or install a release.
 
+For newer source changes, see the [portable release workflow](updates.md#cut-a-release). The following evidence remains specific to the archived revision above.
+
 ## Verified checks
 
 [Final workflow](https://github.com/Santoshkurmi/antigem_mock/actions/runs/52889543713) · [Machine-readable decision](../release/reviews/decision-0.1.0.json) · [Long-run report](../release/reviews/m49.json)

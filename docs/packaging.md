@@ -2,6 +2,8 @@
 
 [Operator guide](../release/PACKAGE.md) · [Target policy](../release/manifest.json) · [Approved files](../release/inputs.sha256) · [Client coverage](clients.md)
 
+For current single-file downloads, Android, checksums and automatic maintenance, see [Portable releases and updates](updates.md). This page describes the separate Linux review archive format.
+
 These are unsigned review builds of AntiGem API Mock 0.1.0. The [target decision](../DECISIONS.md#m00-design-freeze) starts with Linux x86-64. Build and test in disposable environments with synthetic data. Keep signing, uploads, updates and distribution credentials out of these jobs. The review archive includes a guide to verification, first run, ephemeral ports, test credentials, health, data recovery and uninstall.
 
 | Profile | What to run | Scope |
