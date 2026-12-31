@@ -5,6 +5,8 @@ mod client;
 mod fault_peer;
 mod generate;
 mod journey;
+#[cfg(feature = "server")]
+mod operator;
 use antigem_mock::{load_scenario, packs, read_input};
 mod projects;
 mod tests_cli;
@@ -99,6 +101,9 @@ fn run() -> Result<ExitCode> {
     }
     #[cfg(feature = "server")]
     if args.first().is_some_and(|k| k == "mcp") {
+        if args.get(1).is_some_and(|s| s == "--operator") {
+            return operator::run(&args[2..]).map(|_| ExitCode::SUCCESS);
+        }
         return server::stdio(&args[1..]).map(|_| ExitCode::SUCCESS);
     }
     if args.first().is_some_and(|k| k == "workspace") {
@@ -174,7 +179,7 @@ fn run() -> Result<ExitCode> {
         );
         #[cfg(feature = "server")]
         println!(
-            "antigem-mock ask [READY_FILE] TEXT [--json]\nantigem-mock api [READY_FILE] GET|POST|PUT|PATCH|DELETE /PATH [JSON|@FILE|-]\nantigem-mock mcp --stdio --docs"
+            "antigem-mock ask [READY_FILE] TEXT [--json]\nantigem-mock api [READY_FILE] GET|POST|PUT|PATCH|DELETE /PATH [JSON|@FILE|-]\nantigem-mock mcp --stdio --docs\nantigem-mock mcp --operator READY_FILE [--write]"
         );
         #[cfg(feature = "updates")]
         println!("{}", antigem_mock::updates::HELP);

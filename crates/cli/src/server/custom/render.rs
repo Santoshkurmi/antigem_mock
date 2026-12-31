@@ -17,46 +17,7 @@ impl Route {
         bytes: &[u8],
         params: &BTreeMap<&str, &str>,
     ) -> Result<Vars> {
-        let mut query = BTreeMap::new();
-        for (key, value) in form_urlencoded::parse(head.uri.query().unwrap_or("").as_bytes()) {
-            if !self.query.iter().any(|k| k == &key)
-                || value.len() > 2048
-                || query.insert(key.into_owned(), value.into_owned()).is_some()
-            {
-                return Err(BAD);
-            }
-        }
-        if query.len() != self.query.len() {
-            return Err(MISSING);
-        }
-        let data = if bytes.is_empty() {
-            Value::Null
-        } else {
-            decode(bytes, Format::Json)?
-        };
-        let mut vars = Vars::new();
-        for (id, selector) in &self.extract {
-            let (kind, key) = selector.split_once('.').ok_or(BAD)?;
-            let v = match kind {
-                "body" => key
-                    .split('.')
-                    .try_fold(&data, |v, k| v.get(k))
-                    .ok_or(MISSING)?
-                    .clone(),
-                "query" => json!(query.get(key).ok_or(MISSING)?),
-                "path" => json!(params.get(key).ok_or(MISSING)?),
-                _ => return Err(BAD),
-            };
-            if v.is_null()
-                || v.is_object()
-                || v.is_array()
-                || v.to_string().len() > 4096
-                || mock_core::pack::sensitive(&v.to_string())
-            {
-                return Err(BAD);
-            }
-            vars.insert(id.clone(), v);
-        }
+        let mut vars = self.bindings(head.uri.query(), bytes, params)?;
         if let Some(rule) = &self.rule {
             let prompt = vars[&rule.prompt].as_str().ok_or(MISSING)?;
             let catalog = g
@@ -98,6 +59,54 @@ impl Route {
                 return Err(LIMIT);
             }
             vars.insert("reply".into(), json!(parts.concat()));
+        }
+        Ok(vars)
+    }
+    pub(super) fn bindings(
+        &self,
+        raw_query: Option<&str>,
+        bytes: &[u8],
+        params: &BTreeMap<&str, &str>,
+    ) -> Result<Vars> {
+        let mut query = BTreeMap::new();
+        for (key, value) in form_urlencoded::parse(raw_query.unwrap_or("").as_bytes()) {
+            if !self.query.iter().any(|k| k == &key)
+                || value.len() > 2048
+                || query.insert(key.into_owned(), value.into_owned()).is_some()
+            {
+                return Err(BAD);
+            }
+        }
+        if query.len() != self.query.len() {
+            return Err(MISSING);
+        }
+        let data = if bytes.is_empty() {
+            Value::Null
+        } else {
+            decode(bytes, Format::Json)?
+        };
+        let mut vars = Vars::new();
+        for (id, selector) in &self.extract {
+            let (kind, key) = selector.split_once('.').ok_or(BAD)?;
+            let v = match kind {
+                "body" => key
+                    .split('.')
+                    .try_fold(&data, |v, k| v.get(k))
+                    .ok_or(MISSING)?
+                    .clone(),
+                "query" => json!(query.get(key).ok_or(MISSING)?),
+                "path" => json!(params.get(key).ok_or(MISSING)?),
+                _ => return Err(BAD),
+            };
+            if v.is_null()
+                || v.is_object()
+                || v.is_array()
+                || v.to_string().len() > 4096
+                || mock_core::pack::sensitive(&v.to_string())
+            {
+                return Err(BAD);
+            }
+            vars.insert(id.clone(), v);
         }
         Ok(vars)
     }
@@ -218,6 +227,10 @@ impl Output {
         Ok(())
     }
     pub(super) fn render(&self, vars: &mut Vars) -> Result<Reply> {
+        let (mime, payload) = self.encode(vars)?;
+        self.reply(mime, payload)
+    }
+    pub(super) fn encode(&self, vars: &mut Vars) -> Result<(&'static str, Vec<u8>)> {
         use Framing::*;
         let mut payload = Vec::new();
         let mime = match self.framing {
@@ -261,6 +274,9 @@ impl Output {
         if self.framing == Array {
             payload.push(b']')
         }
+        Ok((mime, payload))
+    }
+    pub(super) fn reply(&self, mime: &'static str, payload: Vec<u8>) -> Result<Reply> {
         let mut response = Response::builder()
             .status(self.status)
             .header("cache-control", "no-store")

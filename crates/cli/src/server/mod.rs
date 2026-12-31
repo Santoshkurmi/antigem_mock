@@ -6,6 +6,7 @@ mod chat;
 mod clock;
 mod cloud;
 mod custom;
+pub use custom::services;
 mod discovery;
 pub mod drive;
 mod editor;
@@ -63,11 +64,12 @@ use std::{
 };
 use tokio::{net::TcpListener, sync::Notify, task::JoinSet, time::timeout};
 
-pub const HELP: &str = "antigem-mock serve [--host 127.0.0.1|0.0.0.0] [--require-key] [--ready NEW_FILE] [--port N] [--control-port N] [--credentials NEW_FILE] [--allow-query-key] [--catalog SNAPSHOT.json] [--scenario RULES] [--faults POLICY] [--state PRIVATE_DB] [--ledger PRIVATE_DB] [--team PRIVATE_DB] [--no-stream] [--response-ttl SECONDS] [--connection-timeout SECONDS] [--gemini-api v1|v1beta|both]";
+pub const HELP: &str = "antigem-mock serve [--services] [--host 127.0.0.1|0.0.0.0] [--require-key] [--ready NEW_FILE] [--port N] [--control-port N] [--credentials NEW_FILE] [--allow-query-key] [--catalog SNAPSHOT.json] [--scenario RULES] [--faults POLICY] [--state PRIVATE_DB] [--ledger PRIVATE_DB] [--team PRIVATE_DB] [--no-stream] [--response-ttl SECONDS] [--connection-timeout SECONDS] [--gemini-api v1|v1beta|both]";
 
 #[derive(Default)]
 struct Config {
     desktop: bool,
+    services: bool,
     local_studio: bool,
     lan: bool,
     ready: Option<PathBuf>,
@@ -101,6 +103,7 @@ impl Config {
                 return Err(bad);
             }
             match key.as_str() {
+                "--services" => config.services = true,
                 "--require-key" => config.local_studio = false,
                 "--ready" => config.ready = Some(iter.next().ok_or(bad)?.into()),
                 "--host" => {
@@ -148,6 +151,9 @@ impl Config {
                 _ => return Err(bad),
             }
         }
+        if config.services && (config.lan || config.allow_query) {
+            return Err(bad);
+        }
         Ok(config)
     }
 }
@@ -166,6 +172,7 @@ struct State {
     studio: studio::Access,
     doc_resources: bool,
     runner: Mutex<runner::Desk>,
+    services: Option<Mutex<services::Registry>>,
     custom: Mutex<custom::Registry>,
     #[cfg(feature = "realtime")]
     realtime: Mutex<realtime::Hub>,
@@ -281,7 +288,7 @@ fn initialize(
     let mut keys = Keys::new(owner_key.clone(), clock.clone());
     let (test_key, key_id) = keys.issue(
         Options {
-            scopes: None,
+            scopes: config.services.then(|| [auth::Scope::Service].into()),
             ttl_seconds: 86400,
             provider: None,
             label: Some("default".into()),
@@ -296,6 +303,7 @@ fn initialize(
         studio: studio::Access::new(config.local_studio)?,
         doc_resources: config.doc_resources,
         runner: Mutex::default(),
+        services: config.services.then(Mutex::default),
         custom: Mutex::default(),
         #[cfg(feature = "realtime")]
         realtime: Mutex::default(),

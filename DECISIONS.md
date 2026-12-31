@@ -168,12 +168,20 @@ Ship the [six portable builds](docs/updates.md) with checksums, notices and a us
 
 | Review point | Proposed default | Question to resolve |
 | --- | --- | --- |
-| M50 | A separate opt-in service profile, compiled plans and a scoped management MCP interface | Can an HTTP service run independently while v1, existing AI behavior and the simulated MCP peer stay unchanged? |
+| [M50](#m50) | Opt-in service profile and separate management transport | Revisit when an additional adapter is ready for qualification. |
 | M50A and M52 | Deterministic project files and private SQLite per saved project | How are moved projects identified, migrated and restored without sending runtime state to Git? |
 | M51–M53 | Typed adapters, explicit matching and bounded event delivery | Which inputs and failure paths can be represented losslessly and which require an unsupported result? |
 | M54–M56B | Shared typed commands, isolated client, optional JS and per-action workers | Which runtimes and host boundaries can be independently verified, disabled and recovered? |
 | M57–M58 | Independently selectable protocol profiles | Which versions, client libraries, transports and feature subsets pass the matrix? |
 | M59–M67 | Generated contracts, user-controlled Git, scoped GitHub adapter and independent MCP review | What is safe to export, which external grants exist and which builds have enough evidence to distribute? |
+
+<a id="m50"></a>
+
+## M50 service profile
+
+**31 December 2026.** Use [a separate launch profile](docs/services.md) with a default key limited to the service namespace, an explicit AI switch, no general socket adapter and the established loopback data and owner listeners. Share the M42 parser and encoder for declarative routes. Keep its model and extension bindings in the original API pending a separate capability decision. Pin named service runs to a revision and reject stale continuations. A single atomic swap and one rollback slot keep interrupted draft review independent of live operation.
+
+The [operator](docs/services.md#mcp-operator) uses a separate stdio invocation, the already reviewed local handoff, a fixed management route and read-only tools by default. The original fixture MCP peer cannot make an operator request. M50A adds portable files. M52 adds persistent application data. Restart currently forgets active service revisions. See [verification](evidence.md#run-m50).
 
 ## Decisions still needed
 

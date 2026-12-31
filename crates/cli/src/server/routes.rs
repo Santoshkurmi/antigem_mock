@@ -162,6 +162,9 @@ async fn handle(
     if state.stopping.load(Ordering::Acquire) {
         return error(503, "stopping");
     }
+    if channel == Channel::Data && !super::services::allows(state, parts.uri.path()) {
+        return error(404, "unknown_route");
+    }
     // LAN clients may reach the AI providers and the readiness probe only.
     // In particular, keep OAuth simulation and other non-provider tools local.
     if channel == Channel::Data
@@ -174,6 +177,9 @@ async fn handle(
     }
     #[cfg(feature = "realtime")]
     if channel == Channel::Data && super::realtime::matches(parts.uri.path()) {
+        if state.services.is_some() {
+            return error(404, "unknown_route");
+        }
         return super::realtime::open(state, parts, body);
     }
     if parts.headers.contains_key(header::UPGRADE) {
@@ -277,7 +283,7 @@ async fn handle(
     let json_input = method == "POST"
         || (channel == Channel::Data
             && matches!(method, "PUT" | "PATCH")
-            && path.starts_with("/custom/v1/"))
+            && (path.starts_with("/custom/v1/") || path.starts_with("/services/v1/")))
         || (channel == Channel::Data && method == "DELETE" && path == "/local/ollama/api/delete");
     if json_input
         && !json_type(parts)
@@ -294,6 +300,7 @@ async fn handle(
         && path != "/control/v1/manual"
         && path != "/control/v1/editor"
         && path != "/control/v1/graph"
+        && path != "/control/v1/services"
         && path != "/control/v1/custom"
         && path != "/control/v1/runner"
         && path != "/control/v1/streams"
@@ -462,6 +469,9 @@ async fn handle(
             return reject(400, "invalid_tool_offer");
         }
         grant.tool_offer = Some(id);
+    }
+    if path.starts_with("/services/v1/") {
+        return super::services::dispatch(state, &grant, parts, &bytes);
     }
     if let Some(reply) = state.team.data(state, &grant, parts, &bytes).await {
         return reply;
@@ -694,6 +704,9 @@ fn control(parts: &Parts, body: &[u8], state: &State) -> Reply {
         #[cfg(feature = "realtime")]
         ("GET" | "POST", "/control/v1/realtime") => {
             super::realtime::control(state, parts.method.as_str(), body)
+        }
+        ("GET" | "POST", "/control/v1/services") => {
+            super::services::control(state, parts.method.as_str(), body)
         }
         ("GET" | "POST", "/control/v1/custom") => {
             super::custom::control(state, parts.method.as_str(), body)

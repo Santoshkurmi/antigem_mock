@@ -3,6 +3,7 @@
 mod extension;
 mod import;
 mod render;
+pub mod services;
 use super::{
     State,
     auth::{Grant, Scope},

@@ -1,0 +1,29 @@
+{
+  "schema": "antigem.services/v1",
+  "id": "shop",
+  "services": [
+    {
+      "kind": "http",
+      "id": "inventory",
+      "document": {
+        "schema": "antigem.routes/v1",
+        "routes": [
+          {
+            "id": "lookup",
+            "method": "GET",
+            "path": "/items/{id}",
+            "auth": "default",
+            "query": ["region"],
+            "extract": {"item": "path.id", "zone": "query.region"},
+            "response": {
+              "status": 200,
+              "framing": "json",
+              "records": [{"item": {"$get": "item"}, "available": true}]
+            }
+          }
+        ]
+      },
+      "conditions": {"lookup": {"field": "zone", "equals": "north"}}
+    }
+  ]
+}

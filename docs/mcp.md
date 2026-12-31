@@ -4,6 +4,8 @@
 
 Test an MCP client over stdio or Streamable HTTP. The server implements two explicit profiles. [2026-07-28](https://modelcontextprotocol.io/specification/2026-07-28/changelog) uses request metadata and discovery. [2025-11-25](https://modelcontextprotocol.io/specification/2025-11-25/basic/lifecycle) uses an initialization handshake. These are scoped implementations. Use the [ledger](#method-ledger) to distinguish executable client coverage from optional features.
 
+To design and activate HTTP fixtures from an assistant, launch the separate [service operator](services.md#mcp-operator). The simulated peer described here has no management permissions.
+
 ## Serve the embedded handbook
 
 Run `antigem-mock mcp --stdio --docs` for the built-in sample with the 2025-11-25 handshake. Append `--docs` to an explicit stdio profile to enable resources there too, for example `antigem-mock mcp --stdio --revision 2026-07-28 --sample --docs`. The sample returns up to 32 entries per page in this mode. Follow the opaque next cursor in `resources/list`. Read exact paths such as `mock://docs/README.md` or `mock://docs/docs/user_guide.md`. Unknown paths fail. No arbitrary filesystem access is granted. See [client configuration](user_guide.md#connect-an-ai-client). The HTTP peer and ordinary stdio profile still expose their configured fixtures.

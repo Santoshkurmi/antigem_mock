@@ -57,6 +57,7 @@ pub enum Scope {
     Presets,
     Cloud,
     Custom,
+    Service,
     Local,
     Retrieval,
     Media,
@@ -90,6 +91,9 @@ impl Grant {
             return true;
         };
         let path = parts.uri.path();
+        if scopes.contains(&Scope::Service) {
+            return scopes.len() == 1 && path.starts_with("/services/v1/");
+        }
         if matches!(
             path,
             "/openai/v1/check" | "/anthropic/v1/check" | "/gemini/v1beta/check"
@@ -99,7 +103,9 @@ impl Grant {
         if parts.headers.contains_key("x-mock-tool-offer") && !scopes.contains(&Scope::Tools) {
             return false;
         }
-        let scope = if path.starts_with("/custom/v1/") {
+        let scope = if path.starts_with("/services/v1/") {
+            Scope::Service
+        } else if path.starts_with("/custom/v1/") {
             Scope::Custom
         } else if super::media::matches(path) {
             Scope::Media

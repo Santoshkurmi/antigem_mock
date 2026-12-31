@@ -2,6 +2,8 @@
 
 [Home](../README.md) · [Replay](replay.md) · [Isolation](safety.md)
 
+For an isolated service selection with its own HTTP fixture scope, see [service projects](services.md).
+
 ## Standalone commands
 
 Run `antigem-mock ui` for a [ready-to-use chat demo](quick_start.md). The single binary serves Studio at **control** and the mock AI providers at **data**. On a personal computer, open the Studio URL and press **Send request**. Run `antigem-mock ask Hello` or `antigem-mock api GET /control/v1/workspace` in a second terminal.

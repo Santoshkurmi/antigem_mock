@@ -4,7 +4,9 @@
 
 ## Resume here
 
-**31 December 2026 · [PLAN-002](#service-handoff).** The [service study](research/service-study.md) and [new roadmap](ROADMAP.md#service-expansion) add 40 planned phases. Next is [M50](phases/08-services.md#m50). No new service phase is accepted by the planning checkpoint.
+**31 December 2026 · [M50](phases/08-services.md#m50) accepted.** Try the [HTTP fixture and operator](docs/services.md). [Evidence](evidence.md#run-m50) · [Handoff](#handoff-m50) · [Next M50A](phases/08-services.md#m50a).
+
+**31 December 2026 · [PLAN-002](#service-handoff).** The [service study](research/service-study.md) and [new roadmap](ROADMAP.md#service-expansion) add 40 planned phases. M50 was the first implementation target. No service phase was accepted by that planning checkpoint.
 
 **31 December 2026 · AntiGem Mock v0.1.1.** [First chat and phone testing](#chat-handoff) · [Release decision](DECISIONS.md#personal-studio-and-phone-testing) · [Checks](evidence.md#chat-checks) · [Illustrated guide](docs/user_guide.md). The owner approved publication of this portable version through the [version workflow](.github/workflows/release.yml).
 
@@ -14,10 +16,10 @@
 
 | Measure | Completed | Total |
 | --- | ---: | ---: |
-| Accepted phases | 53 | 93 |
-| Numbered work items | 159 | 279 |
-| Phase test gates | 53 | 93 |
-| Exit reviews | 53 | 93 |
+| Accepted phases | 54 | 93 |
+| Numbered work items | 162 | 279 |
+| Phase test gates | 54 | 93 |
+| Exit reviews | 54 | 93 |
 | SDK-verified discovery profiles | 3 | 3 in first preview |
 
 ## Phase ledger
@@ -33,7 +35,7 @@ Each milestone links to the authoritative checkboxes. Counts refer to accepted p
 | [5 · Agents and environments](phases/05-agents.md) | M28, M29, M30, M31, M32, M33, M34, M35 | 8/8 | Accepted |
 | [6 · Extended ecosystem](phases/06-ecosystem.md) | M36, M37, M38, M39, M40, M41, M42, M43 | 8/8 | Accepted |
 | [7 · Verification and delivery](phases/07-delivery.md) | M44, M45, M45A, M46, M47, M48, M49 | 7/7 | Accepted |
-| [8 · API and socket simulation](phases/08-services.md) | M50, M50A, M51, M51A, M51B, M51C, M51D, M52, M52A, M52B, M53 | 0/11 | Planned |
+| [8 · API and socket simulation](phases/08-services.md) | M50, M50A, M51, M51A, M51B, M51C, M51D, M52, M52A, M52B, M53 | 1/11 | In progress |
 | [9 · API client and programmable workflows](phases/09-workflows.md) | M54, M54A, M54B, M54C, M54D, M55, M55A, M55B, M55C, M56, M56A, M56B | 0/12 | Planned |
 | [10 · Protocol adapters and interoperability](phases/10-protocols.md) | M57, M57A, M57B, M57C, M57D, M57E, M57F, M58 | 0/8 | Planned |
 | [11 · Documentation, Git and qualification](phases/11-collaboration.md) | M59, M60, M61, M62, M63, M64, M65, M66, M67 | 0/9 | Planned |
@@ -41,6 +43,16 @@ Each milestone links to the authoritative checkboxes. Counts refer to accepted p
 Lettered phases have the same weight as a numbered phase. Count one phase only after its numbered work, required checks, exit review, evidence update and local commit succeed. Keep commit pending visible if a local commit fails. Use Git history to recover the final hash. Keep the test and exit columns separate from work counts.
 
 ## Handoff history
+
+<a id="handoff-m50"></a>
+
+### 2026-12-31 · M50 · Run reviewed HTTP service projects with a scoped MCP operator
+
+- **Completed** — M50.1–M50.3, M50.T and M50.E. Added opt-in service selection, bounded declarative HTTP, non-consuming preview, activation, pins, restore, CLI and separate operator tools. [Decision](DECISIONS.md#m50) · [Evidence](evidence.md#run-m50). Counts are 54/93 and 162/279.
+- **Limits** — Server feature on local Linux x86-64. No persistent application data, untrusted runtime, general socket, new Studio UI or release. The configured origin redirected to `antigem/antigem_ai_mock` and reported the same planning tip as the new location. Preserve the configured remote. Reconcile older distribution links separately before any release.
+- **Recovery** — Drain or restore from the authenticated operator. Restart the default profile to drop temporary data. The prior baseline is `bd3172c`.
+- **Subject** — `M50: Run reviewed HTTP service projects with a scoped MCP operator`.
+- **Next** — M50A. Add portable files and revision-checked agent editing with inert import and interrupted-save recovery.
 
 <a id="service-handoff"></a>
 

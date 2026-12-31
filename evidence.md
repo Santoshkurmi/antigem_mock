@@ -835,6 +835,22 @@ Scope is the documentation and draft sample data only. This entry does not close
 
 **Independent review** — In temporary copies of the staged documentation, the ledger audit rejected a repeated task, wrong predecessor anchor, wrong denominator, premature exit, duplicate service case and missing page. Checked table widths, closed fences, unchanged original checklists and V01–V12 and L01–L08 counts. Sorting the two eligible 500-cent records by ID gives p1 then p2 for S02. The S06 total is 1,400 × 0.8 = 1,120 cents. The intentional S11 mismatch differs by one cent. These are expected values only. All 40 implementation phases remain open.
 
+<a id="run-m50"></a>
+
+## RUN-M50 · 2026-12-31 · Opt-in service plans and scoped MCP operator
+
+**Target** — Linux x86-64, Rust 1.97.0, Node 26.8.1, pnpm 11.3.0 and Python 3.14. [M50](phases/08-services.md#m50) follows [PLAN-002](#plan-002) at `bd3172c`. See the [service guide](docs/services.md) and [decision](DECISIONS.md#m50). Tests use a synthetic inventory, an empty model catalog and disposable loopback listeners.
+
+**Focused checks** — Built with `cargo build --locked --offline -p antigem-mock` and checked the debug server using `python3 -B checks/services.py target/debug/antigem-mock` and `node checks/mcp-client/services.mjs target/debug/antigem-mock` in an isolated network namespace with strace. The extended Python pass counted 350 scoped connections. The independent MCP client 2.6.0 counted 17. Both had zero outside attempts. Compared exact response bytes, stale review refusal, scope denial, a truncated upload, loss after commit, restore, 256 run reservations plus an overflow refusal, 32 retained decisions, v1 rollback and separate provider access.
+
+**Cumulative checks** — `bash checks/offline.sh` passed 80 minimal and 97 full Rust test executions with no failures or skips, CLI checks, all earlier loopback regressions, standalone distribution, D04 at 331,958 bytes, 145 locked packages, network controls, LAN and isolated worker tests. Full executable SHA-256 `060ea5a8991652ea06b3c3c1d08b4e60e000b5fd610224feb5c9191b64c99c07`. The isolated M50 checks repeated the two connection counts with typed integer versus string POST, rejected null, array and sentinel values, duplicate keys, read-only operator denial and instance pinning. M41 and M42 passed on 45 and 119 scoped connections. Ran the guide from a fresh directory and observed the exact item and expected 404 on eight scoped connections.
+
+**Independent regressions** — `bash checks/sdk.sh <pinned-module-directory>` passed on 177 and 159 scoped connections. Three client sets, seven wire requests each, four API families and four negative controls. `OBSERVE=1 CHROMIUM=<local-headless-shell> bash checks/studio.sh` passed on Chromium 156.0.8078.4 across 13 widths, 21 screens, two-operator conflicts, M41/M42 and observed L03–L05. The initial preflight found a missing Rust package and an interrupted rebuild. Prepared the locked Cargo cache and missing frozen pnpm test dependencies without install scripts, checked 31 test wheel hashes and reran in isolation.
+
+**Accepted** — `bash checks/large.sh` and `bash checks/conversations.sh` passed L01–L07 twice with 135 and 11,198 scoped connections in their observed passes. L03 settled at 12 handles, L05 completed 10,000 turns with ten reports per pass. Zero unauthorized destinations. No shared long-duration scheduling change or new L08 qualification claim. Reviewed the document manifest and staged whitespace again after recording the results. M50.1–M50.3, M50.T and M50.E passed for this scope.
+
+**Recovery** — Withhold a failed revision, inspect the active service list and restore the previous one or restart the original AI profile. No changes to saved project data, real providers, model spend, publication or remote user projects.
+
 ## Template for phase results
 
 - **Identity** — Stable evidence ID, date, phase and step IDs, target OS and architecture, build features, candidate digest, dependency versions, profile and client versions.

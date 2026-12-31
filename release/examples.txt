@@ -32,6 +32,7 @@ examples/project.json
 examples/reasoning.json
 examples/repair.graph.json
 examples/retry.yaml
+examples/services.json
 examples/slow-stream.yaml
 examples/soak.json
 examples/structured.yaml

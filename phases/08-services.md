@@ -12,11 +12,11 @@ Start from [M49 evidence](../evidence.md#run-m49) and the [portable Studio follo
 
 After [M49](../phases/07-delivery.md#m49). Start a service without creating a model.
 
-- [ ] **M50.1** Inventory existing engine, routing, identity and replay interfaces. Record decisions on the [open choices](../DECISIONS.md#service-proposal). Define a versioned project with independently selectable AI, HTTP and socket services, stable IDs, isolated listeners, actor scopes and explicit feature requirements.
-- [ ] **M50.2** Implement a shared plan compiler and headless preview with typed inputs, validation outcomes, conditions, response actions, budgets, state reservations and redacted decision records. Give each adapter ownership of wire details. Refuse operations whose adapter is absent.
-- [ ] **M50.3** Provide draft, lint, diff, dry run, reviewed activation, drain and restore in Rust, CLI, authenticated local control and a scoped operator MCP profile. Pin revisions per run. Import v1 routes into a separate draft with a loss report. Preserve original v1 behavior and the existing AI startup path.
-- [ ] **M50.T** Start an HTTP-only local fixture with an empty catalog, then add an AI service. Compare previews and wire results. Reject colliding routes, unsupported features, stale reviews and control access from data clients. Interrupt activation and lose its acknowledgment. Recover a single active revision.
-- [ ] **M50.E** Document feature combinations and measured limits. Demonstrate rollback to an unchanged v1 export and default AI-only start. Keep socket operation disabled until its adapter passes.
+- [x] **M50.1** Inventory existing engine, routing, identity and replay interfaces. Record decisions on the [open choices](../DECISIONS.md#service-proposal). Define a versioned project with independently selectable AI, HTTP and socket services, stable IDs, isolated listeners, actor scopes and explicit feature requirements.
+- [x] **M50.2** Implement a shared plan compiler and headless preview with typed inputs, validation outcomes, conditions, response actions, budgets, state reservations and redacted decision records. Give each adapter ownership of wire details. Refuse operations whose adapter is absent.
+- [x] **M50.3** Provide draft, lint, diff, dry run, reviewed activation, drain and restore in Rust, CLI, authenticated local control and a scoped operator MCP profile. Pin revisions per run. Import v1 routes into a separate draft with a loss report. Preserve original v1 behavior and the existing AI startup path.
+- [x] **M50.T** Start an HTTP-only local fixture with an empty catalog, then add an AI service. Compare previews and wire results. Reject colliding routes, unsupported features, stale reviews and control access from data clients. Interrupt activation and lose its acknowledgment. Recover a single active revision.
+- [x] **M50.E** Document feature combinations and measured limits. Demonstrate rollback to an unchanged v1 export and default AI-only start. Keep socket operation disabled until its adapter passes.
 
 <a id="m50a"></a>
 

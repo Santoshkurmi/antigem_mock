@@ -47,7 +47,7 @@ In Studio, choose **Providers → Phone on the same Wi-Fi** and enter the PC’s
 
 ## API simulation
 
-Try the [existing custom route designer](docs/custom-apis.md). The [service roadmap](ROADMAP.md#service-expansion) and [design study](research/service-study.md) describe planned database, socket, API client, documentation, Git and assistant workflows. See [progress](progress.md) for verified scope.
+In a server build from this checkout, try the [HTTP service example and MCP operator](docs/services.md). The [custom route designer](docs/custom-apis.md) remains available in the ordinary Studio demo. The [service roadmap](ROADMAP.md#service-expansion) and [design study](research/service-study.md) describe the remaining database, socket, API client, documentation and Git work. See [progress](progress.md) for verified scope.
 
 ## Terminal and AI assistants
 
