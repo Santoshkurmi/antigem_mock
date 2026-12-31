@@ -15,6 +15,7 @@ export type Desk={revision:number;grants:Grant[];capabilities:string[];receipts:
 export type Task=(job:()=>Promise<void>)=>Promise<void>
 export const methods=["GET","POST","PUT","PATCH","DELETE","HEAD","OPTIONS"]
 export const templates:Example[]=[
+  {name:"drift",title:"Quote analysis",detail:"Field changes, variants & regression tests"},
   {name:"pricing",title:"Order pricing",detail:"Conditional responses, retry & latency"},
   {name:"shop",title:"Persistent shop",detail:"SQLite, products, favorites & checkout"},
   {name:"jobs",title:"Scheduled shop",detail:"Durable jobs, callbacks & retries"},
@@ -38,7 +39,7 @@ export function sampleFor(s:Profile,e?:Endpoint):Dict{
   const base={account:e?.auth??"default",method:e?.method??"GET",target:"/services/v1/"+s.id+(e?.path??"").replace(/\{[^}]+\}/g,"1")}
   if(!e)return base
   const demo:Record<string,Dict>={
-    quote:{target:base.target+"?tag=sale&filter[price][gte]=5",body:{order:{item:"p123",qty:3},details:true},headers:[["X-Client-Locale","en"]],timeline:{turn:1,actor:"slow"}},
+    quote:s.id==="pricing"?{body:{tier:"vip",comment:"sample"}}:{target:base.target+"?tag=sale&filter[price][gte]=5",body:{order:{item:"p123",qty:3},details:true},headers:[["X-Client-Locale","en"]],timeline:{turn:1,actor:"slow"}},
     lookup:{target:base.target+"?region=north"},
     book:{body:{start:10,end:11,quantity:"3"}},
     search:{target:base.target+"?tag=sale&filter[price][gte]=5",content_type:"application/x-www-form-urlencoded",raw:"q=notebook&active=false"},

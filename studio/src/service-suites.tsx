@@ -18,6 +18,8 @@ const ext={json:"json",text:"txt",junit:"xml",markdown:"md"}
 const sampleSchema={type:"object",required:["price"],properties:{price:{type:"integer",minimum:1,maximum:5000}}}
 export default function Suites(p:Context&{project:View;draft:Draft}){
   const key="suite-"+p.project.active?.id
+  const offerKey="suite-offer-"+p.project.active?.id
+  const [offer,propose]=createSignal(p.api.drafts.get(offerKey) as Suite|undefined)
   const [source,write]=createSignal(String(p.api.drafts.get(key)??""))
   const [template,choose]=createSignal(p.project.active?.services.some(s=>s.id==="inventory")?"inventory":"shop")
   const [index,select]=createSignal(0)
@@ -120,6 +122,8 @@ export default function Suites(p:Context&{project:View;draft:Draft}){
   }
   return <Show when={p.project.active} fallback={<Panel title="API suites"><p>Activate a service in API Studio to run its tests.</p></Panel>}>
     <div class="stack">
+      <Show when={offer()}>{v=><div class="svc-strip"><div><b>Reviewed regression</b><small>Load the proposed definition to replace this editor draft.</small></div>
+        <button onClick={()=>{replace(v());p.api.drafts.delete(offerKey);propose(undefined)}}>Load regression</button></div>}</Show>
       <div class="cluster">
         <label class="stretch">Suite example<select value={template()} onChange={e=>choose(e.currentTarget.value)}>
           <option value="shop">Shop with flows · checkout</option><option value="inventory">Inventory · matrix</option></select></label>

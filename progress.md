@@ -4,6 +4,8 @@
 
 ## Resume here
 
+**1 January 2027 · [M56A](phases/09-workflows.md#m56a) accepted.** [Evidence](evidence.md#run-m56a) · [Handoff](#handoff-m56a) · [Next M56B](phases/09-workflows.md#m56b).
+
 **1 January 2027 · [M56](phases/09-workflows.md#m56) accepted.** [Evidence](evidence.md#run-m56) · [Handoff](#handoff-m56) · [Next M56A](phases/09-workflows.md#m56a).
 
 **1 January 2027 · [M55C](phases/09-workflows.md#m55c) accepted.** [Evidence](evidence.md#run-m55c) · [Handoff](#handoff-m55c) · [Next M56](phases/09-workflows.md#m56).
@@ -56,10 +58,10 @@
 
 | Measure | Completed | Total |
 | --- | ---: | ---: |
-| Accepted phases | 74 | 93 |
-| Numbered work items | 222 | 279 |
-| Phase test gates | 74 | 93 |
-| Exit reviews | 74 | 93 |
+| Accepted phases | 75 | 93 |
+| Numbered work items | 225 | 279 |
+| Phase test gates | 75 | 93 |
+| Exit reviews | 75 | 93 |
 | SDK-verified discovery profiles | 3 | 3 in first preview |
 
 ## Phase ledger
@@ -76,13 +78,23 @@ Each milestone links to the authoritative checkboxes. Counts refer to accepted p
 | [6 · Extended ecosystem](phases/06-ecosystem.md) | M36, M37, M38, M39, M40, M41, M42, M43 | 8/8 | Accepted |
 | [7 · Verification and delivery](phases/07-delivery.md) | M44, M45, M45A, M46, M47, M48, M49 | 7/7 | Accepted |
 | [8 · API and socket simulation](phases/08-services.md) | M50, M50A, M51, M51A, M51B, M51C, M51D, M52, M52A, M52B, M53 | 11/11 | Accepted |
-| [9 · API client and programmable workflows](phases/09-workflows.md) | M54, M54A, M54B, M54C, M54D, M55, M55A, M55B, M55C, M56, M56A, M56B | 10/12 | In progress |
+| [9 · API client and programmable workflows](phases/09-workflows.md) | M54, M54A, M54B, M54C, M54D, M55, M55A, M55B, M55C, M56, M56A, M56B | 11/12 | In progress |
 | [10 · Protocol adapters and interoperability](phases/10-protocols.md) | M57, M57A, M57B, M57C, M57D, M57E, M57F, M58 | 0/8 | Planned |
 | [11 · Documentation, Git and qualification](phases/11-collaboration.md) | M59, M60, M61, M62, M63, M64, M65, M66, M67 | 0/9 | Planned |
 
 Lettered phases have the same weight as a numbered phase. Count one phase only after its numbered work, required checks, exit review, evidence update and local commit succeed. Keep commit pending visible if a local commit fails. Use Git history to recover the final hash. Keep the test and exit columns separate from work counts.
 
 ## Handoff history
+
+<a id="handoff-m56a"></a>
+
+### 2027-01-01 · M56A · Compare scoped API traces and extract reviewed regressions
+
+- **Completed** — M56A.1–M56A.3, M56A.T and M56A.E. Added session-local synthetic HTTP capture, projections, producer completion, coverage and drift analysis, deterministic replay, minimization, export and an independent test handoff to Suites. [Decision](DECISIONS.md#m56a) · [Evidence](evidence.md#run-m56a). 75/93 phases and 225/279 items.
+- **Limits** — Named JSON-object HTTP routes with explicit synthetic scope only. Observations count bytes produced by the server. Client confirmation requires an independent reader. Projected examples and required-field suggestions need independent review.
+- **Recovery** — Stop capture, remove projected records separately, restore the prior contract and recheck the saved regression. Prior source 8fb2fc3 ignores the optional analysis tools.
+- **Subject** — `M56A: Compare scoped API traces and extract reviewed regressions`.
+- **Next** — M56B. Pin performance profiles and compare local service, client, storage and observer costs.
 
 <a id="handoff-m56"></a>
 

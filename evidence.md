@@ -1131,6 +1131,20 @@ The first expiry test discarded a cookie-authenticated read and expected its pre
 
 **Scope and recovery** — HTTP, SSE, NDJSON and scoped case metadata. Reconnect, restart, process and cross-client observations also rely on the dedicated independent tests. No automatic retries of write cases. Export the verified definition or restore a retained job and rebind accounts. Reconcile interrupted writes by the preserved private scope. Prior source 3ad4eee still loads ordinary collections.
 
+<a id="run-m56a"></a>
+
+## RUN-M56A · 2027-01-01 · Explain service contract drift from scoped synthetic evidence
+
+**Target** — Linux x86-64 on baseline `8fb2fc3`, Rust 1.97.0, Python 3.14.7, Node 26.8.1, pnpm 11.3.0 and Chromium 156.0.8078.4. [Phase](phases/09-workflows.md#m56a) · [Decision](DECISIONS.md#m56a) · [Demonstration](docs/service-traces.md#reproduce-a-missing-amount).
+
+**Focused checks** — [Independent requests and partial transfer](checks/service_traces.py) passed on 203 scoped connections each with studio,realtime,development,scripting,commands and server only. Verified no capture without approval, wrong actor, field omission, marker refusal, stale approvals, expiry, one-use limits, 48 retained and two evictions. The quote sample detected a removed amount, mixed optional offer types, an unseen EUR schema alternative, an unused route and a 409 to 422 change. Dry comparisons separately varied the clock and request, detecting the time-only rule. Removed an optional comment, preserved the failing result, reviewed a price regression and verified its failure and successful repair after restore. Exercise included interrupted export, stale cursor, incomplete response, purge, fresh process replay and rejection of modified and independently rehashed private packets.
+
+**Clients** — [MCP](checks/mcp-client/services.mjs) requested a review, confirmed no self-approval, observed two real requests, inferred fields, compared, replayed, accepted an inert draft and interrupted export on 525 scoped connections. [Studio](studio/traces.mjs) captured the quote, compared revisions, moved an approved test to Suites, detected the regression, purged and replayed a detached packet. Verified widths through 320 pixels.
+
+**Accepted** — Full executable SHA-256 `126b45b6d70175a3b9a71eff24db6217a9de89038cdfb20310fe709b1cea3167`. `bash checks/offline.sh` passed 184 Rust test executions, 202 scoped trace connections, 527 MCP connections and the cumulative S01–S11 checks. D04 measured 155,168 initial and 609,197 total bytes. A separate 23-connection exercise stopped and purged active observations mid-delivery. In both cases the client received all bytes with no retained record. `bash checks/sdk.sh <pinned-module-directory>`, `OBSERVE=1 CHROMIUM=<local-headless-shell> bash checks/studio.sh`, `bash checks/large.sh` and `bash checks/conversations.sh` passed with observed L03–L05 and paired L01–L07. SDK, large and conversation traces counted 187 and 159, 135 and 11,199 scoped connections. No outside attempts or live spend.
+
+**Scope and recovery** — Named JSON-object HTTP routes with explicit synthetic scope only. Observations count bytes produced by the server. Client confirmation requires an independent reader. Projected examples and required-field suggestions need independent review. Stop capture, remove projected records separately, restore the prior contract and recheck the saved regression. Prior source 8fb2fc3 ignores the optional analysis tools.
+
 ## Template for phase results
 
 - **Identity** — Stable evidence ID, date, phase and step IDs, target OS and architecture, build features, candidate digest, dependency versions, profile and client versions.

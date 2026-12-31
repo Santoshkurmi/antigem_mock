@@ -93,7 +93,7 @@ fn private(s: &str) -> bool {
     .iter()
     .any(|k| s.contains(k))
 }
-fn permitted(s: &str) -> bool {
+pub(super) fn permitted(s: &str) -> bool {
     safe(s) && !private(s) && !matches!(s, "__proto__" | "prototype" | "constructor")
 }
 pub(super) fn screen(v: &Value) -> Result<()> {

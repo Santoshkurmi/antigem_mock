@@ -64,6 +64,7 @@ export default function Client(p:Context){
         setRoutes(routes.generated_routes)
       }
       service(live)
+      if(p.api.drafts.has("suite-offer-"+live.active?.id))suites(true)
       const sample=presets(profiles,false,generated())[0]
       const ws=presets(profiles,true)[0]
       if(sample)edit(sample)

@@ -71,6 +71,7 @@ docs/service-scenarios.md
 docs/service-scripts.md
 docs/service-sockets.md
 docs/service-suites.md
+docs/service-traces.md
 docs/service-uploads.md
 docs/services.md
 docs/sessions.md

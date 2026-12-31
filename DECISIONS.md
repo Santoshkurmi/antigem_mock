@@ -315,6 +315,12 @@ Store bounded run images with counters, visible records, receipts and event grou
 
 **1 January 2027.** Run [API suites](docs/service-suites.md) on the same local wire client as collections, with a fresh dataset per attempt and separate status and field expectations. Leave generated statuses unassigned. Pin revision, environment, case order, seed and binding identity. Confine retries to read-only cases. A control passes only on its expected failure. Preserve uncertain writes for reconciliation and make partial JUnit results fail explicitly. [Evidence](evidence.md#run-m56).
 
+<a id="m56a"></a>
+
+## M56A scoped synthetic traffic evidence
+
+**1 January 2027.** Bind [trace capture](docs/service-traces.md) to an explicit host decision, a synthetic key scope and a bounded field projection. Observe producer completion and exclude interrupted responses from inference. Compare definition, stimulus, response, timing and branch changes independently. Keep required-field candidates advisory. Require a separately reviewed oracle before handing off an inert regression to Suites. Retain records across design changes in memory only. [Evidence](evidence.md#run-m56a).
+
 ## Decisions still needed
 
 | When | Question | Evidence to gather |

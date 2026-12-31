@@ -1,0 +1,36 @@
+{
+  "schema": "antigem.services/v1",
+  "id": "quote-demo",
+  "services": [{
+    "kind": "http",
+    "id": "pricing",
+    "document": {
+      "schema": "antigem.routes/v2",
+      "routes": [
+        {"id":"quote","method":"POST","path":"/quote","auth":"default",
+         "extract":{"tier":"body.tier"},
+         "response":{"status":200,"framing":"json","records":[{"amount":1200,"currency":"USD"}]}},
+        {"id":"rates","method":"GET","path":"/rates","auth":"default",
+         "response":{"status":200,"framing":"json","records":[{"available":true}]}}
+      ]
+    },
+    "contracts": {
+      "quote": {
+        "schema":"antigem.contract/v1",
+        "inputs":{"body":{"type":"object","required":["tier"],"properties":{"tier":{"type":"string","minLength":1}}}},
+        "output":{"type":"object","required":["amount","currency"],
+          "properties":{"amount":{"type":"integer"},"currency":{"type":"string"},"offer":{}},
+          "oneOf":[
+            {"properties":{"currency":{"const":"USD"}}},
+            {"properties":{"currency":{"const":"EUR"}}}
+          ]}
+      }
+    },
+    "behaviors":{"quote":{"seed":137,"branches":[
+      {"id":"vip","priority":3,"when":{"field":"vars.tier","eq":"vip"},"choices":[{"body":{"amount":900,"currency":"USD","offer":"spring"}}]},
+      {"id":"europe","priority":2,"when":{"field":"vars.tier","eq":"europe"},"choices":[{"body":{"amount":1100,"currency":"EUR","offer":12}}]},
+      {"id":"blocked","priority":1,"when":{"field":"vars.tier","eq":"blocked"},"choices":[{"status":409,"body":{"amount":0,"currency":"USD","reason":"blocked"}}]},
+      {"id":"standard","choices":[{"body":{"amount":1200,"currency":"USD"}}]}
+    ]}}
+  }]
+}

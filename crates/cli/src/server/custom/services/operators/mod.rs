@@ -30,6 +30,11 @@ pub fn permission(action: &str) -> Option<&'static str> {
             "test"
         }
         "client_history" | "client_collection_list" | "client_collection_template" => "read",
+        "trace_status" | "trace_summary" => "read",
+        "trace_review" => "draft",
+        "trace_stop" | "trace_purge" => "state",
+        "trace_inspect" | "trace_infer" | "trace_compare" | "trace_play" | "trace_play_bundle"
+        | "trace_extract" | "trace_export" | "trace_next" | "trace_cancel" => "export",
         "action_status" => "read",
         "action_result" => "test",
         "action_review" => "draft",
@@ -330,6 +335,7 @@ fn template(name: &str) -> Result<Value> {
         "forms" => include_bytes!("../../../../../../../examples/http-service.json"),
         "shop" => include_bytes!("../../../../../../../examples/service-data.json"),
         "booking" => include_bytes!("../../../../../../../examples/service-contracts.json"),
+        "drift" => include_bytes!("../../../../../../../examples/service-drift.json"),
         "pricing" => include_bytes!("../../../../../../../examples/service-behavior.json"),
         "jobs" => include_bytes!("../../../../../../../examples/service-jobs.json"),
         "journey" => include_bytes!("../../../../../../../examples/service-journey.json"),
@@ -350,6 +356,9 @@ async fn run(s: &std::sync::Arc<State>, name: &str, until: Instant, op: &Value) 
         #[cfg(feature = "realtime")]
         key if key.starts_with("journey_") && permission(key).is_some() => {
             journey::control(s, &data).await
+        }
+        key if key.starts_with("trace_") && permission(key).is_some() => {
+            traces::manage(s, &data, false)
         }
         key if key.starts_with("action_") && permission(key).is_some() => {
             let lease = if name == "owner" {

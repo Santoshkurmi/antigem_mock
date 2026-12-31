@@ -218,6 +218,35 @@ try {
     await pollTool("client_suite_status",{id:running.id},r=>r.state==="cancelled")
     console.log("M56: MCP suite validation, permissions, negative detection, restore, JUnit, boundary drafts and cancellation passed")
   }
+  {
+    const policy={service:"inventory",actor:"tester",run:"observed",key_id:keys.id,synthetic:true,routes:["lookup"],
+      request:[],response:["item","available"],query:["region"],limit:4,ttl_ms:60000}
+    const proposed=await tool(author,"trace_review",{expected:1,policy})
+    const decision={expected:1,reviewed:proposed.pending.review,approve:true}
+    await assert.rejects(author.callTool({name:"service_trace_decide",arguments:decision}))
+    assert.equal((await tool(inspect,"trace_status")).session,null)
+    const grant=JSON.parse(execFileSync(exe,["api",ready,"POST","/control/v1/service-traces","-"],
+      {input:JSON.stringify({action:"trace_decide",...decision})}))
+    assert.equal(grant.session.remaining,4)
+    for(const item of ["p1","p2"]){
+      const reply=await fetch(info.data+"/services/v1/inventory/items/"+item+"?region=north",{headers:{
+        Authorization:"Bearer "+keys.test,"X-Mock-Actor":"tester","X-Mock-Run":"observed"}})
+      assert.equal((await reply.json()).item,item)
+    }
+    const records=(await pollTool("trace_status",{},v=>v.rows.length===2)).rows
+    const [second,first]=records.map(v=>v.id)
+    assert((await tool(inspect,"trace_compare",{first,second})).stimulus.path_changed)
+    assert.equal((await tool(inspect,"trace_infer",{ids:[first,second]})).samples,2)
+    assert((await tool(inspect,"trace_play",{id:first})).same)
+    const reviewed=await tool(author,"trace_extract",{first,second,reduce:false,expected:1})
+    assert(reviewed.review_required&&!reviewed.suite)
+    assert((await tool(author,"trace_extract",{first,second,reduce:false,expected:1,reviewed:reviewed.review})).suite)
+    const pending=await tool(inspect,"trace_export",{ids:[first,second]})
+    assert((await tool(inspect,"trace_cancel",{ticket:pending.ticket})).cancelled)
+    await tool(author,"trace_stop",{expected:1})
+    assert.equal((await tool(author,"trace_purge",{expected:1})).rows.length,0)
+    console.log("M56A: MCP capture request, independent host decision, real wire samples, comparison, dry replay, review, interrupted export and purge passed")
+  }
   const firstRun=await tool(author,"client_collection_run",{batch:{...casePlan,expected:1,interrupt_after:"find"}})
   const progress=id=>pollTool("client_collection_status",{id},r=>r.state!=="running")
   const pausedRead=await progress(firstRun.id)

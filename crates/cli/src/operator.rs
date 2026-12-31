@@ -174,6 +174,42 @@ fn schema(action: &str) -> Value {
         "additionalProperties":false});
     let scope = json!({"type":"object","required":["service","tenant","run"],"properties":{"service":{"type":"string"},"tenant":{"type":"string"},"run":{"type":"string"}},"additionalProperties":false});
     let (props, required) = match action {
+        "trace_status" => (json!({}), json!([])),
+        "trace_review" => (
+            json!({"expected":revision,"policy":{"type":"object","required":["service","run","actor","key_id","synthetic","routes","request","response","limit","ttl_ms"],
+            "properties":{"service":{"type":"string"},"run":{"type":"string"},"actor":{"type":"string"},"key_id":revision,
+                "synthetic":{"const":true},"routes":{"type":"array","items":{"type":"string"}},"request":{"type":"array","items":{"type":"string"}},
+                "response":{"type":"array","items":{"type":"string"}},"query":{"type":"array","items":{"type":"string"}},
+                "headers":{"type":"array","items":{"type":"string"}},"limit":revision,"ttl_ms":revision}}}),
+            json!(["expected", "policy"]),
+        ),
+        "trace_stop" | "trace_purge" => (json!({"expected":revision}), json!(["expected"])),
+        "trace_inspect" | "trace_play" => (json!({"id":revision}), json!(["id"])),
+        "trace_summary" => (
+            json!({"service":{"type":"string"},"revision":revision}),
+            json!(["service"]),
+        ),
+        "trace_infer" | "trace_export" => (
+            json!({"ids":{"type":"array","items":revision,"maxItems":48}}),
+            json!(["ids"]),
+        ),
+        "trace_play_bundle" => (
+            json!({"bundle":{"type":"object"},"digest":{"type":"string"},"id":revision}),
+            json!(["bundle", "digest", "id"]),
+        ),
+        "trace_compare" => (
+            json!({"first":revision,"second":revision}),
+            json!(["first", "second"]),
+        ),
+        "trace_extract" => (
+            json!({"first":revision,"second":revision,"expected":revision,"reduce":{"type":"boolean"},"reviewed":{"type":"string"}}),
+            json!(["first", "second", "expected", "reduce"]),
+        ),
+        "trace_next" => (
+            json!({"ticket":{"type":"string"},"cursor":revision}),
+            json!(["ticket", "cursor"]),
+        ),
+        "trace_cancel" => (json!({"ticket":{"type":"string"}}), json!(["ticket"])),
         "action_status" => (json!({}), json!([])),
         "action_define" => (
             json!({"expected":revision,"profile":{"type":"object","required":["id","project","service","tenant","adapter","input","output","fields"]}}),
@@ -240,7 +276,7 @@ fn schema(action: &str) -> Value {
             json!(["scope", "expected", "version", "task"]),
         ),
         "templates" => (
-            json!({"name":{"enum":["inventory","buyers","workflow","journey","jobs","sockets","forms","pricing","booking","shop","login","uploads","manual"]}}),
+            json!({"name":{"enum":["inventory","buyers","workflow","journey","jobs","sockets","forms","pricing","drift","booking","shop","login","uploads","manual"]}}),
             json!(["name"]),
         ),
         "flow_status" => (json!({}), json!([])),
@@ -434,6 +470,26 @@ impl Peer<'_> {
         }
         if self.projects {
             client_tools::extend(&mut entries, self.write);
+            entries.extend([
+                ("trace_status","List projected synthetic record IDs and capture limits."),
+                ("trace_summary","Count covered routes, branches, variants, timings and validation failures."),
+                ("trace_inspect","Read one completed synthetic projection."),
+                ("trace_play_bundle","Check an exported synthetic packet and replay one entry without activating or sending it."),
+                ("trace_play","Evaluate a projected stimulus against the active design offline. Never send or invoke a worker."),
+                ("trace_compare","Compare two records, including inputs, data, time, routing and error statuses."),
+                ("trace_infer","Propose an inactive schema from selected complete records for one route."),
+                ("trace_export","Begin a bounded export. No records are returned until finalization."),
+                ("trace_next","Advance a trace export at an exact cursor."),
+                ("trace_cancel","Discard the pending trace export.")
+            ]);
+            if self.write {
+                entries.extend([
+                ("trace_review","Request separate host approval for a synthetic scope and selected fields."),
+                ("trace_stop","Stop capture and discard the pending export."),
+                ("trace_purge","Purge traces of the current project without editing rules."),
+                ("trace_extract","Propose a regression, optionally minimize its request and return an inert suite after exact review.")
+            ])
+            }
             entries.extend([("action_status","List private adapter names, pending reviews and external action receipts without code or arguments."),
                 ("action_result","Inspect an individual action receipt and any approved output.")]);
             if self.write {
@@ -556,7 +612,8 @@ impl Peer<'_> {
                 cmd["action"] = json!(action);
                 if let Some(delegate) = &self.delegate {
                     cmd = json!({"command":"invoke","name":delegate.name,"generation":delegate.generation,"operation":cmd});
-                } else if action.starts_with("action_")
+                } else if action.starts_with("trace_")
+                    || action.starts_with("action_")
                     || action.starts_with("script_")
                     || matches!(action, "templates" | "queue" | "intervene" | "capture")
                 {

@@ -326,6 +326,7 @@ async fn handle(
         && path != "/control/v1/services"
         && path != "/control/v1/service-journeys"
         && path != "/control/v1/service-jobs"
+        && path != "/control/v1/service-traces"
         && path != "/control/v1/service-actions"
         && path != "/control/v1/service-scripts"
         && path != "/control/v1/service-client"
@@ -392,6 +393,9 @@ async fn handle(
         #[cfg(feature = "realtime")]
         if path == "/control/v1/service-journeys" && method == "POST" {
             return super::services::journey::control(state, &bytes).await;
+        }
+        if path == "/control/v1/service-traces" && method == "POST" {
+            return super::services::traces::manage(state, &bytes, true);
         }
         if path == "/control/v1/service-actions" && method == "POST" {
             return super::services::actions::manage(state, &bytes, true, "owner", None);
@@ -530,8 +534,12 @@ async fn handle(
             return reply;
         }
         let reply = super::services::dispatch(state, &grant, parts, &bytes);
-        let reply = super::services::deliver(state, &grant, reply).await;
-        return super::services::behavior::schedule(state, grant.id, reply).await;
+        let mut reply = super::services::deliver(state, &grant, reply).await;
+        let stamp = reply
+            .extensions_mut()
+            .remove::<super::services::traces::Stamp>();
+        let reply = super::services::behavior::schedule(state, grant.id, reply).await;
+        return super::services::traces::observe(reply, stamp);
     }
     if let Some(reply) = state.team.data(state, &grant, parts, &bytes).await {
         return reply;

@@ -14,6 +14,7 @@ pub mod operators;
 pub mod scripts;
 #[cfg(feature = "realtime")]
 pub(in crate::server) mod socket;
+pub(in crate::server) mod traces;
 pub(in crate::server) mod uploads;
 use super::*;
 use hyper::Uri;
@@ -661,6 +662,7 @@ pub struct Registry {
     database: data::Store,
     flows: data::flow::Desk,
     active_jobs: scheduler::Active,
+    traces: traces::Desk,
     pub(in crate::server) scripts: scripts::Desk,
     pub(in crate::server) actions: actions::Desk,
     #[cfg(feature = "realtime")]
@@ -798,6 +800,7 @@ impl Registry {
                     self.active_jobs.clear();
                     self.scripts.clear();
                     self.actions.clear();
+                    self.traces.stop();
                     self.runs.clear();
                     self.storage = Default::default();
                     self.identities = Default::default();
@@ -989,6 +992,7 @@ impl Registry {
                 self.active_jobs.clear();
                 self.scripts.clear();
                 self.actions.clear();
+                self.traces.stop();
                 if let Some(p) = &self.active {
                     p.hooks.revoke(None);
                 }
@@ -1011,6 +1015,7 @@ impl Registry {
                 self.active_jobs.clear();
                 self.scripts.clear();
                 self.actions.clear();
+                self.traces.stop();
                 self.runs.clear();
                 self.histories.clear();
                 #[cfg(feature = "realtime")]
@@ -1033,6 +1038,7 @@ impl Registry {
                 self.active_jobs.clear();
                 self.scripts.clear();
                 self.actions.clear();
+                self.traces.stop();
                 self.histories.clear();
                 #[cfg(feature = "realtime")]
                 self.sockets.reset();
@@ -1057,6 +1063,7 @@ impl Registry {
             self.active_jobs.reconcile(&mut self.database, plan, now);
         }
         self.actions.sweep(&live);
+        self.traces.sweep(&live);
         self.storage.sweep(now, &live);
         self.identities.sweep(now, &live);
         self.runs.retain(|(key, _), _| live(*key));
@@ -1196,6 +1203,7 @@ impl Registry {
                 .and_then(|answer| answer.reply())
                 .unwrap_or_else(data::failure));
         }
+        let started = std::time::Instant::now();
         let mut decision = plan.evaluate(
             parts.method.as_str(),
             &parts.uri,
@@ -1220,6 +1228,22 @@ impl Registry {
         {
             router.recheck(document, &decision)?;
         }
+        let trace = self.traces.begin(
+            traces::Incoming {
+                plan,
+                service: id,
+                revision: self.revision,
+                parts,
+                body: bytes,
+                grant: g,
+                previous: self
+                    .histories
+                    .get(&owner)
+                    .and_then(|h| h.get(&decision.route.id)),
+                start: started,
+            },
+            &decision,
+        );
         if decision.invalid {
             if decision.action.is_some() {
                 let mut record = decision.record();
@@ -1233,10 +1257,11 @@ impl Registry {
                 }
                 self.decisions.push_back((record, None));
             }
-            return Ok(json_reply(
-                decision.status,
-                decision.validation.unwrap_or(Value::Null),
-            ));
+            let mut reply = json_reply(decision.status, decision.validation.unwrap_or(Value::Null));
+            if let Some(trace) = trace {
+                reply.extensions_mut().insert(trace);
+            }
+            return Ok(reply);
         }
         if run
             .as_ref()
@@ -1295,6 +1320,9 @@ impl Registry {
                 .response
                 .reply(decision.mime, decision.payload)?
         };
+        if let Some(trace) = trace {
+            reply.extensions_mut().insert(trace);
+        }
         if decision.negative {
             reply
                 .headers_mut()

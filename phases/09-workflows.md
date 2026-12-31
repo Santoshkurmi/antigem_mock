@@ -132,11 +132,11 @@ After [M55C](../phases/09-workflows.md#m55c). Test the real service boundary wit
 
 After [M56](../phases/09-workflows.md#m56). Turn an observed failure into an understandable change request.
 
-- [ ] **M56A.1** Capture approved synthetic interactions with bounded retention and field-level masking before storage. Aggregate status, latency, validation errors, unused routes, branch coverage and unobserved schema variants.
-- [ ] **M56A.2** Compare declared, generated and observed contracts. Propose drafts for inferred types and examples with confidence and sample counts. Flag ambiguous, missing and breaking changes without enabling edits automatically.
-- [ ] **M56A.3** Support trace comparison, safe minimization, regression extraction and reproducible offline playback. Explain which stimuli, data or time changed the verdict.
-- [ ] **M56A.T** Introduce a removed field, optional value and changed error response. Detect a deliberate drift, refuse private samples and incomplete evidence, interrupt export and verify redaction and cleanup.
-- [ ] **M56A.E** Show a reviewed regression generated from a failure. Purge captured data independently of authored rules and restore the prior contract.
+- [x] **M56A.1** Capture approved synthetic interactions with bounded retention and field-level masking before storage. Aggregate status, latency, validation errors, unused routes, branch coverage and unobserved schema variants.
+- [x] **M56A.2** Compare declared, generated and observed contracts. Propose drafts for inferred types and examples with confidence and sample counts. Flag ambiguous, missing and breaking changes without enabling edits automatically.
+- [x] **M56A.3** Support trace comparison, safe minimization, regression extraction and reproducible offline playback. Explain which stimuli, data or time changed the verdict.
+- [x] **M56A.T** Introduce a removed field, optional value and changed error response. Detect a deliberate drift, refuse private samples and incomplete evidence, interrupt export and verify redaction and cleanup.
+- [x] **M56A.E** Show a reviewed regression generated from a failure. Purge captured data independently of authored rules and restore the prior contract.
 
 <a id="m56b"></a>
 
