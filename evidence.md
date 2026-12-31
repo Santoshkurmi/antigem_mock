@@ -1117,6 +1117,20 @@ The first expiry test discarded a cookie-authenticated read and expected its pre
 
 **Scope and recovery** — Verified the five named programs only on this Linux x86-64 host. PowerShell is absent and denied. Commands have no host write access. Network actions are explicit synthetic loopback operations. Disable live calls, reconcile uncertain receipts separately and relaunch without the private profile. Keep the private action journal for recovery. Prior source 1762b43 leaves this journal unused.
 
+<a id="run-m56"></a>
+
+## RUN-M56 · 2027-01-01 · Verify service requests with independent suite expectations
+
+**Target** — Linux x86-64 on baseline `3ad4eee`, Rust 1.97.0, Python 3.14.7, Node 26.8.1, pnpm 11.3.0 and Chromium 156.0.8078.4. [Phase](phases/09-workflows.md#m56) · [Decision](DECISIONS.md#m56) · [CI and recovery](docs/service-suites.md#execution-and-recovery).
+
+**Focused checks** — [Independent runner](checks/service_suites.py) passed on 324 scoped connections with studio,realtime,development,scripting,commands and 318 with server only. Tested form setup, patch, replacement, teardown, isolated seed rows, query filters, image upload, fixture effects, authentication bindings, known lost response recovered by a single receipt, byte digest and event order. Verified wrong total, missing event, unexpected write, deliberate cookie exposure, masked private reports and an unexpected negative-control success. A browser selector initially matched a hidden copy of the expected difference. Scoped it to the failing row. Tightened the interrupted-stream control after a pre-header disconnect reproduced a false positive. Both builds rejected that false positive and distinguished it from actual partial delivery.
+
+**Clients and CI** — [Offline CI](checks/service_suite_ci.sh) parsed independently generated JUnit for disjoint shards 1/2 and 2/2 with seed 137 and repeated the isolated pricing control. Verified partial reports, deadlines, bounded reads, stale plan rejection, cancellation, restore, single-case repair, restart and unchanged source bytes. [MCP](checks/mcp-client/services.mjs) verified discovery, operator scope, exact plan digest, results, restore, boundary generation, cancellation and report on 497 connections. [Browser](studio/suites.mjs) checked plan invalidation, first difference, XML export, cancellation, HTTP draft and 320-pixel layout.
+
+**Accepted** — Full executable SHA-256 `1883d407d5d3dff9459cfedb011ab9980554f82fe6b522ac2c047483eea2f553`. `bash checks/offline.sh` passed 184 Rust test executions, 312 scoped suite connections, 499 MCP connections, the CI example and cumulative S01–S11 including independent process, socket, lifecycle and contention tests. D04 measured 155,168 initial and 595,092 total bytes. A separate release exercise paused checkout, canceled the suite mid-write, recovered its run and operation identity, verified no committed order and isolated two simultaneous jobs while rejecting a third on 40 connections. `bash checks/sdk.sh <pinned-module-directory>`, `OBSERVE=1 CHROMIUM=<local-headless-shell> bash checks/studio.sh`, `bash checks/large.sh` and `bash checks/conversations.sh` passed with observed L03–L05 and paired L01–L07. SDK, large and conversation traces counted 187 and 159, 135 and 11,203 scoped connections. No outside attempts or live spend.
+
+**Scope and recovery** — HTTP, SSE, NDJSON and scoped case metadata. Reconnect, restart, process and cross-client observations also rely on the dedicated independent tests. No automatic retries of write cases. Export the verified definition or restore a retained job and rebind accounts. Reconcile interrupted writes by the preserved private scope. Prior source 3ad4eee still loads ordinary collections.
+
 ## Template for phase results
 
 - **Identity** — Stable evidence ID, date, phase and step IDs, target OS and architecture, build features, candidate digest, dependency versions, profile and client versions.

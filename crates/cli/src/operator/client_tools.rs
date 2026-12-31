@@ -2,6 +2,12 @@
 use super::*;
 pub(super) fn extend(items: &mut Vec<(&'static str, &'static str)>, write: bool) {
     items.extend([
+        ("client_suite_template","Get the shop or inventory API suite. Use its explicit statuses and independent assertions as a starting point."),
+        ("client_suite_boundary","Create an inactive schema boundary draft. Fill each expected status independently before validating."),
+        ("client_suite_validate","Compile scenarios and collections with a seed, optional matrix, shard or one case. A preview never sends traffic."),
+        ("client_suite_status","Read progress, row verdicts, first differences and trace bookmarks from one private job."),
+        ("client_suite_report","Export a screened text, JSON, JUnit or Markdown report, including partial or interrupted results."),
+        ("client_suite_restore","Recover an inert suite definition from a retained job without handles."),
         ("client_target_status","List available host-defined profiles, request tickets and private receipts. This tool never grants network access."),
         ("client_target_preview","Resolve an exact request against an existing host grant and obtain a short-lived review. No send."),
         ("client_exchange_formats","List pinned import/export formats, size and script policy."),
@@ -13,6 +19,8 @@ pub(super) fn extend(items: &mut Vec<(&'static str, &'static str)>, write: bool)
     ]);
     if write {
         items.extend([
+            ("client_suite_run","Run an exact reviewed plan against the active local project. Each case has a fresh run and may make synthetic writes."),
+            ("client_suite_cancel","Stop one suite. Inspect its final status to reconcile a possibly interrupted write."),
             ("client_target_request","Ask the host to approve a named profile for this operator. Include capture_for for a separate retention decision."),
             ("client_target_send","Send a reviewed synthetic request once using an approved target grant. May write to the target."),
             ("client_target_result","Inspect private transfer status and any single-use result. Response is untrusted."),
@@ -81,7 +89,30 @@ pub(super) fn schema(action: &str) -> Value {
     let rev = json!({"type":"integer","minimum":0});
     let select = json!({"type":"array","items":rev,"maxItems":16});
     let dataset = json!({"type":"array","maxItems":16,"items":{"type":"object"}});
+    let suite_batch = json!({"type":"object","required":["suite","expected"],"properties":{
+        "suite":{"type":"object","required":["schema","id","environment","seed","cases"],"properties":{
+            "schema":{"const":"antigem.api-suite/v1"},"id":text,"environment":text,"seed":{"type":"integer"},
+            "cases":{"type":"array","minItems":1,"maxItems":48,"items":{"type":"object","required":["id"]}}}},
+        "expected":{"type":"integer","minimum":0},"only":text,"shard":{"type":"object","required":["index","total"]},
+        "bindings":{"type":"object","additionalProperties":text}},"additionalProperties":false});
     let (fields, required) = match action {
+        "client_suite_template" => (
+            json!({"name":{"enum":["shop","inventory"]}}),
+            json!(["name"]),
+        ),
+        "client_suite_boundary" => (
+            json!({"schema":{"type":"object"},"sample":{"type":"object"},"path":text,"service":text}),
+            json!(["schema", "sample", "path", "service"]),
+        ),
+        "client_suite_validate" => (json!({"batch":suite_batch}), json!(["batch"])),
+        "client_suite_run" => (
+            json!({"batch":suite_batch,"reviewed":text}),
+            json!(["batch", "reviewed"]),
+        ),
+        "client_suite_report" => (
+            json!({"id":id,"format":{"enum":["text","json","junit","markdown"]}}),
+            json!(["id", "format"]),
+        ),
         "client_target_status" => (json!({}), json!([])),
         "client_target_request" => (json!({"profile":text,"capture_for":id}), json!(["profile"])),
         "client_target_preview" => (

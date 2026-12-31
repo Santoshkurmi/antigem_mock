@@ -172,6 +172,9 @@ impl CaseRun {
         if book.revision != self.revision {
             return Err(STALE_PROJECT);
         }
+        book.actions
+            .case_effects
+            .remove(&(self.key_id, self.run.clone()));
         book.actions.cases.remove(&(self.key_id, self.run.clone()));
         if let Some(handle) = self.handle.take() {
             book.identities.retire(&handle)
@@ -197,4 +200,52 @@ impl Drop for CaseRun {
 
 pub(in crate::server) fn openapi(id: &str, service: &str, document: Value) -> Result<Value> {
     contracts::import(id.into(), service.into(), "default".into(), document)
+}
+
+/// Only proof metadata for the current disposable case leaves the service.
+impl CaseRun {
+    pub(in crate::server) fn proof(&self) -> Result<Value> {
+        let s = self.host.upgrade().ok_or(STALE_PROJECT)?;
+        if !s.keys.lock().unwrap().is_live(self.key_id)
+            || self.hooks.generation() != self.generation
+        {
+            return Err(STALE_PROJECT);
+        }
+        let mut book = s.services.as_ref().ok_or(MISS)?.lock().unwrap();
+        if book.revision != self.revision {
+            return Err(STALE_PROJECT);
+        }
+        let Registry {
+            active,
+            database,
+            storage,
+            actions,
+            ..
+        } = &mut *book;
+        let mut out = json!({"files":storage.case_files(self.key_id,&self.service,&self.run),
+            "actions":actions.case_effects.get(&(self.key_id,self.run.clone())).copied().unwrap_or_default()});
+        if let Some(actor) = &self.actor {
+            let mut info = database.admin(
+                &active.as_ref().ok_or(MISS)?.models,
+                actor.inspect(),
+                s.clock.now(),
+            )?;
+            for field in ["version", "events", "counts", "receipts", "assets"] {
+                out[field] = info[field].take();
+            }
+            out["jobs"] = json!(hash(info["jobs"].to_string().as_bytes()));
+        }
+        Ok(out)
+    }
+}
+pub(in crate::server) fn pin(s: &State) -> Result<Value> {
+    let book = s.services.as_ref().ok_or(MISS)?.lock().unwrap();
+    let plan = book.active.as_ref().ok_or(MISS)?;
+    Ok(
+        json!({"project":plan.source.id,"digest":hash(json!(plan.source).to_string().as_bytes()),"revision":book.revision,
+        "storage":book.database.mode(),"script_generation":plan.hooks.generation()}),
+    )
+}
+pub(in crate::server) fn boundary(schema: &Value, sample: Value) -> Result<Value> {
+    contracts::cases(schema, sample)
 }

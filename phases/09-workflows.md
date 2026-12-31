@@ -120,11 +120,11 @@ After [M55B](../phases/09-workflows.md#m55b). Let an API depend on a named, expl
 
 After [M55C](../phases/09-workflows.md#m55c). Test the real service boundary with independently defined expectations.
 
-- [ ] **M56.1** Add assertions on status, headers, body, schema, timing, frames, order, data, receipts, absence of effects and privacy. Support eventual conditions with deadlines and human-readable first differences.
-- [ ] **M56.2** Build scenario and collection suites with independent setup, seeded matrices, sharding, negative controls, reset, cancellation and bounded retries. Generate boundary drafts from contracts and require separate expected outcomes.
-- [ ] **M56.3** Produce redacted terminal, JSON, JUnit and accessible local reports with case IDs, environment pins, trace bookmarks and reproducible commands. Expose job progress and failures to MCP.
-- [ ] **M56.T** Execute S01–S11 through each applicable surface. Detect a wrong total, missing event, partial stream and unexpected write. Compare two shards, interrupted reports and an independent raw client.
-- [ ] **M56.E** Publish an offline CI example. Restore the prior suite and rerun a single failure without retaining credentials or mutating the source project.
+- [x] **M56.1** Add assertions on status, headers, body, schema, timing, frames, order, data, receipts, absence of effects and privacy. Support eventual conditions with deadlines and human-readable first differences.
+- [x] **M56.2** Build scenario and collection suites with independent setup, seeded matrices, sharding, negative controls, reset, cancellation and bounded retries. Generate boundary drafts from contracts and require separate expected outcomes.
+- [x] **M56.3** Produce redacted terminal, JSON, JUnit and accessible local reports with case IDs, environment pins, trace bookmarks and reproducible commands. Expose job progress and failures to MCP.
+- [x] **M56.T** Execute S01–S11 through each applicable surface. Detect a wrong total, missing event, partial stream and unexpected write. Compare two shards, interrupted reports and an independent raw client.
+- [x] **M56.E** Publish an offline CI example. Restore the prior suite and rerun a single failure without retaining credentials or mutating the source project.
 
 <a id="m56a"></a>
 

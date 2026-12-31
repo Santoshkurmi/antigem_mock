@@ -1,0 +1,22 @@
+{
+  "schema":"antigem.api-suite/v1","id":"shop","environment":"local","seed":137,
+  "cases":[
+    {"id":"purchase","service":"shop","steps":[
+      {"id":"buy","status":201,"request":{"method":"POST","url":"/api/orders","body":{"kind":"json","value":{
+        "items":[{"id":"p1","quantity":1},{"id":"p3","quantity":1}],"coupon":"SAVE20"}}}},
+      {"id":"read","status":200,"request":{"method":"GET","url":"/api/orders/o1"}}
+    ],"assertions":{
+      "buy":{"receipt":true,"lose_reply":true,"json":{"/total_cents":1120},"data":{"/counts/orders":1,"/events":1,"/receipts":1}},
+      "read":{"json":{"/total_cents":1120},"schema":{"type":"object","required":["id","total_cents"],"properties":{"total_cents":{"type":"integer","minimum":1}}},
+              "no_effects":true,"privacy":true,"max_ms":3000}
+    }},
+    {"id":"stock","service":"shop","matrix":[{"sku":"p1"},{"sku":"p2"}],"steps":[
+      {"id":"read","status":200,"request":{"method":"GET","url":"/api/products/{{sku}}"}}],"assertions":{
+      "read":{"headers":{"content-type":"application/json"},"absent":["/cost"],"no_effects":true,"data":{"/counts/orders":0}}
+    }},
+    {"id":"wrong","service":"shop","negative":{"step":"buy","code":"json"},"steps":[
+      {"id":"buy","status":201,"request":{"method":"POST","url":"/api/orders","body":{"kind":"json","value":{
+        "items":[{"id":"p1","quantity":1},{"id":"p3","quantity":1}],"coupon":"SAVE20"}}}}
+    ],"assertions":{"buy":{"json":{"/total_cents":1121}}}}
+  ]
+}

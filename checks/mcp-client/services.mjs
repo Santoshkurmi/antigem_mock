@@ -193,6 +193,31 @@ try {
     assert((await pollTool("action_result",{receipt:copy.receipt},r=>r.state==="complete")).result.approved)
     console.log("M55C: MCP fixture, manual cancellation, stale revision, reviewed local action, replay and independent receipt passed")
   }
+  {
+    const suite=(await tool(inspect,"client_suite_template",{name:"inventory"})).suite
+    const batch={suite,expected:1}
+    const validation=await tool(inspect,"client_suite_validate",{batch})
+    const args={batch,reviewed:validation.review}
+    await assert.rejects(inspect.callTool({name:"service_client_suite_run",arguments:args}))
+    assert.equal((await tool(author,"client_suite_run",{...args,reviewed:"stale"},true)).error.code,"collection_stale")
+    const start=await tool(author,"client_suite_run",args)
+    const report=await pollTool("client_suite_status",{id:start.id},r=>r.state!=="running")
+    assert(report.passed && report.results.length===3)
+    assert(report.results.find(r=>r.negative).difference.actual===200)
+    const saved=await tool(inspect,"client_suite_restore",{id:start.id})
+    assert.deepEqual(saved.suite,suite)
+    assert((await tool(inspect,"client_suite_report",{id:start.id,format:"junit"})).text.includes('tests="3"'))
+    const draft=await tool(inspect,"client_suite_boundary",{service:"inventory",path:"/items",schema:{
+      type:"object",required:["n"],properties:{n:{type:"integer",minimum:1}}},sample:{n:4}})
+    assert(draft.review_required && draft.suite.cases.every(c=>c.steps[0].status===null))
+    const slow=structuredClone(batch)
+    slow.suite.cases[0].collection.steps[0].wait_ms=2500
+    const plan=await tool(inspect,"client_suite_validate",{batch:slow})
+    const running=await tool(author,"client_suite_run",{batch:slow,reviewed:plan.review})
+    await tool(author,"client_suite_cancel",{id:running.id})
+    await pollTool("client_suite_status",{id:running.id},r=>r.state==="cancelled")
+    console.log("M56: MCP suite validation, permissions, negative detection, restore, JUnit, boundary drafts and cancellation passed")
+  }
   const firstRun=await tool(author,"client_collection_run",{batch:{...casePlan,expected:1,interrupt_after:"find"}})
   const progress=id=>pollTool("client_collection_status",{id},r=>r.state!=="running")
   const pausedRead=await progress(firstRun.id)

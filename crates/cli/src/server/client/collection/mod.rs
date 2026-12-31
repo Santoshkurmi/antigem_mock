@@ -14,6 +14,7 @@ mod runner;
 use dataset::Variables;
 use plan::{BAD, Check, Collection, MISSING_VALUE, Scheme, Selector, Step, compile, identifier};
 use runner::Work;
+pub(super) use runner::suite;
 
 pub(super) const STALE: Diagnostic = Diagnostic("collection_stale");
 const BUSY: Diagnostic = Diagnostic("collection_busy");

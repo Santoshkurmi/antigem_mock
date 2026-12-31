@@ -9,6 +9,8 @@ mod journey;
 mod operator;
 use antigem_mock::{load_scenario, packs, read_input};
 mod projects;
+#[cfg(feature = "server")]
+mod suite;
 mod tests_cli;
 #[cfg(feature = "server")]
 use antigem_mock::server;
@@ -98,6 +100,10 @@ fn run() -> Result<ExitCode> {
     #[cfg(feature = "server")]
     if args.first().is_some_and(|s| s == "fault-peer") {
         return fault_peer::run(&args[1..]).map(|_| ExitCode::SUCCESS);
+    }
+    #[cfg(feature = "server")]
+    if args.first().is_some_and(|v| v == "suite") {
+        return suite::run(&args[1..]);
     }
     #[cfg(feature = "server")]
     if args.first().is_some_and(|s| s == "serve") {

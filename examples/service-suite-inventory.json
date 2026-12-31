@@ -1,0 +1,122 @@
+{
+  "schema": "antigem.api-suite/v1",
+  "id": "inventory",
+  "environment": "local",
+  "seed": 137,
+  "cases": [
+    {
+      "id": "available",
+      "collection": {
+        "schema": "antigem.collection/v1",
+        "id": "availability",
+        "service": "inventory",
+        "description": "Read an inventory item with an environment and an iteration override.",
+        "tags": [
+          "inventory",
+          "smoke"
+        ],
+        "variables": {
+          "sku": "p1",
+          "region": "north"
+        },
+        "environments": {
+          "local": {
+            "sku": "p2"
+          },
+          "alternate": {
+            "sku": "p3"
+          }
+        },
+        "folders": [
+          {
+            "id": "browse",
+            "title": "Browse products",
+            "tags": [
+              "read"
+            ]
+          }
+        ],
+        "start": "find",
+        "steps": [
+          {
+            "id": "find",
+            "folder": "browse",
+            "status": 200,
+            "request": {
+              "method": "GET",
+              "url": "/items/{id}",
+              "path": {
+                "id": "{{sku}}"
+              },
+              "query": [
+                [
+                  "region",
+                  "{{region}}"
+                ]
+              ]
+            },
+            "capture": {
+              "seen": {
+                "source": "json",
+                "field": "item"
+              }
+            },
+            "checks": [
+              {
+                "select": {
+                  "source": "json",
+                  "field": "available"
+                },
+                "equals": true
+              }
+            ],
+            "examples": [
+              {
+                "status": 200,
+                "body": {
+                  "item": "p2",
+                  "available": true
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "matrix": [
+        {
+          "sku": "p1"
+        },
+        {
+          "sku": "p2"
+        }
+      ],
+      "assertions": {
+        "find": {
+          "privacy": true,
+          "no_effects": true,
+          "json": {
+            "/available": true
+          }
+        }
+      }
+    },
+    {
+      "id": "wrong",
+      "service": "inventory",
+      "negative": {
+        "step": "find",
+        "code": "status"
+      },
+      "steps": [
+        {
+          "id": "find",
+          "status": 404,
+          "request": {
+            "method": "GET",
+            "url": "/items/p1?region=north"
+          }
+        }
+      ]
+    }
+  ]
+}

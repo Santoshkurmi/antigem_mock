@@ -640,6 +640,17 @@ impl Store {
 }
 
 impl Actor {
+    pub(super) fn inspect(&self) -> Manage {
+        Manage {
+            service: self.service.clone(),
+            tenant: self.tenant.clone(),
+            run: self.run.clone(),
+            command: "status".into(),
+            expected: None,
+            snapshot: None,
+            target: None,
+        }
+    }
     pub(super) fn fork(&self, source: &str, expected: &str, snapshot: Option<String>) -> Manage {
         Manage {
             service: self.service.clone(),

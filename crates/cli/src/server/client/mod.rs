@@ -88,6 +88,7 @@ pub(super) struct Lab {
     peer_capture: bool,
     target: Arc<targets::Session>,
     http: Mutex<History>,
+    suites: Mutex<collection::suite::Desk>,
     collections: Mutex<collection::Desk>,
     #[cfg(feature = "realtime")]
     sockets: Mutex<websocket::Sessions>,
@@ -101,6 +102,7 @@ impl Lab {
         self.target.clear();
         h.results.clear();
         h.pending.clear();
+        self.suites.lock().unwrap().clear();
         self.collections.lock().unwrap().clear();
         #[cfg(feature = "realtime")]
         self.sockets.lock().unwrap().clear();
@@ -117,6 +119,7 @@ impl Lab {
             peer_capture: false,
             peer,
             http: Mutex::default(),
+            suites: Mutex::default(),
             collections: Mutex::default(),
             #[cfg(feature = "realtime")]
             sockets: Mutex::default(),
@@ -481,6 +484,9 @@ impl Lab {
 }
 
 pub(super) fn proposal(s: &State, lab: &Lab, op: &Value) -> Result<Value> {
+    if op["action"] == "client_suite_run" {
+        return collection::suite::proposal(s, lab, op);
+    }
     if op["action"]
         .as_str()
         .is_some_and(|name| name.starts_with("client_target_"))
@@ -518,6 +524,9 @@ pub(super) fn control(s: &Arc<State>, lab: &Arc<Lab>, bytes: &[u8]) -> Reply {
     let result = (|| {
         let input = mock_core::decode(bytes, Format::Json)?;
         let op = input["action"].as_str().ok_or(INVALID)?;
+        if op.starts_with("client_suite_") {
+            return collection::suite::command(s, lab, input);
+        }
         if op.starts_with("client_target_") {
             return targets::command(s, lab, input);
         }

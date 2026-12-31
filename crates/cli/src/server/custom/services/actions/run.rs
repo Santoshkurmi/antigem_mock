@@ -250,6 +250,10 @@ impl Desk {
             "pending"
         });
         store.put(&entry, true)?;
+        let key = (job.scope.key_id, job.scope.run.clone());
+        if self.cases.contains_key(&key) {
+            *self.case_effects.entry(key).or_default() += 1;
+        }
         self.permits.remove(&permit);
         let stop = Arc::new(AtomicBool::new(false));
         let wake = Arc::new(Notify::new());

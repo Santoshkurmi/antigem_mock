@@ -240,13 +240,14 @@ def contextual(s):
     assert len(inspect(s)["decisions"])==2
 
 
-with Server(exe,"--services") as server:
-    virtual_time(server)
-    server.shutdown()
-with Server(exe,"--services") as server:
-    contextual(server)
-    server.shutdown()
-with Server(exe,"--services") as server:
-    checks(server)
-    server.shutdown()
-print("M51D: choices, independent actors, cache, formats, stream interruption and seeded replay passed")
+if __name__=="__main__":
+    with Server(exe,"--services") as server:
+        virtual_time(server)
+        server.shutdown()
+    with Server(exe,"--services") as server:
+        contextual(server)
+        server.shutdown()
+    with Server(exe,"--services") as server:
+        checks(server)
+        server.shutdown()
+    print("M51D: choices, independent actors, cache, formats, stream interruption and seeded replay passed")

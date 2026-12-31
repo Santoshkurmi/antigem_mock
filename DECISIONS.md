@@ -309,6 +309,12 @@ Store bounded run images with counters, visible records, receipts and event grou
 
 **1 January 2027.** Require private host profiles and a separate exact, expiring decision for each live [action](docs/service-actions.md). Any service or collection can invoke a named profile. Allow only synthetic fixtures and manual adapters through session registration. Pin interpreter and executable versions, use separate read-only workers with Landlock and seccomp, and keep loopback HTTP and MCP effects separate from commands. Commit each intent before delivery and preserve unknown outcomes in a private journal. [Evidence](evidence.md#run-m55c).
 
+<a id="m56"></a>
+
+## M56 independent service test oracles
+
+**1 January 2027.** Run [API suites](docs/service-suites.md) on the same local wire client as collections, with a fresh dataset per attempt and separate status and field expectations. Leave generated statuses unassigned. Pin revision, environment, case order, seed and binding identity. Confine retries to read-only cases. A control passes only on its expected failure. Preserve uncertain writes for reconciliation and make partial JUnit results fail explicitly. [Evidence](evidence.md#run-m56).
+
 ## Decisions still needed
 
 | When | Question | Evidence to gather |

@@ -50,6 +50,13 @@ impl Store {
             None => Ok(json!(crate::server::auth::random_id("file-")?)),
         }
     }
+    pub fn case_files(&self, key: u64, service: &str, run: &str) -> usize {
+        self.groups
+            .iter()
+            .filter(|((v, _), _)| v.in_run(key, run) && v.service == service)
+            .map(|(_, v)| v.files.len())
+            .sum()
+    }
     pub fn summary(&self) -> Value {
         let files = self.groups.values().map(|g| g.files.len()).sum::<usize>();
         let bytes = self

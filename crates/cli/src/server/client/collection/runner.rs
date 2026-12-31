@@ -242,6 +242,7 @@ impl Phase {
     }
 }
 mod javascript;
+pub(in crate::server::client) mod suite;
 struct Case {
     run: CaseRun,
     jar: Jar,

@@ -189,6 +189,7 @@ pub(in crate::server) struct Desk {
     fixed: BTreeMap<String, Arc<Profile>>,
     temporary: BTreeMap<String, Arc<Profile>>,
     pub(super) cases: BTreeMap<(u64, String), (String, String)>,
+    pub(super) case_effects: BTreeMap<(u64, String), u32>,
     log: Option<log::Ledger>,
     disabled: bool,
     permits: BTreeMap<String, Permit>,
@@ -250,6 +251,7 @@ impl Desk {
         }
         self.temporary.clear();
         self.cases.clear();
+        self.case_effects.clear();
         self.retained.clear();
         self.permits.clear();
     }

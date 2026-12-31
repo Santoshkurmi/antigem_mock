@@ -165,7 +165,7 @@ pub(super) fn check_content(bytes: &[u8]) -> Result<()> {
     }
     Ok(())
 }
-fn literal(value: &Value) -> Result<()> {
+pub(super) fn literal(value: &Value) -> Result<()> {
     match value {
         Value::Object(entries) => {
             for (k, v) in entries {
