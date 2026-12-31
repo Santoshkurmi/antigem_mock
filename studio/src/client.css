@@ -1,0 +1,19 @@
+.client .client-bar,.client-record,.client-kv{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.client-bar{padding:14px}
+.client .client-address select{width:94px;color:var(--accent-ink);background:var(--soft);font-weight:650}
+.client-address .svc-path{min-width:min(200px,100%)}
+.client-pair{display:grid;grid-template-columns:1fr 1.3fr auto;gap:8px}
+.client .client-empty{min-height:225px;border-radius:10px}
+.client .client-body{line-height:1.65;min-height:165px}
+.client .client-time progress{width:100%;height:7px;accent-color:var(--accent)}
+.client .client-stats small{display:flex;align-items:center;gap:5px}
+.client-stats{gap:14px}
+.client-history,.client-feed{max-height:300px;overflow:auto}
+.client-record{padding:10px 1px}
+.client-record+.client-record,.client-frame+.client-frame{border-top:1px solid var(--line)}
+.client-frame{display:grid;gap:7px;padding:10px;background:var(--wash)}
+.client-frame code{white-space:pre-wrap}
+.client-kv{font-size:12px}
+.client .paneltop{flex-wrap:wrap}
+@media(max-width:860px){.client .two{grid-template-columns:1fr}.client-bar>.client-address{flex-basis:100%}}
+@media(max-width:530px){.client .client-address .svc-path{min-width:100%}.client .svc-nav button{font-size:12px}.client-pair{gap:3px}.client-pair input{padding-inline:6px}}

@@ -324,6 +324,7 @@ async fn handle(
         && path != "/control/v1/editor"
         && path != "/control/v1/graph"
         && path != "/control/v1/services"
+        && path != "/control/v1/service-client"
         && path != "/control/v1/service-operators"
         && path != "/control/v1/service-files"
         && path != "/control/v1/custom"
@@ -383,6 +384,9 @@ async fn handle(
             return update_control(method, &bytes).await;
             #[cfg(not(feature = "updates"))]
             return json_reply(200, Value::Null);
+        }
+        if path == "/control/v1/service-client" && method == "POST" {
+            return super::client::control(state, &state.client, &bytes);
         }
         if path == "/control/v1/service-operators" && method == "POST" {
             return super::services::operators::control(state, &bytes).await;

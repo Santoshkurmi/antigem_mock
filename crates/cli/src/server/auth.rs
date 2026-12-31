@@ -233,7 +233,6 @@ impl Keys {
             g.until = Some(until)
         }
     }
-    #[cfg(feature = "studio")]
     pub(super) fn token_for_test(&self, id: u64) -> Option<String> {
         self.active
             .iter()

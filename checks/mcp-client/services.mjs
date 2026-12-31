@@ -108,6 +108,24 @@ try {
   const raw = Buffer.from(await res.arrayBuffer())
   assert.equal(raw.toString("base64"),draft.response.base64)
   assert.deepEqual(JSON.parse(raw),{item:"p1",available:true})
+  const localRequest={request:{method:"GET",url:sample.target,keep:true}}
+  const pollTool=async(name,args,test)=>{
+    for(let i=0;i<100;i++){
+      const answer=await tool(author,name,args)
+      if(test(answer))return answer
+      await new Promise(r=>setTimeout(r,12))
+    }
+    throw Error("operator client timeout")
+  }
+  assert(available.includes("service_client_preview")&&!available.includes("service_client_send"))
+  assert.equal((await tool(inspect,"client_preview",localRequest)).url,info.data+sample.target)
+  await assert.rejects(inspect.callTool({name:"service_client_send",arguments:localRequest}))
+  assert.equal((await tool(author,"client_send",{request:{method:"GET",url:info.control+"/"}},true)).error.code,"client_destination_denied")
+  const transfer=await tool(author,"client_send",localRequest)
+  const done=await pollTool("client_result",{id:transfer.id},r=>r.state!=="pending")
+  assert.equal(done.base64,raw.toString("base64"))
+  assert.equal((await tool(inspect,"client_history")).entries.length,1)
+  assert.equal((await tool(author,"client_compare",{first:transfer.id,second:transfer.id})).same_body,true)
   assert.equal((await tool(writer,"drain",{expected:1})).active,null)
   assert.deepEqual((await tool(writer,"restore",{expected:2})).active,active.active)
   const path = await readFile(ready)
@@ -273,6 +291,12 @@ try {
   const offered=(await delegated.listTools()).tools.map(row=>row.name)
   assert(offered.includes("service_activate") && !offered.includes("service_project_read") && !offered.includes("service_revoke"))
   await assert.rejects(delegated.callTool({name:"service_openapi_export",arguments:{service:"sales",project:quote}}))
+  assert.deepEqual((await tool(delegated,"client_history")).entries,[])
+  assert.equal((await tool(delegated,"client_preview",localRequest)).target,sample.target)
+  await assert.rejects(delegated.callTool({name:"service_client_result",arguments:{id:transfer.id}}))
+  await tool(author,"client_clear")
+  assert.equal((await tool(author,"client_result",{id:transfer.id},true)).error.code,"client_result_missing")
+  console.log("M54: CLI and MCP preview, wire results, granted operations, denial and history isolation passed")
   const service=(await tool(delegated,"templates",{name:"pricing"})).project
   assert.deepEqual(service,quote)
   const prior=await tool(writer,"drain",{expected:final.revision})
@@ -344,6 +368,16 @@ try {
       const delivered=await jsonFrame()
       assert.equal(delivered.data,2)
       assert.equal(delivered.id,msg.id)
+      const ws={protocol:"shop-v1",request:{method:"GET",url:"/services/v1/updates/events"}}
+      assert.equal((await tool(inspect,"client_ws_preview",ws)).protocol,ws.protocol)
+      const connection=await tool(author,"client_ws_open",ws)
+      const channel={id:connection.id}
+      await pollTool("client_ws_state",channel,r=>r.messages.length>0)
+      await tool(author,"client_ws_send",{...channel,text:"hello"})
+      await pollTool("client_ws_state",{...channel,direction:"in",filter:"welcome"},r=>r.messages.length===1)
+      assert((await tool(author,"client_ws_assert",{...channel,contains:"welcome"})).passed)
+      await tool(author,"client_ws_close",channel)
+      await pollTool("client_ws_state",channel,r=>r.state==="closed")
       await push({op:"drain",service:"updates"})
       console.log("M53: MCP held and replaced a live WebSocket event, verified by independent raw reader")
     }finally{socket.destroy()}

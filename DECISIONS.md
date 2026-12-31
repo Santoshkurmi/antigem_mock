@@ -255,6 +255,12 @@ Store bounded run images with counters, visible records, receipts and event grou
 
 **31 December 2026.** Require the existing optional realtime feature, a reviewed service profile, scoped host identity and an explicit application subprotocol. [General WebSocket sessions](docs/service-sockets.md) own their sequence, room membership, queue, command and replay windows. Use the data listener only. Keep the operator console and application control events separate. Use the browser's protocol list for a short-lived synthetic key only on the exact local data origin. Keep recordings free of credential material. Revisit on a new framing version or any remote grant. [Evidence](evidence.md#run-m53).
 
+<a id="m54"></a>
+
+## M54 interactive test client
+
+**31 December 2026.** Give the owner and each named grant generation an isolated, bounded [client](docs/api-client.md). The owner chooses an optional disposable peer at startup. Delegates can use only service routes on the simulator. Keep previews free of network effects and use the same prepared request for the actual transport. Return raw bytes as base64, consume the default response once and compare only explicitly kept results. Use a shared CLI, Studio and management MCP surface for cancellation and cleanup. Revisit destination policy before adding development services. [Evidence](evidence.md#run-m54).
+
 ## Decisions still needed
 
 | When | Question | Evidence to gather |

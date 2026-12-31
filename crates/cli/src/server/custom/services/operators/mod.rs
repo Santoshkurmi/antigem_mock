@@ -6,6 +6,7 @@ use std::{
     time::{Duration, Instant},
 };
 mod queue;
+use crate::server::client;
 pub(super) use queue::hold;
 
 const DENY: Diagnostic = Diagnostic("operator_denied");
@@ -25,7 +26,22 @@ pub fn permission(action: &str) -> Option<&'static str> {
         | "project_capabilities"
         | "templates" => "read",
         "preview" | "import" | "openapi_import" | "project_draft" => "draft",
-        "validate" | "cases" | "project_validate" => "test",
+        "validate" | "cases" | "project_validate" | "client_preview" | "client_ws_preview" => {
+            "test"
+        }
+        "client_history" => "read",
+        "client_send"
+        | "client_cancel"
+        | "client_clear"
+        | "client_result"
+        | "client_compare"
+        | "client_ws_open"
+        | "client_ws_state"
+        | "client_ws_send"
+        | "client_ws_pause"
+        | "client_ws_close"
+        | "client_ws_reconnect"
+        | "client_ws_assert" => "state",
         "activate" | "restore" | "drain" => "activate",
         "socket_control" | "queue" | "intervene" => "answer",
         "project_create" | "project_clone" | "project_recover" | "project_save" | "data_manage"
@@ -49,7 +65,22 @@ struct Access {
     grants: BTreeMap<String, GrantSpec>,
     history: VecDeque<Value>,
 }
+impl Desk {
+    pub(in crate::server) fn sweep_clients(&self) {
+        for grant in self.access.lock().unwrap().grants.values() {
+            if grant.until <= Instant::now() {
+                grant.client.clear()
+            }
+        }
+    }
+}
+impl Drop for GrantSpec {
+    fn drop(&mut self) {
+        self.client.clear()
+    }
+}
 struct GrantSpec {
+    client: std::sync::Arc<client::Lab>,
     generation: u64,
     scopes: BTreeSet<String>,
     until: Instant,
@@ -153,6 +184,7 @@ impl Access {
                 self.grants.insert(
                     name,
                     GrantSpec {
+                        client: std::sync::Arc::new(client::Lab::new(None)),
                         generation: self.revision,
                         scopes,
                         until: Instant::now() + Duration::from_secs(ttl_seconds),
@@ -189,7 +221,7 @@ impl Access {
         }
         Ok(self.view())
     }
-    fn authorize(&mut self, name: &str, generation: u64, op: &Value) -> Result<Instant> {
+    fn authorize(&mut self, s: &State, name: &str, generation: u64, op: &Value) -> Result<Instant> {
         let action = op["action"].as_str().ok_or(DENY)?;
         let scope = permission(action).ok_or(DENY)?;
         let grant = self
@@ -212,7 +244,12 @@ impl Access {
             }
             let digest = hash(json!([name, generation, op]).to_string().as_bytes());
             if grant.approved.take().as_deref() != Some(&digest) {
-                grant.pending = Some((digest, op.clone()));
+                let proposal = if action.starts_with("client_") {
+                    client::proposal(s, op)?
+                } else {
+                    op.clone()
+                };
+                grant.pending = Some((digest, proposal));
                 self.revision += 1;
                 return Err(APPROVAL);
             }
@@ -251,6 +288,22 @@ fn template(name: &str) -> Result<Value> {
 async fn run(s: &State, name: &str, until: Instant, op: &Value) -> Reply {
     let data = op.to_string().into_bytes();
     match op["action"].as_str().unwrap_or_default() {
+        key if key.starts_with("client_") && permission(key).is_some() => {
+            let lab = if name == "owner" {
+                s.client.clone()
+            } else {
+                let access = s.service_ops.access.lock().unwrap();
+                let Some(grant) = access
+                    .grants
+                    .get(name)
+                    .filter(|g| g.until == until && until > Instant::now())
+                else {
+                    return fail_op(DENY);
+                };
+                grant.client.clone()
+            };
+            client::control(s, &lab, &data)
+        }
         "templates" => template(op["name"].as_str().unwrap_or_default())
             .map_or_else(fail_op, |project| {
                 json_reply(200, json!({"project":project}))
@@ -288,7 +341,7 @@ pub(in crate::server) async fn control(s: &State, bytes: &[u8]) -> Reply {
             operation,
         } => {
             let mut access = desk.access.lock().unwrap();
-            match access.authorize(&name, generation, &operation) {
+            match access.authorize(s, &name, generation, &operation) {
                 Ok(until) => (name, operation, until),
                 Err(e) => {
                     let status = fail_op(e);

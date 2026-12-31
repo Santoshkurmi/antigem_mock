@@ -5,6 +5,7 @@ ROADMAP.md
 docs/accounts.md
 docs/agent-protocols.md
 docs/agents.md
+docs/api-client.md
 docs/api-studio.md
 docs/architecture.md
 docs/assertions.md

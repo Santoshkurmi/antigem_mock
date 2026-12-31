@@ -983,6 +983,22 @@ The initial socket sample used a selector name reserved by the shared matcher. E
 
 **Scope and recovery** — Local realtime-enabled profiles only. Initial JSON application envelope, byte echo, text fixtures and absolute local browser origin. No Socket.IO claim. Drain sockets or return to the previous service profile. Reconnect within retention or refresh state explicitly on a stale cursor. Prior source 75955da.
 
+<a id="run-m54"></a>
+
+## RUN-M54 · 2026-12-31 · Send test requests and inspect WebSocket messages
+
+**Target** — Linux x86-64, source baseline `992503f`, Rust 1.97.0, Node 26.8.1, Python 3.14, pnpm 11.3.0 and Chromium 156.0.8078.4. [Phase](phases/09-workflows.md#m54) · [Decision](DECISIONS.md#m54) · [Client](docs/api-client.md).
+
+**Focused checks** — Locked offline CLI builds with server only and with studio,realtime passed the [independent local peer](checks/service_client.py) on 169 and 209 scoped connections respectively. The observer found zero outside attempts. The test compared all seven methods, encoded variables, repeated query, headers and form fields, application credentials, cookies, multipart, original binary bytes, partial and malformed bodies, a three-part stream, 256 KiB truncation, timeouts, loss after POST without retry, cancellation, origin denial, masked reflection, private clear and service continuity. Tested single-use approval, replacement, revocation and live socket shutdown. The socket build recovered the same unacknowledged event, matched binary and JSON, and rejected an incorrect expectation. The server-only build refused socket commands.
+
+**Clients** — [Independent management MCP](checks/mcp-client/services.mjs) passed discovery, read-only refusal, HTTP byte comparison, scoped history, clear, socket commands and message assertions on 250 scoped connections. [Studio](studio/client.mjs) matched a separately implemented Node peer. It inspected the generated path, compared responses, sent cookies, files and forms, showed inert HTML and canceled a live stream. The first browser pass found an ambiguous selector for request and response headers. Scoped those checks to their respective panels. Repeated on the embedded app including socket filtering, pause, binary, resume and widths down to 320 px.
+
+Review found that composing a generated route manually dropped the slash before the database mount. Stopped the first offline run at full-build lint and changed Studio to use the existing server-reported routes. Repeated the browser exercise with an actual SQLite project. It retrieved three seeded products, selected the item PATCH path and omitted disabled order deletion.
+
+**Accepted** — Full executable SHA-256 `59d89d48e3a4bf8cf922bc141e4869811b8de1b185d49aa3d7f6e5a71b86aa10`. The three handbook commands passed against the inventory service with 11 scoped connections. `bash checks/offline.sh` passed 182 Rust test executions, isolated clients, distribution checks, existing service cases and D04 with 153,371 initial and 445,805 total bytes. M54 observed 199 scoped connections. `bash checks/sdk.sh <pinned-module-directory>`, `OBSERVE=1 CHROMIUM=<local-headless-shell> bash checks/studio.sh`, `bash checks/large.sh` and `bash checks/conversations.sh` passed. Covered the declared clients, 13 viewport widths, 23 screens, observed L03–L05 and paired L01–L07. The SDK, large and conversation observers counted 186 and 159, 135 and 11,203 scoped connections. Zero outside attempts or real spend.
+
+**Scope and recovery** — Local HTTP/1.1 and optional realtime only. One extra disposable peer can be pinned for the owner. Response retention is private and bounded. No external project or provider access. Clear the client, verify any uncertain mutation by receipt and restart without the peer flag. Prior source 992503f.
+
 ## Template for phase results
 
 - **Identity** — Stable evidence ID, date, phase and step IDs, target OS and architecture, build features, candidate digest, dependency versions, profile and client versions.

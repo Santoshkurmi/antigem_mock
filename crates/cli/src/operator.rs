@@ -151,7 +151,11 @@ fn file_schema(action: &str) -> Value {
     json!({"type":"object","properties":fields,"required":required,"additionalProperties":false})
 }
 
+mod client_tools;
 fn schema(action: &str) -> Value {
+    if action.starts_with("client_") {
+        return client_tools::schema(action);
+    }
     if action.starts_with("project_") {
         return file_schema(action);
     }
@@ -310,6 +314,7 @@ impl Peer<'_> {
             }
         }
         if self.projects {
+            client_tools::extend(&mut entries, self.write);
             entries.push(("data_status","List generated collection routes, row counts, revisions and pending event and receipt counts for a tenant run."));
             if self.write {
                 entries.push(("data_migrate","Preview or commit a versioned service database migration across all tenant runs and snapshots."));

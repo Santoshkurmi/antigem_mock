@@ -3,6 +3,7 @@ pub use agents::stdio as acp_stdio;
 mod auth;
 mod catalog;
 mod chat;
+mod client;
 mod clock;
 mod cloud;
 mod custom;
@@ -64,13 +65,14 @@ use std::{
 };
 use tokio::{net::TcpListener, sync::Notify, task::JoinSet, time::timeout};
 
-pub const HELP: &str = "antigem-mock serve [--services [--service-root DIRECTORY [--service-project SLOT]] [--service-storage persistent|memory|seeded|readonly]] [--host 127.0.0.1|0.0.0.0] [--require-key] [--ready NEW_FILE] [--port N] [--control-port N] [--credentials NEW_FILE] [--allow-query-key] [--catalog SNAPSHOT.json] [--scenario RULES] [--faults POLICY] [--state PRIVATE_DB] [--ledger PRIVATE_DB] [--team PRIVATE_DB] [--no-stream] [--response-ttl SECONDS] [--connection-timeout SECONDS] [--gemini-api v1|v1beta|both]";
+pub const HELP: &str = "antigem-mock serve [--services [--client-peer PORT] [--service-root DIRECTORY [--service-project SLOT]] [--service-storage persistent|memory|seeded|readonly]] [--host 127.0.0.1|0.0.0.0] [--require-key] [--ready NEW_FILE] [--port N] [--control-port N] [--credentials NEW_FILE] [--allow-query-key] [--catalog SNAPSHOT.json] [--scenario RULES] [--faults POLICY] [--state PRIVATE_DB] [--ledger PRIVATE_DB] [--team PRIVATE_DB] [--no-stream] [--response-ttl SECONDS] [--connection-timeout SECONDS] [--gemini-api v1|v1beta|both]";
 
 #[derive(Default)]
 struct Config {
     desktop: bool,
     services: bool,
     service_project: Option<String>,
+    client_peer: Option<u16>,
     service_storage: Option<String>,
     service_root: Option<PathBuf>,
     local_studio: bool,
@@ -106,6 +108,16 @@ impl Config {
                 return Err(bad);
             }
             match key.as_str() {
+                "--client-peer" => {
+                    config.client_peer = Some(
+                        iter.next()
+                            .ok_or(bad)?
+                            .parse()
+                            .ok()
+                            .filter(|port| *port != 0)
+                            .ok_or(bad)?,
+                    )
+                }
                 "--service-project" => {
                     config.service_project = Some(iter.next().ok_or(bad)?.clone())
                 }
@@ -172,13 +184,15 @@ impl Config {
             }
         }
         if (config.services && (config.lan || config.allow_query))
-            || ((config.service_root.is_some() || config.service_storage.is_some())
+            || ((config.service_root.is_some()
+                || config.service_storage.is_some()
+                || config.client_peer.is_some())
                 && !config.services)
             || (config.service_project.is_some() && config.service_root.is_none())
         {
             return Err(bad);
         }
-        if config.service_root.is_some() {
+        if config.service_root.is_some() || config.client_peer.is_some() {
             config.local_studio = false;
         }
         Ok(config)
@@ -201,6 +215,7 @@ struct State {
     runner: Mutex<runner::Desk>,
     services: Option<Mutex<services::Registry>>,
     service_ops: services::operators::Desk,
+    client: Arc<client::Lab>,
     service_root: Option<Arc<services::files::Folder>>,
     custom: Mutex<custom::Registry>,
     #[cfg(feature = "realtime")]
@@ -352,6 +367,7 @@ fn initialize(
         runner: Mutex::default(),
         services,
         service_ops: Default::default(),
+        client: Arc::new(client::Lab::new(config.client_peer)),
         service_root,
         custom: Mutex::default(),
         #[cfg(feature = "realtime")]
@@ -438,6 +454,16 @@ async fn serve(mut config: Config, packed: Option<mock_core::rules::Scenario>) -
         .local_addr()
         .map_err(|_| Diagnostic("bind_failed"))?
         .port();
+    if let Some(peer) = config.client_peer
+        && (peer == port
+            || peer
+                == owner
+                    .local_addr()
+                    .map_err(|_| Diagnostic("bind_failed"))?
+                    .port())
+    {
+        return Err(Diagnostic("invalid_client_peer"));
+    }
     let data_host = format!("127.0.0.1:{port}");
     let owner_host = owner
         .local_addr()
@@ -510,6 +536,7 @@ async fn serve(mut config: Config, packed: Option<mock_core::rules::Scenario>) -
             _=&mut term=>break,
             _=housekeeping.tick()=>{
                 state.inspector.lock().unwrap().prune();
+                state.service_ops.sweep_clients();
                 state.keys.lock().unwrap().expire();
                 {
                     let keys=state.keys.lock().unwrap();

@@ -4,6 +4,8 @@
 
 ## Resume here
 
+**31 December 2026 · [M54](phases/09-workflows.md#m54) accepted.** [Evidence](evidence.md#run-m54) · [Handoff](#handoff-m54) · [Next M54A](phases/09-workflows.md#m54a).
+
 **31 December 2026 · [M53](phases/08-services.md#m53) accepted.** [Evidence](evidence.md#run-m53) · [Handoff](#handoff-m53) · [Next M54](phases/09-workflows.md#m54).
 
 **31 December 2026 · [M52B](phases/08-services.md#m52b) accepted.** [Evidence](evidence.md#run-m52b) · [Handoff](#handoff-m52b) · [Next M53](phases/08-services.md#m53).
@@ -36,10 +38,10 @@
 
 | Measure | Completed | Total |
 | --- | ---: | ---: |
-| Accepted phases | 64 | 93 |
-| Numbered work items | 192 | 279 |
-| Phase test gates | 64 | 93 |
-| Exit reviews | 64 | 93 |
+| Accepted phases | 65 | 93 |
+| Numbered work items | 195 | 279 |
+| Phase test gates | 65 | 93 |
+| Exit reviews | 65 | 93 |
 | SDK-verified discovery profiles | 3 | 3 in first preview |
 
 ## Phase ledger
@@ -56,13 +58,23 @@ Each milestone links to the authoritative checkboxes. Counts refer to accepted p
 | [6 · Extended ecosystem](phases/06-ecosystem.md) | M36, M37, M38, M39, M40, M41, M42, M43 | 8/8 | Accepted |
 | [7 · Verification and delivery](phases/07-delivery.md) | M44, M45, M45A, M46, M47, M48, M49 | 7/7 | Accepted |
 | [8 · API and socket simulation](phases/08-services.md) | M50, M50A, M51, M51A, M51B, M51C, M51D, M52, M52A, M52B, M53 | 11/11 | Accepted |
-| [9 · API client and programmable workflows](phases/09-workflows.md) | M54, M54A, M54B, M54C, M54D, M55, M55A, M55B, M55C, M56, M56A, M56B | 0/12 | Planned |
+| [9 · API client and programmable workflows](phases/09-workflows.md) | M54, M54A, M54B, M54C, M54D, M55, M55A, M55B, M55C, M56, M56A, M56B | 1/12 | In progress |
 | [10 · Protocol adapters and interoperability](phases/10-protocols.md) | M57, M57A, M57B, M57C, M57D, M57E, M57F, M58 | 0/8 | Planned |
 | [11 · Documentation, Git and qualification](phases/11-collaboration.md) | M59, M60, M61, M62, M63, M64, M65, M66, M67 | 0/9 | Planned |
 
 Lettered phases have the same weight as a numbered phase. Count one phase only after its numbered work, required checks, exit review, evidence update and local commit succeed. Keep commit pending visible if a local commit fails. Use Git history to recover the final hash. Keep the test and exit columns separate from work counts.
 
 ## Handoff history
+
+<a id="handoff-m54"></a>
+
+### 2026-12-31 · M54 · Send and compare HTTP requests and WebSocket messages
+
+- **Completed** — M54.1–M54.3, M54.T and M54.E. Added the SolidJS API Client with generated endpoints, variable-aware requests, masked previews, real loopback HTTP and WebSocket clients, time and size diagnostics, cancellation, comparison and grant-isolated operator tools. [Decision](DECISIONS.md#m54) · [Evidence](evidence.md#run-m54). 65/93 phases and 195/279 items.
+- **Limits** — Local HTTP/1.1 and optional realtime only. One extra disposable peer can be pinned for the owner. Response retention is private and bounded. No external project or provider access.
+- **Recovery** — Clear the client, verify any uncertain mutation by receipt and restart without the peer flag. Prior source 992503f.
+- **Subject** — `M54: Send and compare HTTP requests and WebSocket messages`.
+- **Next** — M54A. Add portable collections, isolated iteration scopes, local credential handles and receipt recovery.
 
 <a id="handoff-m53"></a>
 

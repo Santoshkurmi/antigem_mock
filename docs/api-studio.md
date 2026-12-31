@@ -4,7 +4,7 @@
 
 ## Start a visual project
 
-Use a Studio-enabled build from this checkout. Run `antigem-mock ui --services` in a trusted local environment. Open the printed Studio URL. This profile opens API Studio with a pricing draft. An ordinary `ui` session keeps its AI start screen. A viewer cannot manage services.
+Use a Studio-enabled build from this checkout. Run `antigem-mock ui --services` in a trusted local environment. Open the printed Studio URL. This profile opens API Studio with a pricing draft. An ordinary `ui` session keeps its AI start screen. A viewer cannot manage services. Once a project is active, open [API Client](api-client.md) to send requests and compare responses.
 
 For portable files, create an empty private parent directory and select it explicitly.
 

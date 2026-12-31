@@ -12,11 +12,11 @@ Every phase requires the preceding phase's verified evidence, [operator MCP pari
 
 After [M53](../phases/08-services.md#m53). Send a real test request without switching applications.
 
-- [ ] **M54.1** Build a SolidJS request editor for method, URL, path and query parameters, cookies, authorization, headers, multipart, forms, raw and structured bodies. Preview resolved variables and redacted wire data before sending.
-- [ ] **M54.2** Add response status, timing breakdown, headers, cookies, size, raw and formatted views, binary handling, bounded stream inspection, cancellation, history and comparisons. Render active content inertly.
-- [ ] **M54.3** Add a WebSocket console with subprotocols, text and binary frames, pause, filters, send, disconnect, reconnect and message assertions. Expose the same operations through CLI and operator MCP.
-- [ ] **M54.T** Use independent local echo and error peers. Check forms, repeated values, binary equality, malformed JSON, slow streaming, timeouts, cancellation and lost WebSocket acknowledgments. Reject unauthorized destinations and history leaks.
-- [ ] **M54.E** Compare displayed data with actual wire observations. Clear private history and stop pending requests without stopping the simulated service.
+- [x] **M54.1** Build a SolidJS request editor for method, URL, path and query parameters, cookies, authorization, headers, multipart, forms, raw and structured bodies. Preview resolved variables and redacted wire data before sending.
+- [x] **M54.2** Add response status, timing breakdown, headers, cookies, size, raw and formatted views, binary handling, bounded stream inspection, cancellation, history and comparisons. Render active content inertly.
+- [x] **M54.3** Add a WebSocket console with subprotocols, text and binary frames, pause, filters, send, disconnect, reconnect and message assertions. Expose the same operations through CLI and operator MCP.
+- [x] **M54.T** Use independent local echo and error peers. Check forms, repeated values, binary equality, malformed JSON, slow streaming, timeouts, cancellation and lost WebSocket acknowledgments. Reject unauthorized destinations and history leaks.
+- [x] **M54.E** Compare displayed data with actual wire observations. Clear private history and stop pending requests without stopping the simulated service.
 
 <a id="m54a"></a>
 
