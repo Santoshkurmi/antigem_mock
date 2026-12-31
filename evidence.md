@@ -823,6 +823,18 @@ Scope is the documentation and draft sample data only. This entry does not close
 
 **Limitations** — The counting pass validates example arithmetic only. It measures no network throughput, streaming fidelity, memory plateau, actual conversation retention or SDK compatibility. The per-endpoint source audit, test infrastructure, product license decision and all implementation gates remain open.
 
+<a id="plan-002"></a>
+
+## PLAN-002 · 2026-12-31 · Service expansion study and roadmap
+
+[Handoff](progress.md#service-handoff) · [Owner direction](DECISIONS.md#service-project-direction) · [Study](research/service-study.md) · [Expected cases](docs/service-scenarios.md#cases)
+
+**Scope** — Planning only against `32d2e04` on Linux x86-64. Review primary references and existing implementation boundaries. No target, feature, runtime test, live integration or distribution is accepted by this entry.
+
+**Planning checks** — The study links 31 distinct external references. Read published material for the design comparison. No external source was installed or used as a compatibility test. `python3 -B checks/review.py` passed on 86 pages, 93 ordered phases, 279 tasks, 186 gates, 14 service cases, 338 provider IDs, 29 routes and 57 prior source pins. The first in-progress check identified the missing anchor for this record. Added the handoff and evidence, then repeated the check. `git ls-files '*.md' | LC_ALL=C sort | diff -u release/documents.txt -` matched all 87 handbook entries including the release package page. `git diff --cached --check` passed.
+
+**Independent review** — In temporary copies of the staged documentation, the ledger audit rejected a repeated task, wrong predecessor anchor, wrong denominator, premature exit, duplicate service case and missing page. Checked table widths, closed fences, unchanged original checklists and V01–V12 and L01–L08 counts. Sorting the two eligible 500-cent records by ID gives p1 then p2 for S02. The S06 total is 1,400 × 0.8 = 1,120 cents. The intentional S11 mismatch differs by one cent. These are expected values only. All 40 implementation phases remain open.
+
 ## Template for phase results
 
 - **Identity** — Stable evidence ID, date, phase and step IDs, target OS and architecture, build features, candidate digest, dependency versions, profile and client versions.

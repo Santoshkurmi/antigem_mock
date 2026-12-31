@@ -60,4 +60,24 @@ Use provider-contract time for virtual deadlines, backoff and deterministic sche
 
 ## Planning-only baseline
 
-The initial planning checkpoint is outside the 53-phase count. Validate its internal references, heading anchors, ordered predecessor chain, unique task IDs and totals, tables, data provenance, provider-route counts, valid example syntax, scenario links, numerical loop expectations and user constraints. Review changes with Git whitespace checks. These checks prove the consistency of the documents only. M00 remains open until its own review is complete.
+The initial planning checkpoint was outside the original 53-phase count. Validate its internal references, heading anchors, ordered predecessor chain, unique task IDs and totals, tables, data provenance, provider-route counts, valid example syntax, scenario links, numerical loop expectations and user constraints. Review changes with Git whitespace checks. These checks prove the consistency of the documents only. M00 required its own [separate review](../evidence.md#run-m00).
+
+<a id="service-regressions"></a>
+
+## Service expansion checks
+
+[PLAN-002](../evidence.md#plan-002) is a research and planning checkpoint outside the phase count. Validate the complete predecessor chain, tasks, gates, counts, anchors, table shapes, source mapping, case expectations and reviewed document inventory. Preserve every earlier acceptance. A plan alone closes no service phase.
+
+For M50–M67 run the common V01–V12 groups and cumulative offline regressions at each phase. Extend the [case matrix](service-scenarios.md#cases) as each prerequisite becomes available. Test a correct result, a denial, cancellation, a deliberately wrong expectation and loss of the acknowledgment for any mutation. Record what was actually observed. Carry forward applicable heavy tests for changes to shared paths.
+
+| Phases | Additional mandatory selection |
+| --- | --- |
+| M50–M50A | Verify minimal and full profiles, authenticated control, disabled features, independent management MCP and CLI agreement, M41/M42 compatibility, activation and restore. Test the startup and project subset of S13. |
+| M51–M51D | Run parsing and matching comparisons, S03–S05 as introduced, streamed request and response interruption, validation and synthetic marker checks. Repeat L01–L04 for shared generation or transport changes. |
+| M52–M53 | Run S01–S09 and S14 as each capability lands, store restart and two-tenant isolation, competing operators, native socket peers, D04 and browser tests. Repeat affected L03–L07. |
+| M54–M56B | Run client, workflow, collection and effect checks, S01–S11, fresh independent local targets, observer controls, offline scripted assistant and affected L01–L08. Test both enabled and absent runtimes. |
+| M57–M58 | Pin one independent peer per claimed protocol and test unsupported versions, timeouts, cross-service state and legacy regressions. Repeat S01–S11, S14 and affected L workloads at integration. |
+| M59–M64 | Verify independent readers, generated documentation, fresh clone, local Git conflicts, MCP capability coverage, S12–S13 and the complete synthetic shop from a clean profile. Keep external publication and live testing separately authorized. |
+| M65–M67 | Repeat all V01–V12, S01–S14 and L01–L08 for every advertised candidate scope. Record target differences, omissions, migration, data recovery, rollback and explicit release decisions. |
+
+Every new user operation requires an equivalent management MCP operation or an explicit, tested host approval request where authority must stay with the host. Test tool discovery, schema, scoped success and denial, interruption, revision conflicts, replay and independent results. Require the CLI and Studio adapters as introduced. Use SolidJS, TypeScript and pnpm under D04 for every UI change. Never let an imported project or MCP client authorize itself.

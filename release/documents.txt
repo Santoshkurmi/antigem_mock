@@ -51,6 +51,7 @@ docs/runner.md
 docs/safety.md
 docs/scenarios.md
 docs/server.md
+docs/service-scenarios.md
 docs/sessions.md
 docs/stream-editor.md
 docs/streaming.md
@@ -73,9 +74,14 @@ phases/04-studio.md
 phases/05-agents.md
 phases/06-ecosystem.md
 phases/07-delivery.md
+phases/08-services.md
+phases/09-workflows.md
+phases/10-protocols.md
+phases/11-collaboration.md
 progress.md
 release/PACKAGE.md
 research/compatibility.md
 research/first-target.md
 research/prior-art.md
 research/providers.md
+research/service-study.md

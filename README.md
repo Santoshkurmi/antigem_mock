@@ -45,6 +45,10 @@ In Studio, choose **Providers → Phone on the same Wi-Fi** and enter the PC’s
 | [Take over a live chat stream](docs/user_guide.md#take-over-a-reply) | [Replay a failure as a test](docs/user_guide.md#turn-a-failure-into-a-test) |
 | ![Manual reply queue and stream controls](docs/images/compose-stream.png) | ![Test runner checking eight cases](docs/images/suite.png) |
 
+## API simulation
+
+Try the [existing custom route designer](docs/custom-apis.md). The [service roadmap](ROADMAP.md#service-expansion) and [design study](research/service-study.md) describe planned database, socket, API client, documentation, Git and assistant workflows. See [progress](progress.md) for verified scope.
+
 ## Terminal and AI assistants
 
 With Studio running, open another terminal. The CLI finds your local session automatically.

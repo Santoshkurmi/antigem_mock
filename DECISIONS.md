@@ -156,6 +156,25 @@ Ship the [six portable builds](docs/updates.md) with checksums, notices and a us
 
 **M49 · 31 December 2026.** Hold distribution of 0.1.0 for Linux x86-64. The [candidate](release/candidate.json) passed the declared offline gates. Keep internal evidence limited to these two unsigned builds and their pinned clients. The [decision and maintenance queue](docs/release.md) cover unresolved notice and provenance review, native platform limits, withdrawal, support scope and the recovery owner. Only the owner-requested source commit and push are in scope. [Evidence](evidence.md#run-m49).
 
+## Service project direction
+
+**D08 · 31 December 2026.** The owner requested the [study](research/service-study.md), a phased expansion and sequential implementation with one verified source commit and push per completed phase. Saved projects must persist by default without a separately managed database. Support no-code authoring, conditional services, live events, validation, a collection client, optional scripts and approved commands, documentation and user-owned GitHub storage. Make all workflows accessible to authorized AI assistants through MCP. Preserve D01, D03, D04 and the existing AI demo. The source push instruction applies to this repository. It grants no publication, execution or unrelated repository access to a user project.
+
+<a id="service-proposal"></a>
+
+## Service design proposals
+
+**31 December 2026 · Pending implementation review.** [Design](docs/service-scenarios.md) and [checks](docs/verification.md#service-regressions). The following choices are proposals. Record each resolution with its evidence and recovery procedure.
+
+| Review point | Proposed default | Question to resolve |
+| --- | --- | --- |
+| M50 | A separate opt-in service profile, compiled plans and a scoped management MCP interface | Can an HTTP service run independently while v1, existing AI behavior and the simulated MCP peer stay unchanged? |
+| M50A and M52 | Deterministic project files and private SQLite per saved project | How are moved projects identified, migrated and restored without sending runtime state to Git? |
+| M51–M53 | Typed adapters, explicit matching and bounded event delivery | Which inputs and failure paths can be represented losslessly and which require an unsupported result? |
+| M54–M56B | Shared typed commands, isolated client, optional JS and per-action workers | Which runtimes and host boundaries can be independently verified, disabled and recovered? |
+| M57–M58 | Independently selectable protocol profiles | Which versions, client libraries, transports and feature subsets pass the matrix? |
+| M59–M67 | Generated contracts, user-controlled Git, scoped GitHub adapter and independent MCP review | What is safe to export, which external grants exist and which builds have enough evidence to distribute? |
+
 ## Decisions still needed
 
 | When | Question | Evidence to gather |

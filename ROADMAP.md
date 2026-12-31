@@ -2,7 +2,11 @@
 
 [Home](README.md) · [Progress](progress.md) · [Decisions](DECISIONS.md) · [Evidence](evidence.md) · [Phase workflow](AGENTS.md)
 
-**Seven milestones · 53 phases · 159 numbered tasks.** The original M00–M49 numbers stay stable. Three additional phases, M15A, M18A and M45A, cover long output, long conversations and sustained testing. Each phase has its own test and exit review in addition to the numbered tasks. [The long-run design](docs/long-runs.md) specifies the target workloads.
+**Eleven milestones · 93 phases · 279 numbered tasks.** The original 53 phases through M49 retain their IDs. The next 40 phases cover service simulation, the API client, protocol adapters and collaboration. Lettered phases carry the same weight as numbered phases. Each phase has its own test and exit review in addition to the numbered tasks. [The long-run design](docs/long-runs.md) specifies the target workloads.
+
+## Service expansion
+
+Start with the [research study](research/service-study.md), [design and acceptance cases](docs/service-scenarios.md) and [M50](phases/08-services.md#m50). The goal is a no-code backend that a person or scoped AI assistant can design, run, test, document and share from a Git repository. Saved service projects should retain records across restarts by default. [Progress](progress.md) distinguishes plans from verified capabilities.
 
 ## What to build first
 
@@ -39,6 +43,10 @@ Start with an isolated client that can list two synthetic models, request one re
 | [5 · Agents and environments](phases/05-agents.md) | 8 | Test a coding workflow with independent evidence of actions, permissions and final file state. |
 | [6 · Extended ecosystem](phases/06-ecosystem.md) | 8 | Add compatible presets, native APIs, media and custom services with per-operation evidence. |
 | [7 · Verification and delivery](phases/07-delivery.md) | 7 | Reproduce a passing or failing test on a clean offline host and review a specific release target. |
+| [8 · API and socket simulation](phases/08-services.md) | 11 | Create a persistent backend, validate rich input and deliver conditional replies and live events. |
+| [9 · API client and programmable workflows](phases/09-workflows.md) | 12 | Build and test a multi-service application from a collection, visual workflow or delegated tool. |
+| [10 · Protocol adapters and interoperability](phases/10-protocols.md) | 8 | Verify independent clients against explicit protocol versions and mixed service projects. |
+| [11 · Documentation, Git and qualification](phases/11-collaboration.md) | 9 | Clone, operate, document and share a reproducible project under scoped control. |
 
 ## 1 · Foundation
 
@@ -127,3 +135,63 @@ Start with an isolated client that can list two synthetic models, request one re
 | [M47](phases/07-delivery.md#m47) | SDK and protocol compatibility matrix | Identify precisely what a support claim covers. |
 | [M48](phases/07-delivery.md#m48) | Packaging, upgrades and distribution preparation | Produce reviewable artifacts for each approved host. |
 | [M49](phases/07-delivery.md#m49) | Release decision and maintenance | Repeat for each named version and target. |
+
+## 8 · API and socket simulation
+
+| Phase | Deliverable | Intent |
+| --- | --- | --- |
+| [M50](phases/08-services.md#m50) | Service profiles and execution boundaries | Start a service without creating a model. |
+| [M50A](phases/08-services.md#m50a) | Portable project files and agent editing | Let a clean checkout describe the service completely. |
+| [M51](phases/08-services.md#m51) | HTTP routes and request selectors | Give rules a precise view of the incoming request. |
+| [M51A](phases/08-services.md#m51a) | Authentication and authorization scenarios | Test login, permissions and credential expiry independently of host access. |
+| [M51B](phases/08-services.md#m51b) | Images, multipart forms and attachments | Let files influence decisions without exposing a host file path. |
+| [M51C](phases/08-services.md#m51c) | Contracts and validation | Explain precisely why a request, response or event is invalid. |
+| [M51D](phases/08-services.md#m51d) | Conditional replies, streams and failures | Make a single route answer differently on every relevant input. |
+| [M52](phases/08-services.md#m52) | Virtual data and stateful APIs | Make writes, queries and retries agree. |
+| [M52A](phases/08-services.md#m52a) | Studio and AI operator controls | Design and operate the same service visually or through a scoped assistant. |
+| [M52B](phases/08-services.md#m52b) | Database Studio, migration and recovery | Manage a saved backend without operating a database server. |
+| [M53](phases/08-services.md#m53) | General WebSocket services | Simulate a live application without a provider-specific session. |
+
+## 9 · API client and programmable workflows
+
+| Phase | Deliverable | Intent |
+| --- | --- | --- |
+| [M54](phases/09-workflows.md#m54) | Interactive API client | Send a real test request without switching applications. |
+| [M54A](phases/09-workflows.md#m54a) | Collections, environments and chaining | Run login, create, list and cleanup as one reusable flow. |
+| [M54B](phases/09-workflows.md#m54b) | Postman, cURL and environment exchange | Bring existing request collections into a reviewed project. |
+| [M54C](phases/09-workflows.md#m54c) | Local and explicitly granted external targets | Keep a testing client independent from mock routing. |
+| [M54D](phases/09-workflows.md#m54d) | No-code workflow editor and middleware | Compose business logic visually and reuse it across endpoints. |
+| [M55](phases/09-workflows.md#m55) | Cross-service scenarios and events | Connect AI, data, sockets and application workflows in one run. |
+| [M55A](phases/09-workflows.md#m55a) | Background jobs, schedules and webhooks | Keep asynchronous work correct through delays and restarts. |
+| [M55B](phases/09-workflows.md#m55b) | Sandboxed JavaScript | Add optional scripting for cases beyond visual expressions. |
+| [M55C](phases/09-workflows.md#m55c) | External actions and isolated commands | Let an API depend on a named, explicitly granted operation. |
+| [M56](phases/09-workflows.md#m56) | Assertions and automated suites | Test the real service boundary with independently defined expectations. |
+| [M56A](phases/09-workflows.md#m56a) | Traffic analysis and contract drift | Turn an observed failure into an understandable change request. |
+| [M56B](phases/09-workflows.md#m56b) | Performance and resilience profiles | Measure server, client, database and observer costs separately. |
+
+## 10 · Protocol adapters and interoperability
+
+| Phase | Deliverable | Intent |
+| --- | --- | --- |
+| [M57](phases/10-protocols.md#m57) | Socket.IO and Engine.IO | Test event-driven clients that require more than raw WebSockets. |
+| [M57A](phases/10-protocols.md#m57a) | TCP and UDP peers | Describe custom byte protocols with explicit framing. |
+| [M57B](phases/10-protocols.md#m57b) | MQTT messaging | Simulate a local broker with a documented client profile. |
+| [M57C](phases/10-protocols.md#m57c) | GraphQL services | Expose typed data through queries, mutations and subscriptions. |
+| [M57D](phases/10-protocols.md#m57d) | Protocol Buffers and gRPC | Handle binary contracts and streaming RPC lifecycles. |
+| [M57E](phases/10-protocols.md#m57e) | XML, SOAP and document formats | Test applications that exchange structured documents. |
+| [M57F](phases/10-protocols.md#m57f) | HTTP compatibility profiles | Cover browser behavior and less common service contracts explicitly. |
+| [M58](phases/10-protocols.md#m58) | Mixed-service integration review | Verify a coherent application with interchangeable protocol adapters. |
+
+## 11 · Documentation, Git and qualification
+
+| Phase | Deliverable | Intent |
+| --- | --- | --- |
+| [M59](phases/11-collaboration.md#m59) | Living API reference | Generate documentation from the exact active design. |
+| [M60](phases/11-collaboration.md#m60) | Production implementation handoff | Give developers and coding assistants a testable specification. |
+| [M61](phases/11-collaboration.md#m61) | Project export and local Git | Version the whole portable design as a coherent change. |
+| [M62](phases/11-collaboration.md#m62) | GitHub storage and synchronization | Let users keep projects in their own repository. |
+| [M63](phases/11-collaboration.md#m63) | MCP management coverage and AI iteration | Prove every supported workflow is available to a delegated assistant. |
+| [M64](phases/11-collaboration.md#m64) | Starter projects and onboarding | Make a first useful backend possible without reading the entire manual. |
+| [M65](phases/11-collaboration.md#m65) | Isolation, privacy and failure audit | Verify every newly introduced boundary before distribution. |
+| [M66](phases/11-collaboration.md#m66) | Independent client and performance qualification | Measure supported combinations under realistic pressure. |
+| [M67](phases/11-collaboration.md#m67) | Portable delivery and release review | Review the expanded product against its exact packaged artifacts. |

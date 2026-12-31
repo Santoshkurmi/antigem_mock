@@ -20,16 +20,39 @@ def rows(name):
 
 
 def audit(source_cache=None):
-    ids = [f"M{i:02}" for i in range(50)]
-    for after in ["M15", "M18", "M45"]:
-        ids.insert(ids.index(after) + 1, after + "A")
-    phases = "\n".join(p.read_text() for p in sorted((ROOT / "phases").glob("*.md")))
-    assert re.findall(r"^## (M\d\dA?) · ", phases, re.M) == ids
+    extensions = {15: "A", 18: "A", 45: "A", 50: "A", 51: "ABCD", 52: "AB",
+                  54: "ABCD", 55: "ABC", 56: "AB", 57: "ABCDEF"}
+    ids = [f"M{i:02}{letter}" for i in range(68) for letter in ("", *extensions.get(i, ""))]
+    files = sorted((ROOT / "phases").glob("*.md"))
+    phases = "\n".join(p.read_text() for p in files)
+    assert re.findall(r"^## (M\d\d[A-Z]?) · ", phases, re.M) == ids
     assert re.findall(r"^After \[([^\]]+)\]", phases, re.M) == ["planning handoff"] + ids[:-1]
-    assert re.findall(r"^\| \[(M\d\dA?)\]", read("ROADMAP.md"), re.M) == ids
-    tasks = re.findall(r"^- \[([ x])\] \*\*(M\d\dA?\.[123TE])\*\*", phases, re.M)
+    roadmap = read("ROADMAP.md")
+    assert re.findall(r"^\| \[(M\d\d[A-Z]?)\]", roadmap, re.M) == ids
+    assert f"{len(ids)} phases · {3*len(ids)} numbered tasks" in roadmap
+    tasks = re.findall(r"^- \[([ x])\] \*\*(M\d\d[A-Z]?\.[123TE])\*\*", phases, re.M)
     assert [k for _, k in tasks] == [p + "." + n for p in ids for n in "123TE"]
     progress = read("progress.md")
+    done = {k for mark, k in tasks if mark == "x"}
+    previous = None
+    for file in files:
+        body = file.read_text()
+        label = body.splitlines()[0].removeprefix("# ")
+        path = file.relative_to(ROOT).as_posix()
+        group = re.findall(r"^## (M\w+) · ", body, re.M)
+        assert group and f"| [{label}]({path}) | {len(group)} |" in roadmap, path
+        count = sum(p + ".E" in done for p in group)
+        assert f"| [{label}]({path}) | {', '.join(group)} | {count}/{len(group)} |" in progress, path
+        for phase in group:
+            link = f"[{phase}]({path}#{phase.lower()})"
+            assert f"| {link} |" in roadmap, phase
+            if previous:
+                assert "After " + previous in body, phase
+            if phase + ".E" in done:
+                assert all(phase + "." + k in done for k in "123T"), phase
+            previous = link.replace("](phases/", "](../phases/")
+    assert re.findall(r"^\| (S\d\d) \|", read("docs/service-scenarios.md"), re.M) == [
+        f"S{i:02}" for i in range(1, 15)]
     for label, suffix in [("Numbered work items", "123"), ("Phase test gates", "T"),
                           ("Exit reviews", "E"), ("Accepted phases", "E")]:
         n = sum(mark == "x" and k[-1] in suffix for mark, k in tasks)

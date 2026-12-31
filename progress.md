@@ -4,18 +4,20 @@
 
 ## Resume here
 
+**31 December 2026 · [PLAN-002](#service-handoff).** The [service study](research/service-study.md) and [new roadmap](ROADMAP.md#service-expansion) add 40 planned phases. Next is [M50](phases/08-services.md#m50). No new service phase is accepted by the planning checkpoint.
+
 **31 December 2026 · AntiGem Mock v0.1.1.** [First chat and phone testing](#chat-handoff) · [Release decision](DECISIONS.md#personal-studio-and-phone-testing) · [Checks](evidence.md#chat-checks) · [Illustrated guide](docs/user_guide.md). The owner approved publication of this portable version through the [version workflow](.github/workflows/release.yml).
 
 **31 December 2026 · Portable CLI and Studio.** The post-M49 distribution work is recorded [below](#portable-handoff). See [quick start](docs/quick_start.md), [user guide](docs/user_guide.md), [updates](docs/updates.md), [D06](DECISIONS.md#portable-distribution-after-m49) and [evidence](evidence.md#portable-checks). This is a maintenance increment outside the original phase counts.
 
-**31 December 2026 · [M49](phases/07-delivery.md#m49) accepted.** All 53 phases are complete. [Release decision](docs/release.md) · [Final evidence](evidence.md#run-m49) · [Maintenance queue](docs/release.md#next-review-queue). The hold applies to the historical 0.1.0 Linux x86-64 review packages.
+**31 December 2026 · [M49](phases/07-delivery.md#m49) accepted.** All 53 original phases are complete. [Release decision](docs/release.md) · [Final evidence](evidence.md#run-m49) · [Maintenance queue](docs/release.md#next-review-queue). The hold applies to the historical 0.1.0 Linux x86-64 review packages.
 
 | Measure | Completed | Total |
 | --- | ---: | ---: |
-| Accepted phases | 53 | 53 |
-| Numbered work items | 159 | 159 |
-| Phase test gates | 53 | 53 |
-| Exit reviews | 53 | 53 |
+| Accepted phases | 53 | 93 |
+| Numbered work items | 159 | 279 |
+| Phase test gates | 53 | 93 |
+| Exit reviews | 53 | 93 |
 | SDK-verified discovery profiles | 3 | 3 in first preview |
 
 ## Phase ledger
@@ -31,10 +33,24 @@ Each milestone links to the authoritative checkboxes. Counts refer to accepted p
 | [5 · Agents and environments](phases/05-agents.md) | M28, M29, M30, M31, M32, M33, M34, M35 | 8/8 | Accepted |
 | [6 · Extended ecosystem](phases/06-ecosystem.md) | M36, M37, M38, M39, M40, M41, M42, M43 | 8/8 | Accepted |
 | [7 · Verification and delivery](phases/07-delivery.md) | M44, M45, M45A, M46, M47, M48, M49 | 7/7 | Accepted |
+| [8 · API and socket simulation](phases/08-services.md) | M50, M50A, M51, M51A, M51B, M51C, M51D, M52, M52A, M52B, M53 | 0/11 | Planned |
+| [9 · API client and programmable workflows](phases/09-workflows.md) | M54, M54A, M54B, M54C, M54D, M55, M55A, M55B, M55C, M56, M56A, M56B | 0/12 | Planned |
+| [10 · Protocol adapters and interoperability](phases/10-protocols.md) | M57, M57A, M57B, M57C, M57D, M57E, M57F, M58 | 0/8 | Planned |
+| [11 · Documentation, Git and qualification](phases/11-collaboration.md) | M59, M60, M61, M62, M63, M64, M65, M66, M67 | 0/9 | Planned |
 
-The three lettered phases each have the same weight as a numbered phase. Count one phase only after its numbered work, required checks, exit review, evidence update and local commit succeed. Keep commit pending visible if a local commit fails. Use Git history to recover the final hash. Keep the test and exit columns separate from work counts.
+Lettered phases have the same weight as a numbered phase. Count one phase only after its numbered work, required checks, exit review, evidence update and local commit succeed. Keep commit pending visible if a local commit fails. Use Git history to recover the final hash. Keep the test and exit columns separate from work counts.
 
 ## Handoff history
+
+<a id="service-handoff"></a>
+
+### 2026-12-31 · PLAN-002 · Design a persistent API and socket simulator
+
+- **Scope** — [D08](DECISIONS.md#service-project-direction), [study](research/service-study.md), [design](docs/service-scenarios.md), four milestone pages, phase index, verification rules, handbook inventory and ledger audit. Added 40 phases, 120 numbered tasks, 40 test gates and 40 exit reviews. Original acceptances preserved.
+- **Review** — [Planning evidence](evidence.md#plan-002). This checkpoint establishes requirements and expected outcomes. Implementation and compatibility remain unverified.
+- **Recovery** — The previous complete tree is `32d2e04`. Preserve all earlier evidence. To withdraw the plan, reverse the planning change as a unit including the checker, document list and denominators.
+- **Next** — Begin M50 after verifying the planning push. Keep the service interface separate from the AI defaults and the fixture MCP peer.
+- **Subject** — `PLAN: Study and schedule persistent API, socket and MCP workspaces`.
 
 <a id="chat-handoff"></a>
 
