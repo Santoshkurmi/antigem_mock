@@ -4,14 +4,14 @@
 
 ## Resume here
 
-**31 December 2026 · [M48](phases/07-delivery.md#m48) accepted.** The [package record](release/reviews/m48.json) identifies both Linux profiles and [RUN-M48](evidence.md#run-m48) documents coverage. Next is [M49](phases/07-delivery.md#m49), the final candidate review for Linux x86-64.
+**31 December 2026 · [M49](phases/07-delivery.md#m49) accepted.** All 53 phases are complete. [Release decision](docs/release.md) · [Final evidence](evidence.md#run-m49) · [Maintenance queue](docs/release.md#next-review-queue). The 0.1.0 Linux x86-64 packages are for offline review only. Public distribution is on hold.
 
 | Measure | Completed | Total |
 | --- | ---: | ---: |
-| Accepted phases | 52 | 53 |
-| Numbered work items | 156 | 159 |
-| Phase test gates | 52 | 53 |
-| Exit reviews | 52 | 53 |
+| Accepted phases | 53 | 53 |
+| Numbered work items | 159 | 159 |
+| Phase test gates | 53 | 53 |
+| Exit reviews | 53 | 53 |
 | SDK-verified discovery profiles | 3 | 3 in first preview |
 
 ## Phase ledger
@@ -26,11 +26,19 @@ Each milestone links to the authoritative checkboxes. Counts refer to accepted p
 | [4 · Interactive studio](phases/04-studio.md) | M21, M22, M23, M24, M25, M26, M27 | 7/7 | Accepted |
 | [5 · Agents and environments](phases/05-agents.md) | M28, M29, M30, M31, M32, M33, M34, M35 | 8/8 | Accepted |
 | [6 · Extended ecosystem](phases/06-ecosystem.md) | M36, M37, M38, M39, M40, M41, M42, M43 | 8/8 | Accepted |
-| [7 · Verification and delivery](phases/07-delivery.md) | M44, M45, M45A, M46, M47, M48, M49 | 6/7 | Active |
+| [7 · Verification and delivery](phases/07-delivery.md) | M44, M45, M45A, M46, M47, M48, M49 | 7/7 | Accepted |
 
 The three lettered phases each have the same weight as a numbered phase. Count one phase only after its numbered work, required checks, exit review, evidence update and local commit succeed. Keep commit pending visible if a local commit fails. Use Git history to recover the final hash. Keep the test and exit columns separate from work counts.
 
 ## Handoff history
+
+### 2026-12-31 · M49 · Review the 0.1.0 Linux x86-64 candidate and hold distribution
+
+- **Completed** — M49.1–M49.3, M49.T and M49.E. Froze the 0.1.0 package pair and all test inputs, checked the guides, rehearsed provider replacement and pack retirement and recorded a local hold decision. Counts moved from 52/53 and 156/159 to 53/53 and 159/159.
+- **Evidence** — [RUN-M49](evidence.md#run-m49) and [decision](DECISIONS.md#m49). The [successful three-job workflow](https://github.com/Santoshkurmi/antigem_mock/actions/runs/52889543713) verified all six input records, V01–V12 and L01–L08 for this scope. No mandatory case skipped.
+- **Recovery** — The maintainer withdraws an affected target and [restores verified data into a copy](docs/release.md#recovery-and-withdrawal). Preserve the frozen source at `afa507f` and the matching package digests.
+- **Commit subject** — `M49: Verify the 0.1.0 Linux x86-64 candidate and hold distribution`.
+- **Next** — No planned phases remain. Follow [the maintenance queue](docs/release.md#next-review-queue) for new requests or drift. Keep distribution on hold.
 
 ### 2026-12-31 · M48 · Package the offline CLI and Studio and rehearse recovery
 

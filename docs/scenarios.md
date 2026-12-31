@@ -4,7 +4,9 @@
 
 ## Examples
 
-The hello rule and large generators are executable. The lost-confirmation workflow also runs with a [synthetic observer](sessions.md). The [long-turn driver](conversations.md) and [visual editor](authoring.md) also run locally. Each describes a different point on the roadmap.
+For an executable first example, [validate and explain the hello rule](rules.md#first-match). The [lost-confirmation workflow](sessions.md) uses a synthetic observer. The [long-turn driver](conversations.md) consumes a separate recipe. The [visual editor](authoring.md) preserves supported rule fields.
+
+Use the [v1 rules reference](rules.md), [field and operator list](matching.md) and [selection syntax](probability.md#selection) for accepted inputs. The general authoring model below includes design goals. The service does not accept arbitrary expression languages or evaluate the illustrative YAML as a complete rules file.
 
 | File | User goal | Key checks |
 | --- | --- | --- |
@@ -27,7 +29,7 @@ Reject duplicate keys, unknown control fields, non-finite numbers, execution tag
 2. Derive a typed request view once. Expose safe fields from the native input alongside normalized values. Separate omitted fields, explicit null, empty arrays, false, zero and server defaults. A missing field fails comparisons except an explicit absence test.
 3. Freeze the relevant state snapshot. An omitted state selector accepts any state. Evaluate candidates with the declared state, operation, actor and request conditions. Evaluate each guard against the same snapshot without side effects. Captures are private to a candidate.
 4. Pick the highest numeric priority. Reject equal-priority winners with a diagnostic. Never let filesystem iteration order break a tie. An explicit fallback runs only on a miss. Schema errors, denial and unsupported capability never fall through to a friendly default.
-5. In strict mode an unmatched request fails the test with a redacted difference. In hybrid mode an eligible miss can enter the human queue. A demo can opt into a named default rule. No mode forwards traffic to a real provider.
+5. In strict mode an unmatched request fails the test with a redacted difference. For operator intervention configure the [manual queue](manual.md) explicitly. A demo can opt into a named default rule. No mode forwards traffic to a real provider.
 6. Reserve the winner and its decisions once against the current state revision. If the revision changed, re-evaluate or reject according to the declared policy. An inspector preview never consumes state, sequence slots or random values.
 
 | Selector | Examples | Semantics to test |
@@ -45,7 +47,7 @@ Support nested all, any and not, bounded regular expressions, typed lists, safe 
 
 Static replies, sequences, shuffled lists, weighted outcomes, generated data, state machines, manual actions and recorded snippets may appear in the same scenario. An [optional inference companion](inference.md) is a separate capability. Raw bytes require an isolated fault-capable transport.
 
-For example, an eligible coding request can pick a response as follows. Assume the tool is present and this is an adapter that supports a visible summary.
+This design sketch illustrates three weighted outcomes. In v1 the executable equivalent uses a sequence with `selection.mode` set to `weighted`. Start from [the working example](../examples/probability.yaml) for the accepted labels, weights and scopes.
 
 ```yaml
 choose:

@@ -64,3 +64,28 @@ Steady throughput averaged 24.72 verified completions/s with 25 scheduled arriva
 The service peaked at 15,372 KiB RSS and 45 sampled handles. Every measured service settled to 12 handles. Its working directory contained only a 217-byte handoff before shutdown and was empty afterward. Maximum CPU time in a service window was 0.10 s for the server and 0.276 s for the Python client. The 1,000-turn driver peaked at 14,960 KiB, 17 handles and 856,172 working bytes. Observed minimal replay peaked at 4,180 KiB. The browser kept 12 visible request rows, used at most 4,267,940 bytes of JS heap at the final samples and spent at most 754 ms on renderer tasks during the measured work and final update.
 
 These results cover the tested synthetic profiles. Fixed-rate durations include intentional idle time. Short loads are sensitive to scheduling and cache noise, so ratios below one do not establish a speedup. Requalify a different host, client or workload with a separately reviewed manifest.
+
+## 0.1.0 package measurement
+
+[Linux x86-64 job](https://github.com/Santoshkurmi/antigem_mock/actions/runs/52889543713/job/163737930550) · [Frozen inputs](../release/candidate.json) · [Decision](release.md)
+
+On 31 December 2026 the four-vCPU AMD EPYC 9V74 runner verified both package hashes before and after measuring. Each mode ran twice, alternating order, followed by a separate network audit. The table reports median elapsed time per workload and the largest measured p99 in milliseconds for each timing column. A dash marks an inapplicable metric. The noisy case intentionally drops 48 of 96 arrivals. The abort case cancels all eight requests. Both are required outcomes.
+
+| Workload | Completed per run | Headless ms | Observed ms | Ratio | First byte | Content | Duration |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| minimal | 12 | 11.2 | 11.4 | 1.021 | — | — | 1.1 |
+| driver | 1000 | 3062.4 | 3482.7 | 1.1372 | — | — | — |
+| steady | 100 | 4042.4 | 4043.3 | 1.0002 | 0.8 | 22.3 | 82.7 |
+| ramp | 100 | 2354.8 | 2355.3 | 1.0002 | 0.6 | 22.2 | 82.8 |
+| burst | 32 | 168.7 | 168.7 | 0.9999 | 2.7 | 24.5 | 84.6 |
+| mixed | 80 | 1977.0 | 1975.9 | 0.9994 | 1.0 | 1.0 | 1.0 |
+| studio | 60 | 3032.2 | 3033.1 | 1.0003 | 1.4 | 22.6 | 83.2 |
+| scripts | 120 | 21.8 | 21.7 | 0.9962 | 1.1 | 1.2 | 1.2 |
+| tools | 24 | 1092.6 | 1093.8 | 1.0011 | 1.1 | 22.8 | 182.9 |
+| threads | 80 | 827.4 | 827.3 | 0.9999 | 1.9 | 23.2 | 83.7 |
+| slow | 12 | 971.5 | 972.9 | 1.0015 | 0.9 | 82.3 | 324.9 |
+| noisy | 48 | 168.9 | 169.1 | 1.0014 | 84.8 | 106.1 | 166.1 |
+| recovery | 32 | 2019.0 | 2020.9 | 1.001 | 0.9 | 22.3 | 83.3 |
+| abort | 0 | 23.8 | 23.6 | 0.9929 | 1.5 | 23.3 | 23.3 |
+
+The load audit counted 3,762 scoped connections and zero outside attempts. Its raw log SHA-256 was `eda39987f885c85cc7a25d54d025f4406fd6108333fd3ccfc4d05b325a227c12`. This profile measures a local scripted server and its observers. It does not predict a remote provider's latency or generation rate.

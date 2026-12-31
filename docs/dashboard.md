@@ -2,7 +2,7 @@
 
 [Startup](preview.md#start) · [Raw inputs](inspection.md) · [Run a long script](conversations.md) · [Design](studio.md)
 
-Launch the bundled studio with `pnpm --dir studio start`. Open the printed **control** URL. The **data** URL is for the application you are testing. Both listeners are on numeric IPv4 loopback. The SolidJS and TypeScript application uses no external fonts, scripts, telemetry or hosted editor.
+From source, launch Studio with `pnpm --dir studio start`. From an unpacked Studio archive, follow [Start Studio](../release/PACKAGE.md#start-studio). Open the printed **control** URL. The **data** URL is for the application you are testing. Both listeners are on numeric IPv4 loopback. The SolidJS and TypeScript application uses no external fonts, scripts, telemetry or hosted editor.
 
 ## Connect without sharing the owner key
 

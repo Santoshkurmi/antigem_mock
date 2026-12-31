@@ -138,8 +138,12 @@
 
 **M48 · 31 December 2026.** Use unsigned, offline review archives for Linux x86-64. The Studio profile enables server, YAML, realtime and extensions while the real workspace worker and inference companion stay separate. Record Linux ARM64 as a native packaging rehearsal and Windows and macOS as source checks only. [Target boundaries](docs/packaging.md#platform-boundaries) follow R09. A checksum identifies a build without authorizing distribution. [Evidence](evidence.md#run-m48).
 
+<a id="m49"></a>
+
+**M49 · 31 December 2026.** Hold distribution of 0.1.0 for Linux x86-64. The [candidate](release/candidate.json) passed the declared offline gates. Keep internal evidence limited to these two unsigned builds and their pinned clients. The [decision and maintenance queue](docs/release.md) cover unresolved notice and provenance review, native platform limits, withdrawal, support scope and the recovery owner. Only the owner-requested source commit and push are in scope. [Evidence](evidence.md#run-m49).
+
 ## Decisions still needed
 
 | When | Question | Evidence to gather |
 | --- | --- | --- |
-| M49 | Release targets, packaging, signing and distribution | Reviewed release record per target. Publication needs separate owner authorization. |
+| Before any distribution | Which target, signing process, channel and support dates does the owner authorize? | Follow the [review queue](docs/release.md#next-review-queue). The current decision is hold. |

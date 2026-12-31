@@ -86,3 +86,20 @@ The last command intentionally exits **2** with `reply_assertion`. The successfu
 The [reducer](../checks/reduce.py) accepts only a bounded `antigem.failure/v1` document with synthetic identifier fields. Use 1–8 actors, 1–16 rounds, up to 24 history entries and 12 faults. Each event occupies a distinct actor visit. `before` counts back from that actor's last visit. Every dependency names an earlier listed history entry by the same actor at a strictly earlier visit. A fault matches its exact global event, probe text and all required markers. The remaining routine turns use the declared expected answer.
 
 Each proposed deletion or shorter loop must keep a valid dependency graph and reproduce the same assertion at its recalculated turn. The reducer then changes only the expected reply and verifies all scheduled rule winners, the complete prefix and the correct actor. The two input-chain hashes depend on the changed recipe and are excluded from that prefix comparison. Unrelated errors never qualify. The search reaches a fixed point for individual removals and shorter loop counts. It makes no claim of a global minimum across arbitrary scenario languages.
+
+## 0.1.0 packaged Studio
+
+The [31 December 2026 long-run job](https://github.com/Santoshkurmi/antigem_mock/actions/runs/52889543713/job/163737929998) used the [frozen candidate](../release/candidate.json), four AMD EPYC 9V74 vCPUs, 15,988 MiB of visible RAM and a private tmpfs for the journal. The [long-run report](../release/reviews/m49.json) identifies the executable, the host-specific plan, the four logs and the paired outcomes. Their SHA-256 values were checked against the job output.
+
+Each pass ran a headless service and a service with a slow metadata observer concurrently. Each service ran 16 conversations. Durations in this table cover the main measurement window. The last column is the highest p99 across the 16 conversations.
+
+| Pass | Mode | Seconds | Peak RSS KiB | Peak handles | Settled handles | Worst p99 ms |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Timing | Headless | 7,200.0020 | 14,440 | 20 | 12 | 12.040 |
+| Timing | Observer | 7,200.0082 | 14,632 | 20 | 12 | 11.405 |
+| Audit | Headless | 7,200.0009 | 14,448 | 22 | 12 | 13.972 |
+| Audit | Observer | 7,200.0004 | 14,552 | 23 | 12 | 14.763 |
+
+Each service completed 38,400 turns in 2,400 sampled rounds with 120 planned cancellations, 24 large replies, 24 delayed tool results and 24 clock jumps. No samples were dropped and no work remained pending. All four services returned to their idle count of 12 handles. The independent wall audit recorded 88,947 scoped connections with zero outside attempts.
+
+The virtual schedules covered four and eight simulated days at 100,000 turns each, then repeated under trace. Their post-recovery digests matched. The large-output pass delivered 4,294,967,296 logical bytes and 4,323,933,439 wire bytes across four 1 GiB streams in each pass. The 10,000-turn replay agreed on 32,324,853 logical bytes, 40,083,173 wire bytes and 6,286,635 retained bytes. See [the separate load measurements](performance.md#010-package-measurement) and [review scope](release.md).

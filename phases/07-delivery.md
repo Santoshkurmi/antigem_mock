@@ -84,8 +84,8 @@ After [M47](../phases/07-delivery.md#m47). Produce reviewable artifacts for each
 
 After [M48](../phases/07-delivery.md#m48). Repeat for each named version and target.
 
-- [ ] **M49.1** Freeze the candidate revision, exact packages, supported operations, client matrix, security boundaries, measured budgets and known issues. Reconcile README, examples, tutorials, API docs, scenario reference, keyboard guide and troubleshooting against actual behavior.
-- [ ] **M49.2** Run the cumulative offline gate and separate performance and soak jobs on that candidate. Compare source, fixture, dependency and package digests across reports. Rehearse introduction of a new provider revision and deprecation of an old pack.
-- [ ] **M49.3** Record release, hold or rollback with unresolved risks, support window, migration path and recovery owner. Create the next review queue for API drift, compatibility updates, user-requested profiles and failed tests.
-- [ ] **M49.T** Require zero skipped mandatory cases, zero unintended external calls, zero real spend, verified restoration and all V and L gates for advertised scope. Reproduce an in-tree example on a clean target from its written instructions.
-- [ ] **M49.E** Record the local review decision and commit with target and version. No push, tag publication, upload, install or distribution follows automatically.
+- [x] **M49.1** Freeze the candidate revision, exact packages, supported operations, client matrix, security boundaries, measured budgets and known issues. Reconcile README, examples, tutorials, API docs, scenario reference, keyboard guide and troubleshooting against actual behavior.
+- [x] **M49.2** Run the cumulative offline gate and separate performance and soak jobs on that candidate. Compare source, fixture, dependency and package digests across reports. Rehearse introduction of a new provider revision and deprecation of an old pack.
+- [x] **M49.3** Record release, hold or rollback with unresolved risks, support window, migration path and recovery owner. Create the next review queue for API drift, compatibility updates, user-requested profiles and failed tests.
+- [x] **M49.T** Require zero skipped mandatory cases, zero unintended external calls, zero real spend, verified restoration and all V and L gates for advertised scope. Reproduce an in-tree example on a clean target from its written instructions.
+- [x] **M49.E** Record the local review decision and commit with target and version. No push, tag publication, upload, install or distribution follows automatically.

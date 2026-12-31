@@ -1,0 +1,125 @@
+{
+  "schema": "antigem.long-results/v1",
+  "binary": "a27be23891fefabcb88455e6d8837e3e3bcea7a789ea0668b7577c8d768aa1e6",
+  "plan": "324499c5ed506c75ef8ece795d4f212060044bec96f5baae03a962ddd0351e34",
+  "passed": [
+    "L01",
+    "L02",
+    "L03",
+    "L04",
+    "L05",
+    "L06",
+    "L07",
+    "L08"
+  ],
+  "jobs": {
+    "large": {
+      "log": "0a829fee8b18b5274949d8a3c97e4cf00d927c7cb8fc68379e165e03e86043ba",
+      "connections": 135,
+      "runs": [
+        {
+          "peak_kib": 11244,
+          "logical_bytes": 4294967296,
+          "wire_bytes": 4323933439
+        },
+        {
+          "peak_kib": 11608,
+          "logical_bytes": 4294967296,
+          "wire_bytes": 4323933439
+        }
+      ]
+    },
+    "conversations": {
+      "log": "24479411dc34cacc38c35024b9acec19210295dc5229a348629f7a75287abea6",
+      "connections": 11202,
+      "runs": [
+        {
+          "digest": "00373b7ec9a917174fc3465393df2b0ae6607082a53983ac147be0212aed6c6d",
+          "logical": 32324853,
+          "wire": 40083173,
+          "retained": 6286635
+        },
+        {
+          "digest": "00373b7ec9a917174fc3465393df2b0ae6607082a53983ac147be0212aed6c6d",
+          "logical": 32324853,
+          "wire": 40083173,
+          "retained": 6286635
+        }
+      ]
+    },
+    "days": {
+      "log": "52c145d37dcc5a29b15a5988b64dc1e543304319a3705a6f3e4c57451276011f",
+      "connections": 202000,
+      "runs": [
+        "36f1c613ff2910961cac472a35b5c7ca29e2c043364af1337563797496a697cc",
+        "bf7269f0699105964fef4507f3dd4bdc100dba8ef54d5739fca68e64d1897aef"
+      ]
+    },
+    "wall": {
+      "log": "855ca313ef07e401c43a2fe1134f149b5dea015348ea36c75e9a41dc1d633f1a",
+      "connections": 88947,
+      "runs": [
+        {
+          "duration_ms": 7200001.98,
+          "measured": {
+            "canceled": 120,
+            "completed": 38400,
+            "forwarded": 268800,
+            "jumps": 24,
+            "large": 24,
+            "logical": 25819752,
+            "requested": 92620800,
+            "requests": 38592,
+            "tools": 24
+          },
+          "wire_bytes": 40842916
+        },
+        {
+          "duration_ms": 7200008.25,
+          "measured": {
+            "canceled": 120,
+            "completed": 38400,
+            "forwarded": 268800,
+            "jumps": 24,
+            "large": 24,
+            "logical": 25819752,
+            "requested": 92620800,
+            "requests": 38592,
+            "tools": 24
+          },
+          "wire_bytes": 40842916
+        },
+        {
+          "duration_ms": 7200000.93,
+          "measured": {
+            "canceled": 120,
+            "completed": 38400,
+            "forwarded": 268800,
+            "jumps": 24,
+            "large": 24,
+            "logical": 25819752,
+            "requested": 92620800,
+            "requests": 38592,
+            "tools": 24
+          },
+          "wire_bytes": 40842916
+        },
+        {
+          "duration_ms": 7200000.4,
+          "measured": {
+            "canceled": 120,
+            "completed": 38400,
+            "forwarded": 268800,
+            "jumps": 24,
+            "large": 24,
+            "logical": 25819752,
+            "requested": 92620800,
+            "requests": 38592,
+            "tools": 24
+          },
+          "wire_bytes": 40842916
+        }
+      ]
+    }
+  }
+}

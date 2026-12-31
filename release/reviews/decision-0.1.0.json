@@ -1,0 +1,66 @@
+{
+  "schema": "antigem.decision/v1",
+  "date": "2026-12-31",
+  "version": "0.1.0",
+  "target": "x86_64-unknown-linux-gnu",
+  "revision": "afa507fcbc7a23098cf23b1a3f0d0ef4d588d621",
+  "candidate": "release/candidate.json",
+  "decision": "hold",
+  "publication": false,
+  "scope": "docs/release.md",
+  "snapshot": "fb91bebcd8f2552b06ec62766fe40fea28e1f016",
+  "run": 52889543713,
+  "jobs": {
+    "offline": {
+      "job_id": 163839642447,
+      "cpu": "AMD EPYC 7763 64-Core Processor",
+      "cpus": 4,
+      "pin": "85e6993d5221696f8ef1a0cad3b4d9de072a87667153cf828e5fb01f78c4bd49",
+      "verified_twice": true,
+      "traces": 61,
+      "scoped_connections": 8081,
+      "outside_attempts": 0,
+      "rust_cases": 168
+    },
+    "performance": {
+      "job_id": 163737930550,
+      "cpu": "AMD EPYC 9V74 80-Core Processor",
+      "cpus": 4,
+      "pin": "85e6993d5221696f8ef1a0cad3b4d9de072a87667153cf828e5fb01f78c4bd49",
+      "verified_twice": true,
+      "traces": 2,
+      "scoped_connections": 3817,
+      "outside_attempts": 0,
+      "plan": "d1d4fddf1c29945bed7985e6938b5d69a6455c2c76145351b0319c3e005ebe01",
+      "log": "eda39987f885c85cc7a25d54d025f4406fd6108333fd3ccfc4d05b325a227c12"
+    },
+    "long": {
+      "job_id": 163737929998,
+      "cpu": "AMD EPYC 9V74 80-Core Processor",
+      "cpus": 4,
+      "pin": "85e6993d5221696f8ef1a0cad3b4d9de072a87667153cf828e5fb01f78c4bd49",
+      "verified_twice": true,
+      "traces": 7,
+      "scoped_connections": 309404,
+      "outside_attempts": 0,
+      "plan": "324499c5ed506c75ef8ece795d4f212060044bec96f5baae03a962ddd0351e34",
+      "report": "f32db8758dc329758353823227375ff275edeeada2e0f8dd5a1a7112394a99f4"
+    }
+  },
+  "verification": {
+    "common": "V01–V12",
+    "long": "L01–L08",
+    "skipped_mandatory": 0,
+    "network_audits": 70,
+    "scoped_connections": 321302,
+    "outside_attempts": 0,
+    "provider_spend": 0,
+    "restoration": "verified"
+  },
+  "retry": {
+    "job_id": 163737930560,
+    "stage": "Ubuntu dependency preparation",
+    "result": "timeout",
+    "replacement": 163839642447
+  }
+}

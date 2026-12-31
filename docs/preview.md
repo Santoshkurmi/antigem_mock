@@ -18,6 +18,17 @@ In another terminal run `python3 -B examples/client.py` and paste the readiness 
 
 See the [dashboard guide](dashboard.md) for viewer keys, redacted event subscriptions, inspection controls and shortcuts.
 
+## Troubleshooting a first run
+
+| Symptom | What to check |
+| --- | --- |
+| No readiness line | Check process exit and stderr. Retry with free ports and a new credential filename in a private directory. Do not reuse a handoff from a stopped process. |
+| Health works but the UI is missing | Use the control URL from the Studio build. A default terminal build serves HTTP without the embedded inspector. Minimal has no listener. |
+| Cannot connect or see requests | Match the instance ID from both health endpoints with the current handoff. Unlock the control URL with an owner or viewer identity. Use the test key on the data URL and resume the request display. |
+| Missing scenario or unexpected reply | Start with the [preview rules](../examples/preview.yaml) and use exact text `Hello`. The strict [hello rule](../examples/hello.json) has a different greeting and rejects mismatches. |
+| A client retries a 429 before you can inspect it | Set its retry count to zero for the first test. Use `Throttle` twice on the same identity to see the scripted rejection followed by success. |
+| A database upgrade stops | Preserve the database and its existing backup. Follow [recovery on a copy](sessions.md#optional-recovery-file). |
+
 ## Using a client
 
 Use a fresh client configuration with no real credentials, proxies, remote fallbacks, tools, plugins or background connections. Set the API base URL to the printed **data** URL plus `/openai/v1`. Supply the file's `test` value as the bearer API key, never the owner key. For a real agent first isolate its workspace and tools independently. A simulated response does not prevent an application from acting on it.
@@ -49,7 +60,7 @@ The SDK obtains the same fields as the [independent HTTP client](../checks/chat.
 
 ## Local support matrix
 
-This matrix describes M06 evidence. See [the updated matrix](../research/compatibility.md) for subsequent phases. The [ledger](../evidence.md#run-m06) scopes results to specific builds. Tests use private loopback and synthetic IDs.
+This historical matrix describes M06. See [the current client matrix](clients.md) for the later Python and TypeScript checks. The [ledger](../evidence.md#run-m06) scopes results to specific builds. Tests use private loopback and synthetic IDs.
 
 | Client | Covered | Exclusions |
 | --- | --- | --- |

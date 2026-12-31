@@ -1,0 +1,43 @@
+{
+  "schema": "antigem.candidate/v1",
+  "version": "0.1.0",
+  "revision": "afa507fcbc7a23098cf23b1a3f0d0ef4d588d621",
+  "target": "x86_64-unknown-linux-gnu",
+  "policy": "offline",
+  "release": false,
+  "operations": "docs/clients.md",
+  "boundaries": "docs/boundary-review.md",
+  "budgets": [
+    "checks/load.json",
+    "checks/qualification.json"
+  ],
+  "exclusions": [
+    "publication",
+    "live providers",
+    "real workspace worker",
+    "inference companion",
+    "external AntiGem Agent"
+  ],
+  "groups": {
+    "source": "7f5a7ac7adbe000073a4423327f5e18e5ba2d389aec0596f33f97bd05dac0265",
+    "fixtures": "63fe979408f86bd1b494aa120bd3f3e88f0bf8b7ef4b41e0bd88ba71ed70aa37",
+    "dependencies": "64087924e4037667f49b667c1f0cae5e65b815b420f308bfc718495d00764f96",
+    "packaging": "82a7dfa2c41579441ef581b49431099bb7092272246ea54de3dd998065e20295",
+    "tests": "310ae1f8a3adb265fb350400176ee846e6bf27a873a39cbcd550d0047cb4db05",
+    "scope": "9c6a92d05cfe893c103eb615c1a80612ced3de66b77fbad243fd66318b651bd0"
+  },
+  "packages": {
+    "minimal": {
+      "tar": "antigem-mock-0.1.0-x86_64-unknown-linux-gnu-minimal.tar",
+      "bytes": 5191680,
+      "sha256": "af2b0370730d58e6607aea0d258081a11d314cc37730731132f332df59f54a3a",
+      "executable": "f3b393ee8fb105e8ba97e9e07c08cb4261de941aff6fb5cae79e975b5808c652"
+    },
+    "studio": {
+      "tar": "antigem-mock-0.1.0-x86_64-unknown-linux-gnu-studio.tar",
+      "bytes": 15001600,
+      "sha256": "1b106e2416c182673c2cb84a437ea9752e5167a92584b176cc47687dabf8ffa0",
+      "executable": "a27be23891fefabcb88455e6d8837e3e3bcea7a789ea0668b7577c8d768aa1e6"
+    }
+  }
+}

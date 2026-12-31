@@ -30,14 +30,21 @@ Only the framework and language are owner-selected. Validate libraries, licenses
 
 ## Primary navigation
 
-- **Operate** — Overview, live requests, manual queue, conversations, streaming timeline, usage and virtual balances.
-- **Configure** — Providers, models, identities, rules, generators, scenarios, tools, virtual files, actors and faults.
-- **Verify** — Recordings, saved runs, comparisons, coverage, long-run benchmarks, automated suites and reports.
-- **Manage** — Workspaces, imports, storage and retention, permissions, capability status and settings.
+Use the [Studio build](preview.md#start) and the control URL for this instance. The owner sees three groups in the [navigation list](../studio/src/sections.tsx).
 
-A permanent header shows the selected project, run, revision, test identity label, offline status, active effect mode, virtual versus wall time and a stop button. Distinguish a paused view from a paused run. A visible countdown continues while a real client is waiting. Empty states lead to a synthetic example, never a prompt to paste real credentials.
+| Group | Views |
+| --- | --- |
+| Monitor | Overview, Requests, Manual queue, Sessions, Stream timeline, Runs, Test runner |
+| Configure | Providers, Models, Test keys, Scenarios, Workflows, Tool registry, MCP peer, Custom APIs, Agents |
+| Workspace | Virtual files, Replay packs, Projects, Settings |
 
-## Four workflows to prototype
+A viewer or sample session has Overview and Requests only. The header shows the project and revision, access level and compact inspector. Live sessions also show the clock. **Pause** in Requests stops display refresh. **Pause clock** in Settings changes simulated provider time. **Lock** clears this tab's credentials and view. Use the [owner shutdown endpoint or terminal](server.md#start-and-stop-on-linux) to stop the server.
+
+For a task walkthrough use [profile editing](profiles.md), the [manual queue](manual.md), [scenario authoring](authoring.md) or [long conversations](conversations.md). See the [keyboard guide](dashboard.md#keyboard-and-layout) for list navigation.
+
+## Design goals for future iterations
+
+The following sketches describe interaction goals. Use the linked task guides above for currently available controls.
 
 ### Create a model in under a minute
 

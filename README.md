@@ -1,6 +1,6 @@
 # AntiGem API Mock
 
-**Local developer preview** · [Roadmap](ROADMAP.md) · [Current handoff](progress.md) · [Design decisions](DECISIONS.md) · [Evidence](evidence.md)
+**0.1.0 · offline developer preview** · [Roadmap](ROADMAP.md) · [Current handoff](progress.md) · [Design decisions](DECISIONS.md) · [Evidence](evidence.md)
 
 Test a real AI client against a local, programmable provider. Decide what it says, how it streams, which tool it requests and what happens if the connection breaks halfway through.
 
@@ -8,7 +8,7 @@ The first user is a developer testing a coding agent. The broader audience inclu
 
 Check the [client matrix](docs/clients.md) for the exact Python and TypeScript versions, operations, failure cases and protocol peers tested on loopback.
 
-For an offline Linux build, see [review packages](docs/packaging.md) and the [operator guide](release/PACKAGE.md).
+The [Linux x86-64 candidate](release/candidate.json) includes a minimal CLI and a Studio build. See [how to build them](docs/packaging.md) and the [operator guide](release/PACKAGE.md). Both are unsigned local review copies. See the [release decision and recovery plan](docs/release.md). The catalog of researched providers is broader than the tested client matrix.
 
 ## Open the studio
 
@@ -130,7 +130,7 @@ Send a synthetic Chat Completions body to [the local inspector](docs/inspection.
 
 [Simulate two parallel tool calls](docs/tool-calls.md) and return synthetic results in either order.
 
-[Generate structured responses](docs/output.md) or inject a schema violation, refusal or partial object. See the [tested feature matrix](research/compatibility.md) for exact SDK coverage.
+[Generate structured responses](docs/output.md) or inject a schema violation, refusal or partial object. See the [client matrix](docs/clients.md) for exact SDK coverage.
 
 [Run a stateful conversation](docs/sessions.md) with scoped keys, named states, versioned reservations, forkable checkpoints and optional private recovery.
 
@@ -154,7 +154,7 @@ A coding assistant asks to patch a file. The editor applies the change. The next
 4. Observe the next request, the permission decisions and the file diff. Assert one approved write and zero writes outside the project.
 5. Save the interaction, repeat with a second provider and replay the shortest failing case in CI.
 
-[Walk through the proposed scenario](docs/scenarios.md#lost-confirmation) · [See the editable example](examples/lost-confirmation.yaml)
+[Walk through the tested scenario](docs/scenarios.md#lost-confirmation) · [See the editable example](examples/lost-confirmation.yaml) · [Verify the synthetic receipt](docs/sessions.md)
 
 ## Three ways to use the same simulation
 
@@ -190,7 +190,7 @@ The second command counts and hashes the output without printing the payload. Th
 | How do rules, state, tools, probability and replay interact? | [Scenario semantics and examples](docs/scenarios.md) |
 | How can a short recipe produce a huge reply or thousands of turns? | [Loops, generators and long-chat tests](docs/long-runs.md) |
 | How does the server fit together? | [Runtime and interfaces](docs/architecture.md) · [Isolation and privacy](docs/safety.md) |
-| How would a user configure it visually? | [Studio workflows](docs/studio.md) |
+| How do I use Studio without a mouse? | [Keyboard shortcuts](docs/dashboard.md#keyboard-and-layout) · [Workspace navigation](docs/studio.md#primary-navigation) |
 | Can we test real files, subagents and retries? | [Agent test environments](docs/agents.md) |
 | What would count as a pass? | [Verification matrix](docs/verification.md) · [Evidence ledger](evidence.md) |
 | How should I pick up the next phase? | [Contributor instructions](AGENTS.md) · [Progress](progress.md) |

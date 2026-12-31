@@ -16,6 +16,8 @@ The process creates a new private file with mode 0600 on a normal Unix umask. Se
 
 Press Ctrl+C, send SIGTERM or request shutdown via the owner API. The server closes both listeners, permits a one-second drain, cancels unresolved connections and attempts to remove its file. SIGKILL, a crash or a permissions change can leave a private file behind. Old keys do not survive restart. Remove only a file you know belongs to the stopped process.
 
+The bare `serve` example is enough for health and authentication. Generation needs an active scenario. For the greeting and SDK tutorial, append `--scenario examples/preview.yaml` at startup. To also serve the inspector use the [Studio startup instructions](preview.md#start). [Troubleshooting](preview.md#troubleshooting-a-first-run) covers incorrect ports, credentials and missing rules.
+
 ## Try a check from a second terminal
 
 This sample takes the printed data port and private file path on stdin. It keeps tokens out of command-line arguments. Run with a local Python 3 interpreter while the server is active.
