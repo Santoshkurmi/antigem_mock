@@ -1,4 +1,5 @@
 """Linux measurements for the separate load and soak gates. No process arguments or payloads."""
+import asyncio
 import hashlib
 import math
 import os
@@ -59,11 +60,17 @@ def disk(root):
     return total
 
 
+class DescriptorDenied(PermissionError):
+    """An asynchronous sampler must confirm teardown on the event loop."""
+
+
 def handle_count(proc):
     """Linux can deny /proc/PID/fd during teardown before poll observes exit."""
     try:
         return len(os.listdir(Path("/proc") / str(proc.pid) / "fd"))
     except PermissionError as error:
+        if isinstance(proc, asyncio.subprocess.Process):
+            raise DescriptorDenied("descriptor access denied") from error
         try:
             proc.wait(timeout=.25)
         except TimeoutExpired:
@@ -83,6 +90,23 @@ def snapshot(proc, directory):
     return dict(rss_kib=int(re.search(r"VmRSS:\s*(\d+)", status)[1]),
                 peak_kib=int(re.search(r"VmHWM:\s*(\d+)", status)[1]),
                 handles=handle_count(proc), cpu_s=cpu, disk_bytes=disk(directory))
+
+
+async def sample_child(proc, directory):
+    try:
+        return snapshot(proc, directory)
+    except DescriptorDenied as error:
+        try:
+            await asyncio.wait_for(proc.wait(), .25)
+        except TimeoutError:
+            raise error from None
+        # A confirmed exit has no sample. Never synthesize a zero count.
+        return None
+    except (FileNotFoundError, ProcessLookupError):
+        if not isinstance(proc, asyncio.subprocess.Process):
+            raise
+        await asyncio.wait_for(proc.wait(), .5)
+        return None
 
 
 def peak(samples):

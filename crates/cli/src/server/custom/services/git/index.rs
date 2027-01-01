@@ -228,7 +228,7 @@ impl Host {
         }
         Ok(())
     }
-    pub(super) fn commit(&self, p: &Proposal, stage: &Stage, until: Instant) -> Result<Value> {
+    pub(super) fn commit(&self, p: &Proposal, stage: &Stage, lease: &Lease) -> Result<Value> {
         if stage.selected != p.changed {
             return Err(CONFLICT);
         }
@@ -238,6 +238,19 @@ impl Host {
         if self.write_index(p, &stage.selected, &tmp.0, true)? != stage.tree {
             return Err(CONFLICT);
         }
+        let text = format!("{}\n\nAntiGem-Review: {}\n", stage.message, stage.approval);
+        let mut args = vec!["commit-tree", &stage.tree];
+        if !p.base.is_empty() {
+            args.extend(["-p", &p.base]);
+        }
+        let oid = self.cmd(&args, None, &text)?.trim_end().to_owned();
+        self.advance(p, &oid, lease)?;
+        Ok(
+            json!({"commit":oid,"base":p.base,"branch":p.branch,"tree":stage.tree,"review":stage.approval,"digest":p.export.digest}),
+        )
+    }
+    pub(super) fn advance(&self, p: &Proposal, oid: &str, lease: &Lease) -> Result<()> {
+        self.check_ref(&p.branch)?;
         let index = self.db().join("index");
         let lock_path = self.db().join("index.lock");
         OpenOptions::new()
@@ -255,16 +268,11 @@ impl Host {
             }
             work.write(&fs::read(&index).map_err(|_| IO)?)?;
         }
-        self.write_index(p, &stage.selected, &work.0, !existing)?;
-        let text = format!("{}\n\nAntiGem-Review: {}\n", stage.message, stage.approval);
-        let mut args = vec!["commit-tree", &stage.tree];
-        if !p.base.is_empty() {
-            args.extend(["-p", &p.base]);
-        }
-        let oid = self.cmd(&args, None, &text)?.trim_end().to_owned();
-        if !host::oid_ok(&oid) || Instant::now() >= until {
+        self.write_index(p, &p.changed, &work.0, !existing)?;
+        if !host::oid_ok(oid) {
             return Err(CONFLICT);
         }
+        lease.check()?;
         self.install_files(&p.prior, &p.export.files, &p.changed)?;
         self.check()?;
         self.validate(p)?;
@@ -273,10 +281,8 @@ impl Host {
         } else {
             p.base.as_str()
         };
-        if Instant::now() >= until {
-            return Err(CONFLICT);
-        }
-        self.git(&["update-ref", &format!("refs/heads/{}", p.branch), &oid, old])?;
+        lease.check()?;
+        self.git(&["update-ref", &format!("refs/heads/{}", p.branch), oid, old])?;
         fs::rename(&work.0, &lock.0)
             .and_then(|_| fs::rename(&lock.0, index))
             .map_err(|_| IO)?;
@@ -284,8 +290,6 @@ impl Host {
         if self.revision()?.1 != oid {
             return Err(CONFLICT);
         }
-        Ok(
-            json!({"commit":oid,"base":p.base,"branch":p.branch,"tree":stage.tree,"review":stage.approval,"digest":p.export.digest}),
-        )
+        Ok(())
     }
 }

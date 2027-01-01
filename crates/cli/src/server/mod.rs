@@ -65,7 +65,7 @@ use std::{
 };
 use tokio::{net::TcpListener, sync::Notify, task::JoinSet, time::timeout};
 
-pub const HELP: &str = "antigem-mock serve [--services [--scripts] [--service-actions PRIVATE.json] [--client-peer PORT [--client-peer-capture]] [--client-targets PRIVATE.json [--allow-development]] [--service-root DIRECTORY [--service-project SLOT]] [--service-git DIRECTORY [--git-folder NAME]] [--service-storage persistent|memory|seeded|readonly]] [--host 127.0.0.1|0.0.0.0] [--require-key] [--ready NEW_FILE] [--port N] [--control-port N] [--credentials NEW_FILE] [--allow-query-key] [--catalog SNAPSHOT.json] [--scenario RULES] [--faults POLICY] [--state PRIVATE_DB] [--ledger PRIVATE_DB] [--team PRIVATE_DB] [--no-stream] [--response-ttl SECONDS] [--connection-timeout SECONDS] [--gemini-api v1|v1beta|both]";
+pub const HELP: &str = "antigem-mock serve [--services [--scripts] [--service-actions PRIVATE.json] [--client-peer PORT [--client-peer-capture]] [--client-targets PRIVATE.json [--allow-development]] [--service-root DIRECTORY [--service-project SLOT]] [--service-git DIRECTORY [--git-folder NAME] [--github-broker PRIVATE.json]] [--service-storage persistent|memory|seeded|readonly]] [--host 127.0.0.1|0.0.0.0] [--require-key] [--ready NEW_FILE] [--port N] [--control-port N] [--credentials NEW_FILE] [--allow-query-key] [--catalog SNAPSHOT.json] [--scenario RULES] [--faults POLICY] [--state PRIVATE_DB] [--ledger PRIVATE_DB] [--team PRIVATE_DB] [--no-stream] [--response-ttl SECONDS] [--connection-timeout SECONDS] [--gemini-api v1|v1beta|both]";
 
 #[derive(Default)]
 struct Config {
@@ -82,6 +82,7 @@ struct Config {
     service_root: Option<PathBuf>,
     git_root: Option<PathBuf>,
     git_folder: Option<String>,
+    git_broker: Option<PathBuf>,
     local_studio: bool,
     lan: bool,
     ready: Option<PathBuf>,
@@ -145,6 +146,7 @@ impl Config {
                     )
                 }
                 "--service-git" => config.git_root = Some(iter.next().ok_or(bad)?.into()),
+                "--github-broker" => config.git_broker = Some(iter.next().ok_or(bad)?.into()),
                 "--git-folder" => config.git_folder = Some(iter.next().ok_or(bad)?.clone()),
                 "--service-root" => config.service_root = Some(iter.next().ok_or(bad)?.into()),
                 "--services" => config.services = true,
@@ -219,7 +221,8 @@ impl Config {
                 || config.client_peer.is_some())
                 && !config.services)
             || (config.git_root.is_some() && !config.services)
-            || (config.git_folder.is_some() && config.git_root.is_none())
+            || ((config.git_folder.is_some() || config.git_broker.is_some())
+                && config.git_root.is_none())
             || (config.service_project.is_some() && config.service_root.is_none())
         {
             return Err(bad);
@@ -411,7 +414,13 @@ fn initialize(
         service_git: config
             .git_root
             .as_deref()
-            .map(|path| services::git::Host::open(path, config.git_folder.clone()))
+            .map(|path| {
+                services::git::Host::open(
+                    path,
+                    config.git_folder.clone(),
+                    config.git_broker.as_deref(),
+                )
+            })
             .transpose()?
             .map(Arc::new),
         service_ops: Default::default(),

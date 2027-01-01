@@ -12,12 +12,14 @@ pub(super) use queue::hold;
 const DENY: Diagnostic = Diagnostic("operator_denied");
 const CONFLICT: Diagnostic = Diagnostic("operator_conflict");
 const APPROVAL: Diagnostic = Diagnostic("review_action_first");
-const CAPS: [&str; 8] = [
-    "read", "draft", "test", "activate", "answer", "state", "export", "git",
+const CAPS: [&str; 9] = [
+    "read", "draft", "test", "activate", "answer", "state", "export", "git", "sync",
 ];
 
 pub fn permission(action: &str) -> Option<&'static str> {
     Some(match action {
+        "sync_status" | "sync_select" | "sync_fetch" | "sync_prepare" | "sync_file"
+        | "sync_apply" | "sync_cancel" | "sync_disconnect" => "sync",
         "git_status" | "git_init" | "git_branch" | "git_plan" | "git_file" | "git_stage"
         | "git_commit" | "git_restore" | "git_cancel" => "git",
         "status"
@@ -314,7 +316,13 @@ impl Access {
         if (grant.review && matches!(scope, "activate" | "state" | "answer" | "export")
             || matches!(
                 action,
-                "git_init" | "git_branch" | "git_commit" | "git_restore"
+                "git_init"
+                    | "git_branch"
+                    | "git_commit"
+                    | "git_restore"
+                    | "sync_select"
+                    | "sync_apply"
+                    | "sync_disconnect"
             ))
             && action != "queue"
         {
@@ -471,8 +479,29 @@ async fn run(s: &std::sync::Arc<State>, name: &str, until: Instant, op: &Value) 
             .execute(name, until, op)
             .map_or_else(fail_op, |v| json_reply(200, v)),
         "provision" | "revoke" | "revoke_issuer" | "identities" => identity::control(s, &data),
-        key if key.starts_with("git_") && permission(key).is_some() => {
-            git::control(s, data, until).await
+        key if (key.starts_with("git_") || key.starts_with("sync_"))
+            && permission(key).is_some() =>
+        {
+            let owner = if name == "owner" {
+                None
+            } else {
+                let access = s.service_ops.access.lock().unwrap();
+                let Some(grant) = access
+                    .grants
+                    .get(name)
+                    .filter(|g| g.until == until && until > Instant::now())
+                else {
+                    return fail_op(DENY);
+                };
+                Some(Arc::downgrade(&grant.lifetime))
+            };
+            git::control(
+                s,
+                data,
+                git::Lease { until, owner },
+                key.starts_with("sync_"),
+            )
+            .await
         }
         key if key.starts_with("project_") => files::control(s, data).await,
         key if permission(key).is_some() => super::control(s, "POST", &data),

@@ -2,11 +2,12 @@ import {For,Show,createSignal,onMount} from "solid-js"
 import {errorText,type Api} from "./api"
 import {operation,type Dict} from "./service-types"
 import {Panel} from "./sections"
+import Sync from "./service-sync"
 
 type Change={path:string;change:string;bytes:number;before?:string;after?:string}
 type Stage={review:string;tree:string;paths:string[];message:string;complete:boolean}
 type Plan={plan:string;digest:string;base:string;branch:string;paths:Change[];affected:string[];objects:{path:string;changed_fields:string[]}[];stage?:Stage;seeds:boolean;script?:string}
-type Status={initialized:boolean;label:string;root:string;folder:string;branch:string;head:string;pending?:Plan;history:string[];receipt?:{commit:string}}
+type Status={broker:boolean;initialized:boolean;label:string;root:string;folder:string;branch:string;head:string;pending?:Plan;history:string[];receipt?:{commit:string}}
 type Page={next?:number;text:string;sha256:string}
 
 export default function Git(p:{api:Api;revision:number;active:boolean}){
@@ -115,6 +116,9 @@ export default function Git(p:{api:Api;revision:number;active:boolean}){
         </Show>
       </Panel>
     }</Show>
+    <Show when={state()?.initialized&&state()?.broker}>
+      <Sync api={p.api} reload={reload} localBusy={busy()||!!pending()}/>
+    </Show>
     <Show when={state()?.history.length}>
       <Panel title="Recent history">
         <p>Restore a verified design into a new slot under the service root. The active design and branch stay unchanged.</p>

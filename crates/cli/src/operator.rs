@@ -174,7 +174,20 @@ fn schema(action: &str) -> Value {
         "additionalProperties":false});
     let scope = json!({"type":"object","required":["service","tenant","run"],"properties":{"service":{"type":"string"},"tenant":{"type":"string"},"run":{"type":"string"}},"additionalProperties":false});
     let (props, required) = match action {
-        "git_status" => (json!({}), json!([])),
+        "sync_status" | "sync_fetch" | "sync_disconnect" | "git_status" => (json!({}), json!([])),
+        "sync_select" => (
+            json!({"repository":{"type":"string"},"branch":{"type":"string"}}),
+            json!(["repository", "branch"]),
+        ),
+        "sync_file" => (
+            json!({"fetch":{"type":"string"},"path":{"type":"string"},"side":{"type":"string","enum":["base","local","remote"]},"offset":revision}),
+            json!(["fetch", "path", "side"]),
+        ),
+        "sync_prepare" => (
+            json!({"fetch":{"type":"string"},"direction":{"type":"string","enum":["create","clone","pull","push"]}}),
+            json!(["fetch", "direction"]),
+        ),
+        "sync_apply" | "sync_cancel" => (json!({"review":{"type":"string"}}), json!(["review"])),
         "git_init" => (json!({"root":{"type":"string"}}), json!(["root"])),
         "git_branch" => (
             json!({"base":{"type":"string"},"branch":{"type":"string"}}),
@@ -564,6 +577,7 @@ struct Peer<'a> {
     instance: String,
     write: bool,
     projects: bool,
+    sync: bool,
     identities: bool,
     stage: u8,
 }
@@ -592,6 +606,18 @@ impl Peer<'_> {
             } else {
                 &IDENTITY_TOOLS[..1]
             })
+        }
+        if self.sync {
+            entries.extend([("sync_status","Inspect the selected GitHub broker account, destination, last fetch and receipt."),
+                ("sync_file","Read a bounded page of a managed base, local or remote file using the fetch ID.")]);
+            if self.write {
+                entries.extend([("sync_select","Select exactly one host-allowed repository and branch. Delegates need approval."),
+                    ("sync_fetch","Fetch inert objects, confirm the remote tip and compare paths and object IDs."),
+                    ("sync_prepare","Check a create, clone, pull or push against the fetched destination and local commit."),
+                    ("sync_apply","Apply a reviewed transfer. Delegates always need separate host approval."),
+                    ("sync_cancel","Discard the specified transfer proposal before it runs."),
+                    ("sync_disconnect","Close the session and revoke broker authority. Delegates need approval.")]);
+            }
         }
         if self.projects {
             entries.extend([("git_status","Inspect the host-selected local root, branch, history, stage and last receipt."),
@@ -865,6 +891,7 @@ impl Peer<'_> {
                 if let Some(delegate) = &self.delegate {
                     cmd = json!({"command":"invoke","name":delegate.name,"generation":delegate.generation,"operation":cmd});
                 } else if action.starts_with("git_")
+                    || action.starts_with("sync_")
                     || action.starts_with("io_")
                     || action.starts_with("mqtt_")
                     || action.starts_with("graphql_")
@@ -915,7 +942,7 @@ pub fn run(args: &[String]) -> Result<()> {
         && (opts.iter().any(|o| {
             !matches!(
                 o.as_str(),
-                "--write" | "--projects" | "--identities" | "--manual"
+                "--write" | "--projects" | "--identities" | "--manual" | "--sync"
             )
         }) || opts.iter().collect::<std::collections::BTreeSet<_>>().len() != opts.len())
     {
@@ -927,6 +954,7 @@ pub fn run(args: &[String]) -> Result<()> {
         manual: delegate.is_some() || opts.iter().any(|s| s == "--manual"),
         write: delegate.is_some() || opts.iter().any(|s| s == "--write"),
         identities: delegate.is_some() || opts.iter().any(|s| s == "--identities"),
+        sync: delegate.is_some() || opts.iter().any(|s| s == "--sync"),
         projects: delegate.is_some() || opts.iter().any(|s| s == "--projects"),
         delegate,
         stage: 0,

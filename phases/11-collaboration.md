@@ -48,11 +48,11 @@ After [M60](../phases/11-collaboration.md#m60). Version the whole portable desig
 
 After [M61](../phases/11-collaboration.md#m61). Let users keep projects in their own repository.
 
-- [ ] **M62.1** Add explicit remote selection, existing GitHub repo or separately approved creation, account and branch display, private default for new repositories, credential broker and scoped host grants. No cloud account required for local work.
-- [ ] **M62.2** Support clone, fetch, reviewed pull, fast-forward push and independent remote-tip confirmation. Bind grants to the exact repository, ref and reviewed commit. Treat protected branches, authentication errors, cancellation and offline work as recoverable.
-- [ ] **M62.3** Expose synchronization through Studio, CLI and MCP. Provide object-level conflict views for schemas, workflows and collections, safe fork or branch resolution and a fresh review after divergence. Never force push or auto-execute a checkout.
-- [ ] **M62.T** Run S12 and S13 against a disposable local bare remote and simulated GitHub API. Exercise wrong destination, stale grant, concurrent writers, non-fast-forward, interrupted push and lost acknowledgment. Separate any expressly authorized live GitHub evidence.
-- [ ] **M62.E** Record exactly which transports were verified. Confirm a second clean clone can run the suite and regenerate docs. Disconnect the remote and revoke credentials while preserving the local project.
+- [x] **M62.1** Add explicit remote selection, existing GitHub repo or separately approved creation, account and branch display, private default for new repositories, credential broker and scoped host grants. No cloud account required for local work.
+- [x] **M62.2** Support clone, fetch, reviewed pull, fast-forward push and independent remote-tip confirmation. Bind grants to the exact repository, ref and reviewed commit. Treat protected branches, authentication errors, cancellation and offline work as recoverable.
+- [x] **M62.3** Expose synchronization through Studio, CLI and MCP. Provide object-level conflict views for schemas, workflows and collections, safe fork or branch resolution and a fresh review after divergence. Never force push or auto-execute a checkout.
+- [x] **M62.T** Run S12 and S13 against a disposable local bare remote and simulated GitHub API. Exercise wrong destination, stale grant, concurrent writers, non-fast-forward, interrupted push and lost acknowledgment. Separate any expressly authorized live GitHub evidence.
+- [x] **M62.E** Record exactly which transports were verified. Confirm a second clean clone can run the suite and regenerate docs. Disconnect the remote and revoke credentials while preserving the local project.
 
 <a id="m63"></a>
 

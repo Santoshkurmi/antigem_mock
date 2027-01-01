@@ -7,9 +7,12 @@ use std::{
     sync::Mutex,
     time::Instant,
 };
+mod bridge;
+mod compare;
 mod host;
 mod index;
 mod portable;
+mod sync;
 const UNSAFE: Diagnostic = Diagnostic("git_policy");
 const HOOK: Diagnostic = Diagnostic("git_hook_present");
 const IO: Diagnostic = Diagnostic("git_unavailable");
@@ -23,11 +26,13 @@ pub(in crate::server) struct Host {
     prefix: String,
     scope: String,
     desk: Mutex<Desk>,
+    profile: Option<bridge::Profile>,
 }
 #[derive(Default)]
 struct Desk {
     plan: Option<Proposal>,
     receipt: Option<Value>,
+    sync: sync::Session,
 }
 struct Proposal {
     opts: Options,
@@ -132,6 +137,24 @@ enum Action {
     Restore { commit: String, slot: String },
 }
 
+pub(super) struct Lease {
+    pub until: Instant,
+    pub owner: Option<std::sync::Weak<()>>,
+}
+impl Lease {
+    fn check(&self) -> Result<()> {
+        if Instant::now() >= self.until
+            || self
+                .owner
+                .as_ref()
+                .is_some_and(|owner| owner.upgrade().is_none())
+        {
+            Err(UNSAFE)
+        } else {
+            Ok(())
+        }
+    }
+}
 impl Host {
     fn status(&self, desk: &Desk) -> Result<Value> {
         let ready = self.check()?;
@@ -148,7 +171,7 @@ impl Host {
             .filter(|v| safe(v))
             .unwrap_or("local");
         Ok(
-            json!({"root":self.scope,"label":label,"folder":self.prefix,"initialized":ready,"branch":branch,
+            json!({"root":self.scope,"label":label,"folder":self.prefix,"initialized":ready,"broker":self.profile.is_some(),"branch":branch,
             "head":head,"history":history,"pending":desk.plan.as_ref().map(Proposal::view),"receipt":desk.receipt}),
         )
     }
@@ -180,13 +203,11 @@ impl Host {
         self.validate(&proposal)?;
         Ok(proposal)
     }
-    fn execute(&self, s: &State, data: &[u8], until: Instant) -> Result<Value> {
+    fn execute(&self, s: &State, data: &[u8], lease: &Lease) -> Result<Value> {
         let action: Action = parse(data, Format::Json)?;
         let mut desk = self.desk.try_lock().map_err(|_| CONFLICT)?;
         let ready = self.check()?;
-        if Instant::now() >= until {
-            return Err(UNSAFE);
-        }
+        lease.check()?;
         match action {
             Action::Status {} => self.status(&desk),
             Action::Init { root } if root == self.scope => {
@@ -287,7 +308,7 @@ impl Host {
                 if checked.digest != p.export.digest {
                     return Err(CONFLICT);
                 }
-                let out = self.commit(p, stage, until)?;
+                let out = self.commit(p, stage, lease)?;
                 desk.receipt = Some(out.clone());
                 desk.plan = None;
                 Ok(out)
@@ -307,16 +328,26 @@ impl Host {
     }
 }
 
-pub(super) async fn control(s: &Arc<State>, bytes: Vec<u8>, until: Instant) -> Reply {
+pub(super) async fn control(s: &Arc<State>, bytes: Vec<u8>, lease: Lease, remote: bool) -> Reply {
     let Some(host) = s.service_git.clone() else {
         return error(403, "git_host_required");
     };
     let state = s.clone();
-    match tokio::task::spawn_blocking(move || host.execute(&state, &bytes, until)).await {
+    match tokio::task::spawn_blocking(move || {
+        if remote {
+            host.synchronize(&bytes, &lease)
+        } else {
+            host.execute(&state, &bytes, &lease)
+        }
+    })
+    .await
+    {
         Ok(Ok(out)) => json_reply(200, out),
         Ok(Err(d)) => error(
             match d {
-                CONFLICT | STALE_PROJECT => 409,
+                CONFLICT | STALE_PROJECT | sync::DIVERGED | sync::STALE => 409,
+                bridge::AUTH | bridge::PROTECTED | bridge::MISSING => 403,
+                bridge::OFFLINE | sync::UNCERTAIN => 503,
                 UNSAFE | HOOK => 403,
                 IO => 503,
                 LIMIT => 413,

@@ -46,6 +46,7 @@ env -i PATH=/usr/bin:/bin HOME="$tmp" TMPDIR="$tmp" CHROMIUM="${CHROMIUM:?path t
       timeout 75s node studio/grpc.mjs
       timeout 75s node studio/documents.mjs
       timeout 90s node studio/reference.mjs
+      timeout 90s node studio/sync.mjs
       timeout 90s node studio/git.mjs
       timeout 90s node studio/handoff.mjs
       timeout 90s node studio/mixed.mjs

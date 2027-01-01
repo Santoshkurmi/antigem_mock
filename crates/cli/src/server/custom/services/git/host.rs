@@ -219,7 +219,11 @@ pub(super) fn process(root: &Path) -> Command {
 }
 
 impl Host {
-    pub(in crate::server) fn open(root: &Path, folder: Option<String>) -> Result<Self> {
+    pub(in crate::server) fn open(
+        root: &Path,
+        folder: Option<String>,
+        broker: Option<&Path>,
+    ) -> Result<Self> {
         if !cfg!(target_os = "linux")
             || !root.is_absolute()
             || root.canonicalize().map_err(|_| UNSAFE)? != root
@@ -237,6 +241,9 @@ impl Host {
             scope,
             prefix,
             desk: Mutex::default(),
+            profile: broker
+                .map(|path| bridge::Profile::open(root, path))
+                .transpose()?,
         };
         host.check()?;
         Ok(host)
