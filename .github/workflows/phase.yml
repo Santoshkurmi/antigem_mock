@@ -79,6 +79,7 @@ jobs:
           "$uv" python install 3.14.10
           ln -s "$("$uv" python find --managed-python 3.14.10)" "$tools/bin/python3"
           "$uv" pip install --python "$tools/bin/python3" --target "$RUNNER_TEMP/sdk" --require-hashes --only-binary :all: --no-deps -r checks/sdk-requirements.txt
+          "$uv" pip install --python "$tools/bin/python3" --target target/protocol-clients --require-hashes --only-binary :all: --no-deps -r checks/protocol-requirements.txt
           export PATH="$tools/bin:$PATH"
           test -x "$tools/bin/pnpm"
           test -x "$tools/bin/node"
@@ -106,6 +107,11 @@ jobs:
           # Keep the checked-in schedules and service workload digest unchanged.
           sed -i 's/env -i PATH=/env -i ANTIGEM_CI_CPU="$ANTIGEM_CI_CPU" PATH=/' checks/{load,service_load,qualification,conversations,large}.sh
           git diff --stat
+      - name: Reuse only the pinned worker package archives
+        uses: actions/cache@cdf6c1fa76f9f475f3d7449005a359c84ca0f306 # v5.0.3
+        with:
+          path: ${{ runner.temp }}/pinned-worker/pkg
+          key: linux-x64-workers-${{ hashFiles('checks/ci/worker-pkgs.sha256') }}
       - name: Prepare pinned Linux command workers before isolation
         timeout-minutes: 14
         run: bash checks/ci/worker.sh prepare

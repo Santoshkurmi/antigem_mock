@@ -344,3 +344,9 @@ Store bounded run images with counters, visible records, receipts and event grou
 ## M57A Dedicated local device listeners
 
 **1 January 2027.** Keep the [byte protocol adapter](docs/service-peers.md) in the realtime build. Each listener starts on an explicit control request, chooses its own loopback port and follows a live service key. A short-lived admission ticket binds each independent client to its source port. TCP consumes it before the first frame. UDP checks it on every datagram. Only the owner can issue a raw ticket. Built-in playback has no host or port option. Retain metadata only. Dispose of sessions and buffered replies on withdrawal. [Independent tests](checks/service_peers.py).
+
+<a id="m57b"></a>
+
+## M57B Private MQTT sessions
+
+**1 January 2027.** Exercise [MQTT 3.1.1](docs/service-mqtt.md) with a real loopback socket, independent Paho clients and a constrained device profile. The host starts the listener separately and generates per-device logins. Sessions, retained topics and checkpoints are tenant-local and volatile. A repeated QoS 1 publication can be delivered twice. Never use a packet ID as proof of an application effect. [Wire and recovery tests](checks/service_mqtt.py).

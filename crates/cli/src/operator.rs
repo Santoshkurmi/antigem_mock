@@ -163,7 +163,7 @@ fn schema(action: &str) -> Value {
     let project = json!({"type":"object","required":["schema","id","services"],
         "properties":{"schema":{"const":"antigem.services/v1"},"id":{"type":"string"},
         "services":{"type":"array","minItems":1,"maxItems":16,"items":{"type":"object",
-            "required":["kind","id"],"properties":{"kind":{"enum":["ai","http","socket","peer","socket_io","journey"]},"id":{"type":"string"},
+            "required":["kind","id"],"properties":{"kind":{"enum":["ai","http","socket","mqtt","peer","socket_io","journey"]},"id":{"type":"string"},
             "document":{"type":"object","description":"antigem.routes/v1 fixtures or antigem.routes/v2 typed HTTP"},
             "database":{"type":"object"},"workflows":{"type":"object"},"scheduler":{"type":"object"},"behaviors":{"type":"object"},"contracts":{"type":"object"},"identity":{"type":"object"},"uploads":{"type":"object"},"conditions":{"type":"object","description":"Route ID to a field and scalar equals value"}}}}},
         "additionalProperties":false});
@@ -174,11 +174,11 @@ fn schema(action: &str) -> Value {
         "additionalProperties":false});
     let scope = json!({"type":"object","required":["service","tenant","run"],"properties":{"service":{"type":"string"},"tenant":{"type":"string"},"run":{"type":"string"}},"additionalProperties":false});
     let (props, required) = match action {
-        "peer_start" => (
+        "mqtt_start" | "peer_start" => (
             json!({"expected":revision,"service":{"type":"string"},"key_id":revision}),
             json!(["expected", "service"]),
         ),
-        "peer_stop" => (
+        "mqtt_stop" | "peer_stop" => (
             json!({"expected":revision,"service":{"type":"string"}}),
             json!(["expected", "service"]),
         ),
@@ -190,7 +190,20 @@ fn schema(action: &str) -> Value {
             json!({"expected":revision,"service":{"type":"string"},"packets":{"type":"array","minItems":1,"maxItems":16,"items":{"type":"object","required":["at_ms"],"properties":{"at_ms":{"type":"integer","minimum":0,"maximum":3000},"text":{"type":"string"},"hex":{"type":"string"},"generate":{"type":"integer","minimum":0,"maximum":1024},"expect_fields":{"type":"object"},"expect_hex":{"type":"string"}},"additionalProperties":false}}}),
             json!(["expected", "service", "packets"]),
         ),
-        "peer_status" | "io_status" => (json!({}), json!([])),
+        "mqtt_snapshot" | "mqtt_purge" | "mqtt_restore" => (
+            json!({"expected":revision,"service":{"type":"string"},"tenant":{"type":"string"}}),
+            json!(["expected", "service", "tenant"]),
+        ),
+        "mqtt_ticket" => (
+            json!({"expected":revision,"service":{"type":"string"},"tenant":{"type":"string"},"device":{"type":"string"}}),
+            json!(["expected", "service", "tenant", "device"]),
+        ),
+        "mqtt_play" => (
+            json!({"expected":revision,"service":{"type":"string"},"tenant":{"type":"string"},"device":{"type":"string"},"filter":{"type":"string"},"steps":{"type":"array","minItems":1,"maxItems":16,
+          "items":{"type":"object","additionalProperties":false,"required":["op","topic","text","qos"],"properties":{"op":{"enum":["publish","expect"]},"at_ms":{"type":"integer","minimum":0,"maximum":3000},"topic":{"type":"string"},"text":{"type":"string"},"qos":{"enum":[0,1]},"retain":{"type":"boolean"}}}}}),
+            json!(["expected", "service", "tenant", "device", "steps"]),
+        ),
+        "mqtt_status" | "peer_status" | "io_status" => (json!({}), json!([])),
         "io_control" => (
             json!({"expected":revision,"service":{"type":"string"},"op":{"enum":["disconnect","release","drain","resume"]},"sid":{"type":"string"}}),
             json!(["expected", "service", "op"]),
@@ -317,7 +330,7 @@ fn schema(action: &str) -> Value {
             json!(["scope", "expected", "version", "task"]),
         ),
         "templates" => (
-            json!({"name":{"enum":["inventory","buyers","workflow","journey","jobs","sockets","peers","socketio","forms","pricing","drift","booking","shop","login","uploads","manual"]}}),
+            json!({"name":{"enum":["inventory","buyers","workflow","journey","jobs","sockets","mqtt","peers","socketio","forms","pricing","drift","booking","shop","login","uploads","manual"]}}),
             json!(["name"]),
         ),
         "flow_status" => (json!({}), json!([])),
@@ -490,6 +503,25 @@ impl Peer<'_> {
             })
         }
         if self.projects && cfg!(feature = "realtime") {
+            entries.push((
+                "mqtt_status",
+                "Inspect loopback brokers, topics, connections and pending deliveries.",
+            ));
+            if self.write {
+                entries.push((
+                    "mqtt_play",
+                    "Use a simulated device for timed MQTT publications and expected deliveries.",
+                ));
+                if self.delegate.is_none() {
+                    entries.extend([
+                     ("mqtt_start","Open a private MQTT 3.1.1 listener for a scoped service key."),
+                     ("mqtt_stop","Close a broker and discard its volatile state."),
+                     ("mqtt_ticket","Owner only. Read private local device credentials. Never export them."),
+                     ("mqtt_snapshot","Save one tenant's retained messages and persistent sessions in memory."),
+                     ("mqtt_purge","Close one tenant and purge its active data and credentials."),
+                     ("mqtt_restore","Restore one tenant's saved sessions and retained messages without credentials.")]);
+                }
+            }
             entries.push((
                 "peer_status",
                 "Read dedicated loopback ports, bounded peer counts and timing metadata.",
@@ -673,6 +705,7 @@ impl Peer<'_> {
                 if let Some(delegate) = &self.delegate {
                     cmd = json!({"command":"invoke","name":delegate.name,"generation":delegate.generation,"operation":cmd});
                 } else if action.starts_with("io_")
+                    || action.starts_with("mqtt_")
                     || action.starts_with("peer_")
                     || action.starts_with("trace_")
                     || action.starts_with("action_")

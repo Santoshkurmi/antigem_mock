@@ -329,6 +329,7 @@ async fn handle(
         && path != "/control/v1/services"
         && path != "/control/v1/service-journeys"
         && path != "/control/v1/service-jobs"
+        && path != "/control/v1/service-mqtt"
         && path != "/control/v1/service-peers"
         && path != "/control/v1/service-io"
         && path != "/control/v1/service-traces"
@@ -398,6 +399,10 @@ async fn handle(
         #[cfg(feature = "realtime")]
         if path == "/control/v1/service-journeys" && method == "POST" {
             return super::services::journey::control(state, &bytes).await;
+        }
+        #[cfg(feature = "realtime")]
+        if path == "/control/v1/service-mqtt" && method == "POST" {
+            return super::services::mqtt::manage(state, &bytes, true).await;
         }
         #[cfg(feature = "realtime")]
         if path == "/control/v1/service-peers" && method == "POST" {

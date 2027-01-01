@@ -12,8 +12,26 @@ case "$1" in
             cd "$base/pkg"
             xargs -r -n2 -P6 bash -ec '
                 [[ $2 =~ ^[a-z]/[a-z0-9+-]+/[a-zA-Z0-9._:+-]+\.pkg\.tar\.zst$ ]]
-                curl -fsSL --retry 3 --max-time 180 --proto "=https" --create-dirs \
-                    "https://archive.archlinux.org/packages/$2" -o "$2"
+                valid() { [[ -f $2 ]] && printf "%s  %s\n" "$1" "$2" | sha256sum --status -c -; }
+                if valid "$1" "$2"; then exit 0; fi
+                name=${2#*/}; name=${name%%/*}
+                case "$name" in
+                    ada|bubblewrap|c-ares|libunwind|libuv|nodejs|simdjson|strace) repo=extra ;;
+                    *) repo=core ;;
+                esac
+                for location in "packages/$2" "repos/2026/09/02/$repo/os/x86_64/${2##*/}"; do
+                    rm -f -- "$2.partial"
+                    for retry in 1 2; do
+                        if curl -fsSL --connect-timeout 10 --max-time 110 --speed-limit 1024 --speed-time 25 \
+                            --proto "=https" --create-dirs --continue-at - \
+                            "https://archive.archlinux.org/$location" -o "$2.partial"; then
+                            if valid "$1" "$2.partial"; then mv -- "$2.partial" "$2"; exit 0; fi
+                            rm -f -- "$2.partial"
+                        fi
+                    done
+                done
+                echo "Could not verify $name" >&2
+                exit 1
             ' bash < "$list"
             sha256sum -c "$list"
             while read -r digest file; do

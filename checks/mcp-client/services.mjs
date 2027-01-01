@@ -710,6 +710,32 @@ try {
     assert.equal((await tool(inspect,"peer_status")).listeners.length,0)
     console.log("M57A: MCP peer visibility, access, stale revision, checks and stop passed")
   }
+  if(last.websocket){
+    const before=await tool(inspect,"status")
+    const empty=before.active?await tool(writer,"drain",{expected:before.revision}):before
+    const project=JSON.parse(await readFile("examples/service-mqtt.json"))
+    const args={expected:empty.revision,project}
+    const preview=await tool(inspect,"preview",args)
+    const live=await tool(writer,"activate",{...args,reviewed:preview.review})
+    const input={service:"weather",expected:live.revision}
+    const scope={...input,tenant:"default"}
+    await assert.rejects(inspect.callTool({name:"service_mqtt_start",arguments:input}))
+    assert.equal((await tool(author,"mqtt_start",{...input,expected:0},true)).error.code,"mqtt_revision")
+    const started=await tool(author,"mqtt_start",input)
+    assert.deepEqual(await tool(author,"mqtt_start",input),started)
+    assert((await tool(author,"mqtt_ticket",{...scope,device:"viewer"})).port===started.brokers[0].port)
+    const sample={topic:"weather/lab",text:"clear",qos:1}
+    const plan={...scope,device:"panel",filter:"weather/+",steps:[{op:"publish",at_ms:0,...sample,retain:true},{op:"expect",...sample}]}
+    assert((await tool(author,"mqtt_play",plan)).passed)
+    plan.steps[1].text="wrong"
+    assert(!(await tool(author,"mqtt_play",plan)).passed)
+    assert((await tool(author,"mqtt_snapshot",scope)).snapshot)
+    assert(!(await tool(author,"mqtt_purge",scope)).retained.length)
+    assert.deepEqual((await tool(author,"mqtt_restore",scope)).retained,["weather/lab"])
+    assert((await tool(author,"mqtt_stop",input)).closed)
+    assert.equal((await tool(inspect,"mqtt_status")).brokers.length,0)
+    console.log("M57B: MQTT management MCP started a broker, played assertions, restored one tenant and stopped")
+  }
   console.log("M50: independent MCP client verified read and write tools, wire parity and instance pin")
 } finally {
   await Promise.allSettled(clients.map(c=>c.close()))

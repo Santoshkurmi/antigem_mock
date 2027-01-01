@@ -49,6 +49,7 @@ examples/service-identities.json
 examples/service-jobs.json
 examples/service-journey.json
 examples/service-manual.json
+examples/service-mqtt.json
 examples/service-openapi.json
 examples/service-peers.json
 examples/service-performance.json
