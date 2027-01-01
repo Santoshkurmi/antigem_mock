@@ -56,6 +56,15 @@ enum Action {
     Disable {},
 }
 impl Desk {
+    pub(in crate::server::custom::services) fn portable(&self, id: &str) -> Result<Value> {
+        let (rule, _) = self.approved.get(id).ok_or(ACCESS)?;
+        if rule.revoked.load(Ordering::Acquire) {
+            return Err(ACCESS);
+        }
+        Ok(
+            json!({"source":rule.spec,"sha256":rule.digest,"enabled":false,"approval_required":true}),
+        )
+    }
     pub fn clear(&mut self) {
         for (rule, _) in self.approved.values() {
             rule.revoked.store(true, Ordering::Release)

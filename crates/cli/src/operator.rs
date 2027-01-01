@@ -174,6 +174,30 @@ fn schema(action: &str) -> Value {
         "additionalProperties":false});
     let scope = json!({"type":"object","required":["service","tenant","run"],"properties":{"service":{"type":"string"},"tenant":{"type":"string"},"run":{"type":"string"}},"additionalProperties":false});
     let (props, required) = match action {
+        "git_status" => (json!({}), json!([])),
+        "git_init" => (json!({"root":{"type":"string"}}), json!(["root"])),
+        "git_branch" => (
+            json!({"base":{"type":"string"},"branch":{"type":"string"}}),
+            json!(["base", "branch"]),
+        ),
+        "git_plan" => (
+            json!({"options":{"type":"object","required":["expected"],"properties":{"expected":revision,"seeds":{"type":"boolean"},"slot":{"type":"string"},"script":{"type":"string"}},"additionalProperties":false}}),
+            json!(["options"]),
+        ),
+        "git_file" => (
+            json!({"plan":{"type":"string"},"path":{"type":"string"},"before":{"type":"boolean"},"offset":revision}),
+            json!(["plan", "path", "before"]),
+        ),
+        "git_stage" => (
+            json!({"plan":{"type":"string"},"paths":{"type":"array","items":{"type":"string"}},"message":{"type":"string"}}),
+            json!(["plan", "paths", "message"]),
+        ),
+        "git_commit" => (json!({"review":{"type":"string"}}), json!(["review"])),
+        "git_cancel" => (json!({"plan":{"type":"string"}}), json!(["plan"])),
+        "git_restore" => (
+            json!({"commit":{"type":"string"},"slot":{"type":"string"}}),
+            json!(["commit", "slot"]),
+        ),
         "handoff_status" | "reference_status" => (json!({}), json!([])),
         "handoff_prepare" => (
             json!({"expected":revision,"reference":{"type":"string"},"base":{"type":"string"},"notes":{"type":"object","additionalProperties":{"type":"string","maxLength":512}}}),
@@ -570,6 +594,17 @@ impl Peer<'_> {
             })
         }
         if self.projects {
+            entries.extend([("git_status","Inspect the host-selected local root, branch, history, stage and last receipt."),
+                ("git_file","Read a reviewed file before or after the proposed export, one bounded page at a time.")]);
+            if self.write {
+                entries.extend([("git_init","Initialize only the approved empty Git metadata directory. Delegates need approval."),
+                ("git_branch","Create and select a local branch at the reviewed base. Delegates need approval."),
+                ("git_plan","Prepare a screened portable design from the current revision. Synthetic seeds and reviewed source are opt-in."),
+                ("git_stage","Stage a selected path list privately. Review the complete tree, branch, base and message."),
+                ("git_commit","Commit a complete approved stage to the selected local branch. Delegates need approval."),
+                ("git_cancel","Drop the named private staging plan."),
+                ("git_restore","Validate a prior design from history and restore to a fresh project slot. Delegates need approval.")]);
+            }
             entries.extend([("handoff_status","Inspect the current, staged and previous implementation bundle and its source."),("handoff_read","Read a page of a selected contract, guide, change impact, annotations, tests or client."),("reference_status","Read generator, source, staged and current revisions and exact file digests."),
             ("reference_read","Read a UTF-8 page of a generated reference. Pass next as the next byte offset.")]);
             if self.write {
@@ -829,7 +864,8 @@ impl Peer<'_> {
                 cmd["action"] = json!(action);
                 if let Some(delegate) = &self.delegate {
                     cmd = json!({"command":"invoke","name":delegate.name,"generation":delegate.generation,"operation":cmd});
-                } else if action.starts_with("io_")
+                } else if action.starts_with("git_")
+                    || action.starts_with("io_")
                     || action.starts_with("mqtt_")
                     || action.starts_with("graphql_")
                     || action.starts_with("grpc_")

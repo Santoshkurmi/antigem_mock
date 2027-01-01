@@ -4,6 +4,8 @@
 
 ## Resume here
 
+**1 January 2027 · [M61](phases/11-collaboration.md#m61) accepted.** [Evidence](evidence.md#run-m61) · [Handoff](#handoff-m61) · [Next M62](phases/11-collaboration.md#m62).
+
 **1 January 2027 · [M60](phases/11-collaboration.md#m60) accepted.** [Evidence](evidence.md#run-m60) · [Handoff](#handoff-m60) · [Next M61](phases/11-collaboration.md#m61).
 
 **1 January 2027 · [M59](phases/11-collaboration.md#m59) accepted.** [Evidence](evidence.md#run-m59) · [Handoff](#handoff-m59) · [Next M60](phases/11-collaboration.md#m60).
@@ -80,10 +82,10 @@
 
 | Measure | Completed | Total |
 | --- | ---: | ---: |
-| Accepted phases | 86 | 93 |
-| Numbered work items | 258 | 279 |
-| Phase test gates | 86 | 93 |
-| Exit reviews | 86 | 93 |
+| Accepted phases | 87 | 93 |
+| Numbered work items | 261 | 279 |
+| Phase test gates | 87 | 93 |
+| Exit reviews | 87 | 93 |
 | SDK-verified discovery profiles | 3 | 3 in first preview |
 
 ## Phase ledger
@@ -102,11 +104,21 @@ Each milestone links to the authoritative checkboxes. Counts refer to accepted p
 | [8 · API and socket simulation](phases/08-services.md) | M50, M50A, M51, M51A, M51B, M51C, M51D, M52, M52A, M52B, M53 | 11/11 | Accepted |
 | [9 · API client and programmable workflows](phases/09-workflows.md) | M54, M54A, M54B, M54C, M54D, M55, M55A, M55B, M55C, M56, M56A, M56B | 12/12 | Accepted |
 | [10 · Protocol adapters and interoperability](phases/10-protocols.md) | M57, M57A, M57B, M57C, M57D, M57E, M57F, M58 | 8/8 | Accepted |
-| [11 · Documentation, Git and qualification](phases/11-collaboration.md) | M59, M60, M61, M62, M63, M64, M65, M66, M67 | 2/9 | In progress |
+| [11 · Documentation, Git and qualification](phases/11-collaboration.md) | M59, M60, M61, M62, M63, M64, M65, M66, M67 | 3/9 | In progress |
 
 Lettered phases have the same weight as a numbered phase. Count one phase only after its numbered work, required checks, exit review, evidence update and local commit succeed. Keep commit pending visible if a local commit fails. Use Git history to recover the final hash. Keep the test and exit columns separate from work counts.
 
 ## Handoff history
+
+<a id="handoff-m61"></a>
+
+### 2027-01-01 · M61 · Export portable projects and commit reviewed trees to local Git
+
+- **Completed** — M61.1–M61.3, M61.T and M61.E. Added [local Git](docs/service-git.md) for explicit Linux roots and nested app folders. A manifest covers the canonical design, collections, tests, optional synthetic seeds and inert source, placeholder environment and regenerated reference and handoff. File pages and changed fields, private staging, complete tree approval, branch, commit, history, receipts and copy restore work through Studio, CLI and scoped MCP. [Decision](DECISIONS.md#m61) · [Evidence](evidence.md#run-m61). 87/93 phases and 261/279 items.
+- **Limits** — Trusted private ordinary working tree, /usr/bin/git and SHA-1 Git objects. Unsupported configuration, hooks, links and unverified byte changes stop the operation. File screening cannot identify arbitrary confidential prose. No remote transport, portable live database or annotation history. No protection from a hostile writer with equal OS permissions.
+- **Recovery** — Read the branch, receipt and AntiGem-Review trailer before retrying. Compare managed bytes, index and original worktree after an interrupted write. Preserve unrelated changes, select a verified prior commit and restore its design into a fresh slot. Keep private database backups outside Git.
+- **Subject** — `M61: Export portable projects and commit reviewed trees to local Git`.
+- **Next** — M62. Scope repository synchronization and prove S12 and S13 with disposable remotes.
 
 <a id="handoff-m60"></a>
 

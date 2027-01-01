@@ -11,6 +11,7 @@ import Database from "./service-database"
 import {ProtocolEditor,protocols} from "./protocols"
 import {SocketEditor,SocketConsole} from "./service-sockets"
 
+const Git=lazy(()=>import("./service-git"))
 const Reference=lazy(()=>import("./service-reference"))
 const Analysis=lazy(()=>import("./service-traces"))
 const Actions=lazy(()=>import("./service-actions"))
@@ -19,8 +20,8 @@ const Scheduler=lazy(()=>import("./service-jobs"))
 const Journeys=lazy(()=>import("./service-journeys"))
 const Flows=lazy(()=>import("./service-flows"))
 type Draft={project:Project;expected:number;label:string}
-type Page="Design"|"Test"|"Database"|"Flows"|"Scheduler"|"Scripts"|"Actions"|"Analysis"|"Journeys"|"Sockets"|"Live replies"|"Assistants"|"Activity"|"Source"|"Files"|"Reference"
-const tabs:Page[]=["Design","Test","Database","Flows","Scheduler","Scripts","Actions","Analysis","Journeys","Sockets","Live replies","Assistants","Activity","Source","Files","Reference"]
+type Page="Design"|"Test"|"Database"|"Flows"|"Scheduler"|"Scripts"|"Actions"|"Analysis"|"Journeys"|"Sockets"|"Live replies"|"Assistants"|"Activity"|"Source"|"Files"|"Reference"|"Git"
+const tabs:Page[]=["Design","Test","Database","Flows","Scheduler","Scripts","Actions","Analysis","Journeys","Sockets","Live replies","Assistants","Activity","Source","Files","Reference","Git"]
 const key="service-project-v1"
 const fresh=():Project=>({schema:"antigem.services/v1",id:"shop",services:[
   {kind:"http",id:"api",document:{schema:"antigem.routes/v2",routes:[blank(1)]}}
@@ -375,6 +376,9 @@ export default function Services(p:Context){
           <Show when={view()!.active} fallback={<Panel title="Reference"><p>Activate a reviewed design to generate its reference.</p></Panel>}>
             <Suspense fallback={<p>Loading reference…</p>}><Reference api={p.api} revision={view()!.revision}/></Suspense>
           </Show>
+        </Match>
+        <Match when={active()==="Git"}>
+          <Suspense fallback={<p>Reading Git status…</p>}><Git api={p.api} revision={view()!.revision} active={!!view()!.active}/></Suspense>
         </Match>
         <Match when={active()==="Source"}>
           <Panel title="Project source" tools={<button onClick={()=>{setSource(pretty(project()));p.api.drafts.delete(key+"-source")}}>Discard source edits</button>}>

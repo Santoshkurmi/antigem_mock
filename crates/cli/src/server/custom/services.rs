@@ -10,6 +10,7 @@ pub(in crate::server) mod compat;
 #[cfg(feature = "realtime")]
 pub(in crate::server) mod documents;
 pub mod files;
+pub(in crate::server) mod git;
 #[cfg(feature = "realtime")]
 pub(in crate::server) mod graphql;
 #[cfg(feature = "realtime")]

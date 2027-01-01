@@ -12,12 +12,14 @@ pub(super) use queue::hold;
 const DENY: Diagnostic = Diagnostic("operator_denied");
 const CONFLICT: Diagnostic = Diagnostic("operator_conflict");
 const APPROVAL: Diagnostic = Diagnostic("review_action_first");
-const CAPS: [&str; 7] = [
-    "read", "draft", "test", "activate", "answer", "state", "export",
+const CAPS: [&str; 8] = [
+    "read", "draft", "test", "activate", "answer", "state", "export", "git",
 ];
 
 pub fn permission(action: &str) -> Option<&'static str> {
     Some(match action {
+        "git_status" | "git_init" | "git_branch" | "git_plan" | "git_file" | "git_stage"
+        | "git_commit" | "git_restore" | "git_cancel" => "git",
         "status"
         | "identities"
         | "socket_status"
@@ -309,8 +311,11 @@ impl Access {
                     && g.scopes.contains(scope)
             })
             .ok_or(DENY)?;
-        if grant.review
-            && matches!(scope, "activate" | "state" | "answer" | "export")
+        if (grant.review && matches!(scope, "activate" | "state" | "answer" | "export")
+            || matches!(
+                action,
+                "git_init" | "git_branch" | "git_commit" | "git_restore"
+            ))
             && action != "queue"
         {
             let encoded = op.to_string();
@@ -466,6 +471,9 @@ async fn run(s: &std::sync::Arc<State>, name: &str, until: Instant, op: &Value) 
             .execute(name, until, op)
             .map_or_else(fail_op, |v| json_reply(200, v)),
         "provision" | "revoke" | "revoke_issuer" | "identities" => identity::control(s, &data),
+        key if key.starts_with("git_") && permission(key).is_some() => {
+            git::control(s, data, until).await
+        }
         key if key.starts_with("project_") => files::control(s, data).await,
         key if permission(key).is_some() => super::control(s, "POST", &data),
         _ => fail_op(DENY),

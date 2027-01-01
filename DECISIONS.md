@@ -392,3 +392,11 @@ Store bounded run images with counters, visible records, receipts and event grou
 ## M60 Testable developer handoff
 
 **1 January 2027.** Derive public operation contracts from a live reference. Keep local mounts separate and pass an explicit application transport into a fixed sample client. Link test IDs and related operations to source changes. Preserve screened notes by operation ID and use a base digest for each new generation. A restored bundle has no activation authority. [Build instructions](docs/service-handoff.md) · [Independent consumer](checks/service_handoff.py).
+
+<a id="m61"></a>
+
+## M61 · Version a portable design as one reviewed change
+
+**1 January 2027.** The simulator maintainers chose an explicit Linux working tree, a separate staging index and a complete manifest-bound commit. Partial staging aids review. Requiring a complete set prevents a contract from referring to an earlier schema. Git plumbing keeps unrelated staged files out of a commit and preserves their index entries. Ref movement is conditional on the reviewed base. Local Git never contacts a remote. Named operators need an additional host decision before every repository or restore mutation.
+
+Restore verifies the manifest and reconstructs the design in a fresh slot. Source remains disabled and synthetic seeds are opt-in. Only declared synthetic rows travel. Generated artifacts reflect the export's canonical initial revision. Keep private recovery and runtime data separately. See [the Git guide](docs/service-git.md) for interrupted writes, trusted-directory assumptions, supported config and object limits. Revisit after independent evidence for other Git implementations, object formats or filesystems.

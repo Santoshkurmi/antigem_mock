@@ -33,6 +33,9 @@ impl Package {
     }
 }
 
+pub(super) fn portable(plan: &Plan, book: &reference::Book) -> Result<BTreeMap<String, String>> {
+    Ok(build::package(plan, book, Notes::new(), None, 1)?.files)
+}
 impl Desk {
     pub(super) fn act(
         &mut self,

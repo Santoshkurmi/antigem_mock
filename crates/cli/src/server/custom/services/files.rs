@@ -611,12 +611,15 @@ fn sync_dir(path: &Path) -> Result<()> {
 
 impl Tree {
     fn read(root: &Path) -> Result<Self> {
-        check_entries(
-            root,
-            ["project.json", "services", "collections", "tests"]
-                .map(String::from)
-                .into(),
-        )?;
+        // Git omits empty directories. Only allow absent optional groups if
+        // the validated manifest also declares no entries in those groups.
+        let mut allowed = BTreeSet::from(["project.json".to_owned(), "services".to_owned()]);
+        for group in ["collections", "tests"] {
+            if present(&root.join(group))? {
+                allowed.insert(group.into());
+            }
+        }
+        check_entries(root, allowed)?;
         let mut budget = 2 * LIMIT_BYTES;
         let manifest: Manifest = from(&read(&root.join("project.json"), &mut budget)?)?;
         if manifest.schema != SCHEMA
@@ -917,5 +920,72 @@ pub(in crate::server) async fn control(s: &State, bytes: Vec<u8>) -> Reply {
         Ok(Err(d)) if matches!(d, EXISTS | DIRTY | RECOVER) => error(409, d.0),
         Ok(Err(d)) => failure(d),
         Err(_) => error(500, "project_worker"),
+    }
+}
+
+// Reuse the same manifest, validators and object layout as project_open.
+// Storage revisions and workspace receipts never move into a new design.
+impl Tree {
+    fn portable(&self) -> Result<BTreeMap<String, String>> {
+        let format = |v: &Value| -> Result<String> {
+            Ok(serde_json::to_string_pretty(v).map_err(|_| BAD_FILE)? + "\n")
+        };
+        let mut files = BTreeMap::from([(
+            "design/project.json".to_owned(),
+            format(&json!(self.manifest))?,
+        )]);
+        for (kind, items) in &self.objects {
+            for (key, data) in items {
+                files.insert(format!("design/{kind}/{key}.json"), format(data)?);
+            }
+        }
+        Ok(files)
+    }
+}
+
+pub(super) fn portable(
+    project: Value,
+    slot: Option<&str>,
+    folder: Option<&Folder>,
+) -> Result<(BTreeMap<String, String>, Plan)> {
+    let mut tree = Tree::new(Some(project))?;
+    if let Some(name) = slot {
+        let parent = folder.ok_or(DENIED)?;
+        let _guard = parent.lock()?;
+        let prior = parent.slot(name)?.load()?;
+        if prior.manifest.id != tree.manifest.id {
+            return Err(DIRTY);
+        }
+        for group in ["collections", "tests"] {
+            tree.objects
+                .insert(group.into(), prior.objects[group].clone());
+        }
+        tree.refresh()?;
+    }
+    let plan = tree.validate()?;
+    Ok((tree.portable()?, plan))
+}
+
+impl Folder {
+    pub(super) fn restore(&self, name: &str, files: &BTreeMap<String, String>) -> Result<Value> {
+        let _guard = self.lock()?;
+        let slot = self.slot(name)?;
+        let read = |path: &str| decode(files.get(path).ok_or(REF)?.as_bytes(), Format::Json);
+        let manifest: Manifest = from(&read("design/project.json")?)?;
+        let mut objects = BTreeMap::new();
+        for group in FOLDERS {
+            let mut entries = BTreeMap::new();
+            for k in manifest.files.get(group).ok_or(REF)? {
+                identifier(k)?;
+                entries.insert(k.clone(), read(&format!("design/{group}/{k}.json"))?);
+            }
+            objects.insert(group.to_owned(), entries);
+        }
+        let mut tree = Tree { objects, manifest };
+        tree.refresh()?;
+        if tree.portable()? != *files {
+            return Err(DIRTY);
+        }
+        slot.save(&tree, None)
     }
 }
