@@ -4,6 +4,8 @@
 
 ## Resume here
 
+**1 January 2027 · [M57F](phases/10-protocols.md#m57f) accepted.** [Evidence](evidence.md#run-m57f) · [Handoff](#handoff-m57f) · [Next M58](phases/10-protocols.md#m58).
+
 **1 January 2027 · [M57E](phases/10-protocols.md#m57e) accepted.** [Evidence](evidence.md#run-m57e) · [Handoff](#handoff-m57e) · [Next M57F](phases/10-protocols.md#m57f).
 
 **1 January 2027 · [M57D](phases/10-protocols.md#m57d) accepted.** [Evidence](evidence.md#run-m57d) · [Handoff](#handoff-m57d) · [Next M57E](phases/10-protocols.md#m57e).
@@ -72,10 +74,10 @@
 
 | Measure | Completed | Total |
 | --- | ---: | ---: |
-| Accepted phases | 82 | 93 |
-| Numbered work items | 246 | 279 |
-| Phase test gates | 82 | 93 |
-| Exit reviews | 82 | 93 |
+| Accepted phases | 83 | 93 |
+| Numbered work items | 249 | 279 |
+| Phase test gates | 83 | 93 |
+| Exit reviews | 83 | 93 |
 | SDK-verified discovery profiles | 3 | 3 in first preview |
 
 ## Phase ledger
@@ -93,12 +95,22 @@ Each milestone links to the authoritative checkboxes. Counts refer to accepted p
 | [7 · Verification and delivery](phases/07-delivery.md) | M44, M45, M45A, M46, M47, M48, M49 | 7/7 | Accepted |
 | [8 · API and socket simulation](phases/08-services.md) | M50, M50A, M51, M51A, M51B, M51C, M51D, M52, M52A, M52B, M53 | 11/11 | Accepted |
 | [9 · API client and programmable workflows](phases/09-workflows.md) | M54, M54A, M54B, M54C, M54D, M55, M55A, M55B, M55C, M56, M56A, M56B | 12/12 | Accepted |
-| [10 · Protocol adapters and interoperability](phases/10-protocols.md) | M57, M57A, M57B, M57C, M57D, M57E, M57F, M58 | 6/8 | In progress |
+| [10 · Protocol adapters and interoperability](phases/10-protocols.md) | M57, M57A, M57B, M57C, M57D, M57E, M57F, M58 | 7/8 | In progress |
 | [11 · Documentation, Git and qualification](phases/11-collaboration.md) | M59, M60, M61, M62, M63, M64, M65, M66, M67 | 0/9 | Planned |
 
 Lettered phases have the same weight as a numbered phase. Count one phase only after its numbered work, required checks, exit review, evidence update and local commit succeed. Keep commit pending visible if a local commit fails. Use Git history to recover the final hash. Keep the test and exit columns separate from work counts.
 
 ## Handoff history
+
+<a id="handoff-m57f"></a>
+
+### 2027-01-01 · M57F · Test browser and native HTTP clients on a private TLS origin
+
+- **Completed** — M57F.1–M57F.3, M57F.T and M57F.E. Added an optional TLS service for local browser and native HTTP/1.1 and HTTP/2 tests, method and response editors, connection diagnostics and scoped actions. [Guide](docs/service-compat.md) · [Project](examples/service-compat.json). [Decision](DECISIONS.md#m57f) · [Evidence](evidence.md#run-m57f). 83/93 phases and 249/279 items.
+- **Limits** — Loopback IPv4, TLS 1.3, ALPN h2 or http/1.1, one local HTTP origin, UTF-8 data and bounded fixture paths only. No global trust changes, arbitrary targets, HTTP/3, tunneling, request reflection or general proxy behavior.
+- **Recovery** — Reconcile a lost start through status. Stop, revoke the key or drain to discard the ephemeral identity, connections and ticket. Discard any test client context holding the old certificate. Restore the prior HTTP-only design.
+- **Subject** — `M57F: Test browser and native HTTP clients on a private TLS origin`.
+- **Next** — M58. Run the mixed-service scenario and review protocol interactions.
 
 <a id="handoff-m57e"></a>
 

@@ -368,3 +368,9 @@ Store bounded run images with counters, visible records, receipts and event grou
 ## M57E Inert documents and literal SOAP
 
 **1 January 2027.** Use a single reviewed local WSDL with two literal bindings, a bounded UTF-8 parser and position-based CSV assertions. Only declared identifiers may reference binary content. Downloads remain inert in Studio. The adapter shares grant and revision checks with the typed shop and performs no fetch, script or persistent mutation. [Mappings](docs/service-documents.md) · [Independent clients](checks/service_documents.py).
+
+<a id="m57f"></a>
+
+## M57F Separate HTTPS origin
+
+**1 January 2027.** Serve browser and native compatibility fixtures on a private TLS port with a fresh in-memory identity. Pin ALPN, require a service grant and fixture ticket, restrict CORS to one approved loopback origin and retain the ordinary operator and data listeners. Extra methods select static fixtures. The native client cannot override credentials or follow redirects. [Method matrix](docs/service-compat.md) · [Independent tests](checks/service_compat.py).

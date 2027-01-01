@@ -1281,6 +1281,24 @@ The repeated hosted M22 check passed, including activation, two-editor conflict 
 
 **Scope and recovery** — The local Mirror WSDL and inline schema only. No arbitrary schema resolution, external entities, active content, encoded SOAP bindings or binary transfer. References name declared IDs. HTTP allows 128 KiB and the control client allows 16 KiB. Restore the previous mapping to withdraw a changed media type. Partial uploads have no committed state. Use an HTTP-only design without realtime on earlier builds.
 
+<a id="run-m57f"></a>
+
+## RUN-M57F · 2027-01-01 · Test browser and native HTTP clients on a private TLS origin
+
+**Independent clients** — [Python HTTPS, MIME, gzip and h2 4.3.0](checks/service_compat.py) checked TLS 1.3 negotiation, protocol-specific listeners, untrusted replacement certificates, missing or incorrect ALPN and rejected TLS 1.2. Asserted OPTIONS, HEAD length, extensions, denied TRACE and CONNECT, cookie scope, private cache metadata, strong and weak conditions, byte boundaries, multipart content, bounded gzip and negative responses. One HTTP/2 transfer stalled while another completed, then reset released the first transfer and a subsequent request succeeded. Verified partial and lost starts, revocation, ticket rotation, host rejection, grant conflict, HTTP/1.1 inventory continuity and drain.
+
+**Local checks** — Linux x86-64, Rust 1.97.0, CPython 3.12.16, Node 24.24.0, pnpm 11.3.0 and Chromium 143. Formatting, offline locked Clippy with warnings denied, 109 full and 82 minimal Rust tests, disabled-feature refusal, notices and handbook checks passed. [Studio and a disposable browser process](studio/compat.mjs) exercised a local origin, a single public-key pin, preflight before REPORT, range access, stale validator, refused redirect, opaque origin, both native request modes, wrong status and 320-pixel layout. [Management MCP](checks/mcp-client/services.mjs) tested discovery, reader denial, stale revision, start replay, ticket privacy, HTTP/2 comparisons and stop. Repeated form, model, gRPC and document tests. The expanded Python case recorded 110 local connects with an additional audit hook.
+
+**Packaging review** — The initial notice collector stopped on the asn1-rs-impl archive, which omits shared license files. Verified the parent repository and license declarations. Added a guarded lookup of both license texts in the asn1-rs archive. Generated 2,081,233 bytes of notices across 210 packages in the locked inventory. The target dependency tree omits the optional X.509 parser.
+
+The HTTPS client trace registered 117 scoped connections and zero outside attempts. Both the ordinary model catalog and temporary browser origin checks passed.
+
+**Hosted verification** — [Linux run 53103641906](https://github.com/antigem/antigem_api_mock/actions/runs/53103641906) tested source `59956389e7417a7cba51e18286fc06e0d9d71d97` before recording acceptance. Ubuntu 22.04, Linux 6.8.0-1077-azure x86_64, four virtual CPUs on AMD EPYC 9V74 80-Core Processor, Rust 1.97.0, Node 24.24.0, pnpm 11.3.0, Python 3.14.10 and Chromium 161.0.8219.4. Full executable SHA-256 `14531b9fc7d0098ebc6be8b1c6d35012742005a4c24c327545200f92fd59e212`. Minimal executable SHA-256 `aa6e9717a6acce02cb5495b4a214d8efaa2304bb40775ce3597d11845179b84f`. D04 measured 155257 initial and 681090 total bytes.
+
+**Regression results** — [Verification workflow](.github/workflows/phase.yml) ran `bash checks/offline.sh --ci-linux`, the reduction, isolated workspace and pinned command workers, service loads, SDKs, observed Studio, headless and observed load, large data and conversations. V01–V12 regressions and L01–L07 passed with the checked-in workloads, seed 137, measurement and independent observation. Both L05 passes finished 10,000 turns. The separate L08 endurance gate is reserved for qualification.
+
+**Scope and recovery** — Loopback IPv4, TLS 1.3, ALPN h2 or http/1.1, one local HTTP origin, UTF-8 data and bounded fixture paths only. No global trust changes, arbitrary targets, HTTP/3, tunneling, request reflection or general proxy behavior. Reconcile a lost start through status. Stop, revoke the key or drain to discard the ephemeral identity, connections and ticket. Discard any test client context holding the old certificate. Restore the prior HTTP-only design.
+
 ## Template for phase results
 
 - **Identity** — Stable evidence ID, date, phase and step IDs, target OS and architecture, build features, candidate digest, dependency versions, profile and client versions.

@@ -84,11 +84,11 @@ After [M57D](../phases/10-protocols.md#m57d). Test applications that exchange st
 
 After [M57E](../phases/10-protocols.md#m57e). Cover browser behavior and less common service contracts explicitly.
 
-- [ ] **M57F.1** Extend the method registry to declared extension verbs. Define safe rejection of unsupported tunneling and reflection. Verify CORS, OPTIONS, HEAD, redirects, conditional requests, ranges, cache behavior and multipart responses.
-- [ ] **M57F.2** Pin local TLS and protocol profiles, negotiation, cookies, compressed representations, charset handling, HTTP/2 multiplexing and byte limits. Separate protocol testing from operator access.
-- [ ] **M57F.3** Provide request and response editors, connection diagnostics, native examples and negative application fixtures for each profile. Show unsupported features before activation.
-- [ ] **M57F.T** Use an independent browser and HTTP clients for preflight, redirect refusal, range boundaries, stale validators, compressed limits, simultaneous streams, cancelled transfers and invalid negotiation.
-- [ ] **M57F.E** Publish the per-method and protocol matrix. Remove temporary trust material and disable new listeners without affecting legacy clients.
+- [x] **M57F.1** Extend the method registry to declared extension verbs. Define safe rejection of unsupported tunneling and reflection. Verify CORS, OPTIONS, HEAD, redirects, conditional requests, ranges, cache behavior and multipart responses.
+- [x] **M57F.2** Pin local TLS and protocol profiles, negotiation, cookies, compressed representations, charset handling, HTTP/2 multiplexing and byte limits. Separate protocol testing from operator access.
+- [x] **M57F.3** Provide request and response editors, connection diagnostics, native examples and negative application fixtures for each profile. Show unsupported features before activation.
+- [x] **M57F.T** Use an independent browser and HTTP clients for preflight, redirect refusal, range boundaries, stale validators, compressed limits, simultaneous streams, cancelled transfers and invalid negotiation.
+- [x] **M57F.E** Publish the per-method and protocol matrix. Remove temporary trust material and disable new listeners without affecting legacy clients.
 
 <a id="m58"></a>
 
