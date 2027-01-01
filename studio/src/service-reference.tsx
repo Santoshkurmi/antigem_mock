@@ -3,10 +3,10 @@ import {type Api,artifact,errorText} from "./api"
 import {Panel} from "./sections"
 import {pretty} from "./doc"
 import type {Dict} from "./service-types"
+import Handoff from "./service-handoff"
 
-export type Book={id:string;revision:number;project:string;source:string;generator:string;stale:boolean;operations:number;files:{format:string;bytes:number;sha256:string}[]}
+import {type Book,readPages} from "./service-pages"
 export type ReferenceState={current?:Book;previous?:Book;staged?:Book;revision:number;source:string;generator:string}
-type Chunk={offset:number;text:string;next:number|null;sha256:string}
 type Operation={id:string;service:string;path:string;method:string;try:boolean;operation:string;effect:string;example:unknown;parameters:Dict[];identity:unknown;rules:Dict;retry:string}
 type Index={operations:Operation[];events:Dict[];services:Dict[];losses:string[]}
 const files:Record<string,[string,string,string]>={
@@ -17,17 +17,6 @@ const files:Record<string,[string,string,string]>={
   asyncapi:["AsyncAPI","asyncapi.json","application/json"],
   schema:["JSON Schema","schema.json","application/json"],
   index:["Reference index","reference.json","application/json"]
-}
-
-export async function readPages(api:Api,action:string,id:string,format:string){
-  let offset:number|null=0,text=""
-  while(offset!==null){
-    const part:Chunk=await api.post<Chunk>("services",{action,id,format,offset})
-    if(part.offset!==offset||part.next!==null&&part.next<=offset||text.length>524288)throw new Error("Invalid document page")
-    text+=part.text
-    offset=part.next
-  }
-  return text
 }
 
 export default function Reference(p:{api:Api;revision:number}){
@@ -126,6 +115,7 @@ export default function Reference(p:{api:Api;revision:number}){
           </Panel>
         </div>}</Show>
       </div>
+      <Show when={book()} keyed>{b=><Handoff api={p.api} book={b} revision={p.revision} ids={v().operations.map(op=>op.id)}/>}</Show>
       <Panel title="Services and events">
         <For each={[...v().services,...v().events]}>{item=><details><summary>{String(item.id)}</summary><pre>{pretty(item)}</pre></details>}</For>
         <details><summary>Export limits</summary><For each={v().losses}>{line=><p>{line}</p>}</For></details>

@@ -1,6 +1,6 @@
 # Generate an offline API reference
 
-[API Studio](api-studio.md) · [Shop](../examples/service-data.json) · [Mixed services](service-mixed.md) · [Independent readers](../checks/service_reference.py)
+[API Studio](api-studio.md) · [Developer handoff](service-handoff.md) · [Shop](../examples/service-data.json) · [Mixed services](service-mixed.md) · [Independent readers](../checks/service_reference.py)
 
 ## Follow one order
 

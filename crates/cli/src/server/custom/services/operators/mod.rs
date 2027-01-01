@@ -62,7 +62,9 @@ pub fn permission(action: &str) -> Option<&'static str> {
         "journey_begin" | "journey_control" | "journey_execute" | "journey_fork" => "state",
         "flow_edit" | "flow_scaffold" => "draft",
         "flow_debug" => "test",
-        "reference_status" => "read",
+        "handoff_status" | "reference_status" => "read",
+        "handoff_read" | "handoff_prepare" | "handoff_commit" | "handoff_cancel"
+        | "handoff_restore" => "export",
         "reference_read" | "reference_prepare" | "reference_commit" | "reference_cancel"
         | "reference_restore" => "export",
         "reference_try" => "test",

@@ -4,6 +4,8 @@
 
 ## Resume here
 
+**1 January 2027 · [M60](phases/11-collaboration.md#m60) accepted.** [Evidence](evidence.md#run-m60) · [Handoff](#handoff-m60) · [Next M61](phases/11-collaboration.md#m61).
+
 **1 January 2027 · [M59](phases/11-collaboration.md#m59) accepted.** [Evidence](evidence.md#run-m59) · [Handoff](#handoff-m59) · [Next M60](phases/11-collaboration.md#m60).
 
 **1 January 2027 · [M58](phases/10-protocols.md#m58) accepted.** [Evidence](evidence.md#run-m58) · [Handoff](#handoff-m58) · [Next M59](phases/11-collaboration.md#m59).
@@ -78,10 +80,10 @@
 
 | Measure | Completed | Total |
 | --- | ---: | ---: |
-| Accepted phases | 85 | 93 |
-| Numbered work items | 255 | 279 |
-| Phase test gates | 85 | 93 |
-| Exit reviews | 85 | 93 |
+| Accepted phases | 86 | 93 |
+| Numbered work items | 258 | 279 |
+| Phase test gates | 86 | 93 |
+| Exit reviews | 86 | 93 |
 | SDK-verified discovery profiles | 3 | 3 in first preview |
 
 ## Phase ledger
@@ -100,11 +102,21 @@ Each milestone links to the authoritative checkboxes. Counts refer to accepted p
 | [8 · API and socket simulation](phases/08-services.md) | M50, M50A, M51, M51A, M51B, M51C, M51D, M52, M52A, M52B, M53 | 11/11 | Accepted |
 | [9 · API client and programmable workflows](phases/09-workflows.md) | M54, M54A, M54B, M54C, M54D, M55, M55A, M55B, M55C, M56, M56A, M56B | 12/12 | Accepted |
 | [10 · Protocol adapters and interoperability](phases/10-protocols.md) | M57, M57A, M57B, M57C, M57D, M57E, M57F, M58 | 8/8 | Accepted |
-| [11 · Documentation, Git and qualification](phases/11-collaboration.md) | M59, M60, M61, M62, M63, M64, M65, M66, M67 | 1/9 | In progress |
+| [11 · Documentation, Git and qualification](phases/11-collaboration.md) | M59, M60, M61, M62, M63, M64, M65, M66, M67 | 2/9 | In progress |
 
 Lettered phases have the same weight as a numbered phase. Count one phase only after its numbered work, required checks, exit review, evidence update and local commit succeed. Keep commit pending visible if a local commit fails. Use Git history to recover the final hash. Keep the test and exit columns separate from work counts.
 
 ## Handoff history
+
+<a id="handoff-m60"></a>
+
+### 2027-01-01 · M60 · Build developer handoffs with typed operations, diagrams and contract checks
+
+- **Completed** — M60.1–M60.3, M60.T and M60.E. Added a [versioned handoff](docs/service-handoff.md), stable operation and test IDs, a TypeScript consumer, transport-injected calls, scoped simulator map, diagram and integration notes, change impact, review, restore and paged access. Preserved annotations by operation. [Decision](DECISIONS.md#m60) · [Evidence](evidence.md#run-m60). 86/93 phases and 258/279 items.
+- **Limits** — Synthetic application contracts describe the reviewed subset. Cross-field logic, timing, full workflow semantics, application identity and real deployments need independent review. Probes are examples and the TypeScript map cannot enforce runtime constraints. No production-readiness claim.
+- **Recovery** — Check the active reference, selected source, base and byte digests. Cancel an interrupted generation or repeat the same preparation. Select the earlier bundle for inspection. Regenerate from a verified reference before reusing stale results. Save notes and files before shutdown.
+- **Subject** — `M60: Build developer handoffs with typed operations, diagrams and contract checks`.
+- **Next** — M61. Export the portable project and add reviewed local Git operations.
 
 <a id="handoff-m59"></a>
 

@@ -174,9 +174,18 @@ fn schema(action: &str) -> Value {
         "additionalProperties":false});
     let scope = json!({"type":"object","required":["service","tenant","run"],"properties":{"service":{"type":"string"},"tenant":{"type":"string"},"run":{"type":"string"}},"additionalProperties":false});
     let (props, required) = match action {
-        "reference_status" => (json!({}), json!([])),
+        "handoff_status" | "reference_status" => (json!({}), json!([])),
+        "handoff_prepare" => (
+            json!({"expected":revision,"reference":{"type":"string"},"base":{"type":"string"},"notes":{"type":"object","additionalProperties":{"type":"string","maxLength":512}}}),
+            json!(["expected", "reference"]),
+        ),
+        "handoff_read" => (
+            json!({"id":{"type":"string"},"format":{"enum":["bundle","types","guide","client","tests","collection","impact","mapping","notes","manifest"]},"offset":revision}),
+            json!(["id", "format"]),
+        ),
         "reference_prepare" => (json!({"expected":revision}), json!(["expected"])),
-        "reference_commit" | "reference_cancel" | "reference_restore" => (
+        "handoff_commit" | "handoff_cancel" | "handoff_restore" | "reference_commit"
+        | "reference_cancel" | "reference_restore" => (
             json!({"expected":revision,"id":{"type":"string"}}),
             json!(["expected", "id"]),
         ),
@@ -561,10 +570,14 @@ impl Peer<'_> {
             })
         }
         if self.projects {
-            entries.extend([("reference_status","Read generator, source, staged and current revisions and exact file digests."),
+            entries.extend([("handoff_status","Inspect the current, staged and previous implementation bundle and its source."),("handoff_read","Read a page of a selected contract, guide, change impact, annotations, tests or client."),("reference_status","Read generator, source, staged and current revisions and exact file digests."),
             ("reference_read","Read a UTF-8 page of a generated reference. Pass next as the next byte offset.")]);
             if self.write {
-                entries.extend([("reference_prepare","Generate a candidate from the active design in memory."),
+                entries.extend([("handoff_prepare","Generate a developer bundle from a live reference. Pass the current bundle ID as base. Notes patch by operation ID."),
+                ("handoff_commit","Complete a reviewed bundle by ID at the pinned reference."),
+                ("handoff_cancel","Discard the exact staged bundle."),
+                ("handoff_restore","Select a previous handoff without changing the service."),
+                ("reference_prepare","Generate a candidate from the active design in memory."),
                 ("reference_commit","Select the reviewed candidate by digest and keep the prior reference."),
                 ("reference_cancel","Discard only the matching staged candidate."),
                 ("reference_restore","Select a previous reference by digest. Check stale before use."),

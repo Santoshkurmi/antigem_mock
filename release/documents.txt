@@ -67,6 +67,7 @@ docs/service-files.md
 docs/service-flows.md
 docs/service-graphql.md
 docs/service-grpc.md
+docs/service-handoff.md
 docs/service-http.md
 docs/service-identities.md
 docs/service-jobs.md
