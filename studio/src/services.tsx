@@ -291,7 +291,7 @@ export default function Services(p:Context){
                 <button onClick={()=>tab("Test")}>Inspect saved rows</button>
               </Panel>}</Show>
               <Show when={profile()&&protocols[profile()!.kind]}>
-                <ProtocolEditor service={profile()!} base={p.workspace.service} issue={issue} change={config=>change(s=>{s.config=config})}
+                <ProtocolEditor api={p.api} revision={view()?.revision??0} service={profile()!} base={p.workspace.service} issue={issue} change={config=>change(s=>{s.config=config})}
                   open={()=>{p.api.drafts.set("client-protocol",profile()!.kind);p.go("API Client")}}/>
               </Show>
               <Show when={profile()?.kind==="socket"}><SocketEditor service={profile()!} base={p.workspace.service}

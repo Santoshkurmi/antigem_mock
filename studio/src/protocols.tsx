@@ -2,9 +2,11 @@ import {Show,lazy,Suspense} from "solid-js"
 import type {Api} from "./api"
 import type {Dict,Profile,View} from "./service-types"
 
-export type EditorProps={service:Profile;base:string;change:(v:Dict)=>void;issue:(s:string)=>void;open:()=>void}
+export type EditorProps={api:Api;revision:number;service:Profile;base:string;change:(v:Dict)=>void;issue:(s:string)=>void;open:()=>void}
 export type ClientProps={api:Api;project:View;base:string}
-export const protocols:Record<string,string>={mqtt:"MQTT",socket_io:"Socket.IO",peer:"TCP and UDP"}
+export const protocols:Record<string,string>={graphql:"GraphQL",mqtt:"MQTT",socket_io:"Socket.IO",peer:"TCP and UDP"}
+const GraphClient=lazy(()=>import("./graphql"))
+const GraphEditor=lazy(()=>import("./graphql").then(m=>({default:m.Editor})))
 const MqttClient=lazy(()=>import("./mqtt"))
 const MqttEditor=lazy(()=>import("./mqtt").then(m=>({default:m.Editor})))
 const PeerClient=lazy(()=>import("./peers"))
@@ -13,6 +15,7 @@ const SocketIO=lazy(()=>import("./socketio"))
 const IOEditor=lazy(()=>import("./socketio").then(m=>({default:m.Editor})))
 export function ProtocolEditor(p:EditorProps){
   return <Suspense fallback={<small>Loading editor…</small>}>
+    <Show when={p.service.kind==="graphql"}><GraphEditor {...p}/></Show>
     <Show when={p.service.kind==="mqtt"}><MqttEditor {...p}/></Show>
     <Show when={p.service.kind==="peer"}><PeerEditor {...p}/></Show>
     <Show when={p.service.kind==="socket_io"}><IOEditor {...p}/></Show>
@@ -20,6 +23,7 @@ export function ProtocolEditor(p:EditorProps){
 }
 export function ProtocolClient(p:ClientProps&{kind:string}){
   return <Suspense fallback={<small>Loading client…</small>}>
+    <Show when={p.kind==="graphql"}><GraphClient {...p}/></Show>
     <Show when={p.kind==="mqtt"}><MqttClient {...p}/></Show>
     <Show when={p.kind==="peer"}><PeerClient {...p}/></Show>
     <Show when={p.kind==="socket_io"}><SocketIO {...p}/></Show>

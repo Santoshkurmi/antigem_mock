@@ -1,0 +1,34 @@
+type Query {
+  product(id: ID!): Product
+  products(maxPrice: Int!, first: Int!, after: String): ProductPage
+  order(id: ID!): Order
+}
+type ProductPage {
+  nodes: [Product!]!
+  total: Int!
+  endCursor: String
+  hasNextPage: Boolean!
+}
+type Product {
+  id: ID!
+  name: String!
+  price: Int!
+  stock: Int!
+  description: String
+  lineTotal(quantity: Int!): Int!
+}
+type Order {
+  id: ID!
+  totalCents: Int!
+  items: [Line!]!
+}
+type Line {
+  quantity: Int!
+  product: Product
+}
+type Mutation {
+  purchase(id: ID!, quantity: Int!, key: String!, coupon: String): Order
+}
+type Subscription {
+  productChanged(id: ID!): Product
+}

@@ -4,6 +4,8 @@
 
 ## Resume here
 
+**1 January 2027 · [M57B](phases/10-protocols.md#m57b) accepted.** [Evidence](evidence.md#run-m57b) · [Handoff](#handoff-m57b) · [Next M57C](phases/10-protocols.md#m57c).
+
 **1 January 2027 · [M57A](phases/10-protocols.md#m57a) accepted.** [Evidence](evidence.md#run-m57a) · [Handoff](#handoff-m57a) · [Next M57B](phases/10-protocols.md#m57b).
 
 **1 January 2027 · [M57](phases/10-protocols.md#m57) accepted.** [Evidence](evidence.md#run-m57) · [Handoff](#handoff-m57) · [Next M57A](phases/10-protocols.md#m57a).
@@ -64,10 +66,10 @@
 
 | Measure | Completed | Total |
 | --- | ---: | ---: |
-| Accepted phases | 78 | 93 |
-| Numbered work items | 234 | 279 |
-| Phase test gates | 78 | 93 |
-| Exit reviews | 78 | 93 |
+| Accepted phases | 79 | 93 |
+| Numbered work items | 237 | 279 |
+| Phase test gates | 79 | 93 |
+| Exit reviews | 79 | 93 |
 | SDK-verified discovery profiles | 3 | 3 in first preview |
 
 ## Phase ledger
@@ -85,12 +87,22 @@ Each milestone links to the authoritative checkboxes. Counts refer to accepted p
 | [7 · Verification and delivery](phases/07-delivery.md) | M44, M45, M45A, M46, M47, M48, M49 | 7/7 | Accepted |
 | [8 · API and socket simulation](phases/08-services.md) | M50, M50A, M51, M51A, M51B, M51C, M51D, M52, M52A, M52B, M53 | 11/11 | Accepted |
 | [9 · API client and programmable workflows](phases/09-workflows.md) | M54, M54A, M54B, M54C, M54D, M55, M55A, M55B, M55C, M56, M56A, M56B | 12/12 | Accepted |
-| [10 · Protocol adapters and interoperability](phases/10-protocols.md) | M57, M57A, M57B, M57C, M57D, M57E, M57F, M58 | 2/8 | In progress |
+| [10 · Protocol adapters and interoperability](phases/10-protocols.md) | M57, M57A, M57B, M57C, M57D, M57E, M57F, M58 | 3/8 | In progress |
 | [11 · Documentation, Git and qualification](phases/11-collaboration.md) | M59, M60, M61, M62, M63, M64, M65, M66, M67 | 0/9 | Planned |
 
 Lettered phases have the same weight as a numbered phase. Count one phase only after its numbered work, required checks, exit review, evidence update and local commit succeed. Keep commit pending visible if a local commit fails. Use Git history to recover the final hash. Keep the test and exit columns separate from work counts.
 
 ## Handoff history
+
+<a id="handoff-m57b"></a>
+
+### 2027-01-01 · M57B · Simulate MQTT sessions, deliveries and tenant recovery
+
+- **Completed** — M57B.1–M57B.3, M57B.T and M57B.E. Explicit MQTT listeners, scoped topic policy and device credentials, QoS 0 and 1, retained messages, wills, persistent sessions and scheduled checks. The [broker guide](docs/service-mqtt.md) covers the CLI, management MCP, independent clients and Studio. [Decision](DECISIONS.md#m57b) · [Evidence](evidence.md#run-m57b). 79/93 phases and 237/279 items.
+- **Limits** — Loopback MQTT 3.1.1 and synthetic UTF-8 messages only. No QoS 2, MQTT 5, arbitrary binary bodies or durable broker storage. QoS 1 permits duplicate application deliveries. A full recipient queue can block a will.
+- **Recovery** — Inspect status after a lost reply. Restore a single in-memory checkpoint and reissue that tenant’s device credentials. Stop the broker or drain the project to clear all broker state. Load a project without MQTT on the earlier binary.
+- **Subject** — `M57B: Simulate MQTT sessions, deliveries and tenant recovery`.
+- **Next** — M57C. Add GraphQL services.
 
 <a id="handoff-m57a"></a>
 

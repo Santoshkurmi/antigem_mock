@@ -43,6 +43,7 @@ env -i PATH=/usr/bin:/bin HOME="$tmp" TMPDIR="$tmp" CHROMIUM="${CHROMIUM:?path t
       timeout 90s node studio/socketio.mjs
       timeout 60s node studio/peers.mjs
       timeout 75s node studio/mqtt.mjs
+      timeout 75s node studio/graphql.mjs
       timeout 60s node studio/rtc.mjs
       if [[ ${OBSERVE:-0} == 1 ]]; then timeout 180s node studio/observe.mjs; fi
     '

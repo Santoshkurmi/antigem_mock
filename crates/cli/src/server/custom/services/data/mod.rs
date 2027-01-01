@@ -704,3 +704,26 @@ impl Actor {
         }
     }
 }
+
+#[cfg(feature = "realtime")]
+impl Model {
+    pub(super) fn graphql_shop(&self) -> bool {
+        let (Some(products), Some(orders)) = (
+            self.collections.get("products"),
+            self.collections.get("orders"),
+        ) else {
+            return false;
+        };
+        products.path.as_deref().is_none_or(|p| p == "products")
+            && orders.path.as_deref().is_none_or(|p| p == "orders")
+            && ["name", "price", "stock"]
+                .iter()
+                .all(|name| products.visible(name))
+            && ["items", "total_cents"]
+                .iter()
+                .all(|name| orders.visible(name))
+            && orders.checkout.as_ref().is_some_and(|c| {
+                c.products == "products" && c.price == "price" && c.stock == "stock"
+            })
+    }
+}

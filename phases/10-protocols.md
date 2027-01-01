@@ -36,11 +36,11 @@ After [M57](../phases/10-protocols.md#m57). Describe custom byte protocols with 
 
 After [M57A](../phases/10-protocols.md#m57a). Simulate a local broker with a documented client profile.
 
-- [ ] **M57B.1** Pin protocol versions, support connection negotiation, scoped topic permissions, client IDs, subscriptions, wildcards and session expiry. Validate each control packet.
-- [ ] **M57B.2** Implement retained messages, wills, declared quality-of-service levels, acknowledgments, inflight limits, replay and reconnect. Keep protocol delivery separate from application deduplication.
-- [ ] **M57B.3** Expose topic trees, publications, simulated devices, timeline actions and assertions in authoring and client interfaces.
-- [ ] **M57B.T** Run an independent publisher and subscribers. Verify retained state and reconnect, forbidden topics, invalid packets, slow readers, dropped acknowledgments and interrupted sessions for every claimed level.
-- [ ] **M57B.E** Document the verified broker subset. Purge one tenant and restore its snapshot without disturbing a second subscriber.
+- [x] **M57B.1** Pin protocol versions, support connection negotiation, scoped topic permissions, client IDs, subscriptions, wildcards and session expiry. Validate each control packet.
+- [x] **M57B.2** Implement retained messages, wills, declared quality-of-service levels, acknowledgments, inflight limits, replay and reconnect. Keep protocol delivery separate from application deduplication.
+- [x] **M57B.3** Expose topic trees, publications, simulated devices, timeline actions and assertions in authoring and client interfaces.
+- [x] **M57B.T** Run an independent publisher and subscribers. Verify retained state and reconnect, forbidden topics, invalid packets, slow readers, dropped acknowledgments and interrupted sessions for every claimed level.
+- [x] **M57B.E** Document the verified broker subset. Purge one tenant and restore its snapshot without disturbing a second subscriber.
 
 <a id="m57c"></a>
 

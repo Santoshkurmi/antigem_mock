@@ -20,10 +20,11 @@ scripting = ["server","dep:rquickjs","dep:seccompiler","dep:libc"]
 commands = ["server","dep:landlock","dep:seccompiler","dep:libc"]
 distribution = ["commands", "scripting", "development", "yaml", "studio", "updates", "extensions", "realtime", "rusqlite/bundled"]
 extensions = ["server","dep:wasmi"]
-realtime = ["server", "tokio/io-util", "dep:tokio-tungstenite", "dep:futures-util"]
+realtime = ["server","dep:graphql-parser", "tokio/io-util", "dep:tokio-tungstenite", "dep:futures-util"]
 effects = ["dep:rustix","dep:seccompiler","dep:libc","dep:serde","dep:sha2","dep:getrandom"]
 
 [dependencies]
+graphql-parser = {version = "=0.4.1", optional = true}
 jpeg-decoder = { version = "=0.3.2", default-features = false, optional = true }
 png = { version = "=0.18.1", optional = true }
 ureq = { version = "=3.6.1", default-features = false, optional = true }

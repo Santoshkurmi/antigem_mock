@@ -6,6 +6,8 @@ mod data;
 pub(in crate::server) use data::scheduler;
 pub mod actions;
 pub mod files;
+#[cfg(feature = "realtime")]
+pub(in crate::server) mod graphql;
 mod http;
 pub(in crate::server) mod identity;
 #[cfg(feature = "realtime")]
@@ -76,6 +78,10 @@ enum Service {
         id: String,
         config: Value,
     },
+    Graphql {
+        id: String,
+        config: Value,
+    },
     Peer {
         id: String,
         config: Value,
@@ -105,6 +111,7 @@ impl Service {
             | Self::Journey { id, .. }
             | Self::Http { id, .. }
             | Self::Mqtt { id, .. }
+            | Self::Graphql { id, .. }
             | Self::Peer { id, .. }
             | Self::SocketIo { id, .. }
             | Self::Socket { id, .. } => id,
@@ -128,6 +135,8 @@ struct Plan {
     socket_profiles: BTreeMap<String, Arc<socket::Profile>>,
     #[cfg(feature = "realtime")]
     mqtt_profiles: BTreeMap<String, Arc<mqtt::Profile>>,
+    #[cfg(feature = "realtime")]
+    graphql_profiles: BTreeMap<String, Arc<graphql::Profile>>,
     #[cfg(feature = "realtime")]
     peer_profiles: BTreeMap<String, Arc<peers::Profile>>,
     #[cfg(feature = "realtime")]
@@ -157,6 +166,8 @@ impl Plan {
         #[cfg(feature = "realtime")]
         let mut mqtt_profiles = BTreeMap::new();
         #[cfg(feature = "realtime")]
+        let mut graphql_profiles = BTreeMap::new();
+        #[cfg(feature = "realtime")]
         let mut peer_profiles = BTreeMap::new();
         #[cfg(feature = "realtime")]
         let mut io_profiles = BTreeMap::new();
@@ -181,6 +192,13 @@ impl Plan {
                 }
                 #[cfg(not(feature = "realtime"))]
                 Service::Mqtt { .. } => return Err(UNSUPPORTED),
+                #[cfg(feature = "realtime")]
+                Service::Graphql { config, .. } => {
+                    graphql_profiles
+                        .insert(id.to_owned(), Arc::new(graphql::Profile::compile(config)?));
+                }
+                #[cfg(not(feature = "realtime"))]
+                Service::Graphql { .. } => return Err(UNSUPPORTED),
                 #[cfg(feature = "realtime")]
                 Service::Peer { config, .. } => {
                     peer_profiles.insert(id.to_owned(), Arc::new(peers::Profile::compile(config)?));
@@ -307,6 +325,8 @@ impl Plan {
             #[cfg(feature = "realtime")]
             mqtt_profiles,
             #[cfg(feature = "realtime")]
+            graphql_profiles,
+            #[cfg(feature = "realtime")]
             peer_profiles,
             #[cfg(feature = "realtime")]
             io_profiles,
@@ -316,6 +336,9 @@ impl Plan {
         #[cfg(feature = "realtime")]
         let plan = {
             let mut plan = plan;
+            for profile in plan.graphql_profiles.values() {
+                profile.validate_links(&plan)?;
+            }
             for profile in plan.io_profiles.values() {
                 profile.validate_links(&plan)?;
             }
@@ -865,6 +888,7 @@ impl Registry {
                     {
                         self.io.reset();
                         self.mqtt.reset();
+
                         self.peers.reset();
                     }
                     #[cfg(feature = "realtime")]
@@ -1077,6 +1101,7 @@ impl Registry {
                 {
                     self.io.reset();
                     self.mqtt.reset();
+
                     self.peers.reset();
                 }
                 #[cfg(feature = "realtime")]
@@ -1103,6 +1128,7 @@ impl Registry {
                 {
                     self.io.reset();
                     self.mqtt.reset();
+
                     self.peers.reset();
                 }
                 #[cfg(feature = "realtime")]
@@ -1131,6 +1157,7 @@ impl Registry {
                 {
                     self.io.reset();
                     self.mqtt.reset();
+
                     self.peers.reset();
                 }
                 #[cfg(feature = "realtime")]
@@ -1151,6 +1178,7 @@ impl Registry {
         {
             self.io.sweep(&live);
             self.mqtt.sweep(&live);
+
             self.peers.sweep(&live);
         }
         #[cfg(feature = "realtime")]
