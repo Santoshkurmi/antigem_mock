@@ -27,7 +27,7 @@ def connected(client, userdata, flags, reason, properties):
         client.subscribe("weather/#", qos=1)
 client.on_connect = connected
 client.on_message = lambda client, userdata, msg: print(msg.topic, msg.payload.decode())
-client.connect("127.0.0.1", int(input("Local MQTT port ")), 30)
+client.connect("127.0.0.1", int(input("Local MQTT port ")), 30, bind_address="127.0.0.1")
 client.loop_forever()
 ```
 

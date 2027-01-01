@@ -60,7 +60,7 @@ def device(c,clean=True,resume=False,will=None,manual=False):
     client.on_subscribe=lambda cl,ud,mid,codes,props:subs.put([code.value for code in codes])
     if will:
         client.will_set("weather/status",b"offline",qos=will[0],retain=will[1])
-    client.connect(c["host"],c["port"],keepalive=10)
+    client.connect(c["host"],c["port"],keepalive=10,bind_address="127.0.0.1")
     client.loop_start()
     try:
         assert connected.get(timeout=4)==(0,resume)
