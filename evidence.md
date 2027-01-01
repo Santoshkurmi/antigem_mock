@@ -1299,6 +1299,24 @@ The HTTPS client trace registered 117 scoped connections and zero outside attemp
 
 **Scope and recovery** — Loopback IPv4, TLS 1.3, ALPN h2 or http/1.1, one local HTTP origin, UTF-8 data and bounded fixture paths only. No global trust changes, arbitrary targets, HTTP/3, tunneling, request reflection or general proxy behavior. Reconcile a lost start through status. Stop, revoke the key or drain to discard the ephemeral identity, connections and ticket. Discard any test client context holding the old certificate. Restore the prior HTTP-only design.
 
+<a id="run-m58"></a>
+
+## RUN-M58 · 2027-01-01 · Verify one checkout across REST, GraphQL, socket events and chat
+
+**Independent views** — The [mixed client](checks/service_mixed.py) compared the 1,120-cent order o1 via REST, a graphql-core 3.2.6 resolver, a WebSocket peer and a mock model with matching correlation and event IDs. Retried the request and found one order, event and receipt. Delayed acknowledgment until another buyer completed and the gRPC listener stopped. Paho 2.1.0 received one message before and another after checkout and HTTPS shutdown. Rejected the wrong key, actor, order ID, SDL, source, mutation, revision, paused and revoked reads. Cancelled an uncommitted order and reset the second buyer independently. Recovered the interrupted publication after restart, then drained and restored the small HTTP fixture.
+
+**Local checks** — Linux x86-64, Rust 1.97.0, Python 3.12.16, Node 24.24.0, pnpm 11.3.0 and Chromium 143. Formatting, offline locked Clippy with warnings denied, 109 full and 82 minimal Rust tests, server-only refusal and inventory recovery, notice inventory and handbook checks. Repeated GraphQL, journey and recovery suites. [Studio](studio/mixed.mjs) followed a checkout to the query, checked 320-pixel layout and cleared an obsolete receipt on denial. The [MCP client](checks/mcp-client/services.mjs) invoked the read and state grant, checked the operator scope against direct HTTP and the host, confirmed owner-only key use and observed grant revocation.
+
+**Boundary found** — Before the fix, a manual reset could clear a live order dataset while its journey retained the receipt. The registry now conflicts on reset or fork into the active slot. The test recovered the original state by revoking only the other buyer before resetting that run. The MCP test now distinguishes unavailable tools from errors on authorized calls.
+
+**Integration verdict** — The [adapter matrix](docs/service-mixed.md) passed within the declared profiles. The mixed trace recorded 128 scoped connections and zero outside attempts. S01–S11 and S14 passed across their independent service suites, including rollback on a full volume, interrupted migrations, release of isolated workers, approved fixture replay and the wrong-total control. Repeated the existing AI, custom route, browser WebRTC, service client and SDK comparisons. No distribution decision follows.
+
+**Hosted verification** — [Linux run 53106629970](https://github.com/antigem/antigem_api_mock/actions/runs/53106629970) tested source `ab57884e3485407945ba8855cb9079297d42bd12` before recording acceptance. Ubuntu 22.04, Linux 6.8.0-1077-azure x86_64, four virtual CPUs on AMD EPYC 9V45 96-Core Processor, Rust 1.97.0, Node 24.24.0, pnpm 11.3.0, Python 3.14.10 and Chromium 161.0.8219.4. Full executable SHA-256 `a2a7d6cf8b44425960f694990ee8c956d9589bc9f555ba7a83fed9040c1460e1`. Minimal executable SHA-256 `2cd289f1919a1c894850d8868fb0d760dde230420620876c42252593adda6efb`. D04 measured 155257 initial and 681962 total bytes.
+
+**Regression results** — [Verification workflow](.github/workflows/phase.yml) ran `bash checks/offline.sh --ci-linux`, the reduction, isolated workspace and pinned command workers, service loads, SDKs, observed Studio, headless and observed load, large data and conversations. V01–V12 regressions and L01–L07 passed with the checked-in workloads, seed 137, measurement and independent observation. Both L05 passes finished 10,000 turns. The separate L08 endurance gate is reserved for qualification.
+
+**Scope and recovery** — The fixed order view accepts only the linked workflow and a committed ID for the bound actor, tenant, key and run. Separate protocol cases test the optional profiles. The simultaneous listener check covers the MQTT broker, station and HTTPS fixture alongside ordinary data and control. Local synthetic integration only. No release. Stop a failed listener or drain the combination and activate inventory. Revoke a buyer before resetting that dataset. Reopen a saved run paused, inspect the pending receipt, resume its publication and confirm one order.
+
 ## Template for phase results
 
 - **Identity** — Stable evidence ID, date, phase and step IDs, target OS and architecture, build features, candidate digest, dependency versions, profile and client versions.

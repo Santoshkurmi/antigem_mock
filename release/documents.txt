@@ -71,6 +71,7 @@ docs/service-http.md
 docs/service-identities.md
 docs/service-jobs.md
 docs/service-journeys.md
+docs/service-mixed.md
 docs/service-mqtt.md
 docs/service-peers.md
 docs/service-performance.md

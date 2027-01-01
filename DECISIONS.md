@@ -374,3 +374,9 @@ Store bounded run images with counters, visible records, receipts and event grou
 ## M57F Separate HTTPS origin
 
 **1 January 2027.** Serve browser and native compatibility fixtures on a private TLS port with a fresh in-memory identity. Pin ALPN, require a service grant and fixture ticket, restrict CORS to one approved loopback origin and retain the ordinary operator and data listeners. Extra methods select static fixtures. The native client cannot override credentials or follow redirects. [Method matrix](docs/service-compat.md) · [Independent tests](checks/service_compat.py).
+
+<a id="m58"></a>
+
+## M58 A single checkout with four views
+
+**1 January 2027.** Use the workflow as the only checkout path in the connected shop. Expose its committed order ID and total via a fixed GraphQL query under the same actor, tenant, run and service grant. Block reset or replacement of the live run until revocation. Keep secondary listeners independently stoppable. [Matrix and recovery](docs/service-mixed.md) · [Trace comparison](checks/service_mixed.py).

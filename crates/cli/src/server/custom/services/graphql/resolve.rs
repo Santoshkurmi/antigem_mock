@@ -153,6 +153,16 @@ impl Resolver<'_> {
 pub(super) fn run(b: &mut Registry, id: &str, g: &Grant, op: &Compiled, now: u64) -> Result<Value> {
     let plan = b.active.as_ref().ok_or(MISS)?;
     let p = plan.graphql_profiles.get(id).ok_or(MISS)?;
+    if p.journey_read {
+        let receipt = b.journeys.receipt(g).ok_or(DENY)?;
+        if op.root != "Query"
+            || op.fields.iter().any(|f| {
+                f.name != "order" || f.args.get("id").and_then(Value::as_str) != Some(receipt)
+            })
+        {
+            return Err(DENY);
+        }
+    }
     let model = plan.models.get(&p.source).ok_or(BAD)?;
     let actor = data::Actor::new(&p.source, g, None, None)?;
     let mut r = Resolver {

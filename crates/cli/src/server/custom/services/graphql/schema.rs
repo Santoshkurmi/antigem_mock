@@ -161,6 +161,12 @@ pub fn example(types: &Types) -> String {
             .all(|k| types["Product"].contains_key(*k))
     {
         "total nodes { id name price } endCursor"
+    } else if field.starts_with("order(")
+        && ["id", "totalCents"]
+            .iter()
+            .all(|k| types["Order"].contains_key(*k))
+    {
+        "id totalCents"
     } else {
         "__typename"
     };

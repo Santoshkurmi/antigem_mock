@@ -146,6 +146,8 @@ for mode in --no-default-features --all-features; do
         python3 -B checks/network.py "$TMPDIR/trace" --loopback
         trace_network timeout 90s python3 -B checks/service_bench.py "$exe"
         python3 -B checks/network.py "$TMPDIR/trace" --loopback
+        trace_network timeout 90s python3 -B checks/service_mixed.py "$exe"
+        python3 -B checks/network.py "$TMPDIR/trace" --loopback
         trace_network timeout 90s python3 -B checks/service_compat.py "$exe"
         python3 -B checks/network.py "$TMPDIR/trace" --loopback
         trace_network timeout 90s python3 -B checks/service_documents.py "$exe"

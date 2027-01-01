@@ -51,7 +51,7 @@ async function connect(write,files=false,identities=false,delegate=null) {
   return c
 }
 async function tool(c, name, args={}, fails=false) {
-  const r = await c.callTool({name:"service_"+name,arguments:args})
+  const r = await c.callTool({name:"service_"+name,arguments:args}).catch(e=>{throw new Error("MCP call failed for "+name,{cause:e})})
   assert.equal(Boolean(r.isError), fails, name+" "+(r.structuredContent?.error?.code??""))
   assert.deepEqual(r.structuredContent,JSON.parse(r.content[0].text))
   return r.structuredContent
@@ -835,6 +835,40 @@ try {
     assert(!(await tool(author,"compat_play",{...scope,call:{...call,expect_status:201}})).passed)
     assert((await tool(author,"compat_stop",scope)).closed)
     console.log("M57F: management MCP HTTPS, authority, replay, typed comparison, hidden ticket and shutdown passed")
+  }
+  if(last.websocket){
+    const before=await tool(inspect,"status")
+    const empty=before.active?await tool(writer,"drain",{expected:before.revision}):before
+    const project=JSON.parse(await readFile("examples/service-mixed.json"))
+    const args={expected:empty.revision,project}
+    const review=await tool(inspect,"preview",args)
+    const live=await tool(writer,"activate",{...args,reviewed:review.review})
+    const expected=live.revision
+    const name="coordinator"
+    operator("grant",{expected:operator("status").revision,name,
+      scopes:["read","state"],calls:16,ttl_seconds:90,review:false})
+    const delegate=await connect(false,false,false,name)
+    assert.deepEqual((await tool(delegate,"templates",{name:"mixed"})).project,project)
+    const run="bridge",actor="ada"
+    const request={project:project.id,tenant:"default",run,actor,
+      order:{items:[{id:"p1",quantity:1},{id:"p3",quantity:1}],coupon:"SAVE20"}}
+    await tool(delegate,"journey_begin",{expected,request})
+    const row=await tool(delegate,"journey_execute",{expected,run})
+    assert(row.passed && row.event_id && row.total_cents===1120)
+    assert.equal((await tool(delegate,"journey_status",{run})).event_id,row.event_id)
+    assert((await tool(delegate,"graphql_status")).schemas[0].journey_read)
+    const graph={service:"receipt",key_id:1,expected,run,actor,request:{query:'{order(id:"o1"){id totalCents}}'}}
+    assert(!(await delegate.listTools()).tools.some(t=>t.name==="service_graphql_run"))
+    await assert.rejects(delegate.callTool({name:"service_graphql_run",arguments:graph}),e=>e.code===-32602)
+    const receipt=await tool(author,"graphql_run",graph)
+    assert.deepEqual(receipt.data.order,{id:"o1",totalCents:row.total_cents})
+    const wire=await fetch(info.data+"/services/v1/shop/api/orders/o1",
+      {headers:{Authorization:"Bearer "+keys.test,"X-Mock-Run":run,"X-Mock-Actor":actor}})
+    assert.equal((await wire.json()).total_cents,receipt.data.order.totalCents)
+    operator("revoke",{expected:operator("status").revision,name})
+    assert.equal((await tool(delegate,"journey_status",{run},true)).error.code,"operator_denied")
+    assert.equal((await tool(inspect,"journey_status",{run})).event_id,row.event_id)
+    console.log("M58: delegated checkout, status, owner key boundary, receipt parity and revocation passed")
   }
   console.log("M50: independent MCP client verified read and write tools, wire parity and instance pin")
 } finally {
