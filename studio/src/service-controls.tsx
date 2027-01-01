@@ -6,7 +6,7 @@ import {Panel} from "./sections"
 import {operation,type Desk,type Dict,type Job,type Task,type View,type History,type Rule} from "./service-types"
 
 type Common={api:Api;work:Task;notice:(s:string)=>void;issue:(s:string)=>void}
-export function Access(p:Common){
+export function Access(p:Common&{busy:()=>boolean}){
   const [desk,setDesk]=createSignal<Desk>()
   const [name,setName]=createSignal("assistant")
   const [scopes,setScopes]=createSignal(["read","draft","test"])
@@ -14,13 +14,19 @@ export function Access(p:Common){
   const [ttl,setTtl]=createSignal(600)
   const [calls,setCalls]=createSignal(50)
   const cmd=async(command:string,values:Dict={})=>{
+    ++sequence
     const v=await p.api.post<Desk>("service-operators",{command,expected:desk()?.revision,...values})
     setDesk(v)
     if(command!=="status")p.notice(command==="grant"?"Grant saved. Launch the named operator.":command==="approve"?"Approved this exact action once.":"Access revoked.")
   }
-  const refresh=async()=>setDesk(await p.api.post<Desk>("service-operators",{command:"status"}))
-  onMount(()=>void p.work(async()=>{await refresh()}))
-  every(2000,()=>void refresh().catch(()=>{}))
+  let sequence=0
+  const refresh=async()=>{
+    const request=++sequence
+    const current=await p.api.post<Desk>("service-operators",{command:"status"})
+    if(request===sequence&&current.revision>=(desk()?.revision??0))setDesk(current)
+  }
+  onMount(()=>void p.work(refresh))
+  every(2000,()=>{if(!p.busy())void refresh().catch(()=>{})})
   return <div class="stack">
     <div class="two">
       <Panel title="Delegate a task">
@@ -33,20 +39,20 @@ export function Access(p:Common){
         <div class="svc-grants"><For each={desk()?.capabilities}>{scope=>
           <label class="svc-check"><input type="checkbox" checked={scopes().includes(scope)} onChange={e=>setScopes(s=>e.currentTarget.checked?[...s,scope]:s.filter(x=>x!==scope))}/>{scope}</label>}</For></div>
         <label class="svc-check"><input type="checkbox" checked={review()} onChange={e=>setReview(e.currentTarget.checked)}/>Review changes, replies and exports individually</label>
-        <div class="cluster"><button class="primary" disabled={!scopes().length||!name()} onClick={()=>void p.work(()=>cmd("grant",{name:name(),ttl_seconds:ttl(),calls:calls(),scopes:scopes(),review:review()}))}>Grant access</button></div>
+        <div class="cluster"><button class="primary" disabled={p.busy()||!desk()||!scopes().length||!name()} onClick={()=>void p.work(()=>cmd("grant",{name:name(),ttl_seconds:ttl(),calls:calls(),scopes:scopes(),review:review()}))}>Grant access</button></div>
         <code class="svc-command">antigem-mock mcp --operator READY_FILE --delegate {name()}</code>
       </Panel>
-      <Panel title="Current grants" tools={<button onClick={()=>void p.work(async()=>{await refresh()})}>Refresh grants</button>}>
+      <Panel title="Current grants" tools={<button disabled={p.busy()} onClick={()=>void p.work(refresh)}>Refresh grants</button>}>
         <Index each={desk()?.grants} fallback={<div class="svc-empty">No assistant has a named grant.</div>}>{g=>
           <div class="stack svc-grant">
             <div class="cluster"><b>{g().name}</b><small>{g().remaining} calls · {g().seconds}s</small><span class="stretch"/>
-              <button onClick={()=>void p.work(()=>cmd("revoke",{name:g().name}))}>Revoke {g().name}</button></div>
+              <button disabled={p.busy()} onClick={()=>void p.work(()=>cmd("revoke",{name:g().name}))}>Revoke {g().name}</button></div>
             <div class="cluster"><For each={g().scopes}>{scope=><span class="tag">{scope}</span>}</For></div>
             <Show when={g().pending}>{pending=><div class="stack">
               <b>Review proposed action</b>
               <p>This is untrusted project data. Check the full change before approving.</p>
               <pre>{pretty(pending().operation)}</pre><code class="break">{pending().digest}</code>
-              <button onClick={()=>void p.work(()=>cmd("approve",{name:g().name,digest:pending().digest}))}>Approve this action once</button>
+              <button disabled={p.busy()} onClick={()=>void p.work(()=>cmd("approve",{name:g().name,digest:pending().digest}))}>Approve this action once</button>
             </div>}</Show>
             <Show when={g().approved}><small>One reviewed action is ready to retry.</small></Show>
           </div>

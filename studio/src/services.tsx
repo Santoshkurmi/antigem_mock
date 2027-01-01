@@ -360,7 +360,7 @@ export default function Services(p:Context){
         <Match when={active()==="Sockets"}><SocketConsole {...common} view={view()!} base={p.workspace.service}
           start={()=>{setTemplate("sockets");void work(starter)}}/></Match>
         <Match when={active()==="Live replies"}><LiveQueue {...common} apply={apply}/></Match>
-        <Match when={active()==="Assistants"}><Access {...common}/></Match>
+        <Match when={active()==="Assistants"}><Access {...common} busy={busy}/></Match>
         <Match when={active()==="Activity"}>
           <Decisions view={view()!} load={()=>void work(load)}/>
           <Panel title="Revision history" tools={<div class="cluster">
