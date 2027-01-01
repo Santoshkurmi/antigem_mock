@@ -62,6 +62,10 @@ pub fn permission(action: &str) -> Option<&'static str> {
         "journey_begin" | "journey_control" | "journey_execute" | "journey_fork" => "state",
         "flow_edit" | "flow_scaffold" => "draft",
         "flow_debug" => "test",
+        "reference_status" => "read",
+        "reference_read" | "reference_prepare" | "reference_commit" | "reference_cancel"
+        | "reference_restore" => "export",
+        "reference_try" => "test",
         "flow_status" => "read",
         "flow_cancel" => "state",
         "client_suite_template" | "client_suite_status" | "client_suite_compare" => "read",

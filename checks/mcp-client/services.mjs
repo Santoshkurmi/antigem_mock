@@ -870,6 +870,38 @@ try {
     assert.equal((await tool(inspect,"journey_status",{run})).event_id,row.event_id)
     console.log("M58: delegated checkout, status, owner key boundary, receipt parity and revocation passed")
   }
+  if(last.websocket){
+    const before=await tool(inspect,"status")
+    const empty=before.active?await tool(writer,"drain",{expected:before.revision}):before
+    const project=JSON.parse(await readFile("examples/service-data.json"))
+    // The recovery test has already migrated the store identity in this home.
+    project.id="bookshop"
+    const args={expected:empty.revision,project}
+    const review=await tool(inspect,"preview",args)
+    const live=await tool(writer,"activate",{...args,reviewed:review.review})
+    const expected=live.revision, name="librarian"
+    operator("grant",{expected:operator("status").revision,name,scopes:["export","read"],calls:16,ttl_seconds:90,review:false})
+    const publisher=await connect(false,false,false,name)
+    await assert.rejects(inspect.callTool({name:"service_reference_prepare",arguments:{expected}}))
+    const stage=await tool(publisher,"reference_prepare",{expected})
+    const id=stage.staged.id
+    assert.equal((await tool(publisher,"reference_commit",{expected:0,id},true)).error.code,"service_revision")
+    await tool(publisher,"reference_cancel",{expected,id})
+    await tool(publisher,"reference_prepare",{expected})
+    const edition=await tool(publisher,"reference_commit",{expected,id})
+    assert.deepEqual(await tool(publisher,"reference_status"),edition)
+    const cliResult=JSON.parse(execFileSync(exe,["api",ready,"POST","/control/v1/services","-"],{
+      input:JSON.stringify({action:"reference_read",id,format:"openapi"})}))
+    assert.deepEqual(await tool(publisher,"reference_read",{id,format:"openapi"}),cliResult)
+    const request={operation:"shop.data.orders.create",body:{items:[{id:"p1",quantity:1}]}}
+    await assert.rejects(publisher.callTool({name:"service_reference_try",arguments:{expected,id,request}}))
+    const check=await tool(author,"reference_try",{expected,id,request})
+    assert.equal(check.response.body.total_cents,500)
+    assert(!check.committed)
+    operator("revoke",{expected:operator("status").revision,name})
+    assert.equal((await tool(publisher,"reference_read",{id,format:"html"},true)).error.code,"operator_denied")
+    console.log("M59: MCP staged generation, cancellation, CLI export parity, test-scope denial and revocation passed")
+  }
   console.log("M50: independent MCP client verified read and write tools, wire parity and instance pin")
 } finally {
   await Promise.allSettled(clients.map(c=>c.close()))

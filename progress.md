@@ -4,6 +4,8 @@
 
 ## Resume here
 
+**1 January 2027 · [M58](phases/10-protocols.md#m58) accepted.** [Evidence](evidence.md#run-m58) · [Handoff](#handoff-m58) · [Next M59](phases/11-collaboration.md#m59).
+
 **1 January 2027 · [M57F](phases/10-protocols.md#m57f) accepted.** [Evidence](evidence.md#run-m57f) · [Handoff](#handoff-m57f) · [Next M58](phases/10-protocols.md#m58).
 
 **1 January 2027 · [M57E](phases/10-protocols.md#m57e) accepted.** [Evidence](evidence.md#run-m57e) · [Handoff](#handoff-m57e) · [Next M57F](phases/10-protocols.md#m57f).
@@ -74,10 +76,10 @@
 
 | Measure | Completed | Total |
 | --- | ---: | ---: |
-| Accepted phases | 83 | 93 |
-| Numbered work items | 249 | 279 |
-| Phase test gates | 83 | 93 |
-| Exit reviews | 83 | 93 |
+| Accepted phases | 84 | 93 |
+| Numbered work items | 252 | 279 |
+| Phase test gates | 84 | 93 |
+| Exit reviews | 84 | 93 |
 | SDK-verified discovery profiles | 3 | 3 in first preview |
 
 ## Phase ledger
@@ -95,12 +97,22 @@ Each milestone links to the authoritative checkboxes. Counts refer to accepted p
 | [7 · Verification and delivery](phases/07-delivery.md) | M44, M45, M45A, M46, M47, M48, M49 | 7/7 | Accepted |
 | [8 · API and socket simulation](phases/08-services.md) | M50, M50A, M51, M51A, M51B, M51C, M51D, M52, M52A, M52B, M53 | 11/11 | Accepted |
 | [9 · API client and programmable workflows](phases/09-workflows.md) | M54, M54A, M54B, M54C, M54D, M55, M55A, M55B, M55C, M56, M56A, M56B | 12/12 | Accepted |
-| [10 · Protocol adapters and interoperability](phases/10-protocols.md) | M57, M57A, M57B, M57C, M57D, M57E, M57F, M58 | 7/8 | In progress |
+| [10 · Protocol adapters and interoperability](phases/10-protocols.md) | M57, M57A, M57B, M57C, M57D, M57E, M57F, M58 | 8/8 | Accepted |
 | [11 · Documentation, Git and qualification](phases/11-collaboration.md) | M59, M60, M61, M62, M63, M64, M65, M66, M67 | 0/9 | Planned |
 
 Lettered phases have the same weight as a numbered phase. Count one phase only after its numbered work, required checks, exit review, evidence update and local commit succeed. Keep commit pending visible if a local commit fails. Use Git history to recover the final hash. Keep the test and exit columns separate from work counts.
 
 ## Handoff history
+
+<a id="handoff-m58"></a>
+
+### 2027-01-01 · M58 · Verify one checkout across REST, GraphQL, socket events and chat
+
+- **Completed** — M58.1–M58.3, M58.T and M58.E. Added the [connected shop](examples/service-mixed.json), a scoped read-only receipt and a [compatibility and recovery guide](docs/service-mixed.md). Tested thirteen service entries in one design with separate media and device profiles. [Decision](DECISIONS.md#m58) · [Evidence](evidence.md#run-m58). 84/93 phases and 252/279 items.
+- **Limits** — The fixed order view accepts only the linked workflow and a committed ID for the bound actor, tenant, key and run. Separate protocol cases test the optional profiles. The simultaneous listener check covers the MQTT broker, station and HTTPS fixture alongside ordinary data and control. Local synthetic integration only. No release.
+- **Recovery** — Stop a failed listener or drain the combination and activate inventory. Revoke a buyer before resetting that dataset. Reopen a saved run paused, inspect the pending receipt, resume its publication and confirm one order.
+- **Subject** — `M58: Verify one checkout across REST, GraphQL, socket events and chat`.
+- **Next** — M59. Generate reference pages and portable specifications from the active design.
 
 <a id="handoff-m57f"></a>
 

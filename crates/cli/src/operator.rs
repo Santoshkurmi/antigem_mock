@@ -174,6 +174,20 @@ fn schema(action: &str) -> Value {
         "additionalProperties":false});
     let scope = json!({"type":"object","required":["service","tenant","run"],"properties":{"service":{"type":"string"},"tenant":{"type":"string"},"run":{"type":"string"}},"additionalProperties":false});
     let (props, required) = match action {
+        "reference_status" => (json!({}), json!([])),
+        "reference_prepare" => (json!({"expected":revision}), json!(["expected"])),
+        "reference_commit" | "reference_cancel" | "reference_restore" => (
+            json!({"expected":revision,"id":{"type":"string"}}),
+            json!(["expected", "id"]),
+        ),
+        "reference_read" => (
+            json!({"id":{"type":"string"},"format":{"enum":["index","openapi","schema","asyncapi","markdown","html","pdf"]},"offset":revision}),
+            json!(["id", "format"]),
+        ),
+        "reference_try" => (
+            json!({"expected":revision,"id":{"type":"string"},"request":{"type":"object","required":["operation"],"properties":{"operation":{"type":"string"},"body":{},"id":{"type":"string"},"query":{"type":"string"},"if_match":{"type":"string"}},"additionalProperties":false}}),
+            json!(["expected", "id", "request"]),
+        ),
         "compat_start" => (
             json!({"service":{"type":"string"},"expected":revision,"key_id":revision,"origin_port":{"type":"integer","minimum":1024,"maximum":65535}}),
             json!(["service", "expected", "key_id"]),
@@ -545,6 +559,17 @@ impl Peer<'_> {
             } else {
                 &IDENTITY_TOOLS[..1]
             })
+        }
+        if self.projects {
+            entries.extend([("reference_status","Read generator, source, staged and current revisions and exact file digests."),
+            ("reference_read","Read a UTF-8 page of a generated reference. Pass next as the next byte offset.")]);
+            if self.write {
+                entries.extend([("reference_prepare","Generate a candidate from the active design in memory."),
+                ("reference_commit","Select the reviewed candidate by digest and keep the prior reference."),
+                ("reference_cancel","Discard only the matching staged candidate."),
+                ("reference_restore","Select a previous reference by digest. Check stale before use."),
+                ("reference_try","Test one supported collection operation in a disposable, rolled-back seed copy.")]);
+            }
         }
         if self.projects && cfg!(feature = "realtime") {
             entries.push((

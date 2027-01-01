@@ -1,0 +1,10 @@
+{
+  "name": "antigem-reference-readers",
+  "private": true,
+  "license": "MIT",
+  "packageManager": "pnpm@11.3.0",
+  "devDependencies": {
+    "@apidevtools/openapi-schemas": "2.1.0",
+    "@asyncapi/specs": "6.11.1"
+  }
+}

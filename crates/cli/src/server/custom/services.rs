@@ -23,6 +23,7 @@ pub(in crate::server) mod mqtt;
 pub mod operators;
 #[cfg(feature = "realtime")]
 pub(in crate::server) mod peers;
+mod reference;
 pub mod scripts;
 #[cfg(feature = "realtime")]
 pub(in crate::server) mod socket;
@@ -701,6 +702,32 @@ impl Sample {
 #[serde(tag = "action", rename_all = "snake_case", deny_unknown_fields)]
 enum Operation {
     Status {},
+    ReferenceStatus {},
+    ReferencePrepare {
+        expected: u64,
+    },
+    ReferenceCommit {
+        expected: u64,
+        id: String,
+    },
+    ReferenceCancel {
+        expected: u64,
+        id: String,
+    },
+    ReferenceRestore {
+        expected: u64,
+        id: String,
+    },
+    ReferenceRead {
+        id: String,
+        format: String,
+        offset: Option<usize>,
+    },
+    ReferenceTry {
+        expected: u64,
+        id: String,
+        request: reference::Try,
+    },
     FlowScaffold {
         route: Option<Value>,
         expected: u64,
@@ -821,6 +848,7 @@ enum Operation {
 /// Passing a draft never installs it. Revisions are monotonic within one instance.
 #[derive(Default)]
 pub struct Registry {
+    references: reference::Desk,
     revision: u64,
     active: Option<Plan>,
     previous: Option<Option<Plan>>,
@@ -895,6 +923,19 @@ impl Registry {
         let operation: Operation = parse(bytes, Format::Json)?;
         match operation {
             Operation::Status {} => (),
+            Operation::ReferenceStatus {}
+            | Operation::ReferencePrepare { .. }
+            | Operation::ReferenceCommit { .. }
+            | Operation::ReferenceCancel { .. }
+            | Operation::ReferenceRestore { .. }
+            | Operation::ReferenceRead { .. }
+            | Operation::ReferenceTry { .. } => {
+                return self.references.act(
+                    self.active.as_ref().ok_or(MISS)?,
+                    self.revision,
+                    operation,
+                );
+            }
             Operation::FlowScaffold {
                 route,
                 expected,
@@ -1619,7 +1660,7 @@ fn failure(d: Diagnostic) -> Reply {
         behavior::EXHAUSTED => error(410, d.0),
         behavior::NO_MATCH => error(404, d.0),
         identity::UNAUTH => error(401, d.0),
-        identity::DENY => error(403, d.0),
+        identity::DENY | Diagnostic("reference_denied") => error(403, d.0),
         identity::RATE => error(429, d.0),
         http::METHOD => error(405, d.0),
         http::ACCEPT => error(406, d.0),

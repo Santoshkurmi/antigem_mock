@@ -96,8 +96,8 @@ After [M57E](../phases/10-protocols.md#m57e). Cover browser behavior and less co
 
 After [M57F](../phases/10-protocols.md#m57f). Verify a coherent application with interchangeable protocol adapters.
 
-- [ ] **M58.1** Assemble synthetic shop, chat, media and telemetry projects. Pin service, client, data, permission and schema versions and a compatibility matrix for simultaneous and absent adapters.
-- [ ] **M58.2** Run correlated scenarios through Studio, CLI and delegated MCP. Verify the same committed state through REST, GraphQL, an event subscriber and a mock AI response. Exercise cancellation and independent reset.
-- [ ] **M58.3** Review attack boundaries, resource sharing, migration, downgrade and observability for each new interface. Repeat prior AI, custom API, realtime, SDK and client regressions.
-- [ ] **M58.T** Complete S01–S11 and S14 on the selected local matrix. Include partial outages, unsupported builds, stale clients, stalled observers and restart with pending work. Compare independent client traces and final counts.
-- [ ] **M58.E** Record integration verdicts by adapter. Withdraw a failing combination and restore the smallest verified configuration. No release follows from this review.
+- [x] **M58.1** Assemble synthetic shop, chat, media and telemetry projects. Pin service, client, data, permission and schema versions and a compatibility matrix for simultaneous and absent adapters.
+- [x] **M58.2** Run correlated scenarios through Studio, CLI and delegated MCP. Verify the same committed state through REST, GraphQL, an event subscriber and a mock AI response. Exercise cancellation and independent reset.
+- [x] **M58.3** Review attack boundaries, resource sharing, migration, downgrade and observability for each new interface. Repeat prior AI, custom API, realtime, SDK and client regressions.
+- [x] **M58.T** Complete S01–S11 and S14 on the selected local matrix. Include partial outages, unsupported builds, stale clients, stalled observers and restart with pending work. Compare independent client traces and final counts.
+- [x] **M58.E** Record integration verdicts by adapter. Withdraw a failing combination and restore the smallest verified configuration. No release follows from this review.

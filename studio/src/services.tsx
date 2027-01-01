@@ -11,6 +11,7 @@ import Database from "./service-database"
 import {ProtocolEditor,protocols} from "./protocols"
 import {SocketEditor,SocketConsole} from "./service-sockets"
 
+const Reference=lazy(()=>import("./service-reference"))
 const Analysis=lazy(()=>import("./service-traces"))
 const Actions=lazy(()=>import("./service-actions"))
 const Scripts=lazy(()=>import("./service-scripts"))
@@ -18,8 +19,8 @@ const Scheduler=lazy(()=>import("./service-jobs"))
 const Journeys=lazy(()=>import("./service-journeys"))
 const Flows=lazy(()=>import("./service-flows"))
 type Draft={project:Project;expected:number;label:string}
-type Page="Design"|"Test"|"Database"|"Flows"|"Scheduler"|"Scripts"|"Actions"|"Analysis"|"Journeys"|"Sockets"|"Live replies"|"Assistants"|"Activity"|"Source"|"Files"
-const tabs:Page[]=["Design","Test","Database","Flows","Scheduler","Scripts","Actions","Analysis","Journeys","Sockets","Live replies","Assistants","Activity","Source","Files"]
+type Page="Design"|"Test"|"Database"|"Flows"|"Scheduler"|"Scripts"|"Actions"|"Analysis"|"Journeys"|"Sockets"|"Live replies"|"Assistants"|"Activity"|"Source"|"Files"|"Reference"
+const tabs:Page[]=["Design","Test","Database","Flows","Scheduler","Scripts","Actions","Analysis","Journeys","Sockets","Live replies","Assistants","Activity","Source","Files","Reference"]
 const key="service-project-v1"
 const fresh=():Project=>({schema:"antigem.services/v1",id:"shop",services:[
   {kind:"http",id:"api",document:{schema:"antigem.routes/v2",routes:[blank(1)]}}
@@ -369,6 +370,11 @@ export default function Services(p:Context){
             <For each={revisionLog()} fallback={<p>No revisions observed yet.</p>}>{v=><div class="cluster line"><b>Revision {v.version}</b>
               <code>{v.id}</code><span class="stretch"/><button onClick={()=>{replace(v.project,"Revision "+v.version);tab("Design")}}>Copy to draft</button></div>}</For>
           </Panel>
+        </Match>
+        <Match when={active()==="Reference"}>
+          <Show when={view()!.active} fallback={<Panel title="Reference"><p>Activate a reviewed design to generate its reference.</p></Panel>}>
+            <Suspense fallback={<p>Loading reference…</p>}><Reference api={p.api} revision={view()!.revision}/></Suspense>
+          </Show>
         </Match>
         <Match when={active()==="Source"}>
           <Panel title="Project source" tools={<button onClick={()=>{setSource(pretty(project()));p.api.drafts.delete(key+"-source")}}>Discard source edits</button>}>
