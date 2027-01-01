@@ -4,6 +4,8 @@
 
 ## Resume here
 
+**1 January 2027 · [M64](phases/11-collaboration.md#m64) accepted.** [Evidence](evidence.md#run-m64) · [Handoff](#handoff-m64) · [Next M65](phases/11-collaboration.md#m65).
+
 **1 January 2027 · [M63](phases/11-collaboration.md#m63) accepted.** [Evidence](evidence.md#run-m63) · [Handoff](#handoff-m63) · [Next M64](phases/11-collaboration.md#m64).
 
 **1 January 2027 · [M62](phases/11-collaboration.md#m62) accepted.** [Evidence](evidence.md#run-m62) · [Handoff](#handoff-m62) · [Next M63](phases/11-collaboration.md#m63).
@@ -86,10 +88,10 @@
 
 | Measure | Completed | Total |
 | --- | ---: | ---: |
-| Accepted phases | 89 | 93 |
-| Numbered work items | 267 | 279 |
-| Phase test gates | 89 | 93 |
-| Exit reviews | 89 | 93 |
+| Accepted phases | 90 | 93 |
+| Numbered work items | 270 | 279 |
+| Phase test gates | 90 | 93 |
+| Exit reviews | 90 | 93 |
 | SDK-verified discovery profiles | 3 | 3 in first preview |
 
 ## Phase ledger
@@ -108,11 +110,21 @@ Each milestone links to the authoritative checkboxes. Counts refer to accepted p
 | [8 · API and socket simulation](phases/08-services.md) | M50, M50A, M51, M51A, M51B, M51C, M51D, M52, M52A, M52B, M53 | 11/11 | Accepted |
 | [9 · API client and programmable workflows](phases/09-workflows.md) | M54, M54A, M54B, M54C, M54D, M55, M55A, M55B, M55C, M56, M56A, M56B | 12/12 | Accepted |
 | [10 · Protocol adapters and interoperability](phases/10-protocols.md) | M57, M57A, M57B, M57C, M57D, M57E, M57F, M58 | 8/8 | Accepted |
-| [11 · Documentation, Git and qualification](phases/11-collaboration.md) | M59, M60, M61, M62, M63, M64, M65, M66, M67 | 5/9 | In progress |
+| [11 · Documentation, Git and qualification](phases/11-collaboration.md) | M59, M60, M61, M62, M63, M64, M65, M66, M67 | 6/9 | In progress |
 
 Lettered phases have the same weight as a numbered phase. Count one phase only after its numbered work, required checks, exit review, evidence update and local commit succeed. Keep commit pending visible if a local commit fails. Use Git history to recover the final hash. Keep the test and exit columns separate from work counts.
 
 ## Handoff history
+
+<a id="handoff-m64"></a>
+
+### 2027-01-01 · M64 · Guide seven starter projects and illustrate API, model and network simulation
+
+- **Completed** — M64.1–M64.3, M64.T and M64.E. Shipped [seven synthetic starters](docs/starters.md) with a sample, independent expected output, saved test, isolated request collection and project cloning. Added keyboard onboarding, draft recovery, a collection runner role, embedded examples, API Mock branding and a [README](README.md) with real API Studio, AI chat and TCP screenshots. Included a host-selectable fixture-only thumbnail action and linked the graph and optional script. [Decision](DECISIONS.md#m64) · [Evidence](evidence.md#run-m64). 90/93 phases and 270/279 items.
+- **Limits** — Local Linux build and Chromium. The six server starters work without realtime. Device telemetry needs realtime and its broker must be started separately. Media uses synthetic files and fixed processing outcomes. The ledger compares integer values without transferring money. Selection memory lasts one Studio session. Reopening permanent data needs the original private home, root and startup slot. Independent clients ran the walkthroughs. Human usability and physical phones remain untested. No live model, GitHub account or release publication.
+- **Recovery** — Leave the guide and undo a draft or reopen the saved folder. Validate it before activating. Never recreate the slot to recover existing data. Restore into a fresh copy and use plain ui for the original chat workflow.
+- **Subject** — `M64: Guide seven starter projects and illustrate API, model and network simulation`.
+- **Next** — M65. Audit the service boundaries, retained data, failure and recovery paths, then run V01–V12, S01–S14 and L01–L08.
 
 <a id="handoff-m63"></a>
 

@@ -72,11 +72,11 @@ After [M62](../phases/11-collaboration.md#m62). Prove every supported workflow i
 
 After [M63](../phases/11-collaboration.md#m63). Make a first useful backend possible without reading the entire manual.
 
-- [ ] **M64.1** Ship reviewed synthetic starters for a form-based inventory app, authenticated shop, chat, media processing, SaaS permissions, simulated ledger and device telemetry. Include data, collections, tests and expected outputs.
-- [ ] **M64.2** Create guided first-run flows for humans and assistants, keyboard and small-screen support, offline troubleshooting, storage location and recovery guidance. Keep the initial AI chat workflow available.
-- [ ] **M64.3** Provide cloneable examples of a no-code flow, optional script and fixture-only external action. Label required features, resource budgets and any unavailable target clearly.
-- [ ] **M64.T** Start from a fresh profile without external credentials. Complete a POST, restart, fetch, run a collection and generate docs. Reject unsupported features, abandon a wizard and resume without losing an existing project.
-- [ ] **M64.E** Observe independent walkthroughs, verify provenance, links and D04. Restore the prior onboarding path without modifying saved work.
+- [x] **M64.1** Ship reviewed synthetic starters for a form-based inventory app, authenticated shop, chat, media processing, SaaS permissions, simulated ledger and device telemetry. Include data, collections, tests and expected outputs.
+- [x] **M64.2** Create guided first-run flows for humans and assistants, keyboard and small-screen support, offline troubleshooting, storage location and recovery guidance. Keep the initial AI chat workflow available.
+- [x] **M64.3** Provide cloneable examples of a no-code flow, optional script and fixture-only external action. Label required features, resource budgets and any unavailable target clearly.
+- [x] **M64.T** Start from a fresh profile without external credentials. Complete a POST, restart, fetch, run a collection and generate docs. Reject unsupported features, abandon a wizard and resume without losing an existing project.
+- [x] **M64.E** Observe independent walkthroughs, verify provenance, links and D04. Restore the prior onboarding path without modifying saved work.
 
 <a id="m65"></a>
 
