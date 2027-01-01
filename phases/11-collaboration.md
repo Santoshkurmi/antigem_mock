@@ -24,11 +24,11 @@ After [M58](../phases/10-protocols.md#m58). Generate documentation from the exac
 
 After [M59](../phases/11-collaboration.md#m59). Give developers and coding assistants a testable specification.
 
-- [ ] **M60.1** Generate relationship diagrams, workflow and sequence diagrams, state transitions, invariants, transaction boundaries, timing rules, examples, unsupported behavior and integration checklists.
-- [ ] **M60.2** Produce TypeScript types, portable request collections, contract tests and sample client calls. Separate simulator controls and fixture identities from the public application contract.
-- [ ] **M60.3** Add change impact, dependency navigation, compatibility notes and a machine-readable handoff bundle with operation-to-test traceability. Preserve authored annotations across regeneration.
-- [ ] **M60.T** Have an independent fixture client implement a sample interaction from the bundle. Detect a wrong field type, missing failure path, changed default and stale artifact. Interrupt packaging and resume from a verified revision.
-- [ ] **M60.E** Record omissions and a reproducible build recipe. Restore an earlier bundle and avoid making production-readiness claims from simulation results.
+- [x] **M60.1** Generate relationship diagrams, workflow and sequence diagrams, state transitions, invariants, transaction boundaries, timing rules, examples, unsupported behavior and integration checklists.
+- [x] **M60.2** Produce TypeScript types, portable request collections, contract tests and sample client calls. Separate simulator controls and fixture identities from the public application contract.
+- [x] **M60.3** Add change impact, dependency navigation, compatibility notes and a machine-readable handoff bundle with operation-to-test traceability. Preserve authored annotations across regeneration.
+- [x] **M60.T** Have an independent fixture client implement a sample interaction from the bundle. Detect a wrong field type, missing failure path, changed default and stale artifact. Interrupt packaging and resume from a verified revision.
+- [x] **M60.E** Record omissions and a reproducible build recipe. Restore an earlier bundle and avoid making production-readiness claims from simulation results.
 
 <a id="m61"></a>
 

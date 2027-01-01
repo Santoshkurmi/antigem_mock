@@ -147,6 +147,8 @@ for mode in --no-default-features --all-features; do
         trace_network timeout 90s python3 -B checks/service_bench.py "$exe"
         python3 -B checks/network.py "$TMPDIR/trace" --loopback
         node checks/reference-client/audit.mjs
+        trace_network timeout 120s python3 -B checks/service_git.py "$exe"
+        python3 -B checks/network.py "$TMPDIR/trace" --loopback
         trace_network timeout 120s python3 -B checks/service_handoff.py "$exe"
         python3 -B checks/network.py "$TMPDIR/trace" --loopback
         trace_network timeout 120s python3 -B checks/service_reference.py "$exe"

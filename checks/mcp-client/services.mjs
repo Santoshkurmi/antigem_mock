@@ -29,7 +29,7 @@ const adapter={...thumbnail,id:"approval",fields:["approved"],retain:true,
   output:{type:"object",required:["approved"],properties:{approved:{type:"boolean"}}},fixture:{approved:false},
   adapter:{kind:"http",port:peer.address().port,path:"/echo"}}
 await writeFile(actionsFile,JSON.stringify({schema:"antigem.actions/v1",actions:[adapter]}),{mode:0o600})
-const server = spawn(exe, ["serve", "--services", "--scripts", "--service-actions", actionsFile, "--service-root", temp, "--ready", ready, "--client-targets",targetFile], {stdio:["ignore","pipe","inherit"]})
+const server = spawn(exe, ["serve", "--services", "--scripts", "--service-actions", actionsFile, "--service-root", temp, "--service-git", await mkdtemp(join(temp,"repo-")), "--ready", ready, "--client-targets",targetFile], {stdio:["ignore","pipe","inherit"]})
 const lines = createInterface(server.stdout)
 // Subscribe before yielding to fixture I/O. A fast server emits readiness only once.
 const firstLine = once(lines,"line")
@@ -919,6 +919,33 @@ try {
     console.log("M60: MCP scoped handoff, revision conflict, resume, receipt replay, CLI type parity and revocation passed")
     assert.equal((await tool(publisher,"reference_read",{id,format:"html"},true)).error.code,"operator_denied")
     console.log("M59: MCP staged generation, cancellation, CLI export parity, test-scope denial and revocation passed")
+  }
+  if(last.websocket){
+    const state=await tool(inspect,"status")
+    const name="archivist"
+    const before=await tool(inspect,"git_status")
+    assert(!before.initialized)
+    await tool(author,"git_init",{root:before.root})
+    operator("grant",{expected:operator("status").revision,name,scopes:["git"],calls:24,ttl_seconds:120,review:false})
+    const archivist=await connect(false,false,false,name)
+    const view=await tool(archivist,"git_plan",{options:{expected:state.revision,seeds:true}})
+    const plan=view.plan,paths=view.paths.map(v=>v.path)
+    assert(paths.includes("design/services/shop.json"))
+    assert(JSON.parse((await tool(archivist,"git_file",{plan,path:"design/project.json",before:false})).text).id==="bookshop")
+    const {stage}=await tool(archivist,"git_stage",{plan,paths,message:"Review shop design"})
+    assert(stage.complete)
+    const args={review:stage.review}
+    assert.equal((await tool(archivist,"git_commit",args,true)).error.code,"review_action_first")
+    const desk=operator("status")
+    const pending=desk.grants.find(g=>g.name===name).pending
+    assert.equal(pending.operation.review,stage.review)
+    operator("approve",{expected:desk.revision,name,digest:pending.digest})
+    const receipt=await tool(archivist,"git_commit",args)
+    assert.deepEqual(operator("owner",{operation:{action:"git_status"}}).receipt,receipt)
+    assert.equal(receipt.tree,stage.tree)
+    operator("revoke",{expected:operator("status").revision,name})
+    assert.equal((await tool(archivist,"git_status",{},true)).error.code,"operator_denied")
+    console.log("M61: delegated plan, staged files, required host decision, receipt parity and revocation passed")
   }
   console.log("M50: independent MCP client verified read and write tools, wire parity and instance pin")
 } finally {

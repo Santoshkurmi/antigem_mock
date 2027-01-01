@@ -1335,6 +1335,24 @@ The HTTPS client trace registered 117 scoped connections and zero outside attemp
 
 **Scope and recovery** — The generation desk retains two selections and one staged copy per instance. The PDF uses an ASCII font. Examples describe declared shapes. Only supported collection operations run in a new memory store. Identity, workflow and scheduled operations need dedicated clients. The reference is a simulator contract. Inspect the selected digest after a lost reply. Cancel an incomplete generation or select the previous digest. Saved files remain readable. Refresh after activation, regenerate a stale selection and repeat the checks.
 
+<a id="run-m60"></a>
+
+## RUN-M60 · 2027-01-01 · Build developer handoffs with typed operations, diagrams and contract checks
+
+**Independent consumer** — [Python driver](checks/service_handoff.py) verified manifest and member digests and checked the two fixed modules byte-for-byte against reviewed sources. Compiled the generated consumer using TypeScript 7.1.2 in strict mode with both a valid request and a rejected string quantity. A separate [Node client](checks/handoff-client.mjs) read the portable collection and simulator map, supplied host authority independently, submitted one S06 order at 1,120 cents, observed 201 and 422 and rejected the wrong type, missing failure, default change, stale source and incomplete coverage. A field constraint change expanded retests to checkout, while a changed booking default produced an explicit compatibility warning. Verified order relationship, workflow, state and timing sections.
+
+**Local checks** — Linux x86-64, Rust 1.97.0, Python 3.12.16, Node 24.24.0, pnpm 11.3.0, Chromium 143. Offline locked Clippy, formatting, 109 full tests, 82 minimal tests, server-only handoff suite, dependency and handbook checks. [Studio](studio/handoff.mjs) exercised cancellation, annotations, download digests, restoration and a 320-pixel layout. [MCP](checks/mcp-client/services.mjs) compared generated types against CLI output, checked scoped discovery, stale preparation, resume, duplicate selection and revocation. Repeated M58 and M59 focused browser and reference cases.
+
+**Storage check** — A first consumer run left a real test row in the memory store and its next schema change was refused. The schema-change rehearsal now uses explicit seeded storage, which regenerates the synthetic dataset on activation. Separate cumulative recovery tests continue to exercise actual migrations.
+
+**Hosted consumer verdict** — The independent handoff trace observed 144 scoped connections and zero outside attempts. The browser, CLI, MCP, TypeScript consumer and failure controls passed alongside S01–S11, S14 and the current documentation and management portions of S12–S13.
+
+**Hosted verification** — [Linux run 53115279693](https://github.com/antigem/antigem_api_mock/actions/runs/53115279693) tested source `9afd98d1566340e4c64fb0eb5de2e21428c824b1` before recording acceptance. Ubuntu 22.04, Linux 6.8.0-1077-azure x86_64, four virtual CPUs on AMD EPYC 9V74 80-Core Processor, Rust 1.97.0, Node 24.24.0, pnpm 11.3.0, Python 3.14.10 and Chromium 161.0.8219.4. Full executable SHA-256 `3c0e875d62297b5cfcdc4dbd45d158014f3a3507436cf38db08e0007a11ad450`. Minimal executable SHA-256 `5cfe401969e179fec09ebac418163c9398f0f400a8757b40c7d91ec981f403d6`. D04 measured 155257 initial and 694556 total bytes.
+
+**Regression results** — [Verification workflow](.github/workflows/phase.yml) ran `bash checks/offline.sh --ci-linux`, the reduction, isolated workspace and pinned command workers, service loads, SDKs, observed Studio, headless and observed load, large data and conversations. V01–V12 regressions and L01–L07 passed with the checked-in workloads, seed 137, measurement and independent observation. Both L05 passes finished 10,000 turns. The separate L08 endurance gate is reserved for qualification.
+
+**Scope and recovery** — Synthetic application contracts describe the reviewed subset. Cross-field logic, timing, full workflow semantics, application identity and real deployments need independent review. Probes are examples and the TypeScript map cannot enforce runtime constraints. No production-readiness claim. Check the active reference, selected source, base and byte digests. Cancel an interrupted generation or repeat the same preparation. Select the earlier bundle for inspection. Regenerate from a verified reference before reusing stale results. Save notes and files before shutdown.
+
 ## Template for phase results
 
 - **Identity** — Stable evidence ID, date, phase and step IDs, target OS and architecture, build features, candidate digest, dependency versions, profile and client versions.

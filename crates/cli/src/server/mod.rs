@@ -65,7 +65,7 @@ use std::{
 };
 use tokio::{net::TcpListener, sync::Notify, task::JoinSet, time::timeout};
 
-pub const HELP: &str = "antigem-mock serve [--services [--scripts] [--service-actions PRIVATE.json] [--client-peer PORT [--client-peer-capture]] [--client-targets PRIVATE.json [--allow-development]] [--service-root DIRECTORY [--service-project SLOT]] [--service-storage persistent|memory|seeded|readonly]] [--host 127.0.0.1|0.0.0.0] [--require-key] [--ready NEW_FILE] [--port N] [--control-port N] [--credentials NEW_FILE] [--allow-query-key] [--catalog SNAPSHOT.json] [--scenario RULES] [--faults POLICY] [--state PRIVATE_DB] [--ledger PRIVATE_DB] [--team PRIVATE_DB] [--no-stream] [--response-ttl SECONDS] [--connection-timeout SECONDS] [--gemini-api v1|v1beta|both]";
+pub const HELP: &str = "antigem-mock serve [--services [--scripts] [--service-actions PRIVATE.json] [--client-peer PORT [--client-peer-capture]] [--client-targets PRIVATE.json [--allow-development]] [--service-root DIRECTORY [--service-project SLOT]] [--service-git DIRECTORY [--git-folder NAME]] [--service-storage persistent|memory|seeded|readonly]] [--host 127.0.0.1|0.0.0.0] [--require-key] [--ready NEW_FILE] [--port N] [--control-port N] [--credentials NEW_FILE] [--allow-query-key] [--catalog SNAPSHOT.json] [--scenario RULES] [--faults POLICY] [--state PRIVATE_DB] [--ledger PRIVATE_DB] [--team PRIVATE_DB] [--no-stream] [--response-ttl SECONDS] [--connection-timeout SECONDS] [--gemini-api v1|v1beta|both]";
 
 #[derive(Default)]
 struct Config {
@@ -80,6 +80,8 @@ struct Config {
     development: bool,
     service_storage: Option<String>,
     service_root: Option<PathBuf>,
+    git_root: Option<PathBuf>,
+    git_folder: Option<String>,
     local_studio: bool,
     lan: bool,
     ready: Option<PathBuf>,
@@ -142,6 +144,8 @@ impl Config {
                             .clone(),
                     )
                 }
+                "--service-git" => config.git_root = Some(iter.next().ok_or(bad)?.into()),
+                "--git-folder" => config.git_folder = Some(iter.next().ok_or(bad)?.clone()),
                 "--service-root" => config.service_root = Some(iter.next().ok_or(bad)?.into()),
                 "--services" => config.services = true,
                 "--scripts" => config.scripts = true,
@@ -214,11 +218,14 @@ impl Config {
                 || config.service_storage.is_some()
                 || config.client_peer.is_some())
                 && !config.services)
+            || (config.git_root.is_some() && !config.services)
+            || (config.git_folder.is_some() && config.git_root.is_none())
             || (config.service_project.is_some() && config.service_root.is_none())
         {
             return Err(bad);
         }
         if config.service_root.is_some()
+            || config.git_root.is_some()
             || config.client_peer.is_some()
             || config.client_targets.is_some()
         {
@@ -247,6 +254,7 @@ struct State {
     client: Arc<client::Lab>,
     targets: client::targets::Host,
     service_root: Option<Arc<services::files::Folder>>,
+    service_git: Option<Arc<services::git::Host>>,
     custom: Mutex<custom::Registry>,
     #[cfg(feature = "realtime")]
     realtime: Mutex<realtime::Hub>,
@@ -400,6 +408,12 @@ fn initialize(
         doc_resources: config.doc_resources,
         runner: Mutex::default(),
         services,
+        service_git: config
+            .git_root
+            .as_deref()
+            .map(|path| services::git::Host::open(path, config.git_folder.clone()))
+            .transpose()?
+            .map(Arc::new),
         service_ops: Default::default(),
         client: Arc::new(client::Lab::new(config.client_peer, config.peer_capture)),
         targets: client::targets::Host::load(config.client_targets.as_deref(), config.development)?,

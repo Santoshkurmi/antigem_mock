@@ -1,6 +1,6 @@
 # Save a portable service project
 
-[First HTTP service](services.md) · [File and recovery checks](../checks/service_files.py) · [MCP exercise](../checks/mcp-client/services.mjs) · [Storage design](service-scenarios.md#what-survives)
+[First HTTP service](services.md) · [Reviewed Git export](service-git.md) · [File and recovery checks](../checks/service_files.py) · [MCP exercise](../checks/mcp-client/services.mjs) · [Storage design](service-scenarios.md#what-survives)
 
 Use a trusted private parent directory. Keep each project in its own subdirectory. A **slot** is the local directory name. The **project ID** travels with the files. A local copy can have a new slot and keep the same project ID.
 
