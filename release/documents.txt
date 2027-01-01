@@ -83,6 +83,7 @@ docs/service-scripts.md
 docs/service-socketio.md
 docs/service-sockets.md
 docs/service-suites.md
+docs/service-sync.md
 docs/service-traces.md
 docs/service-uploads.md
 docs/services.md

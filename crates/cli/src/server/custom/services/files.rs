@@ -970,22 +970,31 @@ impl Folder {
     pub(super) fn restore(&self, name: &str, files: &BTreeMap<String, String>) -> Result<Value> {
         let _guard = self.lock()?;
         let slot = self.slot(name)?;
-        let read = |path: &str| decode(files.get(path).ok_or(REF)?.as_bytes(), Format::Json);
-        let manifest: Manifest = from(&read("design/project.json")?)?;
-        let mut objects = BTreeMap::new();
-        for group in FOLDERS {
-            let mut entries = BTreeMap::new();
-            for k in manifest.files.get(group).ok_or(REF)? {
-                identifier(k)?;
-                entries.insert(k.clone(), read(&format!("design/{group}/{k}.json"))?);
-            }
-            objects.insert(group.to_owned(), entries);
-        }
-        let mut tree = Tree { objects, manifest };
-        tree.refresh()?;
-        if tree.portable()? != *files {
-            return Err(DIRTY);
-        }
-        slot.save(&tree, None)
+        slot.save(&from_export(files)?, None)
     }
+}
+
+fn from_export(files: &BTreeMap<String, String>) -> Result<Tree> {
+    let read = |path: &str| decode(files.get(path).ok_or(REF)?.as_bytes(), Format::Json);
+    let manifest: Manifest = from(&read("design/project.json")?)?;
+    let mut objects = BTreeMap::new();
+    for group in FOLDERS {
+        let mut entries = BTreeMap::new();
+        for k in manifest.files.get(group).ok_or(REF)? {
+            identifier(k)?;
+            entries.insert(k.clone(), read(&format!("design/{group}/{k}.json"))?);
+        }
+        objects.insert(group.to_owned(), entries);
+    }
+    let mut tree = Tree { objects, manifest };
+    tree.refresh()?;
+    if tree.portable()? != *files {
+        return Err(DIRTY);
+    }
+    Ok(tree)
+}
+
+pub(super) fn test_export(files: &BTreeMap<String, String>) -> Result<(Plan, Value)> {
+    let tree = from_export(files)?;
+    Ok((tree.validate()?, tree.test()?))
 }

@@ -400,3 +400,11 @@ Store bounded run images with counters, visible records, receipts and event grou
 **1 January 2027.** The simulator maintainers chose an explicit Linux working tree, a separate staging index and a complete manifest-bound commit. Partial staging aids review. Requiring a complete set prevents a contract from referring to an earlier schema. Git plumbing keeps unrelated staged files out of a commit and preserves their index entries. Ref movement is conditional on the reviewed base. Local Git never contacts a remote. Named operators need an additional host decision before every repository or restore mutation.
 
 Restore verifies the manifest and reconstructs the design in a fresh slot. Source remains disabled and synthetic seeds are opt-in. Only declared synthetic rows travel. Generated artifacts reflect the export's canonical initial revision. Keep private recovery and runtime data separately. See [the Git guide](docs/service-git.md) for interrupted writes, trusted-directory assumptions, supported config and object limits. Revisit after independent evidence for other Git implementations, object formats or filesystems.
+
+<a id="m62"></a>
+
+## M62 · Separate credential custody, local review and transfer
+
+**1 January 2027.** The simulator maintainers selected a host broker for one GitHub account, repository and enumerated branches. The Rust executable never requests a GitHub token. The optional [host adapter](support/github_broker.py) accepts an authenticated upstream supplied by the owner. Only its in-process simulated GitHub API, loopback smart HTTP and real disposable Git backend enter this qualification. Live account access and public repository creation are outside it.
+
+A fetch is inert. A new review binds account, repository, ref, visibility, head pair, direction, allowed changes and saved test results. Delegated application requires an additional host decision. Preserve both conflicting commits, allow a new branch and refuse forced updates. Confirm the result with the repository API and an independent Git advertisement even after losing a response. See [limits and recovery](docs/service-sync.md). Revisit after qualification of other upstream providers, history formats or live credentials.

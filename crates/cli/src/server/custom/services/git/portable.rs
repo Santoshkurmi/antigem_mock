@@ -141,8 +141,60 @@ pub(super) fn build(s: &State, opts: &Options) -> Result<Export> {
         (json!(active.source), script)
     };
     seeds(&mut project, opts.seeds)?;
-    let (mut export, plan) =
-        files::portable(project, opts.slot.as_deref(), s.service_root.as_deref())?;
+    let (export, plan) = files::portable(project, opts.slot.as_deref(), s.service_root.as_deref())?;
+    assemble(export, plan, opts.seeds, opts.script.clone().zip(script))
+}
+
+// A transfer must reproduce the declared files from the screened source,
+// including the documented examples and application contract.
+pub(super) fn verify(items: &Files) -> Result<Value> {
+    let raw = items.get(MANIFEST).ok_or(UNSAFE)?;
+    let manifest: Value = serde_json::from_str(raw).map_err(|_| UNSAFE)?;
+    let include = manifest["seeds"].as_bool().ok_or(UNSAFE)?;
+    let design = items
+        .iter()
+        .filter(|(k, _)| k.starts_with("design/"))
+        .map(|(k, v)| (k.clone(), v.clone()))
+        .collect();
+    let (plan, tests) = files::test_export(&design)?;
+    let mut checked = json!(plan.source);
+    seeds(&mut checked, include)?;
+    if checked != json!(plan.source) || tests["passed"] != true {
+        return Err(UNSAFE);
+    }
+    let mut script = None;
+    for (path, text) in items.iter().filter(|(k, _)| k.starts_with("scripts/")) {
+        let id = path
+            .strip_prefix("scripts/")
+            .and_then(|k| k.strip_suffix(".json"))
+            .ok_or(UNSAFE)?;
+        let data: Value = serde_json::from_str(text).map_err(|_| UNSAFE)?;
+        if data["source"]["id"] != id
+            || data["source"]["schema"] != "antigem.javascript/v1"
+            || data["approval_required"] != true
+            || data["enabled"] != false
+            || script.is_some()
+            || data.as_object().is_none_or(|m| m.len() != 4)
+            || data["sha256"]
+                .as_str()
+                .is_none_or(|s| s.len() != 64 || !s.bytes().all(|b| b.is_ascii_hexdigit()))
+        {
+            return Err(UNSAFE);
+        }
+        script = Some((id.to_owned(), data));
+    }
+    if assemble(design, plan, include, script)?.files != *items {
+        return Err(UNSAFE);
+    }
+    Ok(tests)
+}
+
+fn assemble(
+    mut export: Files,
+    plan: Plan,
+    include: bool,
+    script: Option<(String, Value)>,
+) -> Result<Export> {
     // Regenerate from precisely the screened portable tree, including the
     // canonical revision a clean clone will use on its first activation.
     let book = reference::Book::generate(&plan, 1)?;
@@ -158,8 +210,8 @@ pub(super) fn build(s: &State, opts: &Options) -> Result<Export> {
         json!({"schema":"antigem.environment/v1","origin":null,"authority":"supply at launch"})
             .to_string(),
     );
-    if let (Some(id), Some(spec)) = (&opts.script, script) {
-        if !safe(id) {
+    if let Some((id, spec)) = script {
+        if !safe(&id) {
             return Err(UNSAFE);
         }
         files::screen(&spec).map_err(|_| UNSAFE)?;
@@ -175,7 +227,7 @@ pub(super) fn build(s: &State, opts: &Options) -> Result<Export> {
         .iter()
         .map(|(k, v)| (k, hash(v.as_bytes())))
         .collect::<BTreeMap<_, _>>();
-    let manifest = json!({"schema":"antigem.export/v1","project":plan.source.id,"source":book.index["source"],"seeds":opts.seeds,"files":hashes});
+    let manifest = json!({"schema":"antigem.export/v1","project":plan.source.id,"source":book.index["source"],"seeds":include,"files":hashes});
     let content = manifest.to_string();
     let digest = hash(content.as_bytes());
     export.insert(MANIFEST.into(), content);

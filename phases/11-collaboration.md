@@ -36,11 +36,11 @@ After [M59](../phases/11-collaboration.md#m59). Give developers and coding assis
 
 After [M60](../phases/11-collaboration.md#m60). Version the whole portable design as a coherent change.
 
-- [ ] **M61.1** Integrate the M50A layout with standalone and nested repositories. Show status, file and semantic diffs, staged content, branch, selected root and affected operations. Support an existing repository without taking over unrelated files.
-- [ ] **M61.2** Package workflows, collections, environment templates, contracts, generated docs, optional reviewed source and approved synthetic seeds. Deny private data, executable hooks, path escapes, credentials, local grants and live database files. Scan actual selected bytes.
-- [ ] **M61.3** Support explicit initialize, branch, stage selected paths, commit, inspect history and restore to a copy via human or delegated controls. Bind approval to tree, base and message. Preserve original index and unrelated changes.
-- [ ] **M61.T** Use disposable repositories for a clean clone, a nested app, conflicting staged edits, secret marker, symlink, failed hook and lost commit response. Reconstruct S06 from the exported tree without copying a working database.
-- [ ] **M61.E** Compare two exports for deterministic content. Demonstrate recovery of an unshared commit and preservation of unrelated work. Document private backup versus portable seed export.
+- [x] **M61.1** Integrate the M50A layout with standalone and nested repositories. Show status, file and semantic diffs, staged content, branch, selected root and affected operations. Support an existing repository without taking over unrelated files.
+- [x] **M61.2** Package workflows, collections, environment templates, contracts, generated docs, optional reviewed source and approved synthetic seeds. Deny private data, executable hooks, path escapes, credentials, local grants and live database files. Scan actual selected bytes.
+- [x] **M61.3** Support explicit initialize, branch, stage selected paths, commit, inspect history and restore to a copy via human or delegated controls. Bind approval to tree, base and message. Preserve original index and unrelated changes.
+- [x] **M61.T** Use disposable repositories for a clean clone, a nested app, conflicting staged edits, secret marker, symlink, failed hook and lost commit response. Reconstruct S06 from the exported tree without copying a working database.
+- [x] **M61.E** Compare two exports for deterministic content. Demonstrate recovery of an unshared commit and preservation of unrelated work. Document private backup versus portable seed export.
 
 <a id="m62"></a>
 

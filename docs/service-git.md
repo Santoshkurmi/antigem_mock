@@ -1,6 +1,6 @@
 # Save a reviewed design in local Git
 
-[Portable files](service-files.md) · [Reference](service-reference.md) · [Handoff](service-handoff.md) · [Disposable repository tests](../checks/service_git.py)
+[Synchronize with a host broker](service-sync.md) · [Portable files](service-files.md) · [Reference](service-reference.md) · [Handoff](service-handoff.md) · [Disposable repository tests](../checks/service_git.py)
 
 Use a Linux server build with Git at `/usr/bin/git`. Choose a trusted, ordinary working tree on a private local filesystem. Git is off unless you select a canonical absolute root at launch. The service profile is loopback only. Keep credentials, private backups and the ready file outside the tree.
 

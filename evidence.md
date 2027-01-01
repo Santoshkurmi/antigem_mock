@@ -1353,6 +1353,24 @@ The HTTPS client trace registered 117 scoped connections and zero outside attemp
 
 **Scope and recovery** — Synthetic application contracts describe the reviewed subset. Cross-field logic, timing, full workflow semantics, application identity and real deployments need independent review. Probes are examples and the TypeScript map cannot enforce runtime constraints. No production-readiness claim. Check the active reference, selected source, base and byte digests. Cancel an interrupted generation or repeat the same preparation. Select the earlier bundle for inspection. Regenerate from a verified reference before reusing stale results. Save notes and files before shutdown.
 
+<a id="run-m61"></a>
+
+## RUN-M61 · 2027-01-01 · Export portable projects and commit reviewed trees to local Git
+
+**Independent Git checks** — [Python driver](checks/service_git.py) used real Git and a separate clean clone. The same shop exported twice with zero changed paths and identical manifest digest. A lost acknowledgment produced one commit. A separate branch changed seed inclusion and retained the first commit. Both a clean clone and a restored copy reconstructed S06 with 1,120 cents, one order, one receipt and one event, zero remaining p1 and p3 stock, an identical retry and a changed-quantity conflict. The nested app retained its staged blob and distinct working copy plus an untracked file. The exported inventory collection and test passed independently.
+
+**Local checks** — Linux x86-64, /usr/bin/git 2.47.3, Rust 1.97.0, Python 3.12.16, Node 24.24.0, pnpm 11.3.0, Chromium 143. Formatting, locked offline Clippy, 109 full tests, 82 minimal tests, server-only Git, handbook, dependencies, [Studio](studio/git.mjs) with keyboard and 320-pixel layout, M60 browser, M50A files, M52A operators and [independent MCP](checks/mcp-client/services.mjs). A delegate with the Git scope still required a host decision. The receipt matched CLI state and revocation denied access.
+
+**Refusals** — Rejected wrong root, stale revision, incomplete selection, replaced message, path escape, symlink, secret marker, staged and unstaged conflicts, foreign lock, concurrent branch update and restore over existing data. The failing pre-commit hook stopped the operation without being run. Reviewed source stayed disabled and revoking it invalidated the proposal. Early checks caught a wrong-root conflict classification and unordered access-set comparison. Corrected the denial and checked the normalized set with the original source.
+
+The hosted Git suite included the script test and the system call observer saw 90 scoped connections with zero outside attempts.
+
+**Hosted verification** — [Linux run 53119068316](https://github.com/antigem/antigem_api_mock/actions/runs/53119068316) tested source `94625c9ed291c78a8ee208fb5cb07541abafe448` before recording acceptance. Ubuntu 22.04, Linux 6.8.0-1077-azure x86_64, four virtual CPUs on INTEL(R) XEON(R) PLATINUM 8573C, Rust 1.97.0, Node 24.24.0, pnpm 11.3.0, Python 3.14.10 and Chromium 161.0.8219.4. Full executable SHA-256 `231368dac86df5cae1694f86aa230ee01d5aecd6625c8bac858e85cca3332c19`. Minimal executable SHA-256 `1039eda0df08f8d7638e08749ea69489d6c28e13d1282915ae5d17e32291cf7c`. D04 measured 155257 initial and 703934 total bytes.
+
+**Regression results** — [Verification workflow](.github/workflows/phase.yml) ran `bash checks/offline.sh --ci-linux`, the reduction, isolated workspace and pinned command workers, service loads, SDKs, observed Studio, headless and observed load, large data and conversations. V01–V12 regressions and L01–L07 passed with the checked-in workloads, seed 137, measurement and independent observation. Both L05 passes finished 10,000 turns. The separate L08 endurance gate is reserved for qualification.
+
+**Scope and recovery** — Trusted private ordinary working tree, /usr/bin/git and SHA-1 Git objects. Unsupported configuration, hooks, links and unverified byte changes stop the operation. File screening cannot identify arbitrary confidential prose. No remote transport, portable live database or annotation history. No protection from a hostile writer with equal OS permissions. Read the branch, receipt and AntiGem-Review trailer before retrying. Compare managed bytes, index and original worktree after an interrupted write. Preserve unrelated changes, select a verified prior commit and restore its design into a fresh slot. Keep private database backups outside Git.
+
 ## Template for phase results
 
 - **Identity** — Stable evidence ID, date, phase and step IDs, target OS and architecture, build features, candidate digest, dependency versions, profile and client versions.
