@@ -72,4 +72,4 @@ await launch(async({open,command})=>{
     console.log((await p.locator("main").innerText()).slice(-950))
     throw e
   }
-},["--services"])
+},["--services","--service-storage","memory"])
