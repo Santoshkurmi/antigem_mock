@@ -380,3 +380,9 @@ Store bounded run images with counters, visible records, receipts and event grou
 ## M58 A single checkout with four views
 
 **1 January 2027.** Use the workflow as the only checkout path in the connected shop. Expose its committed order ID and total via a fixed GraphQL query under the same actor, tenant, run and service grant. Block reset or replacement of the live run until revocation. Keep secondary listeners independently stoppable. [Matrix and recovery](docs/service-mixed.md) · [Trace comparison](checks/service_mixed.py).
+
+<a id="m59"></a>
+
+## M59 Versioned service reference
+
+**1 January 2027.** Generate a deterministic reference from the active compiled design. Keep candidate, current and previous selections in memory. Publish stable IDs, local references, explicit losses and workflow links. Allow a supported collection example only in a fresh memory store with rollback. The exported HTML contains no service credentials or live try controls. [Reference guide](docs/service-reference.md) · [Independent readers](checks/service_reference.py).

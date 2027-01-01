@@ -89,7 +89,7 @@ jobs:
           pnpm --version
           python3 --version
           pnpm --dir studio install --frozen-lockfile --ignore-scripts
-          for client in mcp-client sdk-client io-client; do
+          for client in mcp-client sdk-client io-client reference-client; do
             pnpm --dir "checks/$client" install --frozen-lockfile --ignore-scripts
           done
           export PLAYWRIGHT_BROWSERS_PATH="$RUNNER_TEMP/browsers"

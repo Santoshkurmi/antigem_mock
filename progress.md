@@ -4,6 +4,8 @@
 
 ## Resume here
 
+**1 January 2027 · [M59](phases/11-collaboration.md#m59) accepted.** [Evidence](evidence.md#run-m59) · [Handoff](#handoff-m59) · [Next M60](phases/11-collaboration.md#m60).
+
 **1 January 2027 · [M58](phases/10-protocols.md#m58) accepted.** [Evidence](evidence.md#run-m58) · [Handoff](#handoff-m58) · [Next M59](phases/11-collaboration.md#m59).
 
 **1 January 2027 · [M57F](phases/10-protocols.md#m57f) accepted.** [Evidence](evidence.md#run-m57f) · [Handoff](#handoff-m57f) · [Next M58](phases/10-protocols.md#m58).
@@ -76,10 +78,10 @@
 
 | Measure | Completed | Total |
 | --- | ---: | ---: |
-| Accepted phases | 84 | 93 |
-| Numbered work items | 252 | 279 |
-| Phase test gates | 84 | 93 |
-| Exit reviews | 84 | 93 |
+| Accepted phases | 85 | 93 |
+| Numbered work items | 255 | 279 |
+| Phase test gates | 85 | 93 |
+| Exit reviews | 85 | 93 |
 | SDK-verified discovery profiles | 3 | 3 in first preview |
 
 ## Phase ledger
@@ -98,11 +100,21 @@ Each milestone links to the authoritative checkboxes. Counts refer to accepted p
 | [8 · API and socket simulation](phases/08-services.md) | M50, M50A, M51, M51A, M51B, M51C, M51D, M52, M52A, M52B, M53 | 11/11 | Accepted |
 | [9 · API client and programmable workflows](phases/09-workflows.md) | M54, M54A, M54B, M54C, M54D, M55, M55A, M55B, M55C, M56, M56A, M56B | 12/12 | Accepted |
 | [10 · Protocol adapters and interoperability](phases/10-protocols.md) | M57, M57A, M57B, M57C, M57D, M57E, M57F, M58 | 8/8 | Accepted |
-| [11 · Documentation, Git and qualification](phases/11-collaboration.md) | M59, M60, M61, M62, M63, M64, M65, M66, M67 | 0/9 | Planned |
+| [11 · Documentation, Git and qualification](phases/11-collaboration.md) | M59, M60, M61, M62, M63, M64, M65, M66, M67 | 1/9 | In progress |
 
 Lettered phases have the same weight as a numbered phase. Count one phase only after its numbered work, required checks, exit review, evidence update and local commit succeed. Keep commit pending visible if a local commit fails. Use Git history to recover the final hash. Keep the test and exit columns separate from work counts.
 
 ## Handoff history
+
+<a id="handoff-m59"></a>
+
+### 2027-01-01 · M59 · Generate versioned offline references and try requests in a disposable fork
+
+- **Completed** — M59.1–M59.3, M59.T and M59.E. Added the [reference generator](docs/service-reference.md), local HTML, Markdown and PDF, OpenAPI, JSON Schema and AsyncAPI subsets, a stable operation index, source digests, explicit losses and a scoped try panel. [Decision and checks](DECISIONS.md#m59). [Decision](DECISIONS.md#m59) · [Evidence](evidence.md#run-m59). 85/93 phases and 255/279 items.
+- **Limits** — The generation desk retains two selections and one staged copy per instance. The PDF uses an ASCII font. Examples describe declared shapes. Only supported collection operations run in a new memory store. Identity, workflow and scheduled operations need dedicated clients. The reference is a simulator contract.
+- **Recovery** — Inspect the selected digest after a lost reply. Cancel an incomplete generation or select the previous digest. Saved files remain readable. Refresh after activation, regenerate a stale selection and repeat the checks.
+- **Subject** — `M59: Generate versioned offline references and try requests in a disposable fork`.
+- **Next** — M60. Generate the developer handoff, client examples, tests and change impact from the selected reference.
 
 <a id="handoff-m58"></a>
 

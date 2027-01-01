@@ -12,11 +12,11 @@ Every phase requires the preceding phase's verified evidence, [operator MCP pari
 
 After [M58](../phases/10-protocols.md#m58). Generate documentation from the exact active design.
 
-- [ ] **M59.1** Produce versioned reference pages for services, operations, headers, parameters, media, examples, identity, validation, errors, socket events, limits, retries and side effects. Link fields to rules and relationships.
-- [ ] **M59.2** Export declared OpenAPI, JSON Schema and AsyncAPI subsets with stable operation IDs, local references, provenance and loss reports. Preserve nonrepresentable workflow behavior in linked material.
-- [ ] **M59.3** Provide searchable offline HTML and Markdown, printable PDF and an interactive try panel bound to an isolated local fork. Expose the same generated resources through MCP.
-- [ ] **M59.T** Validate exports with independent readers. Change one constraint, remove a field, include hostile text, deny an unauthorized try request and interrupt generation. Check links, rendered pages, accessibility and absence of secret material.
-- [ ] **M59.E** Pin generator and source revisions. Restore an earlier reference set and show when generated pages are stale.
+- [x] **M59.1** Produce versioned reference pages for services, operations, headers, parameters, media, examples, identity, validation, errors, socket events, limits, retries and side effects. Link fields to rules and relationships.
+- [x] **M59.2** Export declared OpenAPI, JSON Schema and AsyncAPI subsets with stable operation IDs, local references, provenance and loss reports. Preserve nonrepresentable workflow behavior in linked material.
+- [x] **M59.3** Provide searchable offline HTML and Markdown, printable PDF and an interactive try panel bound to an isolated local fork. Expose the same generated resources through MCP.
+- [x] **M59.T** Validate exports with independent readers. Change one constraint, remove a field, include hostile text, deny an unauthorized try request and interrupt generation. Check links, rendered pages, accessibility and absence of secret material.
+- [x] **M59.E** Pin generator and source revisions. Restore an earlier reference set and show when generated pages are stale.
 
 <a id="m60"></a>
 

@@ -75,6 +75,7 @@ docs/service-mixed.md
 docs/service-mqtt.md
 docs/service-peers.md
 docs/service-performance.md
+docs/service-reference.md
 docs/service-scenarios.md
 docs/service-scripts.md
 docs/service-socketio.md

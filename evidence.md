@@ -1317,6 +1317,24 @@ The HTTPS client trace registered 117 scoped connections and zero outside attemp
 
 **Scope and recovery** — The fixed order view accepts only the linked workflow and a committed ID for the bound actor, tenant, key and run. Separate protocol cases test the optional profiles. The simultaneous listener check covers the MQTT broker, station and HTTPS fixture alongside ordinary data and control. Local synthetic integration only. No release. Stop a failed listener or drain the combination and activate inventory. Revoke a buyer before resetting that dataset. Reopen a saved run paused, inspect the pending receipt, resume its publication and confirm one order.
 
+<a id="run-m59"></a>
+
+## RUN-M59 · 2027-01-01 · Generate versioned offline references and try requests in a disposable fork
+
+**Independent readers** — [Reference checks](checks/service_reference.py) loaded versioned OpenAPI 3.1.0 and AsyncAPI 2.6.0 meta-schemas from pinned test packages using jsonschema 4.25.1. Checked JSON Schema 2020-12, every local reference, section anchors with lxml, paged UTF-8 digests and PDF pages with pypdf 6.4.2. Compared the 15 shop operations before and after changing the price limit and removing description. Checked a hostile HTML tag, private seed omission, hidden field exclusion, workflow summary, scope failures, interrupted request, lost acknowledgment, stale commit refusal and byte-identical restoration. Two disposable checkouts each returned o1 at 1,120 cents with no live data change.
+
+**Local checks** — Linux x86-64, Rust 1.97.0, Python 3.12.16, Node 24.24.0, pnpm 11.3.0 and Chromium 143. Locked offline Clippy, formatting, 109 full and 82 minimal tests, server-only reference suite, dependency and document inventory. [Studio](studio/reference.mjs) exercised keyboard submission, 320-pixel views, HTML filtering and local navigation without external requests, reviewed downloads and stale controls. [MCP](checks/mcp-client/services.mjs) compared a paged read to the CLI, checked export-only delegation, absent try permission, cancellation, revision checks and revocation. Repeated the M51C and M58 focused tests.
+
+**Corrections** — The MCP fixture initially reused the migrated M52B store. The guard rejected the earlier schema and the fixture now has a distinct identity. [Initial hosted run](https://github.com/antigem/antigem_api_mock/actions/runs/53109524075) separately refused a changed product limit after the browser client had persisted rows. Reproduced locally with the M54 and M59 browser tests in one home. Ran M59 with explicit in-memory storage and repeated the M54, M59 and M58 sequence successfully. No migration guard changed.
+
+**Isolated reader verdict** — The focused network trace recorded 248 scoped connections and zero outside attempts. The independent MCP and Studio jobs passed. The clean candidate checkout repeated S01–S11 and S14, the documentation changes of S12 and the scoped generation portion of S13. Git transport remains a separate milestone.
+
+**Hosted verification** — [Linux run 53111980127](https://github.com/antigem/antigem_api_mock/actions/runs/53111980127) tested source `44541769aed2f75297beaab53b245777b28398a7` before recording acceptance. Ubuntu 22.04, Linux 6.8.0-1077-azure x86_64, four virtual CPUs on AMD EPYC 9V74 80-Core Processor, Rust 1.97.0, Node 24.24.0, pnpm 11.3.0, Python 3.14.10 and Chromium 161.0.8219.4. Full executable SHA-256 `1a5d36c5af85fe82f48e3686d8fd0e8ddce0605682970360fa349c43f9e9e32f`. Minimal executable SHA-256 `4eaa274eef2766fbab56ff3c035e3a81d3a65f9bb24656c283a93ee61b369e85`. D04 measured 155257 initial and 689797 total bytes.
+
+**Regression results** — [Verification workflow](.github/workflows/phase.yml) ran `bash checks/offline.sh --ci-linux`, the reduction, isolated workspace and pinned command workers, service loads, SDKs, observed Studio, headless and observed load, large data and conversations. V01–V12 regressions and L01–L07 passed with the checked-in workloads, seed 137, measurement and independent observation. Both L05 passes finished 10,000 turns. The separate L08 endurance gate is reserved for qualification.
+
+**Scope and recovery** — The generation desk retains two selections and one staged copy per instance. The PDF uses an ASCII font. Examples describe declared shapes. Only supported collection operations run in a new memory store. Identity, workflow and scheduled operations need dedicated clients. The reference is a simulator contract. Inspect the selected digest after a lost reply. Cancel an incomplete generation or select the previous digest. Saved files remain readable. Refresh after activation, regenerate a stale selection and repeat the checks.
+
 ## Template for phase results
 
 - **Identity** — Stable evidence ID, date, phase and step IDs, target OS and architecture, build features, candidate digest, dependency versions, profile and client versions.
