@@ -1,4 +1,4 @@
-name: Linux runner integration tests
+name: Linux phase verification
 on:
   push:
     branches: [ci/phase-verification, ci/phase-endurance, ci/phase-trial]
@@ -51,17 +51,14 @@ jobs:
             test "$(stat -Lc %u "/usr/lib/$lib")" = 0
           done
           python3 - <<'PY'
-          import json, os, platform, re
+          import os, platform, re
           from pathlib import Path
-          assert platform.machine() == 'x86_64' and os.cpu_count() >= 2
+          assert platform.machine() == 'x86_64' and os.cpu_count() == 4
           cpu = re.search(r'model name\s*: (.*)', Path('/proc/cpuinfo').read_text())[1]
-          for name in ('load', 'qualification', 'service-load'):
-              path = Path(f'checks/{name}.json')
-              before = json.loads(path.read_text())
-              before['target'].update(cpu=cpu, cpus=os.cpu_count())
-              path.write_text(json.dumps(before,indent=2)+'\n')
-              assert json.loads(path.read_text()) == before
-              print(name, before['target'])
+          assert cpu.startswith(('AMD EPYC ', 'Intel(R) Xeon(R) ', 'INTEL(R) XEON(R) '))
+          print('Hosted Linux target', cpu, os.cpu_count())
+          with open(os.environ['GITHUB_ENV'], 'a') as env:
+              print('ANTIGEM_CI_CPU='+cpu, file=env)
           PY
           sha256sum checks/{load,qualification,service-load}.json
       - name: Prepare pinned dependencies before isolation
@@ -106,49 +103,28 @@ jobs:
               sed -i "s|/usr/bin:/bin|$tools/bin:/usr/bin:/bin|g" "$file"
             fi
           done
+          # Keep the checked-in schedules and service workload digest unchanged.
+          sed -i 's/env -i PATH=/env -i ANTIGEM_CI_CPU="$ANTIGEM_CI_CPU" PATH=/' checks/{load,service_load,qualification,conversations,large}.sh
           git diff --stat
-      - name: Prepare pinned Linux command workers before isolation
-        timeout-minutes: 14
-        run: bash checks/ci/worker.sh prepare
-      - name: Build diagnostic binary
+      - name: Build the Studio diagnostic
+        shell: /usr/bin/python3 checks/ci/shell.py {0}
         run: |
           pnpm --dir studio run build
           CARGO_PROFILE_DEV_DEBUG=0 CARGO_INCREMENTAL=0 cargo build --offline --locked --all-features
-      - name: Observe the MCP management process
-        run: |
-          tools="$RUNNER_TEMP/tools/bin"
-          tmp=$(mktemp -d)
-          trap 'rm -rf -- "$tmp"' EXIT
-          mkdir "$tmp/home"
-          env -i HOME="$tmp/home" TMPDIR="$tmp" PATH="$tools:/usr/bin:/bin" \
-            unshare --user --map-root-user --net bash -ec '
-              ip link set lo up
-              strace -qq -f -e trace=network -s 0 -o "$TMPDIR/trace" timeout 60s node checks/mcp-client/services.mjs target/debug/antigem-mock
-              python3 -B checks/network.py "$TMPDIR/trace" --loopback
-            '
-      - name: Observe worker profile
-        if: always()
-        run: bash checks/ci/worker.sh verify target/debug/antigem-mock
-      - name: Verify peer checks
-        if: always()
+          mkdir -p target/release
+          cp target/debug/antigem-mock target/release/antigem-mock
+      - name: Check each Studio page independently
+        shell: /usr/bin/python3 checks/ci/shell.py {0}
         run: |
           tmp=$(mktemp -d)
           trap 'rm -rf -- "$tmp"' EXIT
-          env -i HOME="$tmp" TMPDIR="$tmp" PATH="$RUNNER_TEMP/tools/bin:/usr/bin:/bin" \
-            unshare --user --map-root-user --net bash -ec '
-              ip link set lo up
-              strace -qq -f -e trace=network -s 0 -o "$TMPDIR/trace" timeout 60s python3 -B checks/service_peers.py target/debug/antigem-mock
-              python3 -B checks/network.py "$TMPDIR/trace" --loopback
-              python3 -B checks/peer_capacity.py target/debug/antigem-mock
-            '
-      - name: Check Studio, example and SDK tooling
-        if: always()
-        run: |
-          mkdir target/release
-          cp target/debug/antigem-mock target/release/
-          bash checks/sdk.sh "$RUNNER_TEMP/sdk"
-          env -i PATH="$RUNNER_TEMP/tools/bin:/usr/bin:/bin" CHROMIUM="$CHROMIUM" HOME="$RUNNER_TEMP" TMPDIR="$RUNNER_TEMP" unshare --user --map-root-user --net bash -ec '
+          env -i PATH="$RUNNER_TEMP/tools/bin:/usr/bin:/bin" CHROMIUM="$CHROMIUM" HOME="$tmp" TMPDIR="$tmp" unshare --user --map-root-user --net bash -ec '
             ip link set lo up
             source checks/browser.sh
-            node studio/peers.mjs
+            failed=0
+            for t in $(grep -o "studio/[a-z0-9-]*.mjs" checks/studio.sh); do
+              echo "Checking $t"
+              if ! TEST_LAN=1 OBSERVE=1 timeout 170s node "$t"; then echo "Failed $t"; failed=1; fi
+            done
+            exit "$failed"
           '

@@ -3,7 +3,8 @@ use std::fmt::Write as _;
 pub(super) const MAX: usize = 1024;
 
 pub(super) fn unhex(s: &str) -> Result<Vec<u8>> {
-    if s.len() > MAX * 2 || !s.len().is_multiple_of(2) || !s.is_ascii() {
+    if s.len() > MAX * 2 || !s.len().is_multiple_of(2) || !s.bytes().all(|b| b.is_ascii_hexdigit())
+    {
         return Err(BAD);
     }
     (0..s.len())
@@ -86,7 +87,7 @@ impl Profile {
         for f in &p.fields {
             if !safe(&f.name)
                 || !names.insert(&f.name)
-                || f.offset.saturating_add(f.size) > MAX
+                || f.offset.saturating_add(f.size) > p.size.unwrap_or(MAX)
                 || !(1..=128).contains(&f.size)
                 || !matches!(
                     (f.kind.as_str(), f.size),

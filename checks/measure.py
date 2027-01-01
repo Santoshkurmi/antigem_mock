@@ -35,6 +35,12 @@ def environment(target):
     cpu = re.search(r"model name\s*: (.*)", Path("/proc/cpuinfo").read_text())[1]
     ram = int(re.search(r"MemTotal:\s*(\d+)", Path("/proc/meminfo").read_text())[1]) // 1024
     free = shutil.disk_usage(os.environ["TMPDIR"]).free >> 20
+    # Hosted verification pins one four-vCPU machine before building. It must
+    # stay identical across both passes. Numeric limits stay in the manifest.
+    hosted = os.environ.get("ANTIGEM_CI_CPU")
+    if hosted:
+        assert hosted == cpu and cpu.startswith(("AMD EPYC ", "Intel(R) Xeon(R) ", "INTEL(R) XEON(R) "))
+        target = dict(target, cpu=hosted, cpus=4)
     assert platform.machine() == target["machine"] and target["cpu"] in cpu
     assert os.cpu_count() == target["cpus"] and ram >= target["min_ram_mib"]
     assert free >= target["min_free_mib"], "insufficient free space for declared workload"

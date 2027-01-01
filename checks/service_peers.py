@@ -5,9 +5,12 @@ import json
 from pathlib import Path
 import socket
 import sys
+import subprocess
+import tempfile
+from urllib.parse import urlsplit
 import time
 from server import Server,call
-from services import manage,inspect
+from services import manage,inspect,cli
 from service_behavior import install
 
 exe=str(Path(sys.argv[1]).resolve())
@@ -103,7 +106,8 @@ def tcp(s):
     assert res["passed"] and res["sent_ms"][1]>=29
     frames[0]["expect_fields"]["reading"]=43
     assert not op(s,"client",packets=frames)["passed"]
-    op(s,"client",status=400,packets=[dict(at_ms=0,hex="nothex")])
+    for bad in ("nothex","+10143","041"):
+        op(s,"client",status=400,packets=[dict(at_ms=0,hex=bad)])
     op(s,"client",status=400,packets=frames[::-1])
     op(s,"client",status=400,packets=[dict(at_ms=0,generate=1025)])
     op(s,"client",status=400,packets=frames,port=80)
@@ -125,7 +129,6 @@ def udp(s):
     with source(socket.SOCK_DGRAM) as a,source(socket.SOCK_DGRAM) as b,source(socket.SOCK_DGRAM) as other:
         ta=permit(s,a,name)
         tb=permit(s,b,name)
-        other.getsockname()
         other.sendto(ta+b"unauthorized",addr)
         other.sendto(b"",addr)
         quiet(other)
@@ -178,6 +181,41 @@ def variants():
             manage(s,"restore",expected=2)
             assert not op(s,"status")["listeners"]
 
+def discard(s,action,complete=True):
+    url=urlsplit(s.control)
+    data=json.dumps(dict(action="peer_"+action,expected=1,service="meter",key_id=1) if action=="start"
+                    else dict(action="peer_stop",expected=1,service="meter")).encode()
+    with socket.create_connection((url.hostname,url.port),timeout=3) as sock:
+        head=(f"POST {ctl} HTTP/1.1\r\nHost: {url.netloc}\r\nConnection: close\r\n"
+              f"Authorization: {s.owner['Authorization']}\r\nContent-Type: application/json\r\n"
+              f"Content-Length: {len(data)}\r\n\r\n").encode()
+        sock.sendall(head+(data if complete else data[:-5]))
+        if complete:
+            until(lambda:bool(op(s,"status")["listeners"])==(action=="start"))
+        # Never read the response. Reconcile and retry from a new connection.
+
+def handoff():
+    assert json.loads(subprocess.check_output([exe,"example","service-peers.json"]))==project
+    with tempfile.TemporaryDirectory() as t:
+        ready=Path(t)/"ready.json"
+        with Server(exe,"--services","--require-key","--ready",str(ready)) as s:
+            install(s,project)
+            def cmd(action,**attrs):
+                return cli(ready,"POST",ctl,json.dumps(dict(action="peer_"+action,**attrs)))
+            discard(s,"start",False)
+            assert not cmd("status")["listeners"]
+            discard(s,"start")
+            assigned=view(s,"meter")["port"]
+            assert cmd("start",service="meter",expected=1)["listeners"][0]["port"]==assigned
+            cmd("start",service="beacon",expected=1)
+            assert len(cmd("status")["listeners"])==2
+            for device in ("meter","beacon"):
+                result=cmd("client",service=device,expected=1,packets=[dict(at_ms=0,hex="002a43",expect_hex="002a43")])
+                assert result["passed"]
+            assert cmd("stop",service="beacon",expected=1)["closed"]
+            discard(s,"stop")
+            assert not cmd("status")["listeners"]
+
 def run():
     with Server(exe,"--services") as s:
         if not inspect(s)["websocket"]:
@@ -200,6 +238,7 @@ def run():
         tcp(s)
         udp(s)
     variants()
+    handoff()
     print("M57A: independent TCP and UDP, framing, expiry, interruption, scoped permits and recovery passed")
 
 if __name__=="__main__":

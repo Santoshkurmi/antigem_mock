@@ -16,14 +16,14 @@ const WIRE_LIMIT: u64 = 65536;
 const RESULT_LIMIT: u64 = 16384;
 
 fn confine() -> Result<()> {
-    use libc::*;eprintln!("environment {} open {:?}", std::env::vars_os().count(), std::fs::read_dir("/proc/self/fd").unwrap().map(|n|n.unwrap().file_name()).collect::<Vec<_>>());
+    use libc::*;
     if std::env::vars_os().next().is_some()
         || std::fs::read_dir("/proc/self/fd")
-            .map_err(|_| {eprintln!("isolation at {}",line!()); ISOLATION})?
+            .map_err(|_| ISOLATION)?
             .count()
             > 4
     {
-        eprintln!("isolation at {}",line!());return Err(ISOLATION);
+        return Err(ISOLATION);
     }
     for (resource, n) in [
         (Resource::As, 268435456),
@@ -40,7 +40,7 @@ fn confine() -> Result<()> {
                 maximum: Some(n),
             },
         )
-        .map_err(|_| {eprintln!("isolation at {}",line!()); ISOLATION})?;
+        .map_err(|_| ISOLATION)?;
     }
     let calls = [
         SYS_read,
@@ -74,10 +74,10 @@ fn confine() -> Result<()> {
         SeccompAction::Allow,
         seccompiler::TargetArch::x86_64,
     )
-    .map_err(|_| {eprintln!("isolation at {}",line!()); ISOLATION})?
+    .map_err(|_| ISOLATION)?
     .try_into()
-    .map_err(|_| {eprintln!("isolation at {}",line!()); ISOLATION})?;
-    seccompiler::apply_filter(&filter).map_err(|_| {eprintln!("isolation at {}",line!()); ISOLATION})?;
+    .map_err(|_| ISOLATION)?;
+    seccompiler::apply_filter(&filter).map_err(|_| ISOLATION)?;
     if std::fs::File::open("/dev/null")
         .err()
         .and_then(|e| e.raw_os_error())
@@ -87,12 +87,12 @@ fn confine() -> Result<()> {
             .and_then(|e| e.raw_os_error())
             != Some(EPERM)
     {
-        eprintln!("isolation at {}",line!());return Err(ISOLATION);
+        return Err(ISOLATION);
     }
     Ok(())
 }
 fn evaluate(input: &str) -> Result<String> {
-    let rt = Runtime::new().map_err(|_| {eprintln!("isolation at {}",line!()); ISOLATION})?;
+    let rt = Runtime::new().map_err(|_| ISOLATION)?;
     rt.set_memory_limit(8 * 1024 * 1024);
     rt.set_max_stack_size(256 * 1024);
     let start = Instant::now();
@@ -110,11 +110,11 @@ fn evaluate(input: &str) -> Result<String> {
         intrinsic::MapSet,
         intrinsic::Promise,
     )>(&rt)
-    .map_err(|_| {eprintln!("isolation at {}",line!()); ISOLATION})?;
+    .map_err(|_| ISOLATION)?;
     let answer = context.with(|ctx| {
         let entry: Function = ctx
             .eval(include_str!("runtime.js"))
-            .map_err(|_| {eprintln!("isolation at {}",line!()); ISOLATION})?;
+            .map_err(|_| ISOLATION)?;
         entry.call::<_, String>((input,)).map_err(|_| FAILED)
     });
     if count.load(Ordering::Relaxed) > 80 || start.elapsed() > Duration::from_millis(120) {
@@ -135,7 +135,7 @@ pub(super) fn worker() -> Result<()> {
     std::io::stdin()
         .take(WIRE_LIMIT + 1)
         .read_to_string(&mut input)
-        .map_err(|_| {eprintln!("isolation at {}",line!()); ISOLATION})?;
+        .map_err(|_| ISOLATION)?;
     if input.len() as u64 > WIRE_LIMIT {
         return Err(BUDGET);
     }
@@ -179,9 +179,9 @@ pub(super) fn run(packet: &Value, cancel: &AtomicBool) -> Result<Value> {
         .current_dir("/")
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
-        .stderr(Stdio::inherit())
+        .stderr(Stdio::null())
         .spawn()
-        .map_err(|_| {eprintln!("isolation at {}",line!()); ISOLATION})?;
+        .map_err(|_| ISOLATION)?;
     let mut stdin = process.stdin.take().ok_or(ISOLATION)?;
     let stdout = process.stdout.take().ok_or(ISOLATION)?;
     let (result, output) = thread::scope(|t| {
