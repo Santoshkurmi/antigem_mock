@@ -163,7 +163,7 @@ fn schema(action: &str) -> Value {
     let project = json!({"type":"object","required":["schema","id","services"],
         "properties":{"schema":{"const":"antigem.services/v1"},"id":{"type":"string"},
         "services":{"type":"array","minItems":1,"maxItems":16,"items":{"type":"object",
-            "required":["kind","id"],"properties":{"kind":{"enum":["ai","http","socket","socket_io","journey"]},"id":{"type":"string"},
+            "required":["kind","id"],"properties":{"kind":{"enum":["ai","http","socket","peer","socket_io","journey"]},"id":{"type":"string"},
             "document":{"type":"object","description":"antigem.routes/v1 fixtures or antigem.routes/v2 typed HTTP"},
             "database":{"type":"object"},"workflows":{"type":"object"},"scheduler":{"type":"object"},"behaviors":{"type":"object"},"contracts":{"type":"object"},"identity":{"type":"object"},"uploads":{"type":"object"},"conditions":{"type":"object","description":"Route ID to a field and scalar equals value"}}}}},
         "additionalProperties":false});
@@ -174,7 +174,23 @@ fn schema(action: &str) -> Value {
         "additionalProperties":false});
     let scope = json!({"type":"object","required":["service","tenant","run"],"properties":{"service":{"type":"string"},"tenant":{"type":"string"},"run":{"type":"string"}},"additionalProperties":false});
     let (props, required) = match action {
-        "io_status" => (json!({}), json!([])),
+        "peer_start" => (
+            json!({"expected":revision,"service":{"type":"string"},"key_id":revision}),
+            json!(["expected", "service"]),
+        ),
+        "peer_stop" => (
+            json!({"expected":revision,"service":{"type":"string"}}),
+            json!(["expected", "service"]),
+        ),
+        "peer_permit" => (
+            json!({"expected":revision,"service":{"type":"string"},"source_port":{"type":"integer","minimum":1024,"maximum":65535}}),
+            json!(["expected", "service", "source_port"]),
+        ),
+        "peer_client" => (
+            json!({"expected":revision,"service":{"type":"string"},"packets":{"type":"array","minItems":1,"maxItems":16,"items":{"type":"object","required":["at_ms"],"properties":{"at_ms":{"type":"integer","minimum":0,"maximum":3000},"text":{"type":"string"},"hex":{"type":"string"},"generate":{"type":"integer","minimum":0,"maximum":1024},"expect_fields":{"type":"object"},"expect_hex":{"type":"string"}},"additionalProperties":false}}}),
+            json!(["expected", "service", "packets"]),
+        ),
+        "peer_status" | "io_status" => (json!({}), json!([])),
         "io_control" => (
             json!({"expected":revision,"service":{"type":"string"},"op":{"enum":["disconnect","release","drain","resume"]},"sid":{"type":"string"}}),
             json!(["expected", "service", "op"]),
@@ -301,7 +317,7 @@ fn schema(action: &str) -> Value {
             json!(["scope", "expected", "version", "task"]),
         ),
         "templates" => (
-            json!({"name":{"enum":["inventory","buyers","workflow","journey","jobs","sockets","socketio","forms","pricing","drift","booking","shop","login","uploads","manual"]}}),
+            json!({"name":{"enum":["inventory","buyers","workflow","journey","jobs","sockets","peers","socketio","forms","pricing","drift","booking","shop","login","uploads","manual"]}}),
             json!(["name"]),
         ),
         "flow_status" => (json!({}), json!([])),
@@ -474,6 +490,18 @@ impl Peer<'_> {
             })
         }
         if self.projects && cfg!(feature = "realtime") {
+            entries.push((
+                "peer_status",
+                "Read dedicated loopback ports, bounded peer counts and timing metadata.",
+            ));
+            if self.write {
+                entries.extend([("peer_start","Start one loopback TCP or UDP service for a live service key."),
+                 ("peer_client","Play up to 16 local synthetic packets in timestamp order and check replies."),
+                 ("peer_stop","Stop one listener and cancel its connected peers.")]);
+                if self.delegate.is_none() {
+                    entries.push(("peer_permit","Owner only. Issue a temporary ticket for one bound loopback source port. Keep it private."))
+                }
+            }
             entries.push(("io_status","Inspect Socket.IO namespaces, rooms, pending acknowledgments and bounded packet metadata."));
             if self.write {
                 entries.extend([("io_client","Use one local Socket.IO WebSocket connection to emit a typed event and await its acknowledgment."),
@@ -645,6 +673,7 @@ impl Peer<'_> {
                 if let Some(delegate) = &self.delegate {
                     cmd = json!({"command":"invoke","name":delegate.name,"generation":delegate.generation,"operation":cmd});
                 } else if action.starts_with("io_")
+                    || action.starts_with("peer_")
                     || action.starts_with("trace_")
                     || action.starts_with("action_")
                     || action.starts_with("script_")

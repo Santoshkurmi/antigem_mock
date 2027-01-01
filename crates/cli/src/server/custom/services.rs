@@ -11,6 +11,8 @@ pub(in crate::server) mod identity;
 #[cfg(feature = "realtime")]
 pub(in crate::server) mod journey;
 pub mod operators;
+#[cfg(feature = "realtime")]
+pub(in crate::server) mod peers;
 pub mod scripts;
 #[cfg(feature = "realtime")]
 pub(in crate::server) mod socket;
@@ -68,6 +70,10 @@ enum Service {
         #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
         conditions: BTreeMap<String, Condition>,
     },
+    Peer {
+        id: String,
+        config: Value,
+    },
     SocketIo {
         id: String,
         config: Value,
@@ -92,6 +98,7 @@ impl Service {
             Self::Ai { id }
             | Self::Journey { id, .. }
             | Self::Http { id, .. }
+            | Self::Peer { id, .. }
             | Self::SocketIo { id, .. }
             | Self::Socket { id, .. } => id,
         }
@@ -112,6 +119,8 @@ struct Plan {
     models: BTreeMap<String, data::Model>,
     #[cfg(feature = "realtime")]
     socket_profiles: BTreeMap<String, Arc<socket::Profile>>,
+    #[cfg(feature = "realtime")]
+    peer_profiles: BTreeMap<String, Arc<peers::Profile>>,
     #[cfg(feature = "realtime")]
     io_profiles: BTreeMap<String, Arc<socketio::Profile>>,
     #[cfg(feature = "realtime")]
@@ -137,6 +146,8 @@ impl Plan {
         #[cfg(feature = "realtime")]
         let mut socket_profiles = BTreeMap::new();
         #[cfg(feature = "realtime")]
+        let mut peer_profiles = BTreeMap::new();
+        #[cfg(feature = "realtime")]
         let mut io_profiles = BTreeMap::new();
         for (index, service) in source.services.iter().enumerate() {
             let id = service.id();
@@ -153,6 +164,12 @@ impl Plan {
                 }
                 #[cfg(not(feature = "realtime"))]
                 Service::Journey { .. } => return Err(UNSUPPORTED),
+                #[cfg(feature = "realtime")]
+                Service::Peer { config, .. } => {
+                    peer_profiles.insert(id.to_owned(), Arc::new(peers::Profile::compile(config)?));
+                }
+                #[cfg(not(feature = "realtime"))]
+                Service::Peer { .. } => return Err(UNSUPPORTED),
                 #[cfg(feature = "realtime")]
                 Service::SocketIo { config, .. } => {
                     io_profiles
@@ -270,6 +287,8 @@ impl Plan {
             models,
             #[cfg(feature = "realtime")]
             socket_profiles,
+            #[cfg(feature = "realtime")]
+            peer_profiles,
             #[cfg(feature = "realtime")]
             io_profiles,
             #[cfg(feature = "realtime")]
@@ -691,6 +710,8 @@ pub struct Registry {
     #[cfg(feature = "realtime")]
     sockets: socket::Hub,
     #[cfg(feature = "realtime")]
+    peers: peers::Hub,
+    #[cfg(feature = "realtime")]
     io: socketio::Hub,
     #[cfg(feature = "realtime")]
     journeys: journey::Desk,
@@ -820,7 +841,10 @@ impl Registry {
                     #[cfg(feature = "realtime")]
                     self.sockets.reset();
                     #[cfg(feature = "realtime")]
-                    self.io.reset();
+                    {
+                        self.io.reset();
+                        self.peers.reset();
+                    }
                     #[cfg(feature = "realtime")]
                     self.journeys.reset();
                     self.flows.drain();
@@ -1028,7 +1052,10 @@ impl Registry {
                 #[cfg(feature = "realtime")]
                 self.sockets.reset();
                 #[cfg(feature = "realtime")]
-                self.io.reset();
+                {
+                    self.io.reset();
+                    self.peers.reset();
+                }
                 #[cfg(feature = "realtime")]
                 self.journeys.reset();
                 self.identities = identity::Directory::default();
@@ -1050,7 +1077,10 @@ impl Registry {
                 #[cfg(feature = "realtime")]
                 self.sockets.reset();
                 #[cfg(feature = "realtime")]
-                self.io.reset();
+                {
+                    self.io.reset();
+                    self.peers.reset();
+                }
                 #[cfg(feature = "realtime")]
                 self.journeys.reset();
                 self.identities = identity::Directory::default();
@@ -1074,7 +1104,10 @@ impl Registry {
                 #[cfg(feature = "realtime")]
                 self.sockets.reset();
                 #[cfg(feature = "realtime")]
-                self.io.reset();
+                {
+                    self.io.reset();
+                    self.peers.reset();
+                }
                 #[cfg(feature = "realtime")]
                 self.journeys.reset();
                 self.identities = identity::Directory::default();
@@ -1090,7 +1123,10 @@ impl Registry {
         #[cfg(feature = "realtime")]
         self.sockets.sweep(now, &live);
         #[cfg(feature = "realtime")]
-        self.io.sweep(&live);
+        {
+            self.io.sweep(&live);
+            self.peers.sweep(&live);
+        }
         #[cfg(feature = "realtime")]
         self.journeys.sweep(&mut self.sockets, now, &live);
         if let Some(plan) = &self.active {

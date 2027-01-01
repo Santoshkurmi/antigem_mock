@@ -15,7 +15,7 @@ if [[ ${1:-} != --inside ]]; then
     registry="${CARGO_HOME:-$HOME/.cargo}/registry"
     case ${1:-} in
         --clean) target="$tmp/target" ;;
-        '') target="$root/target" ;;
+        ''|--ci-linux) target="$root/target" ;;
         *) exit 2 ;;
     esac
     cache="$target/check-cargo"
@@ -33,7 +33,11 @@ if [[ ${1:-} != --inside ]]; then
     # This gate needs the real host's view of root-owned runtime files. The
     # launcher creates separate, independently observed namespaces itself.
     bash checks/workspace.sh "$target/release/antigem-mock"
-    bash checks/service_commands.sh "$target/release/antigem-mock"
+    if [[ ${1:-} == --ci-linux ]]; then
+        bash checks/ci/worker.sh verify "$target/release/antigem-mock"
+    else
+        bash checks/service_commands.sh "$target/release/antigem-mock"
+    fi
     bash checks/service_suite_ci.sh "$target/release/antigem-mock"
     exit
 fi
@@ -141,6 +145,8 @@ for mode in --no-default-features --all-features; do
         trace_network timeout 60s python3 -B checks/service_traces.py "$exe"
         python3 -B checks/network.py "$TMPDIR/trace" --loopback
         trace_network timeout 90s python3 -B checks/service_bench.py "$exe"
+        python3 -B checks/network.py "$TMPDIR/trace" --loopback
+        trace_network timeout 60s python3 -B checks/service_peers.py "$exe"
         python3 -B checks/network.py "$TMPDIR/trace" --loopback
         trace_network timeout 60s python3 -B checks/service_io.py "$exe"
         python3 -B checks/network.py "$TMPDIR/trace" --loopback

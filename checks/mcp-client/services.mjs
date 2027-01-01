@@ -52,7 +52,7 @@ async function connect(write,files=false,identities=false,delegate=null) {
 }
 async function tool(c, name, args={}, fails=false) {
   const r = await c.callTool({name:"service_"+name,arguments:args})
-  assert.equal(Boolean(r.isError), fails, name)
+  assert.equal(Boolean(r.isError), fails, name+" "+(r.structuredContent?.error?.code??""))
   assert.deepEqual(r.structuredContent,JSON.parse(r.content[0].text))
   return r.structuredContent
 }
@@ -688,6 +688,27 @@ try {
     assert((await exchange()).includes("confirm"))
     assert.equal((await tool(author,"io_control",{expected,service:"events",op:"drain"})).engines.length,0)
     console.log("M57: MCP client, role denial, server acknowledgment predicate, polling delivery and drain passed")
+  }
+  if(last.websocket){
+    const before=await tool(inspect,"status")
+    const empty=before.active?await tool(writer,"drain",{expected:before.revision}):before
+    const project=JSON.parse(await readFile("examples/service-peers.json"))
+    const args={expected:empty.revision,project}
+    const preview=await tool(inspect,"preview",args)
+    const live=await tool(writer,"activate",{...args,reviewed:preview.review})
+    const request={expected:live.revision,service:"meter"}
+    assert((await tool(inspect,"peer_status")).listeners.length===0)
+    await assert.rejects(inspect.callTool({name:"service_peer_start",arguments:request}))
+    assert.equal((await tool(author,"peer_start",{...request,expected:0},true)).error.code,"peer_revision")
+    const active=await tool(author,"peer_start",request)
+    assert.equal(active.listeners[0].transport,"tcp")
+    const replay={...request,packets:[{at_ms:0,hex:"002a43",expect_fields:{reading:42}}]}
+    assert((await tool(author,"peer_client",replay)).passed)
+    replay.packets[0].expect_fields.reading=7
+    assert(!(await tool(author,"peer_client",replay)).passed)
+    assert((await tool(author,"peer_stop",request)).closed)
+    assert.equal((await tool(inspect,"peer_status")).listeners.length,0)
+    console.log("M57A: MCP peer visibility, access, stale revision, checks and stop passed")
   }
   console.log("M50: independent MCP client verified read and write tools, wire parity and instance pin")
 } finally {

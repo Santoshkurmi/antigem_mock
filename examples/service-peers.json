@@ -1,0 +1,36 @@
+{
+  "schema": "antigem.services/v1",
+  "id": "devices",
+  "services": [
+    {
+      "kind": "peer",
+      "id": "meter",
+      "config": {
+        "schema": "antigem.peer/v1",
+        "transport": "tcp",
+        "framing": "prefix",
+        "endian": "big",
+        "capacity": 4,
+        "idle_ms": 3000,
+        "fields": [
+          {"name":"reading","kind":"u16","offset":0,"size":2},
+          {"name":"unit","kind":"utf8","offset":2,"size":1}
+        ],
+        "response": "echo"
+      }
+    },
+    {
+      "kind": "peer",
+      "id": "beacon",
+      "config": {
+        "schema": "antigem.peer/v1",
+        "transport": "udp",
+        "framing": "datagram",
+        "endian": "little",
+        "capacity": 4,
+        "idle_ms": 2000,
+        "response": "echo"
+      }
+    }
+  ]
+}

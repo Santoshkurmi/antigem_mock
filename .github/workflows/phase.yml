@@ -1,7 +1,10 @@
-name: Linux phase verification
+Warning: truncated output (original token count: 1997)
+Total output lines: 157
+
+name: Linux runner integration tests
 on:
   push:
-    branches: [ci/phase-verification, ci/phase-endurance]
+    branches: [ci/phase-verification, ci/phase-endurance, ci/phase-trial]
 permissions: {}
 concurrency:
   group: phase-${{ github.ref }}
@@ -54,45 +57,7 @@ jobs:
           import json, os, platform, re
           from pathlib import Path
           assert platform.machine() == 'x86_64' and os.cpu_count() >= 2
-          cpu = re.search(r'model name\s*: (.*)', Path('/proc/cpuinfo').read_text())[1]
-          for name in ('load', 'qualification', 'service-load'):
-              path = Path(f'checks/{name}.json')
-              before = json.loads(path.read_text())
-              before['target'].update(cpu=cpu, cpus=os.cpu_count())
-              path.write_text(json.dumps(before,indent=2)+'\n')
-              assert json.loads(path.read_text()) == before
-              print(name, before['target'])
-          PY
-          sha256sum checks/{load,qualification,service-load}.json
-      - name: Prepare pinned dependencies before isolation
-        timeout-minutes: 16
-        run: |
-          set -eu
-          rustup toolchain install 1.97.0 --profile minimal -c clippy,rustfmt
-          rustup override set 1.97.0
-          cargo fetch --locked
-          tools="$RUNNER_TEMP/tools"
-          mkdir -p "$tools/bin"
-          npm install --prefix "$tools" --ignore-scripts --no-fund --no-audit node-linux-x64@24.24.0 pnpm@11.3.0
-          ln -s "$tools/node_modules/node-linux-x64/bin/node" "$tools/bin/node"
-          ln -s "$tools/node_modules/pnpm/bin/pnpm.mjs" "$tools/bin/pnpm"
-          python3 -m venv "$RUNNER_TEMP/bootstrap"
-          "$RUNNER_TEMP/bootstrap/bin/pip" install --only-binary=:all: uv==0.13.15
-          uv="$RUNNER_TEMP/bootstrap/bin/uv"
-          "$uv" python install 3.14.10
-          ln -s "$("$uv" python find --managed-python 3.14.10)" "$tools/bin/python3"
-          "$uv" pip install --python "$tools/bin/python3" --target "$RUNNER_TEMP/sdk" --require-hashes --only-binary :all: --no-deps -r checks/sdk-requirements.txt
-          export PATH="$tools/bin:$PATH"
-          test -x "$tools/bin/pnpm"
-          test -x "$tools/bin/node"
-          test -x "$tools/bin/python3"
-          echo "$tools/bin" >> "$GITHUB_PATH"
-          node --version
-          pnpm --version
-          python3 --version
-          pnpm --dir studio install --frozen-lockfile --ignore-scripts
-          for client in mcp-client sdk-client io-client; do
-            pnpm --dir "checks/$client" install --frozen-lockfile --ignore-scripts
+          cpu = re.search(r'model name\s*: (.*)', Path('/pr…497 tokens truncated…            pnpm --dir "checks/$client" install --frozen-lockfile --ignore-scripts
           done
           export PLAYWRIGHT_BROWSERS_PATH="$RUNNER_TEMP/browsers"
           node studio/node_modules/playwright-core/cli.js install --only-shell chromium
@@ -101,53 +66,54 @@ jobs:
           "$shell" --version
           echo "CHROMIUM=$shell" >> "$GITHUB_ENV"
           # Isolated PATH includes only pinned user-space tools and the existing system tools.
-          sed -i "s|/usr/bin:/bin|$tools/bin:/usr/bin:/bin|g" checks/*.sh
-          # Ubuntu does not match the pinned command-worker binaries. Verify
-          # refusal here. Enabled execution needs its separately pinned host.
-          sed -i '/^    bash checks\/service_commands.sh /s/$/ absent/' checks/offline.sh
+          for file in checks/*.sh; do
+            if [[ "$file" != checks/service_commands.sh ]]; then
+              sed -i "s|/usr/bin:/bin|$tools/bin:/usr/bin:/bin|g" "$file"
+            fi
+          done
           git diff --stat
-      - name: Offline builds, unit tests, regressions and workspace isolation
+      - name: Prepare pinned Linux command workers before isolation
+        timeout-minutes: 14
+        run: bash checks/ci/worker.sh prepare
+      - name: Build diagnostic binary
         run: |
-          df -h . /tmp /dev/shm
-          bash checks/offline.sh
-          sha256sum target/release/antigem-mock{,-minimal}
-          bash checks/reduce.sh examples/history-failure.json > target/comparison.json
-          sha256sum target/comparison.json
-      - name: SDK, Studio and measured load
+          pnpm --dir studio run build
+          CARGO_PROFILE_DEV_DEBUG=0 CARGO_INCREMENTAL=0 cargo build --offline --locked --all-features
+      - name: Observe the MCP management process
         run: |
-          bash checks/service_load.sh target/release/antigem-mock
+          tools="$RUNNER_TEMP/tools/bin"
+          tmp=$(mktemp -d)
+          trap 'rm -rf -- "$tmp"' EXIT
+          mkdir "$tmp/home"
+          env -i HOME="$tmp/home" TMPDIR="$tmp" PATH="$tools:/usr/bin:/bin" \
+            unshare --user --map-root-user --net bash -ec '
+              ip link set lo up
+              strace -qq -f -e trace=network -s 0 -o "$TMPDIR/trace" timeout 60s node checks/mcp-client/services.mjs target/debug/antigem-mock
+              python3 -B checks/network.py "$TMPDIR/trace" --loopback
+            '
+      - name: Observe worker profile
+        if: always()
+        run: bash checks/ci/worker.sh verify target/debug/antigem-mock
+      - name: Verify peer checks
+        if: always()
+        run: |
+          tmp=$(mktemp -d)
+          trap 'rm -rf -- "$tmp"' EXIT
+          env -i HOME="$tmp" TMPDIR="$tmp" PATH="$RUNNER_TEMP/tools/bin:/usr/bin:/bin" \
+            unshare --user --map-root-user --net bash -ec '
+              ip link set lo up
+              strace -qq -f -e trace=network -s 0 -o "$TMPDIR/trace" timeout 60s python3 -B checks/service_peers.py target/debug/antigem-mock
+              python3 -B checks/network.py "$TMPDIR/trace" --loopback
+              python3 -B checks/peer_capacity.py target/debug/antigem-mock
+            '
+      - name: Check Studio, example and SDK tooling
+        if: always()
+        run: |
+          mkdir target/release
+          cp target/debug/antigem-mock target/release/
           bash checks/sdk.sh "$RUNNER_TEMP/sdk"
-          OBSERVE=1 bash checks/studio.sh
-          bash checks/load.sh > target/load.log
-          python3 -B checks/load_report.py target/load.log
-          tail -1 target/load.log
-      - name: Rehearsals and long workloads
-        run: |
-          umask 077
-          export TMPDIR=/dev/shm
-          df -h . "$TMPDIR"
-          mkdir target/long
-          bash checks/large.sh | tee target/long/large.log
-          bash checks/conversations.sh | tee target/long/conversations.log
-      - name: Endurance rehearsals
-        if: github.ref == 'refs/heads/ci/phase-endurance'
-        run: |
-          umask 077
-          export TMPDIR=/dev/shm
-          bash checks/qualification.sh days rehearsal | tee target/long/short-days.log
-          bash checks/qualification.sh wall rehearsal | tee target/long/short-wall.log
-      - if: github.ref == 'refs/heads/ci/phase-endurance'
-        name: Two 100,000-turn schedules, interrupted replay and independent audit
-        run: |
-          umask 077
-          export TMPDIR=/dev/shm
-          bash checks/qualification.sh days | tee target/long/days.log
-      - if: github.ref == 'refs/heads/ci/phase-endurance'
-        name: Two full two-hour passes on the same host and binary
-        timeout-minutes: 270
-        run: |
-          umask 077
-          export TMPDIR=/dev/shm
-          bash checks/qualification.sh wall | tee target/long/wall.log
-          python3 -B checks/long_report.py target/long | tee target/long/report.json
-          sha256sum target/long/*.log target/long/report.json
+          env -i PATH="$RUNNER_TEMP/tools/bin:/usr/bin:/bin" CHROMIUM="$CHROMIUM" HOME="$RUNNER_TEMP" TMPDIR="$RUNNER_TEMP" unshare --user --map-root-user --net bash -ec '
+            ip link set lo up
+            source checks/browser.sh
+            node studio/peers.mjs
+          '

@@ -31,9 +31,10 @@ pub fn permission(action: &str) -> Option<&'static str> {
         }
         "client_history" | "client_collection_list" | "client_collection_template" => "read",
         #[cfg(feature = "realtime")]
-        "io_status" => "read",
+        "io_status" | "peer_status" => "read",
         #[cfg(feature = "realtime")]
-        "io_send" | "io_ask" | "io_control" | "io_client" => "state",
+        "peer_start" | "peer_stop" | "peer_client" | "peer_permit" | "io_send" | "io_ask"
+        | "io_control" | "io_client" => "state",
         "trace_status" | "trace_summary" => "read",
         "trace_review" => "draft",
         "trace_stop" | "trace_purge" => "state",
@@ -339,6 +340,7 @@ fn template(name: &str) -> Result<Value> {
         "forms" => include_bytes!("../../../../../../../examples/http-service.json"),
         "shop" => include_bytes!("../../../../../../../examples/service-data.json"),
         "booking" => include_bytes!("../../../../../../../examples/service-contracts.json"),
+        "peers" => include_bytes!("../../../../../../../examples/service-peers.json"),
         "socketio" => include_bytes!("../../../../../../../examples/service-socketio.json"),
         "drift" => include_bytes!("../../../../../../../examples/service-drift.json"),
         "pricing" => include_bytes!("../../../../../../../examples/service-behavior.json"),
@@ -361,6 +363,10 @@ async fn run(s: &std::sync::Arc<State>, name: &str, until: Instant, op: &Value) 
         #[cfg(feature = "realtime")]
         key if key.starts_with("journey_") && permission(key).is_some() => {
             journey::control(s, &data).await
+        }
+        #[cfg(feature = "realtime")]
+        key if key.starts_with("peer_") && permission(key).is_some() => {
+            peers::manage(s, &data, name == "owner").await
         }
         #[cfg(feature = "realtime")]
         key if key.starts_with("io_") && permission(key).is_some() => {
