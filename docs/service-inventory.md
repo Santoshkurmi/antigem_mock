@@ -11,6 +11,7 @@ Start [API Studio](services.md#first-request) with a private ready file. Choose 
 | inspector | Read a few status summaries and templates | Cannot read saved project files |
 | designer | Clone, edit, validate and activate a local project, generate a reference and prepare a Git commit | Cannot transfer Git objects or send arbitrary client requests |
 | tester | Validate a plan, run isolated suites, cancel and read reports | Cannot edit the active design or use external targets |
+| runner | Validate and run local collections with short-lived synthetic identity bindings | Cannot change the design, activate it or contact external targets |
 | publisher | Compare and request a transfer at a selected destination | Cannot select the destination, grant access or approve the transfer |
 
 Choose a name, lifetime, call limit and role. Leave individual review on for changes needing per-call approval. A preset narrows the allowed actions on the server as well as in discovery. Custom scopes can be much broader. The catalog lists each preset's exact actions. A grant accepts one preset or a list of custom scopes. Approve only after inspecting the full proposal. A restore, purge, migration, Git mutation or transfer may require a separate decision even when individual review is off. A target, script or command can still need a second, module-specific host decision.

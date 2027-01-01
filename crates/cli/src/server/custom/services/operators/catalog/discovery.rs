@@ -169,7 +169,7 @@ fn introduced(action: &str) -> &'static str {
     }
 }
 
-pub const PRESETS: [&str; 4] = ["inspector", "designer", "tester", "publisher"];
+pub const PRESETS: [&str; 5] = ["inspector", "designer", "tester", "runner", "publisher"];
 pub fn preset(role: &str) -> Result<BTreeSet<String>> {
     let names: &[&str] = match role {
         "inspector" => &[
@@ -218,6 +218,17 @@ pub fn preset(role: &str) -> Result<BTreeSet<String>> {
             "client_suite_restore",
             "client_suite_cancel",
             "client_suite_report",
+        ],
+        "runner" => &[
+            "status",
+            "templates",
+            "project_validate",
+            "client_collection_validate",
+            "client_collection_run",
+            "client_collection_status",
+            "client_collection_cancel",
+            "client_collection_bind",
+            "client_collection_unbind",
         ],
         "publisher" => &[
             "sync_status",

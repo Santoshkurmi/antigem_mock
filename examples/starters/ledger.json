@@ -1,0 +1,156 @@
+{
+  "schema": "antigem.starter/v1",
+  "id": "ledger",
+  "title": "Simulated ledger",
+  "detail": "Compare debit and credit amounts in integer cents.",
+  "tip": "The balanced example returns 450 cents. A mismatched entry returns HTTP 422. No money or account balance moves.",
+  "requires": [
+    "server"
+  ],
+  "project": {
+    "schema": "antigem.services/v1",
+    "id": "daybook",
+    "services": [
+      {
+        "kind": "http",
+        "id": "books",
+        "document": {
+          "schema": "antigem.routes/v2",
+          "routes": [
+            {
+              "id": "check",
+              "method": "POST",
+              "path": "/journal",
+              "auth": "default",
+              "extract": {
+                "amount": "body.debit"
+              },
+              "response": {
+                "status": 200,
+                "framing": "json",
+                "records": [
+                  {
+                    "cents": {
+                      "$get": "amount"
+                    },
+                    "balanced": true
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "contracts": {
+          "check": {
+            "schema": "antigem.contract/v1",
+            "inputs": {
+              "body": {
+                "type": "object",
+                "required": [
+                  "debit",
+                  "credit"
+                ],
+                "properties": {
+                  "debit": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "credit": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                }
+              }
+            },
+            "checks": [
+              {
+                "op": "eq",
+                "path": "/body/debit",
+                "right": "/body/credit"
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "request": {
+    "id": "sample",
+    "account": "default",
+    "service": "books",
+    "method": "POST",
+    "path": "/journal",
+    "body": {
+      "debit": 450,
+      "credit": 450
+    }
+  },
+  "test": {
+    "id": "example",
+    "request": "sample",
+    "status": 200,
+    "json": {
+      "cents": 450,
+      "balanced": true
+    }
+  },
+  "collection": {
+    "schema": "antigem.collection/v1",
+    "id": "journal",
+    "service": "books",
+    "environments": {
+      "local": {}
+    },
+    "start": "post",
+    "steps": [
+      {
+        "id": "post",
+        "status": 200,
+        "request": {
+          "method": "POST",
+          "url": "/journal",
+          "body": {
+            "kind": "json",
+            "value": {
+              "debit": 450,
+              "credit": 450
+            }
+          }
+        },
+        "checks": [
+          {
+            "select": {
+              "source": "json",
+              "field": "cents"
+            },
+            "equals": 450
+          },
+          {
+            "select": {
+              "source": "json",
+              "field": "balanced"
+            },
+            "equals": true
+          }
+        ],
+        "next": "mismatch"
+      },
+      {
+        "id": "mismatch",
+        "status": 422,
+        "request": {
+          "method": "POST",
+          "url": "/journal",
+          "body": {
+            "kind": "json",
+            "value": {
+              "debit": 450,
+              "credit": 449
+            }
+          }
+        },
+        "checks": []
+      }
+    ]
+  }
+}

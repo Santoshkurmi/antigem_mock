@@ -1,0 +1,137 @@
+{
+  "schema": "antigem.starter/v1",
+  "id": "chat",
+  "title": "Chat replies",
+  "detail": "Send a message and check a deterministic assistant reply.",
+  "tip": "This JSON chat route is independent of provider chat. Use the Requests screen for demo-a and streaming model rules.",
+  "requires": [
+    "server"
+  ],
+  "project": {
+    "schema": "antigem.services/v1",
+    "id": "postbox",
+    "services": [
+      {
+        "kind": "http",
+        "id": "chat",
+        "document": {
+          "schema": "antigem.routes/v2",
+          "routes": [
+            {
+              "id": "message",
+              "method": "POST",
+              "path": "/messages",
+              "auth": "default",
+              "extract": {
+                "prompt": "body.message"
+              },
+              "response": {
+                "status": 200,
+                "framing": "json",
+                "records": [
+                  {
+                    "reply": "Yes, your order is ready for pickup.",
+                    "agent": "counter"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "contracts": {
+          "message": {
+            "schema": "antigem.contract/v1",
+            "inputs": {
+              "body": {
+                "type": "object",
+                "required": [
+                  "message"
+                ],
+                "properties": {
+                  "message": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 400
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "kind": "ai",
+        "id": "assistant"
+      }
+    ]
+  },
+  "request": {
+    "id": "sample",
+    "account": "default",
+    "service": "chat",
+    "method": "POST",
+    "path": "/messages",
+    "body": {
+      "message": "Can I collect my order?"
+    }
+  },
+  "test": {
+    "id": "example",
+    "request": "sample",
+    "status": 200,
+    "json": {
+      "reply": "Yes, your order is ready for pickup.",
+      "agent": "counter"
+    }
+  },
+  "collection": {
+    "schema": "antigem.collection/v1",
+    "id": "conversation",
+    "service": "chat",
+    "environments": {
+      "local": {}
+    },
+    "start": "verify",
+    "steps": [
+      {
+        "id": "verify",
+        "status": 200,
+        "request": {
+          "method": "POST",
+          "url": "/messages",
+          "body": {
+            "kind": "json",
+            "value": {
+              "message": "Can I collect my order?"
+            }
+          }
+        },
+        "checks": [
+          {
+            "select": {
+              "source": "json",
+              "field": "reply"
+            },
+            "equals": "Yes, your order is ready for pickup."
+          },
+          {
+            "select": {
+              "source": "json",
+              "field": "agent"
+            },
+            "equals": "counter"
+          }
+        ],
+        "examples": [
+          {
+            "status": 200,
+            "body": {
+              "reply": "Yes, your order is ready for pickup.",
+              "agent": "counter"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

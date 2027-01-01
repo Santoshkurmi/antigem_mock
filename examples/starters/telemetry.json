@@ -1,0 +1,196 @@
+{
+  "schema": "antigem.starter/v1",
+  "id": "telemetry",
+  "title": "Device telemetry",
+  "detail": "Check a sensor report and try a local MQTT station.",
+  "tip": "The HTTP sample checks a 21 degree reading. Select weather in Design and start the MQTT broker separately to try the panel and QoS 1.",
+  "requires": [
+    "server",
+    "realtime"
+  ],
+  "project": {
+    "schema": "antigem.services/v1",
+    "id": "station",
+    "services": [
+      {
+        "kind": "http",
+        "id": "sensors",
+        "document": {
+          "schema": "antigem.routes/v2",
+          "routes": [
+            {
+              "id": "report",
+              "method": "POST",
+              "path": "/readings",
+              "auth": "default",
+              "extract": {
+                "station": "body.station",
+                "degrees": "body.degrees"
+              },
+              "response": {
+                "status": 202,
+                "framing": "json",
+                "records": [
+                  {
+                    "accepted": true,
+                    "station": {
+                      "$get": "station"
+                    },
+                    "degrees": {
+                      "$get": "degrees"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "kind": "mqtt",
+        "id": "weather",
+        "config": {
+          "schema": "antigem.mqtt/v1",
+          "version": "3.1.1",
+          "session_seconds": 90,
+          "devices": [
+            {
+              "tenant": "default",
+              "id": "sensor",
+              "publish": [
+                "weather"
+              ],
+              "subscribe": []
+            },
+            {
+              "tenant": "default",
+              "id": "viewer",
+              "publish": [],
+              "subscribe": [
+                "weather"
+              ]
+            },
+            {
+              "tenant": "default",
+              "id": "panel",
+              "simulated": true,
+              "publish": [
+                "weather"
+              ],
+              "subscribe": [
+                "weather"
+              ]
+            },
+            {
+              "tenant": "north",
+              "id": "sensor",
+              "publish": [
+                "weather"
+              ],
+              "subscribe": []
+            },
+            {
+              "tenant": "north",
+              "id": "viewer",
+              "publish": [],
+              "subscribe": [
+                "weather"
+              ]
+            },
+            {
+              "tenant": "north",
+              "id": "panel",
+              "simulated": true,
+              "publish": [
+                "weather"
+              ],
+              "subscribe": [
+                "weather"
+              ]
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "request": {
+    "id": "sample",
+    "account": "default",
+    "service": "sensors",
+    "method": "POST",
+    "path": "/readings",
+    "body": {
+      "station": "lab",
+      "degrees": 21
+    }
+  },
+  "test": {
+    "id": "example",
+    "request": "sample",
+    "status": 202,
+    "json": {
+      "station": "lab",
+      "degrees": 21,
+      "accepted": true
+    }
+  },
+  "collection": {
+    "schema": "antigem.collection/v1",
+    "id": "readings",
+    "service": "sensors",
+    "environments": {
+      "local": {}
+    },
+    "start": "verify",
+    "steps": [
+      {
+        "id": "verify",
+        "status": 202,
+        "request": {
+          "method": "POST",
+          "url": "/readings",
+          "body": {
+            "kind": "json",
+            "value": {
+              "station": "lab",
+              "degrees": 21
+            }
+          }
+        },
+        "checks": [
+          {
+            "select": {
+              "source": "json",
+              "field": "station"
+            },
+            "equals": "lab"
+          },
+          {
+            "select": {
+              "source": "json",
+              "field": "degrees"
+            },
+            "equals": 21
+          },
+          {
+            "select": {
+              "source": "json",
+              "field": "accepted"
+            },
+            "equals": true
+          }
+        ],
+        "examples": [
+          {
+            "status": 202,
+            "body": {
+              "station": "lab",
+              "degrees": 21,
+              "accepted": true
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

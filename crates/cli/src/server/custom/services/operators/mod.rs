@@ -516,6 +516,17 @@ async fn run(s: &std::sync::Arc<State>, name: &str, until: Instant, op: &Value) 
                 client::control(s, &lab, &data)
             }
         }
+        "templates" if op["name"] == "starters" => starters::list()
+            .map_or_else(fail_op, |starters| {
+                json_reply(200, json!({"starters":starters}))
+            }),
+        "templates"
+            if let Some(id) = op["name"]
+                .as_str()
+                .and_then(|name| name.strip_prefix("starter_")) =>
+        {
+            starters::get(id).map_or_else(fail_op, |guide| json_reply(200, guide))
+        }
         "templates" => template(op["name"].as_str().unwrap_or_default())
             .map_or_else(fail_op, |project| {
                 json_reply(200, json!({"project":project}))

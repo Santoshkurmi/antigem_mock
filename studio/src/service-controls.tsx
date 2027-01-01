@@ -45,6 +45,7 @@ export function Access(p:Common&{busy:()=>boolean}){
           inspector:"Read selected status summaries and templates.",
           designer:"Create, edit, validate and activate local designs. Prepare documentation and reviewed Git changes.",
           tester:"Run local suites on private copies, check results, cancel jobs and export reports.",
+          runner:"Run local collections in isolated copies using temporary synthetic identity bindings.",
           publisher:"Fetch, compare and request a reviewed transfer to the selected repository."
         } as Record<string,string>)[preset()]}</p></Show>
         <Show when={!preset()}><div class="svc-grants"><For each={desk()?.capabilities}>{scope=>

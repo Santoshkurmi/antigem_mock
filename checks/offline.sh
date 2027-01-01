@@ -116,6 +116,8 @@ for mode in --no-default-features --all-features; do
         python3 -B checks/network.py "$TMPDIR/trace" --loopback
         trace_network timeout 60s python3 -B checks/service_data.py "$exe"
         python3 -B checks/network.py "$TMPDIR/trace" --loopback
+        trace_network timeout 75s python3 -B checks/service_starters.py "$exe"
+        python3 -B checks/network.py "$TMPDIR/trace" --loopback
         trace_network timeout 60s python3 -B checks/service_inventory.py "$exe"
         python3 -B checks/network.py "$TMPDIR/trace" --loopback
         trace_network timeout 60s python3 -B checks/service_operators.py "$exe"
@@ -179,6 +181,8 @@ for mode in --no-default-features --all-features; do
         trace_network timeout 60s node checks/io-client/peer.mjs "$exe"
         python3 -B checks/network.py "$TMPDIR/trace" --loopback
         node checks/mcp-client/audit.mjs
+        trace_network timeout 90s node checks/mcp-client/starters.mjs "$exe"
+        python3 -B checks/network.py "$TMPDIR/trace" --loopback
         trace_network timeout 90s node checks/mcp-client/iteration.mjs "$exe"
         python3 -B checks/network.py "$TMPDIR/trace" --loopback
         trace_network timeout 90s node checks/mcp-client/share.mjs "$exe"

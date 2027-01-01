@@ -1,5 +1,5 @@
 import assert from "node:assert/strict"
-import {button,label,launch} from "./harness.mjs"
+import {button,label,launch,screenshot} from "./harness.mjs"
 
 await launch(async({open,command})=>{
   const p=await open()
@@ -22,6 +22,10 @@ await launch(async({open,command})=>{
   await click("Play timeline")
   await text("Deliveries matched")
   await text("published")
+  if(process.env.SHOTS){
+    await p.evaluate(()=>window.scrollTo(0,0))
+    await screenshot(p,"network-mqtt")
+  }
   await click("Example QoS 0")
   const steps=JSON.parse(await field("Timeline steps").inputValue())
   steps[1].text="unexpected"

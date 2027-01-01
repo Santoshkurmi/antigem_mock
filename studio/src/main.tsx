@@ -238,9 +238,9 @@ function App(){
     <Show when={!starting()} fallback={<div class="empty" role="status">Opening Studio…</div>}>
     <div class="entrance">
       <section class="splash"><Brand/><SignalArt/>
-        <div class="splashtext"><h2>Test the conversation.<br/>Control every reply.</h2>
-          <p>Simulate model responses, stream events and trigger failures on your machine.</p></div>
-        <div class="protocols"><span>OpenAI</span><i/><span>Anthropic</span><i/><span>Gemini</span></div>
+        <div class="splashtext"><h2>Test your app.<br/>Control every reply.</h2>
+          <p>Mock APIs and AI models, exchange network messages and replay failures on your machine.</p></div>
+        <div class="protocols"><span>HTTP APIs</span><i/><span>AI models</span><i/><span>Network</span></div>
       </section>
       <section class="welcome">
         <div class="host"><i/>Local service <code>{location.host}</code></div>

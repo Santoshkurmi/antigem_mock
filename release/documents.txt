@@ -89,6 +89,7 @@ docs/service-traces.md
 docs/service-uploads.md
 docs/services.md
 docs/sessions.md
+docs/starters.md
 docs/stream-editor.md
 docs/streaming.md
 docs/studio.md
