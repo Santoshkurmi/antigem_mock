@@ -26,6 +26,7 @@ export const templates:Example[]=[
   {name:"forms",title:"Product search",detail:"Filters, forms, headers & cookies"},
   {name:"login",title:"Buyer accounts",detail:"Roles, tokens & protected orders"},
   {name:"uploads",title:"Image upload",detail:"Multipart, images & receipts"},
+  {name:"grpc",title:"gRPC station",detail:"Binary samples and streaming calls over HTTP/2"},
   {name:"graphql",title:"GraphQL shop",detail:"Typed product pages, purchases and stock changes"},
   {name:"mqtt",title:"Weather station",detail:"MQTT devices, sessions and topic permissions"},
   {name:"peers",title:"Local devices",detail:"TCP meters and UDP beacons"},

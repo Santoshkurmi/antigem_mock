@@ -163,7 +163,7 @@ fn schema(action: &str) -> Value {
     let project = json!({"type":"object","required":["schema","id","services"],
         "properties":{"schema":{"const":"antigem.services/v1"},"id":{"type":"string"},
         "services":{"type":"array","minItems":1,"maxItems":16,"items":{"type":"object",
-            "required":["kind","id"],"properties":{"kind":{"enum":["ai","http","socket","mqtt","graphql","peer","socket_io","journey"]},"id":{"type":"string"},
+            "required":["kind","id"],"properties":{"kind":{"enum":["ai","http","socket","mqtt","graphql","grpc","peer","socket_io","journey"]},"id":{"type":"string"},
             "document":{"type":"object","description":"antigem.routes/v1 fixtures or antigem.routes/v2 typed HTTP"},
             "database":{"type":"object"},"workflows":{"type":"object"},"scheduler":{"type":"object"},"behaviors":{"type":"object"},"contracts":{"type":"object"},"identity":{"type":"object"},"uploads":{"type":"object"},"conditions":{"type":"object","description":"Route ID to a field and scalar equals value"}}}}},
         "additionalProperties":false});
@@ -174,11 +174,22 @@ fn schema(action: &str) -> Value {
         "additionalProperties":false});
     let scope = json!({"type":"object","required":["service","tenant","run"],"properties":{"service":{"type":"string"},"tenant":{"type":"string"},"run":{"type":"string"}},"additionalProperties":false});
     let (props, required) = match action {
+        "grpc_start" => (
+            json!({"expected":revision,"service":{"type":"string"},"key_id":revision}),
+            json!(["expected", "service", "key_id"]),
+        ),
+        "grpc_play" => (
+            json!({"expected":revision,"service":{"type":"string"},"call":{"type":"object","required":["method","steps","expect","tag","copies","deadline_ms"],
+            "properties":{"method":{"enum":["Echo","Watch","Collect","Chat"]},"tag":{"type":"string"},"fail":{"type":"boolean"},
+            "steps":{"type":"array","minItems":1,"maxItems":8,"items":{"type":"object","required":["at_ms","message"],"properties":{"at_ms":{"type":"integer","minimum":0,"maximum":3000},"message":{"type":"object"}},"additionalProperties":false}},
+            "expect":{"type":"array","maxItems":8,"items":{"type":"object"}},"copies":{"type":"integer","minimum":1,"maximum":8},"deadline_ms":{"type":"integer","minimum":1,"maximum":5000}},"additionalProperties":false}}),
+            json!(["expected", "service", "call"]),
+        ),
         "mqtt_start" | "peer_start" => (
             json!({"expected":revision,"service":{"type":"string"},"key_id":revision}),
             json!(["expected", "service"]),
         ),
-        "mqtt_stop" | "peer_stop" => (
+        "grpc_stop" | "grpc_ticket" | "mqtt_stop" | "peer_stop" => (
             json!({"expected":revision,"service":{"type":"string"}}),
             json!(["expected", "service"]),
         ),
@@ -212,7 +223,9 @@ fn schema(action: &str) -> Value {
          "request":{"type":"object","required":["query"],"properties":{"query":{"type":"string","maxLength":8192},"variables":{"type":"object"},"operationName":{"type":"string"}},"additionalProperties":false}}),
             json!(["service", "expected", "key_id", "request"]),
         ),
-        "graphql_status" | "mqtt_status" | "peer_status" | "io_status" => (json!({}), json!([])),
+        "grpc_status" | "graphql_status" | "mqtt_status" | "peer_status" | "io_status" => {
+            (json!({}), json!([]))
+        }
         "io_control" => (
             json!({"expected":revision,"service":{"type":"string"},"op":{"enum":["disconnect","release","drain","resume"]},"sid":{"type":"string"}}),
             json!(["expected", "service", "op"]),
@@ -339,7 +352,7 @@ fn schema(action: &str) -> Value {
             json!(["scope", "expected", "version", "task"]),
         ),
         "templates" => (
-            json!({"name":{"enum":["inventory","buyers","workflow","journey","jobs","sockets","mqtt","graphql","peers","socketio","forms","pricing","drift","booking","shop","login","uploads","manual"]}}),
+            json!({"name":{"enum":["inventory","buyers","workflow","journey","jobs","sockets","mqtt","graphql","grpc","peers","socketio","forms","pricing","drift","booking","shop","login","uploads","manual"]}}),
             json!(["name"]),
         ),
         "flow_status" => (json!({}), json!([])),
@@ -512,6 +525,27 @@ impl Peer<'_> {
             })
         }
         if self.projects && cfg!(feature = "realtime") {
+            entries.push((
+                "grpc_status",
+                "Read reviewed descriptors, method shapes and loopback stream counts.",
+            ));
+            if self.write && self.delegate.is_none() {
+                entries.extend([
+                    (
+                        "grpc_start",
+                        "Open a local h2c listener for a service grant.",
+                    ),
+                    (
+                        "grpc_ticket",
+                        "Read the private RPC client ticket. Keep it in memory.",
+                    ),
+                    (
+                        "grpc_play",
+                        "Run a timed native RPC and compare typed replies.",
+                    ),
+                    ("grpc_stop", "Cancel open RPCs and discard the ticket."),
+                ]);
+            }
             entries.extend([("graphql_status","Show published shop schema fields, examples and live subscription counts."),
             ("graphql_inspect","Validate a local GraphQL schema and compare field signatures against the active service.")]);
             if self.write && self.delegate.is_none() {
@@ -721,6 +755,7 @@ impl Peer<'_> {
                 } else if action.starts_with("io_")
                     || action.starts_with("mqtt_")
                     || action.starts_with("graphql_")
+                    || action.starts_with("grpc_")
                     || action.starts_with("peer_")
                     || action.starts_with("trace_")
                     || action.starts_with("action_")

@@ -4,6 +4,8 @@
 
 ## Resume here
 
+**1 January 2027 · [M57D](phases/10-protocols.md#m57d) accepted.** [Evidence](evidence.md#run-m57d) · [Handoff](#handoff-m57d) · [Next M57E](phases/10-protocols.md#m57e).
+
 **1 January 2027 · [M57C](phases/10-protocols.md#m57c) accepted.** [Evidence](evidence.md#run-m57c) · [Handoff](#handoff-m57c) · [Next M57D](phases/10-protocols.md#m57d).
 
 **1 January 2027 · [M57B](phases/10-protocols.md#m57b) accepted.** [Evidence](evidence.md#run-m57b) · [Handoff](#handoff-m57b) · [Next M57C](phases/10-protocols.md#m57c).
@@ -68,10 +70,10 @@
 
 | Measure | Completed | Total |
 | --- | ---: | ---: |
-| Accepted phases | 80 | 93 |
-| Numbered work items | 240 | 279 |
-| Phase test gates | 80 | 93 |
-| Exit reviews | 80 | 93 |
+| Accepted phases | 81 | 93 |
+| Numbered work items | 243 | 279 |
+| Phase test gates | 81 | 93 |
+| Exit reviews | 81 | 93 |
 | SDK-verified discovery profiles | 3 | 3 in first preview |
 
 ## Phase ledger
@@ -89,12 +91,22 @@ Each milestone links to the authoritative checkboxes. Counts refer to accepted p
 | [7 · Verification and delivery](phases/07-delivery.md) | M44, M45, M45A, M46, M47, M48, M49 | 7/7 | Accepted |
 | [8 · API and socket simulation](phases/08-services.md) | M50, M50A, M51, M51A, M51B, M51C, M51D, M52, M52A, M52B, M53 | 11/11 | Accepted |
 | [9 · API client and programmable workflows](phases/09-workflows.md) | M54, M54A, M54B, M54C, M54D, M55, M55A, M55B, M55C, M56, M56A, M56B | 12/12 | Accepted |
-| [10 · Protocol adapters and interoperability](phases/10-protocols.md) | M57, M57A, M57B, M57C, M57D, M57E, M57F, M58 | 4/8 | In progress |
+| [10 · Protocol adapters and interoperability](phases/10-protocols.md) | M57, M57A, M57B, M57C, M57D, M57E, M57F, M58 | 5/8 | In progress |
 | [11 · Documentation, Git and qualification](phases/11-collaboration.md) | M59, M60, M61, M62, M63, M64, M65, M66, M67 | 0/9 | Planned |
 
 Lettered phases have the same weight as a numbered phase. Count one phase only after its numbered work, required checks, exit review, evidence update and local commit succeed. Keep commit pending visible if a local commit fails. Use Git history to recover the final hash. Keep the test and exit columns separate from work counts.
 
 ## Handoff history
+
+<a id="handoff-m57d"></a>
+
+### 2027-01-01 · M57D · Add a reviewed protobuf station and all four gRPC call types
+
+- **Completed** — M57D.1–M57D.3, M57D.T and M57D.E. Added opt-in loopback HTTP/2, typed sensor messages and a timed native console in Studio, CLI and owner MCP. [Guide](docs/service-grpc.md) · [Example](examples/service-grpc.json). [Decision](DECISIONS.md#m57d) · [Evidence](evidence.md#run-m57d). 81/93 phases and 243/279 items.
+- **Limits** — One exact FileDescriptorSet with demo.v1.Station and Sample. Cleartext loopback and identity encoding only. No arbitrary proto compilation, gRPC-Web, TLS or reflection. Six-second stream deadline and capped resources.
+- **Recovery** — Read status after a lost start reply. Stop the station, drain the project or revoke its service grant to discard the ticket. Restore the HTTP-only project for an earlier build.
+- **Subject** — `M57D: Add a reviewed protobuf station and all four gRPC call types`.
+- **Next** — M57E. Add structured text, CSV, XML and SOAP document fixtures.
 
 <a id="handoff-m57c"></a>
 

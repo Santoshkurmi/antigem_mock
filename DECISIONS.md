@@ -356,3 +356,9 @@ Store bounded run images with counters, visible records, receipts and event grou
 ## M57C Typed shop resolvers
 
 **1 January 2027.** A [GraphQL service](docs/service-graphql.md) binds reviewed SDL signatures to one generated shop. It inherits the shop’s tenant, actor, filtering, cursor and checkout behavior. No user resolver code is loaded. Query and mutation validation precedes execution. Only the host may run operations through a numbered service key. Live subscriptions use one bounded SSE connection each. The editor previews the first result. [Independent comparison and recovery](checks/service_graphql.py).
+
+<a id="m57d"></a>
+
+## M57D Private gRPC station
+
+**1 January 2027.** Use a separate loopback HTTP/2 port, explicit service-only grant and ephemeral client ticket. Resolve a reviewed FileDescriptorSet in process and reject any other contract before decoding. Only the isolated test harness compiles the checked-in sensor definition. Return the original message bytes after typed validation to preserve optional presence and unknown fields. [Profile](docs/service-grpc.md) · [Independent checks](checks/service_grpc.py).

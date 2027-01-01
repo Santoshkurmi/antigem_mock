@@ -763,6 +763,34 @@ try {
     assert.equal((await tool(author,"graphql_run",{...endpoint,request:{query:'{product(id:"p3"){stock}}'}})).data.product.stock,0)
     console.log("M57C: management MCP schema, sample, read-only denial, conflict, checkout and replay passed")
   }
+  if(last.websocket){
+    const before=await tool(inspect,"status")
+    const empty=before.active?await tool(writer,"drain",{expected:before.revision}):before
+    const project=JSON.parse(await readFile("examples/service-grpc.json"))
+    const args={expected:empty.revision,project}
+    const review=await tool(inspect,"preview",args)
+    const live=await tool(writer,"activate",{...args,reviewed:review.review})
+    const scope={expected:live.revision,service:"station"}
+    const start={...scope,key_id:1}
+    const [profile]=(await tool(inspect,"grpc_status")).profiles
+    assert.deepEqual(profile.contract.methods.Chat,[true,true])
+    assert.equal(profile.listener,null)
+    await assert.rejects(inspect.callTool({name:"service_grpc_start",arguments:start}))
+    await assert.rejects(inspect.callTool({name:"service_grpc_ticket",arguments:scope}))
+    assert.equal((await tool(author,"grpc_start",{...start,expected:0},true)).error.code,"grpc_revision")
+    const listener=await tool(author,"grpc_start",start)
+    assert.deepEqual(await tool(author,"grpc_start",start),listener)
+    const login=await tool(author,"grpc_ticket",scope)
+    assert.equal(login.port,listener.port)
+    assert(!JSON.stringify(await tool(inspect,"grpc_status")).includes(login.ticket))
+    const sample={sequence:0,sensor:"wind",readings:[-1,1]}
+    const call={tag:"lab",method:"Watch",steps:[{at_ms:0,message:sample}],copies:2,deadline_ms:1500,expect:[sample,sample]}
+    assert((await tool(author,"grpc_play",{...scope,call})).passed)
+    assert(!(await tool(author,"grpc_play",{...scope,call:{...call,expect:[{}]}})).passed)
+    assert((await tool(author,"grpc_stop",scope)).closed)
+    assert.equal((await tool(inspect,"grpc_status")).profiles[0].listener,null)
+    console.log("M57D: management MCP descriptors, owner checks, stale start, timed comparisons and stop passed")
+  }
   console.log("M50: independent MCP client verified read and write tools, wire parity and instance pin")
 } finally {
   await Promise.allSettled(clients.map(c=>c.close()))
