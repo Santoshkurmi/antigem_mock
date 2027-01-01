@@ -1,7 +1,7 @@
 name: Linux phase verification
 on:
   push:
-    branches: [ci/phase-verification, ci/phase-endurance]
+    branches: [ci/phase-verification, ci/phase-endurance, ci/phase-trial]
 permissions: {}
 concurrency:
   group: phase-${{ github.ref }}
@@ -101,15 +101,19 @@ jobs:
           "$shell" --version
           echo "CHROMIUM=$shell" >> "$GITHUB_ENV"
           # Isolated PATH includes only pinned user-space tools and the existing system tools.
-          sed -i "s|/usr/bin:/bin|$tools/bin:/usr/bin:/bin|g" checks/*.sh
-          # Ubuntu does not match the pinned command-worker binaries. Verify
-          # refusal here. Enabled execution needs its separately pinned host.
-          sed -i '/^    bash checks\/service_commands.sh /s/$/ absent/' checks/offline.sh
+          for file in checks/*.sh; do
+            if [[ "$file" != checks/service_commands.sh ]]; then
+              sed -i "s|/usr/bin:/bin|$tools/bin:/usr/bin:/bin|g" "$file"
+            fi
+          done
           git diff --stat
+      - name: Prepare pinned Linux command workers before isolation
+        timeout-minutes: 14
+        run: bash checks/ci/worker.sh prepare
       - name: Offline builds, unit tests, regressions and workspace isolation
         run: |
           df -h . /tmp /dev/shm
-          bash checks/offline.sh
+          bash checks/offline.sh --ci-linux
           sha256sum target/release/antigem-mock{,-minimal}
           bash checks/reduce.sh examples/history-failure.json > target/comparison.json
           sha256sum target/comparison.json

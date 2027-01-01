@@ -20,7 +20,7 @@ scripting = ["server","dep:rquickjs","dep:seccompiler","dep:libc"]
 commands = ["server","dep:landlock","dep:seccompiler","dep:libc"]
 distribution = ["commands", "scripting", "development", "yaml", "studio", "updates", "extensions", "realtime", "rusqlite/bundled"]
 extensions = ["server","dep:wasmi"]
-realtime = ["server", "dep:tokio-tungstenite", "dep:futures-util"]
+realtime = ["server", "tokio/io-util", "dep:tokio-tungstenite", "dep:futures-util"]
 effects = ["dep:rustix","dep:seccompiler","dep:libc","dep:serde","dep:sha2","dep:getrandom"]
 
 [dependencies]
