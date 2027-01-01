@@ -338,3 +338,9 @@ Store bounded run images with counters, visible records, receipts and event grou
 | When | Question | Evidence to gather |
 | --- | --- | --- |
 | Before claiming signed or supported builds | Which signing identities and support dates does the owner authorize? | Keep the [review queue](docs/release.md#next-review-queue) for the original candidate separate from [portable releases](docs/updates.md). |
+
+<a id="m57a"></a>
+
+## M57A Dedicated local device listeners
+
+**1 January 2027.** Keep the [byte protocol adapter](docs/service-peers.md) in the realtime build. Each listener starts on an explicit control request, chooses its own loopback port and follows a live service key. A short-lived admission ticket binds each independent client to its source port. TCP consumes it before the first frame. UDP checks it on every datagram. Only the owner can issue a raw ticket. Built-in playback has no host or port option. Retain metadata only. Dispose of sessions and buffered replies on withdrawal. [Independent tests](checks/service_peers.py).

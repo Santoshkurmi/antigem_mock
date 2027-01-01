@@ -111,6 +111,7 @@ jobs:
         timeout-minutes: 14
         run: bash checks/ci/worker.sh prepare
       - name: Offline builds, unit tests, regressions and workspace isolation
+        shell: /usr/bin/python3 checks/ci/shell.py {0}
         run: |
           df -h . /tmp /dev/shm
           bash checks/offline.sh --ci-linux
@@ -118,6 +119,7 @@ jobs:
           bash checks/reduce.sh examples/history-failure.json > target/comparison.json
           sha256sum target/comparison.json
       - name: SDK, Studio and measured load
+        shell: /usr/bin/python3 checks/ci/shell.py {0}
         run: |
           bash checks/service_load.sh target/release/antigem-mock
           bash checks/sdk.sh "$RUNNER_TEMP/sdk"
@@ -126,6 +128,7 @@ jobs:
           python3 -B checks/load_report.py target/load.log
           tail -1 target/load.log
       - name: Rehearsals and long workloads
+        shell: /usr/bin/python3 checks/ci/shell.py {0}
         run: |
           umask 077
           export TMPDIR=/dev/shm
@@ -134,6 +137,7 @@ jobs:
           bash checks/large.sh | tee target/long/large.log
           bash checks/conversations.sh | tee target/long/conversations.log
       - name: Endurance rehearsals
+        shell: /usr/bin/python3 checks/ci/shell.py {0}
         if: github.ref == 'refs/heads/ci/phase-endurance'
         run: |
           umask 077
@@ -142,12 +146,14 @@ jobs:
           bash checks/qualification.sh wall rehearsal | tee target/long/short-wall.log
       - if: github.ref == 'refs/heads/ci/phase-endurance'
         name: Two 100,000-turn schedules, interrupted replay and independent audit
+        shell: /usr/bin/python3 checks/ci/shell.py {0}
         run: |
           umask 077
           export TMPDIR=/dev/shm
           bash checks/qualification.sh days | tee target/long/days.log
       - if: github.ref == 'refs/heads/ci/phase-endurance'
         name: Two full two-hour passes on the same host and binary
+        shell: /usr/bin/python3 checks/ci/shell.py {0}
         timeout-minutes: 270
         run: |
           umask 077

@@ -32,7 +32,7 @@ case "$1" in
     verify)
         mkdir "$root/work/checks"
         cp checks/*.py checks/service_commands.sh "$root/work/checks/"
-        cp -r examples "$root/work/"
+        cp -r fixtures examples "$root/work/"
         cp "$2" "$root/work/antigem-mock"
         # Run the same checks on the exact release binary, as a non-root user
         # with a fresh filesystem view, private devices and loopback only.

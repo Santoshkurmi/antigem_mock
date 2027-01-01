@@ -52,7 +52,7 @@ async function connect(write,files=false,identities=false,delegate=null) {
 }
 async function tool(c, name, args={}, fails=false) {
   const r = await c.callTool({name:"service_"+name,arguments:args})
-  assert.equal(Boolean(r.isError), fails, name)
+  assert.equal(Boolean(r.isError), fails, name+" "+(r.structuredContent?.error?.code??""))
   assert.deepEqual(r.structuredContent,JSON.parse(r.content[0].text))
   return r.structuredContent
 }

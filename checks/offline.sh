@@ -148,6 +148,8 @@ for mode in --no-default-features --all-features; do
         python3 -B checks/network.py "$TMPDIR/trace" --loopback
         trace_network timeout 60s python3 -B checks/service_peers.py "$exe"
         python3 -B checks/network.py "$TMPDIR/trace" --loopback
+        trace_network timeout 60s python3 -B checks/peer_capacity.py "$exe"
+        python3 -B checks/network.py "$TMPDIR/trace" --loopback
         trace_network timeout 60s python3 -B checks/service_io.py "$exe"
         python3 -B checks/network.py "$TMPDIR/trace" --loopback
         node checks/io-client/audit.mjs
