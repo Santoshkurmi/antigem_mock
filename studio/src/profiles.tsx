@@ -177,7 +177,12 @@ export function Models(p:Context){
     const next=copy?{...copy,id:copy.id+"-copy",aliases:[]}:fresh()
     setQuery("");setFilter("all");setTab("fields")
     change([...rows(),next],rows().length)
-    requestAnimationFrame(()=>{editor?.querySelector("input")?.focus()})
+    const origin=document.activeElement
+    requestAnimationFrame(()=>{
+      if(editor?.isConnected&&document.activeElement===origin&&model()===next){
+        editor.querySelector("input")?.focus()
+      }
+    })
   }
   function rebase(){
     const newest=remote()!
