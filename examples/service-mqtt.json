@@ -1,0 +1,71 @@
+{
+  "schema": "antigem.services/v1",
+  "id": "devices",
+  "services": [
+    {
+      "kind": "mqtt",
+      "id": "weather",
+      "config": {
+        "schema": "antigem.mqtt/v1",
+        "version": "3.1.1",
+        "session_seconds": 90,
+        "devices": [
+          {
+            "tenant": "default",
+            "id": "sensor",
+            "publish": [
+              "weather"
+            ],
+            "subscribe": []
+          },
+          {
+            "tenant": "default",
+            "id": "viewer",
+            "publish": [],
+            "subscribe": [
+              "weather"
+            ]
+          },
+          {
+            "tenant": "default",
+            "id": "panel",
+            "simulated": true,
+            "publish": [
+              "weather"
+            ],
+            "subscribe": [
+              "weather"
+            ]
+          },
+          {
+            "tenant": "north",
+            "id": "sensor",
+            "publish": [
+              "weather"
+            ],
+            "subscribe": []
+          },
+          {
+            "tenant": "north",
+            "id": "viewer",
+            "publish": [],
+            "subscribe": [
+              "weather"
+            ]
+          },
+          {
+            "tenant": "north",
+            "id": "panel",
+            "simulated": true,
+            "publish": [
+              "weather"
+            ],
+            "subscribe": [
+              "weather"
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -10,6 +10,8 @@ mod http;
 pub(in crate::server) mod identity;
 #[cfg(feature = "realtime")]
 pub(in crate::server) mod journey;
+#[cfg(feature = "realtime")]
+pub(in crate::server) mod mqtt;
 pub mod operators;
 #[cfg(feature = "realtime")]
 pub(in crate::server) mod peers;
@@ -70,6 +72,10 @@ enum Service {
         #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
         conditions: BTreeMap<String, Condition>,
     },
+    Mqtt {
+        id: String,
+        config: Value,
+    },
     Peer {
         id: String,
         config: Value,
@@ -98,6 +104,7 @@ impl Service {
             Self::Ai { id }
             | Self::Journey { id, .. }
             | Self::Http { id, .. }
+            | Self::Mqtt { id, .. }
             | Self::Peer { id, .. }
             | Self::SocketIo { id, .. }
             | Self::Socket { id, .. } => id,
@@ -119,6 +126,8 @@ struct Plan {
     models: BTreeMap<String, data::Model>,
     #[cfg(feature = "realtime")]
     socket_profiles: BTreeMap<String, Arc<socket::Profile>>,
+    #[cfg(feature = "realtime")]
+    mqtt_profiles: BTreeMap<String, Arc<mqtt::Profile>>,
     #[cfg(feature = "realtime")]
     peer_profiles: BTreeMap<String, Arc<peers::Profile>>,
     #[cfg(feature = "realtime")]
@@ -146,6 +155,8 @@ impl Plan {
         #[cfg(feature = "realtime")]
         let mut socket_profiles = BTreeMap::new();
         #[cfg(feature = "realtime")]
+        let mut mqtt_profiles = BTreeMap::new();
+        #[cfg(feature = "realtime")]
         let mut peer_profiles = BTreeMap::new();
         #[cfg(feature = "realtime")]
         let mut io_profiles = BTreeMap::new();
@@ -164,6 +175,12 @@ impl Plan {
                 }
                 #[cfg(not(feature = "realtime"))]
                 Service::Journey { .. } => return Err(UNSUPPORTED),
+                #[cfg(feature = "realtime")]
+                Service::Mqtt { config, .. } => {
+                    mqtt_profiles.insert(id.to_owned(), Arc::new(mqtt::Profile::compile(config)?));
+                }
+                #[cfg(not(feature = "realtime"))]
+                Service::Mqtt { .. } => return Err(UNSUPPORTED),
                 #[cfg(feature = "realtime")]
                 Service::Peer { config, .. } => {
                     peer_profiles.insert(id.to_owned(), Arc::new(peers::Profile::compile(config)?));
@@ -287,6 +304,8 @@ impl Plan {
             models,
             #[cfg(feature = "realtime")]
             socket_profiles,
+            #[cfg(feature = "realtime")]
+            mqtt_profiles,
             #[cfg(feature = "realtime")]
             peer_profiles,
             #[cfg(feature = "realtime")]
@@ -710,6 +729,8 @@ pub struct Registry {
     #[cfg(feature = "realtime")]
     sockets: socket::Hub,
     #[cfg(feature = "realtime")]
+    mqtt: mqtt::Hub,
+    #[cfg(feature = "realtime")]
     peers: peers::Hub,
     #[cfg(feature = "realtime")]
     io: socketio::Hub,
@@ -843,6 +864,7 @@ impl Registry {
                     #[cfg(feature = "realtime")]
                     {
                         self.io.reset();
+                        self.mqtt.reset();
                         self.peers.reset();
                     }
                     #[cfg(feature = "realtime")]
@@ -1054,6 +1076,7 @@ impl Registry {
                 #[cfg(feature = "realtime")]
                 {
                     self.io.reset();
+                    self.mqtt.reset();
                     self.peers.reset();
                 }
                 #[cfg(feature = "realtime")]
@@ -1079,6 +1102,7 @@ impl Registry {
                 #[cfg(feature = "realtime")]
                 {
                     self.io.reset();
+                    self.mqtt.reset();
                     self.peers.reset();
                 }
                 #[cfg(feature = "realtime")]
@@ -1106,6 +1130,7 @@ impl Registry {
                 #[cfg(feature = "realtime")]
                 {
                     self.io.reset();
+                    self.mqtt.reset();
                     self.peers.reset();
                 }
                 #[cfg(feature = "realtime")]
@@ -1125,6 +1150,7 @@ impl Registry {
         #[cfg(feature = "realtime")]
         {
             self.io.sweep(&live);
+            self.mqtt.sweep(&live);
             self.peers.sweep(&live);
         }
         #[cfg(feature = "realtime")]

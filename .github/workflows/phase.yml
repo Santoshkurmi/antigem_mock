@@ -79,6 +79,7 @@ jobs:
           "$uv" python install 3.14.10
           ln -s "$("$uv" python find --managed-python 3.14.10)" "$tools/bin/python3"
           "$uv" pip install --python "$tools/bin/python3" --target "$RUNNER_TEMP/sdk" --require-hashes --only-binary :all: --no-deps -r checks/sdk-requirements.txt
+          "$uv" pip install --python "$tools/bin/python3" --target target/protocol-clients --require-hashes --only-binary :all: --no-deps -r checks/protocol-requirements.txt
           export PATH="$tools/bin:$PATH"
           test -x "$tools/bin/pnpm"
           test -x "$tools/bin/node"

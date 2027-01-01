@@ -24,11 +24,11 @@ After [M56B](../phases/09-workflows.md#m56b). Test event-driven clients that req
 
 After [M57](../phases/10-protocols.md#m57). Describe custom byte protocols with explicit framing.
 
-- [ ] **M57A.1** Add independently enabled loopback listeners with dedicated ports, per-peer access policy, connection budgets, idle expiry and bounded queues. Keep control endpoints inaccessible.
-- [ ] **M57A.2** Provide delimiter, fixed size, length-prefix and datagram framing, text and binary fields, endian choices and per-peer state. Expose partial reads, half-close, timeout, loss and reordering as profile-specific events.
-- [ ] **M57A.3** Add client controls, fixture hex views, field assertions, synthetic packet generation and timestamped playback. Bound reassembly, output and response amplification.
-- [ ] **M57A.T** Use independent raw peers for split and coalesced streams, zero-length input, bad length, cancellation, out-of-order datagrams and two unrelated senders. Verify no cross-peer leakage or unsolicited destination.
-- [ ] **M57A.E** Publish framing limits and differences between streams and datagrams. Close listeners, release ports and verify all buffers reclaimed.
+- [x] **M57A.1** Add independently enabled loopback listeners with dedicated ports, per-peer access policy, connection budgets, idle expiry and bounded queues. Keep control endpoints inaccessible.
+- [x] **M57A.2** Provide delimiter, fixed size, length-prefix and datagram framing, text and binary fields, endian choices and per-peer state. Expose partial reads, half-close, timeout, loss and reordering as profile-specific events.
+- [x] **M57A.3** Add client controls, fixture hex views, field assertions, synthetic packet generation and timestamped playback. Bound reassembly, output and response amplification.
+- [x] **M57A.T** Use independent raw peers for split and coalesced streams, zero-length input, bad length, cancellation, out-of-order datagrams and two unrelated senders. Verify no cross-peer leakage or unsolicited destination.
+- [x] **M57A.E** Publish framing limits and differences between streams and datagrams. Close listeners, release ports and verify all buffers reclaimed.
 
 <a id="m57b"></a>
 
