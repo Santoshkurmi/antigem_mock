@@ -20,10 +20,12 @@ scripting = ["server","dep:rquickjs","dep:seccompiler","dep:libc"]
 commands = ["server","dep:landlock","dep:seccompiler","dep:libc"]
 distribution = ["commands", "scripting", "development", "yaml", "studio", "updates", "extensions", "realtime", "rusqlite/bundled"]
 extensions = ["server","dep:wasmi"]
-realtime = ["server","dep:roxmltree","dep:csv","dep:h2","dep:prost-reflect","dep:graphql-parser", "tokio/io-util", "dep:tokio-tungstenite", "dep:futures-util"]
+realtime = ["server","dep:rcgen","dep:flate2","dep:tokio-rustls","dep:rustls","hyper/http2","dep:roxmltree","dep:csv","dep:h2","dep:prost-reflect","dep:graphql-parser", "tokio/io-util", "dep:tokio-tungstenite", "dep:futures-util"]
 effects = ["dep:rustix","dep:seccompiler","dep:libc","dep:serde","dep:sha2","dep:getrandom"]
 
 [dependencies]
+rcgen = { version = "=0.14.8", optional = true, default-features = false, features = ["ring", "pem"] }
+flate2 = { version = "=1.1.5", optional = true }
 roxmltree = {version = "=0.21.3", optional = true}
 csv = {version = "=1.4.0", optional = true}
 h2 = {version = "=0.4.21", optional = true}

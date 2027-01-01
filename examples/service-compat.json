@@ -1,0 +1,17 @@
+{
+  "schema": "antigem.services/v1",
+  "id": "web_lab",
+  "services": [
+    {
+      "kind": "compat",
+      "id": "web",
+      "config": {
+        "schema": "antigem.compat/v1",
+        "protocol": "both",
+        "extensions": ["REPORT", "PROPFIND"],
+        "representation": "blue mug • कफी\n",
+        "max_age": 30
+      }
+    }
+  ]
+}

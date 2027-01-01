@@ -6,6 +6,8 @@ mod data;
 pub(in crate::server) use data::scheduler;
 pub mod actions;
 #[cfg(feature = "realtime")]
+pub(in crate::server) mod compat;
+#[cfg(feature = "realtime")]
 pub(in crate::server) mod documents;
 pub mod files;
 #[cfg(feature = "realtime")]
@@ -94,6 +96,10 @@ enum Service {
         id: String,
         config: Value,
     },
+    Compat {
+        id: String,
+        config: Value,
+    },
     Peer {
         id: String,
         config: Value,
@@ -126,6 +132,7 @@ impl Service {
             | Self::Graphql { id, .. }
             | Self::Grpc { id, .. }
             | Self::Documents { id, .. }
+            | Self::Compat { id, .. }
             | Self::Peer { id, .. }
             | Self::SocketIo { id, .. }
             | Self::Socket { id, .. } => id,
@@ -155,6 +162,8 @@ struct Plan {
     grpc_profiles: BTreeMap<String, Arc<grpc::Profile>>,
     #[cfg(feature = "realtime")]
     documents_profiles: BTreeMap<String, Arc<documents::Profile>>,
+    #[cfg(feature = "realtime")]
+    compat_profiles: BTreeMap<String, Arc<compat::Profile>>,
     #[cfg(feature = "realtime")]
     peer_profiles: BTreeMap<String, Arc<peers::Profile>>,
     #[cfg(feature = "realtime")]
@@ -213,6 +222,8 @@ impl Plan {
         #[cfg(feature = "realtime")]
         let mut documents_profiles = BTreeMap::new();
         #[cfg(feature = "realtime")]
+        let mut compat_profiles = BTreeMap::new();
+        #[cfg(feature = "realtime")]
         let mut peer_profiles = BTreeMap::new();
         #[cfg(feature = "realtime")]
         let mut io_profiles = BTreeMap::new();
@@ -259,6 +270,13 @@ impl Plan {
                 }
                 #[cfg(not(feature = "realtime"))]
                 Service::Documents { .. } => return Err(UNSUPPORTED),
+                #[cfg(feature = "realtime")]
+                Service::Compat { config, .. } => {
+                    compat_profiles
+                        .insert(id.to_owned(), Arc::new(compat::Profile::compile(config)?));
+                }
+                #[cfg(not(feature = "realtime"))]
+                Service::Compat { .. } => return Err(UNSUPPORTED),
                 #[cfg(feature = "realtime")]
                 Service::Peer { config, .. } => {
                     peer_profiles.insert(id.to_owned(), Arc::new(peers::Profile::compile(config)?));
@@ -390,6 +408,8 @@ impl Plan {
             grpc_profiles,
             #[cfg(feature = "realtime")]
             documents_profiles,
+            #[cfg(feature = "realtime")]
+            compat_profiles,
             #[cfg(feature = "realtime")]
             peer_profiles,
             #[cfg(feature = "realtime")]
@@ -820,6 +840,8 @@ pub struct Registry {
     #[cfg(feature = "realtime")]
     grpc: grpc::Hub,
     #[cfg(feature = "realtime")]
+    compat: compat::Hub,
+    #[cfg(feature = "realtime")]
     peers: peers::Hub,
     #[cfg(feature = "realtime")]
     io: socketio::Hub,
@@ -956,6 +978,7 @@ impl Registry {
                         self.mqtt.reset();
 
                         self.grpc.reset();
+                        self.compat.reset();
                         self.peers.reset();
                     }
                     #[cfg(feature = "realtime")]
@@ -1170,6 +1193,7 @@ impl Registry {
                     self.mqtt.reset();
 
                     self.grpc.reset();
+                    self.compat.reset();
                     self.peers.reset();
                 }
                 #[cfg(feature = "realtime")]
@@ -1198,6 +1222,7 @@ impl Registry {
                     self.mqtt.reset();
 
                     self.grpc.reset();
+                    self.compat.reset();
                     self.peers.reset();
                 }
                 #[cfg(feature = "realtime")]
@@ -1228,6 +1253,7 @@ impl Registry {
                     self.mqtt.reset();
 
                     self.grpc.reset();
+                    self.compat.reset();
                     self.peers.reset();
                 }
                 #[cfg(feature = "realtime")]
@@ -1250,6 +1276,7 @@ impl Registry {
             self.mqtt.sweep(&live);
 
             self.grpc.sweep(&live);
+            self.compat.sweep(&live);
             self.peers.sweep(&live);
         }
         #[cfg(feature = "realtime")]

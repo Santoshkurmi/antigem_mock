@@ -32,14 +32,13 @@ pub fn permission(action: &str) -> Option<&'static str> {
         "client_history" | "client_collection_list" | "client_collection_template" => "read",
         #[cfg(feature = "realtime")]
         "mqtt_status" | "graphql_inspect" | "graphql_status" | "grpc_status"
-        | "documents_status" | "io_status" | "peer_status" => "read",
+        | "documents_status" | "compat_status" | "io_status" | "peer_status" => "read",
         #[cfg(feature = "realtime")]
-        "documents_check" | "grpc_start" | "grpc_ticket" | "grpc_stop" | "grpc_play"
-        | "graphql_run" | "mqtt_start" | "mqtt_stop" | "mqtt_ticket" | "mqtt_snapshot"
-        | "mqtt_restore" | "mqtt_purge" | "mqtt_play" | "peer_start" | "peer_stop"
-        | "peer_client" | "peer_permit" | "io_send" | "io_ask" | "io_control" | "io_client" => {
-            "state"
-        }
+        "compat_start" | "compat_stop" | "compat_play" | "compat_ticket" | "documents_check"
+        | "grpc_start" | "grpc_ticket" | "grpc_stop" | "grpc_play" | "graphql_run"
+        | "mqtt_start" | "mqtt_stop" | "mqtt_ticket" | "mqtt_snapshot" | "mqtt_restore"
+        | "mqtt_purge" | "mqtt_play" | "peer_start" | "peer_stop" | "peer_client"
+        | "peer_permit" | "io_send" | "io_ask" | "io_control" | "io_client" => "state",
         "trace_status" | "trace_summary" => "read",
         "trace_review" => "draft",
         "trace_stop" | "trace_purge" => "state",
@@ -349,6 +348,7 @@ fn template(name: &str) -> Result<Value> {
         "graphql" => include_bytes!("../../../../../../../examples/service-graphql.json"),
         "grpc" => include_bytes!("../../../../../../../examples/service-grpc.json"),
         "documents" => include_bytes!("../../../../../../../examples/service-documents.json"),
+        "compat" => include_bytes!("../../../../../../../examples/service-compat.json"),
         "peers" => include_bytes!("../../../../../../../examples/service-peers.json"),
         "socketio" => include_bytes!("../../../../../../../examples/service-socketio.json"),
         "drift" => include_bytes!("../../../../../../../examples/service-drift.json"),
@@ -388,6 +388,10 @@ async fn run(s: &std::sync::Arc<State>, name: &str, until: Instant, op: &Value) 
         #[cfg(feature = "realtime")]
         key if key.starts_with("documents_") && permission(key).is_some() => {
             documents::manage(s, &data, name == "owner")
+        }
+        #[cfg(feature = "realtime")]
+        key if key.starts_with("compat_") && permission(key).is_some() => {
+            compat::manage(s, &data, name == "owner").await
         }
         #[cfg(feature = "realtime")]
         key if key.starts_with("peer_") && permission(key).is_some() => {

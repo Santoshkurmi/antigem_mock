@@ -72,11 +72,11 @@ After [M57C](../phases/10-protocols.md#m57c). Handle binary contracts and stream
 
 After [M57D](../phases/10-protocols.md#m57d). Test applications that exchange structured documents.
 
-- [ ] **M57E.1** Define safe text, HTML, CSV, XML and custom MIME profiles with charset boundaries, quoting, repeated fields, namespaces and bounded selectors. Keep content inert and prohibit external entity resolution.
-- [ ] **M57E.2** Import a reviewed local WSDL and schema subset. Support envelope versions, operation dispatch, headers, body validation and SOAP faults with explicit unsupported extensions.
-- [ ] **M57E.3** Add editable templates, schema-driven examples, structural assertions and round trips that preserve significant whitespace and binary references where declared.
-- [ ] **M57E.T** Use independent parsers and a SOAP client. Compare quoted CSV, Unicode, namespace aliases and fault envelopes. Deny remote references, expansion, invalid encodings and truncated input. Cancel a large document.
-- [ ] **M57E.E** Publish supported schema and media combinations. Restore prior mappings, discard partial documents and verify form and JSON compatibility.
+- [x] **M57E.1** Define safe text, HTML, CSV, XML and custom MIME profiles with charset boundaries, quoting, repeated fields, namespaces and bounded selectors. Keep content inert and prohibit external entity resolution.
+- [x] **M57E.2** Import a reviewed local WSDL and schema subset. Support envelope versions, operation dispatch, headers, body validation and SOAP faults with explicit unsupported extensions.
+- [x] **M57E.3** Add editable templates, schema-driven examples, structural assertions and round trips that preserve significant whitespace and binary references where declared.
+- [x] **M57E.T** Use independent parsers and a SOAP client. Compare quoted CSV, Unicode, namespace aliases and fault envelopes. Deny remote references, expansion, invalid encodings and truncated input. Cancel a large document.
+- [x] **M57E.E** Publish supported schema and media combinations. Restore prior mappings, discard partial documents and verify form and JSON compatibility.
 
 <a id="m57f"></a>
 

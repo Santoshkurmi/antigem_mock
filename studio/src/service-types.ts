@@ -28,6 +28,7 @@ export const templates:Example[]=[
   {name:"uploads",title:"Image upload",detail:"Multipart, images & receipts"},
   {name:"grpc",title:"gRPC station",detail:"Binary samples and streaming calls over HTTP/2"},
   {name:"documents",title:"Document exchange",detail:"Text, quoted CSV, XML and SOAP messages"},
+  {name:"compat",title:"HTTP compatibility",detail:"TLS, browser requests and protocol checks"},
   {name:"graphql",title:"GraphQL shop",detail:"Typed product pages, purchases and stock changes"},
   {name:"mqtt",title:"Weather station",detail:"MQTT devices, sessions and topic permissions"},
   {name:"peers",title:"Local devices",detail:"TCP meters and UDP beacons"},

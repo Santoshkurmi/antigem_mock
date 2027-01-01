@@ -69,6 +69,12 @@ def notices():
             found = [Path(binding["manifest_path"]).parent/"LICENSE"]
             if name=="rquickjs-sys":
                 found.append(folder/"quickjs/LICENSE")
+        if name=="asn1-rs-impl" and not found:
+            # The helper crate omits the license files from its parent workspace.
+            parent = next(p for p in external if p["name"]=="asn1-rs")
+            require(parent["repository"]==pkg["repository"] and license_id=="MIT/Apache-2.0",
+                    "review changed ASN.1 helper license")
+            found = [Path(parent["manifest_path"]).parent / f for f in ("LICENSE-APACHE","LICENSE-MIT")]
         if not found:
             # These dual-licensed archives omit their repository-root LICENSE.
             require(name in {"r-efi","wasmparser","wasmi","wasmi_core","wasmi_collections","wasmi_ir"}

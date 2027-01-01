@@ -811,6 +811,31 @@ try {
     assert.deepEqual(wrong.failed,["/lines/1"])
     console.log("M57E: management MCP WSDL discovery, access, stale revision, SOAP comparison and retry passed")
   }
+  if(last.websocket){
+    const before=await tool(inspect,"status")
+    const empty=before.active?await tool(writer,"drain",{expected:before.revision}):before
+    const project=JSON.parse(await readFile("examples/service-compat.json"))
+    const args={expected:empty.revision,project}
+    const review=await tool(inspect,"preview",args)
+    const live=await tool(writer,"activate",{...args,reviewed:review.review})
+    const scope={service:"web",expected:live.revision}
+    const start={...scope,key_id:1}
+    const [profile]=(await tool(inspect,"compat_status")).profiles
+    assert(profile.contract.methods.includes("REPORT")&&!profile.listener)
+    await assert.rejects(inspect.callTool({name:"service_compat_start",arguments:start}))
+    await assert.rejects(inspect.callTool({name:"service_compat_ticket",arguments:scope}))
+    assert.equal((await tool(author,"compat_start",{...start,expected:0},true)).error.code,"compat_revision")
+    const listening=await tool(author,"compat_start",start)
+    assert.deepEqual(await tool(author,"compat_start",start),listening)
+    const ticket=await tool(author,"compat_ticket",scope)
+    assert.equal(ticket.port,listening.port)
+    assert(!JSON.stringify(await tool(inspect,"compat_status")).includes(ticket.ticket))
+    const call={protocol:"http2",method:"REPORT",path:"/fixture",expect_status:200}
+    assert((await tool(author,"compat_play",{...scope,call})).passed)
+    assert(!(await tool(author,"compat_play",{...scope,call:{...call,expect_status:201}})).passed)
+    assert((await tool(author,"compat_stop",scope)).closed)
+    console.log("M57F: management MCP HTTPS, authority, replay, typed comparison, hidden ticket and shutdown passed")
+  }
   console.log("M50: independent MCP client verified read and write tools, wire parity and instance pin")
 } finally {
   await Promise.allSettled(clients.map(c=>c.close()))
