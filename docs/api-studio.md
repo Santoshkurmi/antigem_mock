@@ -34,6 +34,8 @@ Use Tab or Shift+Tab to move, Space to toggle a checkbox and Enter to activate c
 
 ## Let an assistant design the service
 
+Use the [operation explorer and role guide](service-inventory.md) to find actions, limit a grant and recover a disconnected job.
+
 Open **Assistants**, enter a synthetic name and choose permissions. Select a time limit and call budget. Enable individual review for changes that must wait for an owner. Grant access and launch a trusted MCP process with the printed name and the absolute ready file path.
 
 ```sh
@@ -51,6 +53,8 @@ The host launcher has access to the private handoff. Give an untrusted client ac
 | answer | Inspect held synthetic replies and propose or operate on unsent text |
 | state | Edit project files, manage synthetic credentials, purge uploads, call generated collection operations and manage runs |
 | export | Open saved source, read a file object, convert an OpenAPI document or capture an intervention |
+| git | Compare local files, stage a review and request a commit or restoration |
+| sync | Use the selected host broker and request a transfer |
 
 Use combinations deliberately. Reading service status can disclose an active definition. State access can return application rows. Export permission controls the explicit export operations. No technical control can prevent copying information already disclosed. No grant can reveal a login secret or authorize itself.
 

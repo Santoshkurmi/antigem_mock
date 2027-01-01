@@ -1,4 +1,5 @@
 import {For,Index,Show,createSignal,onMount} from "solid-js"
+import {ServiceCatalog} from "./service-catalog"
 import type {Api} from "./api"
 import {download,every} from "./api"
 import {pretty} from "./doc"
@@ -9,6 +10,7 @@ type Common={api:Api;work:Task;notice:(s:string)=>void;issue:(s:string)=>void}
 export function Access(p:Common&{busy:()=>boolean}){
   const [desk,setDesk]=createSignal<Desk>()
   const [name,setName]=createSignal("assistant")
+  const [preset,setPreset]=createSignal("")
   const [scopes,setScopes]=createSignal(["read","draft","test"])
   const [review,setReview]=createSignal(true)
   const [ttl,setTtl]=createSignal(600)
@@ -36,10 +38,19 @@ export function Access(p:Common&{busy:()=>boolean}){
           <label>Seconds<input type="number" min={1} max={3600} value={ttl()} onInput={e=>setTtl(e.currentTarget.valueAsNumber)}/></label>
           <label>Call limit<input type="number" min={1} max={512} value={calls()} onInput={e=>setCalls(e.currentTarget.valueAsNumber)}/></label>
         </div>
-        <div class="svc-grants"><For each={desk()?.capabilities}>{scope=>
-          <label class="svc-check"><input type="checkbox" checked={scopes().includes(scope)} onChange={e=>setScopes(s=>e.currentTarget.checked?[...s,scope]:s.filter(x=>x!==scope))}/>{scope}</label>}</For></div>
+        <label>Role preset<select value={preset()} disabled={p.busy()||!desk()} onChange={e=>setPreset(e.currentTarget.value)}>
+          <option value="">Custom scopes</option><For each={desk()?.presets}>{role=><option value={role}>{role}</option>}</For>
+        </select></label>
+        <Show when={preset()}><p>{({
+          inspector:"Read selected status summaries and templates.",
+          designer:"Create, edit, validate and activate local designs. Prepare documentation and reviewed Git changes.",
+          tester:"Run local suites on private copies, check results, cancel jobs and export reports.",
+          publisher:"Fetch, compare and request a reviewed transfer to the selected repository."
+        } as Record<string,string>)[preset()]}</p></Show>
+        <Show when={!preset()}><div class="svc-grants"><For each={desk()?.capabilities}>{scope=>
+          <label class="svc-check"><input type="checkbox" checked={scopes().includes(scope)} onChange={e=>setScopes(s=>e.currentTarget.checked?[...s,scope]:s.filter(x=>x!==scope))}/>{scope}</label>}</For></div></Show>
         <label class="svc-check"><input type="checkbox" checked={review()} onChange={e=>setReview(e.currentTarget.checked)}/>Review changes, replies and exports individually</label>
-        <div class="cluster"><button class="primary" disabled={p.busy()||!desk()||!scopes().length||!name()} onClick={()=>void p.work(()=>cmd("grant",{name:name(),ttl_seconds:ttl(),calls:calls(),scopes:scopes(),review:review()}))}>Grant access</button></div>
+        <div class="cluster"><button class="primary" disabled={p.busy()||!desk()||(!preset()&&!scopes().length)||!name()} onClick={()=>void p.work(()=>cmd("grant",{name:name(),ttl_seconds:ttl(),calls:calls(),preset:preset()||undefined,scopes:preset()?[]:scopes(),review:review()}))}>Grant access</button></div>
         <code class="svc-command">antigem-mock mcp --operator READY_FILE --delegate {name()}</code>
       </Panel>
       <Panel title="Current grants" tools={<button disabled={p.busy()} onClick={()=>void p.work(refresh)}>Refresh grants</button>}>
@@ -47,6 +58,7 @@ export function Access(p:Common&{busy:()=>boolean}){
           <div class="stack svc-grant">
             <div class="cluster"><b>{g().name}</b><small>{g().remaining} calls · {g().seconds}s</small><span class="stretch"/>
               <button disabled={p.busy()} onClick={()=>void p.work(()=>cmd("revoke",{name:g().name}))}>Revoke {g().name}</button></div>
+            <Show when={g().preset}><details><summary>Role · {g().preset}</summary><pre>{pretty(g().allowed)}</pre></details></Show>
             <div class="cluster"><For each={g().scopes}>{scope=><span class="tag">{scope}</span>}</For></div>
             <Show when={g().pending}>{pending=><div class="stack">
               <b>Review proposed action</b>
@@ -59,6 +71,7 @@ export function Access(p:Common&{busy:()=>boolean}){
         }</Index>
       </Panel>
     </div>
+    <ServiceCatalog api={p.api} work={p.work} busy={p.busy}/>
     <Panel title="Operator receipts">
       <Index each={desk()?.receipts.slice(-20).toReversed()} fallback={<p>Activity appears when tools run.</p>}>{entry=>
         <div class="cluster line"><code>#{entry().id}</code><strong>{entry().actor}</strong><span>{entry().action}</span>

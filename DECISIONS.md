@@ -408,3 +408,11 @@ Restore verifies the manifest and reconstructs the design in a fresh slot. Sourc
 **1 January 2027.** The simulator maintainers selected a host broker for one GitHub account, repository and enumerated branches. The Rust executable never requests a GitHub token. The optional [host adapter](support/github_broker.py) accepts an authenticated upstream supplied by the owner. Only its in-process simulated GitHub API, loopback smart HTTP and real disposable Git backend enter this qualification. Live account access and public repository creation are outside it.
 
 A fetch is inert. A new review binds account, repository, ref, visibility, head pair, direction, allowed changes and saved test results. Delegated application requires an additional host decision. Preserve both conflicting commits, allow a new branch and refuse forced updates. Confirm the result with the repository API and an independent Git advertisement even after losing a response. See [limits and recovery](docs/service-sync.md). Revisit after qualification of other upstream providers, history formats or live credentials.
+
+<a id="m63"></a>
+
+## M63 · Share service commands and isolate each assistant grant
+
+**1 January 2027.** Use one [management catalog](docs/service-inventory.md) in Studio, CLI and MCP. An independent check derives the denominator from the wire handlers. Narrow roles by operation as well as scope and keep authorization on the server. A trusted host owns decisions, launch flags and the ready file. Reading a resource grants no additional authority.
+
+Reserve an optional operation ID under the authorization lock before dispatch. Record status, digest and selected numeric job IDs in the same generation. Returning a receipt instead of replaying private bodies avoids retaining credentials or repeating effects. Reconcile uncertain writes from independent state after grant loss or restart. Revisit durable recovery only with explicit retention, expiry and privacy decisions.

@@ -60,11 +60,11 @@ After [M61](../phases/11-collaboration.md#m61). Let users keep projects in their
 
 After [M62](../phases/11-collaboration.md#m62). Prove every supported workflow is available to a delegated assistant.
 
-- [ ] **M63.1** Generate a complete operation inventory from all modules. Compare UI, CLI and management MCP by capability, input, output, errors, concurrency and effects. Close parity gaps including jobs, approvals, replay, export and Git operations.
-- [ ] **M63.2** Provide task-oriented discovery, bounded context resources, atomic batch edits, progress, cancellation, retry receipts, resumable sessions, impact analysis and least-privilege role presets. Keep destructive and external grants host-controlled.
-- [ ] **M63.3** Build an offline scripted agent journey from an empty project to tested backend, revised validation, docs, shared commit and clean restore. Include a second agent, owner intervention and explicit revocation.
-- [ ] **M63.T** Run S13 and the full inventory with an independent pinned MCP client. Detect a missing tool, malicious data instructions, expired capability, stale version, duplicate operation, lost reply and disconnect during a job. Compare with human results.
-- [ ] **M63.E** Publish the coverage denominator, measured interaction costs, exclusions and recovery guide. Revoke management access and prove the simulated peer remains isolated.
+- [x] **M63.1** Generate a complete operation inventory from all modules. Compare UI, CLI and management MCP by capability, input, output, errors, concurrency and effects. Close parity gaps including jobs, approvals, replay, export and Git operations.
+- [x] **M63.2** Provide task-oriented discovery, bounded context resources, atomic batch edits, progress, cancellation, retry receipts, resumable sessions, impact analysis and least-privilege role presets. Keep destructive and external grants host-controlled.
+- [x] **M63.3** Build an offline scripted agent journey from an empty project to tested backend, revised validation, docs, shared commit and clean restore. Include a second agent, owner intervention and explicit revocation.
+- [x] **M63.T** Run S13 and the full inventory with an independent pinned MCP client. Detect a missing tool, malicious data instructions, expired capability, stale version, duplicate operation, lost reply and disconnect during a job. Compare with human results.
+- [x] **M63.E** Publish the coverage denominator, measured interaction costs, exclusions and recovery guide. Revoke management access and prove the simulated peer remains isolated.
 
 <a id="m64"></a>
 

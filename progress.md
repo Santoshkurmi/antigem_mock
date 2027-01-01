@@ -4,6 +4,8 @@
 
 ## Resume here
 
+**1 January 2027 · [M63](phases/11-collaboration.md#m63) accepted.** [Evidence](evidence.md#run-m63) · [Handoff](#handoff-m63) · [Next M64](phases/11-collaboration.md#m64).
+
 **1 January 2027 · [M62](phases/11-collaboration.md#m62) accepted.** [Evidence](evidence.md#run-m62) · [Handoff](#handoff-m62) · [Next M63](phases/11-collaboration.md#m63).
 
 **1 January 2027 · [M61](phases/11-collaboration.md#m61) accepted.** [Evidence](evidence.md#run-m61) · [Handoff](#handoff-m61) · [Next M62](phases/11-collaboration.md#m62).
@@ -84,10 +86,10 @@
 
 | Measure | Completed | Total |
 | --- | ---: | ---: |
-| Accepted phases | 88 | 93 |
-| Numbered work items | 264 | 279 |
-| Phase test gates | 88 | 93 |
-| Exit reviews | 88 | 93 |
+| Accepted phases | 89 | 93 |
+| Numbered work items | 267 | 279 |
+| Phase test gates | 89 | 93 |
+| Exit reviews | 89 | 93 |
 | SDK-verified discovery profiles | 3 | 3 in first preview |
 
 ## Phase ledger
@@ -106,11 +108,21 @@ Each milestone links to the authoritative checkboxes. Counts refer to accepted p
 | [8 · API and socket simulation](phases/08-services.md) | M50, M50A, M51, M51A, M51B, M51C, M51D, M52, M52A, M52B, M53 | 11/11 | Accepted |
 | [9 · API client and programmable workflows](phases/09-workflows.md) | M54, M54A, M54B, M54C, M54D, M55, M55A, M55B, M55C, M56, M56A, M56B | 12/12 | Accepted |
 | [10 · Protocol adapters and interoperability](phases/10-protocols.md) | M57, M57A, M57B, M57C, M57D, M57E, M57F, M58 | 8/8 | Accepted |
-| [11 · Documentation, Git and qualification](phases/11-collaboration.md) | M59, M60, M61, M62, M63, M64, M65, M66, M67 | 4/9 | In progress |
+| [11 · Documentation, Git and qualification](phases/11-collaboration.md) | M59, M60, M61, M62, M63, M64, M65, M66, M67 | 5/9 | In progress |
 
 Lettered phases have the same weight as a numbered phase. Count one phase only after its numbered work, required checks, exit review, evidence update and local commit succeed. Keep commit pending visible if a local commit fails. Use Git history to recover the final hash. Keep the test and exit columns separate from work counts.
 
 ## Handoff history
+
+<a id="handoff-m63"></a>
+
+### 2027-01-01 · M63 · Audit management tools and resume scoped assistant work
+
+- **Completed** — M63.1–M63.3, M63.T and M63.E. Added a shared [operation catalog](docs/service-inventory.md), searchable Studio explorer, CLI access, scoped management resources, four role presets and keyed receipts. The host controls privileged decisions. A designer, tester and publisher completed S13 with independent review, disconnect, recovery and revocation. [Decision](DECISIONS.md#m63) · [Evidence](evidence.md#run-m63). 89/93 phases and 267/279 items.
+- **Limits** — 206 service actions include 197 full-build tools, 180 delegable and 17 trusted. Nine controls stay with the host. Server-only discovery offers 148 tools. Input checks cover top-level arguments. Result schemas are open with selected typed fields. Browser parity uses the shared explorer and a representative execution. The index excludes grant administration, legacy provider controls and the simulated peer. Scripted MCP and the M62 disposable GitHub fixture only. No live model or account. Keyed receipts last one grant generation or owner process and retain no original reply bodies.
+- **Recovery** — Check the active generation and receipt before resending identical arguments and ID. Reconcile missing or incomplete outcomes from a job, slot, data receipt or remote tip, restore to a fresh copy, rerun cases, revoke the grant and close the pinned launcher.
+- **Subject** — `M63: Audit management tools and resume scoped assistant work`.
+- **Next** — M64. Ship starter projects and show API, AI model and network simulation in Studio and the illustrated README.
 
 <a id="handoff-m62"></a>
 
