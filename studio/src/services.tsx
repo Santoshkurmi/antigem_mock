@@ -11,6 +11,7 @@ import Database from "./service-database"
 import {ProtocolEditor,protocols} from "./protocols"
 import {SocketEditor,SocketConsole} from "./service-sockets"
 
+const Starters=lazy(()=>import("./service-starters"))
 const Git=lazy(()=>import("./service-git"))
 const Reference=lazy(()=>import("./service-reference"))
 const Analysis=lazy(()=>import("./service-traces"))
@@ -20,8 +21,8 @@ const Scheduler=lazy(()=>import("./service-jobs"))
 const Journeys=lazy(()=>import("./service-journeys"))
 const Flows=lazy(()=>import("./service-flows"))
 type Draft={project:Project;expected:number;label:string}
-type Page="Design"|"Test"|"Database"|"Flows"|"Scheduler"|"Scripts"|"Actions"|"Analysis"|"Journeys"|"Sockets"|"Live replies"|"Assistants"|"Activity"|"Source"|"Files"|"Reference"|"Git"
-const tabs:Page[]=["Design","Test","Database","Flows","Scheduler","Scripts","Actions","Analysis","Journeys","Sockets","Live replies","Assistants","Activity","Source","Files","Reference","Git"]
+type Page="Design"|"Starters"|"Test"|"Database"|"Flows"|"Scheduler"|"Scripts"|"Actions"|"Analysis"|"Journeys"|"Sockets"|"Live replies"|"Assistants"|"Activity"|"Source"|"Files"|"Reference"|"Git"
+const tabs:Page[]=["Design","Starters","Test","Database","Flows","Scheduler","Scripts","Actions","Analysis","Journeys","Sockets","Live replies","Assistants","Activity","Source","Files","Reference","Git"]
 const key="service-project-v1"
 const fresh=():Project=>({schema:"antigem.services/v1",id:"shop",services:[
   {kind:"http",id:"api",document:{schema:"antigem.routes/v2",routes:[blank(1)]}}
@@ -263,10 +264,23 @@ export default function Services(p:Context){
         <small>Activation resets temporary grants, upload handles and request history for matching.</small>
       </Panel>}</Show>
       <Show when={draft()&&view()}><Switch>
+        <Match when={active()==="Starters"}>
+          <Suspense fallback={<p>Loading starter projects…</p>}><Starters api={p.api} view={view()!} files={!!p.workspace.files}
+            busy={busy} work={work} issue={issue} exit={()=>tab("Design")} reference={()=>tab("Reference")}
+            install={(g,folder)=>{
+              replace(g.project,g.title)
+              setSlot(folder?.slot??g.id)
+              setFileVersion(folder?{...folder,project:g.project}:undefined)
+              tab("Design")
+              say("Starter ready. Review changes, activate and return to Starters to run the collection.")
+            }}/>
+          </Suspense>
+        </Match>
         <Match when={active()==="Design"}>
           <div class="svc-grid">
             <div class="stack">
               <Panel title="Project starter">
+                <button class="guide-start" onClick={()=>tab("Starters")} disabled={busy()}><Icon name="project" size={16}/>Guided projects</button>
                 <label>Template<select value={template()} onChange={e=>setTemplate(e.currentTarget.value)}>
                   <option value="blank">Blank API</option><For each={templates}>{t=><option value={t.name}>{t.title}</option>}</For>
                 </select></label>

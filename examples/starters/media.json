@@ -1,0 +1,250 @@
+{
+  "schema": "antigem.starter/v1",
+  "id": "media",
+  "title": "Media processing",
+  "detail": "Check image metadata and a two-step thumbnail response.",
+  "tip": "The image check reads a bundled 16 \u00d7 12 chart. The queue and finished thumbnail are fixtures. No external converter runs.",
+  "requires": [
+    "server"
+  ],
+  "project": {
+    "schema": "antigem.services/v1",
+    "id": "media",
+    "services": [
+      {
+        "kind": "http",
+        "id": "listings",
+        "document": {
+          "schema": "antigem.routes/v2",
+          "routes": [
+            {
+              "id": "listing",
+              "method": "POST",
+              "auth": "default",
+              "path": "/listing",
+              "extract": {
+                "title": "part.metadata.title",
+                "tags": "part.tag[]",
+                "image": "file.photo.id",
+                "width": "file.photo.width",
+                "height": "file.photo.height",
+                "docs": "file.document.id[]",
+                "names": "file.document.name[]"
+              },
+              "response": {
+                "status": 201,
+                "framing": "json",
+                "records": [
+                  {
+                    "title": {
+                      "$get": "title"
+                    },
+                    "tags": {
+                      "$get": "tags"
+                    },
+                    "photo": {
+                      "$get": "image"
+                    },
+                    "width": {
+                      "$get": "width"
+                    },
+                    "height": {
+                      "$get": "height"
+                    },
+                    "attachments": {
+                      "$get": "docs"
+                    },
+                    "names": {
+                      "$get": "names"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "id": "photo",
+              "method": "POST",
+              "auth": "default",
+              "path": "/photo",
+              "extract": {
+                "pixels": "file.image.pixels",
+                "format": "file.image.format",
+                "label": "file.image.label?"
+              },
+              "response": {
+                "status": 200,
+                "framing": "json",
+                "records": [
+                  {
+                    "pixels": {
+                      "$get": "pixels"
+                    },
+                    "format": {
+                      "$get": "format"
+                    },
+                    "label": {
+                      "$get": "label"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "id": "convert",
+              "method": "POST",
+              "path": "/previews",
+              "auth": "default",
+              "extract": {
+                "asset": "body.image"
+              },
+              "response": {
+                "status": 202,
+                "framing": "json",
+                "records": [
+                  {
+                    "status": "queued",
+                    "job": "t1",
+                    "image": {
+                      "$get": "asset"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "id": "result",
+              "method": "GET",
+              "path": "/previews/t1",
+              "auth": "default",
+              "extract": {},
+              "response": {
+                "status": 200,
+                "framing": "json",
+                "records": [
+                  {
+                    "status": "ready",
+                    "width": 16,
+                    "height": 12
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "uploads": {
+          "listing": {
+            "mode": "multipart",
+            "ttl_ms": 30000
+          },
+          "photo": {
+            "mode": "raw",
+            "field": "image",
+            "ttl_ms": 30000,
+            "fixtures": [
+              {
+                "source": "synthetic-chart-16x12",
+                "sha256": "cd99a37d0b53578395ed2545daaba6fb0e62e322a9f7de7a3352f992bc25e1bc",
+                "label": "synthetic-chart"
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "request": {
+    "id": "sample",
+    "account": "default",
+    "service": "listings",
+    "method": "POST",
+    "path": "/photo",
+    "fixture": {
+      "source": "synthetic-chart-16x12",
+      "sha256": "cd99a37d0b53578395ed2545daaba6fb0e62e322a9f7de7a3352f992bc25e1bc",
+      "label": "synthetic-chart"
+    }
+  },
+  "test": {
+    "id": "example",
+    "request": "sample",
+    "status": 200,
+    "json": {
+      "pixels": 192,
+      "format": "png",
+      "label": "synthetic-chart"
+    }
+  },
+  "collection": {
+    "schema": "antigem.collection/v1",
+    "id": "thumbnails",
+    "service": "listings",
+    "environments": {
+      "local": {}
+    },
+    "start": "submit",
+    "steps": [
+      {
+        "id": "submit",
+        "status": 202,
+        "request": {
+          "method": "POST",
+          "url": "/previews",
+          "body": {
+            "kind": "json",
+            "value": {
+              "image": "chart"
+            }
+          }
+        },
+        "checks": [
+          {
+            "select": {
+              "source": "json",
+              "field": "status"
+            },
+            "equals": "queued"
+          },
+          {
+            "select": {
+              "source": "json",
+              "field": "job"
+            },
+            "equals": "t1"
+          }
+        ],
+        "next": "result"
+      },
+      {
+        "id": "result",
+        "status": 200,
+        "request": {
+          "method": "GET",
+          "url": "/previews/t1"
+        },
+        "checks": [
+          {
+            "select": {
+              "source": "json",
+              "field": "status"
+            },
+            "equals": "ready"
+          },
+          {
+            "select": {
+              "source": "json",
+              "field": "width"
+            },
+            "equals": 16
+          },
+          {
+            "select": {
+              "source": "json",
+              "field": "height"
+            },
+            "equals": 12
+          }
+        ]
+      }
+    ]
+  }
+}

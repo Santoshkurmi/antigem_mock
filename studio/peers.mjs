@@ -23,6 +23,10 @@ await launch(async({open,command})=>{
     await click("Play and check")
     await text("Packet checks passed")
     await text('"reading": 42')
+    if(process.env.SHOTS){
+      await page.evaluate(()=>window.scrollTo(0,0))
+      await screenshot(page,"network-devices")
+    }
     await field("Packets").fill('[{"at_ms":0,"hex":"001843","expect_fields":{"reading":42}}]')
     await click("Play and check")
     await text("Packet checks failed")

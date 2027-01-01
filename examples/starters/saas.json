@@ -1,0 +1,182 @@
+{
+  "schema": "antigem.starter/v1",
+  "id": "saas",
+  "title": "SaaS permissions",
+  "detail": "Check a team admin and refuse another tenant.",
+  "tip": "The local admin ava can read north. The collection also checks for HTTP 403 on south. Try the viewer mia to test role denial.",
+  "requires": [
+    "server"
+  ],
+  "project": {
+    "schema": "antigem.services/v1",
+    "id": "controlroom",
+    "services": [
+      {
+        "kind": "http",
+        "id": "teams",
+        "document": {
+          "schema": "antigem.routes/v2",
+          "routes": [
+            {
+              "id": "settings",
+              "method": "GET",
+              "path": "/teams/{team}/settings",
+              "auth": "default",
+              "extract": {
+                "team": "claim.tenant",
+                "editor": "claim.subject"
+              },
+              "response": {
+                "status": 200,
+                "framing": "json",
+                "records": [
+                  {
+                    "team": {
+                      "$get": "team"
+                    },
+                    "editor": {
+                      "$get": "editor"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "identity": {
+          "issuer": "local",
+          "audience": "console",
+          "account": "default",
+          "access_ms": 30000,
+          "refresh_ms": 120000,
+          "subjects": {
+            "ava": {
+              "tenant": "north",
+              "audience": "console",
+              "roles": [
+                "admin"
+              ],
+              "scopes": [
+                "settings"
+              ]
+            },
+            "mia": {
+              "tenant": "north",
+              "audience": "console",
+              "roles": [
+                "viewer"
+              ],
+              "scopes": [
+                "settings"
+              ]
+            },
+            "max": {
+              "tenant": "south",
+              "audience": "console",
+              "roles": [
+                "admin"
+              ],
+              "scopes": [
+                "settings"
+              ]
+            }
+          },
+          "routes": {
+            "settings": {
+              "schemes": [
+                "bearer"
+              ],
+              "any_role": [
+                "admin"
+              ],
+              "scopes": [
+                "settings"
+              ],
+              "tenant_path": "team"
+            }
+          }
+        }
+      }
+    ]
+  },
+  "request": {
+    "id": "sample",
+    "account": "default",
+    "service": "teams",
+    "method": "GET",
+    "path": "/teams/north/settings",
+    "principal": {
+      "subject": "ava",
+      "scheme": "bearer"
+    }
+  },
+  "test": {
+    "id": "example",
+    "request": "sample",
+    "status": 200,
+    "json": {
+      "team": "north",
+      "editor": "ava"
+    }
+  },
+  "collection": {
+    "schema": "antigem.collection/v1",
+    "id": "access",
+    "service": "teams",
+    "environments": {
+      "local": {}
+    },
+    "start": "login",
+    "steps": [
+      {
+        "id": "login",
+        "status": 200,
+        "request": {
+          "method": "POST",
+          "url": "/_auth/login"
+        },
+        "checks": [],
+        "auth": "basic",
+        "next": "own"
+      },
+      {
+        "id": "own",
+        "status": 200,
+        "request": {
+          "method": "GET",
+          "url": "/teams/north/settings"
+        },
+        "checks": [
+          {
+            "select": {
+              "source": "json",
+              "field": "team"
+            },
+            "equals": "north"
+          },
+          {
+            "select": {
+              "source": "json",
+              "field": "editor"
+            },
+            "equals": "ava"
+          }
+        ],
+        "auth": "bearer",
+        "next": "foreign"
+      },
+      {
+        "id": "foreign",
+        "status": 403,
+        "request": {
+          "method": "GET",
+          "url": "/teams/south/settings"
+        },
+        "checks": [],
+        "auth": "bearer"
+      }
+    ],
+    "binding": "admin"
+  },
+  "subject": "ava"
+}

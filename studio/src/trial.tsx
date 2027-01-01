@@ -78,6 +78,7 @@ export default function Trial(p:{api:Api;demo:boolean;go:(to:Section)=>void;star
       <button class="bare" onClick={()=>p.go("Test keys")}><Icon name="keys" size={16}/>Manage keys</button>
       <button class="bare" onClick={()=>p.go("Scenarios")}><Icon name="scenarios" size={16}/>Edit replies</button>
       <button class="bare" onClick={()=>p.go("Providers")}><Icon name="providers" size={16}/>Connect your app</button>
+      <button class="bare" onClick={()=>p.go("API Studio")}><Icon name="project" size={16}/>APIs &amp; network</button>
     </div>
   </section>
 }

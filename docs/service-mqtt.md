@@ -11,6 +11,8 @@
 
 **Connect a local device** displays the current tenant, client ID and a private password for 30 seconds. The password works until the tenant is purged or restored, the service key expires or is withdrawn, the listener stops or the project changes. Use temporary synthetic clients only. The broker is local plaintext with no uplink, forwarding, TLS or WebSocket endpoint. Never use a real broker credential.
 
+![Local MQTT broker with a weather topic and an acknowledged delivery](images/network-mqtt.png)
+
 ## Connect a second program
 
 Use the login for `viewer` with the independent Python package `paho-mqtt==2.1.0`. Supply the port printed by Studio and type the private password at the prompt.

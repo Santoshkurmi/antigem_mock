@@ -2,11 +2,13 @@
 
 [Home](../README.md) · [Make a model](user_guide.md#make-your-first-model) · [Use a phone](user_guide.md#use-a-phone-on-the-same-wi-fi) · [All downloads](#get-the-binary)
 
-You’ll send a message to a pretend AI model, see its reply, then make the same model return a rate limit. Everything for this exercise runs on your computer. You can connect [AntiGem](https://github.com/antigem/antigem) or your own chat app later.
+AntiGem API Mock runs local APIs, AI models and network simulations. For API and device examples, [build from source](#build-from-source), start `antigem-mock ui --services` and [choose a starter](starters.md). For chat, use `antigem-mock ui` and follow this walkthrough. You can connect [AntiGem](https://github.com/antigem/antigem) or your own app later.
 
 ## Install
 
-On Linux, macOS, Git Bash on Windows or 64-bit ARM Termux, run this once.
+The installer and direct downloads below require [published releases](https://github.com/antigem/antigem_api_mock/releases) with matching assets. For the latest source or when no release is available, [build this checkout](#build-from-source).
+
+For a published build on Linux, macOS, Git Bash on Windows or 64-bit ARM Termux, run this once.
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/antigem/antigem_api_mock/main/installer.sh | sh

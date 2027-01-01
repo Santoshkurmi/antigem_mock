@@ -315,6 +315,32 @@ impl Tree {
         Ok(tree)
     }
 
+    fn starter(id: &str) -> Result<Self> {
+        let mut source = starters::get(id)?;
+        let mut tree = Self::new(Some(source["project"].take()))?;
+        for (group, field) in [
+            ("collections", "request"),
+            ("collections", "collection"),
+            ("tests", "test"),
+        ] {
+            let row = source[field].take();
+            let id = value_id(&row)?.to_owned();
+            if tree
+                .objects
+                .get_mut(group)
+                .ok_or(REF)?
+                .insert(id, row)
+                .is_some()
+            {
+                return Err(COLLISION);
+            }
+        }
+        tree.refresh()?;
+        if tree.test()?["passed"] != true {
+            return Err(BAD_FILE);
+        }
+        Ok(tree)
+    }
     fn project(&self) -> Value {
         json!({"schema":"antigem.services/v1","id":self.manifest.id,
             "services":self.objects["services"].values().collect::<Vec<_>>()})
@@ -824,7 +850,7 @@ impl Folder {
         let _guard = self.lock()?;
         match command {
             Command::Capabilities {} => Ok(
-                json!({"schema":SCHEMA,"formats":["antigem.services/v1","antigem.routes/v1","antigem.routes/v2","antigem.collection/v1"],"folders":FOLDERS,
+                json!({"schema":SCHEMA,"formats":["antigem.services/v1","antigem.routes/v1","antigem.routes/v2","antigem.collection/v1"],"folders":FOLDERS,"starters":starters::list()?,
                 "limits":{"objects":MAX_FILES,"bytes":LIMIT_BYTES,"changes":64},"live":false,
                 "operations":{"read":["project_open","project_read","project_draft","project_validate","project_capabilities"],
                     "write":["project_create","project_save","project_recover","project_clone"]}}),
@@ -834,15 +860,16 @@ impl Folder {
                 project,
                 starter,
             } => {
-                let project = match (starter.as_deref(), project) {
-                    (None, v) => v,
-                    (Some("store"), None) => Some(decode(
+                let tree = match (starter.as_deref(), project) {
+                    (None, v) => Tree::new(v)?,
+                    (Some("store"), None) => Tree::new(Some(decode(
                         include_bytes!("../../../../../../examples/service-data.json"),
                         Format::Json,
-                    )?),
+                    )?))?,
+                    (Some(name), None) => Tree::starter(name)?,
                     _ => return Err(BAD_FILE),
                 };
-                self.slot(&slot)?.save(&Tree::new(project)?, None)
+                self.slot(&slot)?.save(&tree, None)
             }
             Command::ProjectOpen { slot } => {
                 let tree = self.slot(&slot)?.load()?;

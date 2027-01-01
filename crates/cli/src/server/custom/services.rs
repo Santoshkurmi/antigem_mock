@@ -31,6 +31,7 @@ pub mod scripts;
 pub(in crate::server) mod socket;
 #[cfg(feature = "realtime")]
 pub(in crate::server) mod socketio;
+mod starters;
 pub(in crate::server) mod traces;
 pub(in crate::server) mod uploads;
 use super::*;

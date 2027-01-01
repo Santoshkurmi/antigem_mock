@@ -1,8 +1,8 @@
-# AntiGem Mock user guide
+# AntiGem API Mock user guide
 
 [First message](quick_start.md) · [Your own model](#make-your-first-model) · [Test keys](#give-your-app-a-test-key) · [Phone setup](#use-a-phone-on-the-same-wi-fi) · [curl and Python](#connect-your-own-app) · [Troubleshooting](#stop-and-recover)
 
-AntiGem Mock pretends to be the AI model behind a chat window. It was built first for testing [AntiGem for Android](https://github.com/antigem/antigem). The same setup works with other apps, SDKs and test suites that can use a compatible provider URL.
+Use the [API starters](starters.md) to run a backend or [test local network protocols](service-peers.md). This guide covers the AI model simulator. It was built first for testing [AntiGem for Android](https://github.com/antigem/antigem). The same setup works with other apps, SDKs and test suites that can use a compatible provider URL.
 
 Want to see it work before configuring anything? [Install the executable](quick_start.md#install), run `antigem-mock ui` and open the printed **Studio** address. Press **Send request**. You can try the entire demo without creating a key.
 
@@ -132,7 +132,7 @@ Use the [curl example](#send-a-chat-from-curl) to try that restricted key. For a
 
 ## Use a phone on the same Wi-Fi
 
-Run the simulator on the computer. Run [AntiGem](https://github.com/antigem/antigem) or another chat app on the phone. You only need to install AntiGem Mock on the computer for this setup.
+Run the simulator on the computer. Run [AntiGem](https://github.com/antigem/antigem) or another chat app on the phone. You only need to install AntiGem API Mock on the computer for this setup.
 
 1. Connect both devices to the same trusted private network. Start a new server on the PC.
 

@@ -416,3 +416,11 @@ A fetch is inert. A new review binds account, repository, ref, visibility, head 
 **1 January 2027.** Use one [management catalog](docs/service-inventory.md) in Studio, CLI and MCP. An independent check derives the denominator from the wire handlers. Narrow roles by operation as well as scope and keep authorization on the server. A trusted host owns decisions, launch flags and the ready file. Reading a resource grants no additional authority.
 
 Reserve an optional operation ID under the authorization lock before dispatch. Record status, digest and selected numeric job IDs in the same generation. Returning a receipt instead of replaying private bodies avoids retaining credentials or repeating effects. Reconcile uncertain writes from independent state after grant loss or restart. Revisit durable recovery only with explicit retention, expiry and privacy decisions.
+
+<a id="m64"></a>
+
+## M64 · Open synthetic starter projects without replacing saved work
+
+**1 January 2027.** Keep the original chat and pricing entry points. Add seven [guided projects](docs/starters.md) to the existing template and project commands. A preview is inert. Only a newly named folder can receive the complete starter. Explicit activation, isolated collection runs and named persistent storage remain separate. The assistant runner role binds synthetic identities for private collection runs. Host-only decisions stay outside its grant.
+
+Use the AntiGem API Mock name in Studio and the [README](README.md). The screenshots show real local Chromium sessions with synthetic examples. Document API, AI and network workflows separately, including the loopback restriction for device protocols. The source build is the reproducible path while release assets are unavailable.

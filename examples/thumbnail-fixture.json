@@ -1,0 +1,53 @@
+{
+  "schema": "antigem.actions/v1",
+  "actions": [
+    {
+      "id": "thumbnail",
+      "project": "media",
+      "service": "listings",
+      "tenant": "default",
+      "adapter": {
+        "kind": "fixture"
+      },
+      "input": {
+        "type": "object",
+        "required": [
+          "image"
+        ],
+        "properties": {
+          "image": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "required": [
+          "width",
+          "height"
+        ],
+        "properties": {
+          "width": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "height": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      },
+      "fields": [
+        "width",
+        "height"
+      ],
+      "fixture": {
+        "width": 240,
+        "height": 160
+      }
+    }
+  ]
+}

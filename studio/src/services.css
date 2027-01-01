@@ -55,3 +55,11 @@
 .svc .svc-item{width:100%}
 .svc .svc-rule .svc-bad,.svc .svc-bad{color:var(--danger)}
 .svc .badge.svc-bad{background:var(--danger-bg)}
+.guide-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px}
+.guide-option{justify-content:flex-start;align-items:flex-start;text-align:left;gap:13px;padding:15px;line-height:1.45}
+.guide-option .svc-emblem{flex:none;width:34px;height:34px}
+.guide-option strong{display:block;font-size:14px;letter-spacing:-.02em}
+.guide-option small{display:block;margin-top:5px;color:var(--muted);font-weight:450}
+.guide-option small:last-child{font:11px/1.35 var(--mono)}
+.guide-option[aria-pressed=true],.guide-start{border-color:var(--accent);background:var(--soft);color:var(--accent-ink)}
+.guide-option[aria-pressed=true] .svc-emblem{background:var(--paper)}
