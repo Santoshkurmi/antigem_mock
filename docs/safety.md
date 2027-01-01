@@ -2,7 +2,7 @@
 
 [Architecture](architecture.md) · [Agent environments](agents.md) · [Release checks](verification.md)
 
-The [Linux boundary review](boundary-review.md) maps these controls to implementation, tests and recovery procedures.
+The [Linux boundary review](boundary-review.md) and [service audit](service-boundaries.md) map these controls to implementation, tests and recovery procedures.
 
 Treat the request, client, operator, imported pack, extension, tool worker, local inference process and stored trace as separate trust domains. A scenario may describe a failure or request an action. Only the trusted host can grant a capability.
 

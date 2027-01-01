@@ -4,6 +4,8 @@
 
 ## Resume here
 
+**2 January 2027 · [M65](phases/11-collaboration.md#m65) accepted.** [Evidence](evidence.md#run-m65) · [Handoff](#handoff-m65) · [Next M66](phases/11-collaboration.md#m66).
+
 **1 January 2027 · [M64](phases/11-collaboration.md#m64) accepted.** [Evidence](evidence.md#run-m64) · [Handoff](#handoff-m64) · [Next M65](phases/11-collaboration.md#m65).
 
 **1 January 2027 · [M63](phases/11-collaboration.md#m63) accepted.** [Evidence](evidence.md#run-m63) · [Handoff](#handoff-m63) · [Next M64](phases/11-collaboration.md#m64).
@@ -88,10 +90,10 @@
 
 | Measure | Completed | Total |
 | --- | ---: | ---: |
-| Accepted phases | 90 | 93 |
-| Numbered work items | 270 | 279 |
-| Phase test gates | 90 | 93 |
-| Exit reviews | 90 | 93 |
+| Accepted phases | 91 | 93 |
+| Numbered work items | 273 | 279 |
+| Phase test gates | 91 | 93 |
+| Exit reviews | 91 | 93 |
 | SDK-verified discovery profiles | 3 | 3 in first preview |
 
 ## Phase ledger
@@ -110,11 +112,21 @@ Each milestone links to the authoritative checkboxes. Counts refer to accepted p
 | [8 · API and socket simulation](phases/08-services.md) | M50, M50A, M51, M51A, M51B, M51C, M51D, M52, M52A, M52B, M53 | 11/11 | Accepted |
 | [9 · API client and programmable workflows](phases/09-workflows.md) | M54, M54A, M54B, M54C, M54D, M55, M55A, M55B, M55C, M56, M56A, M56B | 12/12 | Accepted |
 | [10 · Protocol adapters and interoperability](phases/10-protocols.md) | M57, M57A, M57B, M57C, M57D, M57E, M57F, M58 | 8/8 | Accepted |
-| [11 · Documentation, Git and qualification](phases/11-collaboration.md) | M59, M60, M61, M62, M63, M64, M65, M66, M67 | 6/9 | In progress |
+| [11 · Documentation, Git and qualification](phases/11-collaboration.md) | M59, M60, M61, M62, M63, M64, M65, M66, M67 | 7/9 | In progress |
 
 Lettered phases have the same weight as a numbered phase. Count one phase only after its numbered work, required checks, exit review, evidence update and local commit succeed. Keep commit pending visible if a local commit fails. Use Git history to recover the final hash. Keep the test and exit columns separate from work counts.
 
 ## Handoff history
+
+<a id="handoff-m65"></a>
+
+### 2027-01-02 · M65 · Audit host permissions, retained bytes and recovery after interruption
+
+- **Completed** — M65.1–M65.3, M65.T and M65.E. Mapped policies, independent denials, remaining risks and feature withdrawal in the [service review](docs/service-boundaries.md). Added a forced restart, retry with the same idempotency key, private database and backup inspection, clean project clone, generated output checks and ten negative controls to the offline gate. [Decision](DECISIONS.md#m65) · [Evidence](evidence.md#run-m65). 91/93 phases and 273/279 items.
+- **Limits** — Qualified Linux x86-64 with synthetic data, fresh private homes, explicit credentials, updates disabled and isolated peers. A trusted local account owns the files. Same-user processes, arbitrary encodings, power loss, real provider and GitHub credentials, public maintenance, other systems and live connectivity are outside the evidence. The command worker needs its pinned Linux host. No release decision here.
+- **Recovery** — Withhold an affected feature and isolate the failed copy. Stop writers, revoke permissions and reconcile receipts against independent state. Use the previous reader and a matching private backup in a fresh run. Keep design-only clones separate from private row recovery.
+- **Subject** — `M65: Audit host permissions, retained bytes and recovery after interruption`.
+- **Next** — M66. Freeze the target, measure independent clients and check workload completeness, migration and rollback under both passes.
 
 <a id="handoff-m64"></a>
 

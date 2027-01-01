@@ -59,6 +59,7 @@ docs/scenarios.md
 docs/server.md
 docs/service-actions.md
 docs/service-behavior.md
+docs/service-boundaries.md
 docs/service-compat.md
 docs/service-contracts.md
 docs/service-data.md
