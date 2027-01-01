@@ -4,6 +4,8 @@
 
 ## Resume here
 
+**1 January 2027 · [M57C](phases/10-protocols.md#m57c) accepted.** [Evidence](evidence.md#run-m57c) · [Handoff](#handoff-m57c) · [Next M57D](phases/10-protocols.md#m57d).
+
 **1 January 2027 · [M57B](phases/10-protocols.md#m57b) accepted.** [Evidence](evidence.md#run-m57b) · [Handoff](#handoff-m57b) · [Next M57C](phases/10-protocols.md#m57c).
 
 **1 January 2027 · [M57A](phases/10-protocols.md#m57a) accepted.** [Evidence](evidence.md#run-m57a) · [Handoff](#handoff-m57a) · [Next M57B](phases/10-protocols.md#m57b).
@@ -66,10 +68,10 @@
 
 | Measure | Completed | Total |
 | --- | ---: | ---: |
-| Accepted phases | 79 | 93 |
-| Numbered work items | 237 | 279 |
-| Phase test gates | 79 | 93 |
-| Exit reviews | 79 | 93 |
+| Accepted phases | 80 | 93 |
+| Numbered work items | 240 | 279 |
+| Phase test gates | 80 | 93 |
+| Exit reviews | 80 | 93 |
 | SDK-verified discovery profiles | 3 | 3 in first preview |
 
 ## Phase ledger
@@ -87,12 +89,22 @@ Each milestone links to the authoritative checkboxes. Counts refer to accepted p
 | [7 · Verification and delivery](phases/07-delivery.md) | M44, M45, M45A, M46, M47, M48, M49 | 7/7 | Accepted |
 | [8 · API and socket simulation](phases/08-services.md) | M50, M50A, M51, M51A, M51B, M51C, M51D, M52, M52A, M52B, M53 | 11/11 | Accepted |
 | [9 · API client and programmable workflows](phases/09-workflows.md) | M54, M54A, M54B, M54C, M54D, M55, M55A, M55B, M55C, M56, M56A, M56B | 12/12 | Accepted |
-| [10 · Protocol adapters and interoperability](phases/10-protocols.md) | M57, M57A, M57B, M57C, M57D, M57E, M57F, M58 | 3/8 | In progress |
+| [10 · Protocol adapters and interoperability](phases/10-protocols.md) | M57, M57A, M57B, M57C, M57D, M57E, M57F, M58 | 4/8 | In progress |
 | [11 · Documentation, Git and qualification](phases/11-collaboration.md) | M59, M60, M61, M62, M63, M64, M65, M66, M67 | 0/9 | Planned |
 
 Lettered phases have the same weight as a numbered phase. Count one phase only after its numbered work, required checks, exit review, evidence update and local commit succeed. Keep commit pending visible if a local commit fails. Use Git history to recover the final hash. Keep the test and exit columns separate from work counts.
 
 ## Handoff history
+
+<a id="handoff-m57c"></a>
+
+### 2027-01-01 · M57C · Expose typed GraphQL queries, purchases and scoped subscriptions
+
+- **Completed** — M57C.1–M57C.3, M57C.T and M57C.E. Added local SDL validation, generated shop resolvers, subscriptions and schema exploration. [Guide](docs/service-graphql.md) · [Example](examples/service-graphql.json). [Decision](DECISIONS.md#m57c) · [Evidence](evidence.md#run-m57c). 80/93 phases and 240/279 items.
+- **Limits** — A reviewed object and scalar subset with generated shop sources only. One operation per request. Live subscriptions use a separate SSE stream, up to eight per service for at most 15 seconds. Intermediate changes may coalesce. Control clients preview the initial value only.
+- **Recovery** — Drain subscriptions and restore the previous design. REST operations retain the shared order history. Reuse the purchase key to recover a receipt. Restore inventory separately from a database checkpoint.
+- **Subject** — `M57C: Expose typed GraphQL queries, purchases and scoped subscriptions`.
+- **Next** — M57D. Import Protocol Buffers descriptors and test all four gRPC call shapes.
 
 <a id="handoff-m57b"></a>
 

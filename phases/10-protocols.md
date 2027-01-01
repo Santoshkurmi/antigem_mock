@@ -48,11 +48,11 @@ After [M57A](../phases/10-protocols.md#m57a). Simulate a local broker with a doc
 
 After [M57B](../phases/10-protocols.md#m57b). Expose typed data through queries, mutations and subscriptions.
 
-- [ ] **M57C.1** Import local schema definitions. Validate variables, arguments, aliases, fragments, directives and operation selection with bounded depth, complexity and resolver work.
-- [ ] **M57C.2** Map fields to authorized records, calculations and workflows. Support nested relationships, cursor connections, partial results, error paths, null propagation, mutation ordering and a pinned subscription transport.
-- [ ] **M57C.3** Add a schema explorer, operation editor, variables, client examples, test generation and schema diff. Scope introspection separately.
-- [ ] **M57C.T** Compare independent queries with S02 and a purchase mutation. Test invalid variables, hidden fields, partial failures, costly recursion, cancelled subscriptions and a lost mutation result.
-- [ ] **M57C.E** Publish supported language and transport profiles. Restore the prior schema and ensure existing HTTP routes remain independent.
+- [x] **M57C.1** Import local schema definitions. Validate variables, arguments, aliases, fragments, directives and operation selection with bounded depth, complexity and resolver work.
+- [x] **M57C.2** Map fields to authorized records, calculations and workflows. Support nested relationships, cursor connections, partial results, error paths, null propagation, mutation ordering and a pinned subscription transport.
+- [x] **M57C.3** Add a schema explorer, operation editor, variables, client examples, test generation and schema diff. Scope introspection separately.
+- [x] **M57C.T** Compare independent queries with S02 and a purchase mutation. Test invalid variables, hidden fields, partial failures, costly recursion, cancelled subscriptions and a lost mutation result.
+- [x] **M57C.E** Publish supported language and transport profiles. Restore the prior schema and ensure existing HTTP routes remain independent.
 
 <a id="m57d"></a>
 

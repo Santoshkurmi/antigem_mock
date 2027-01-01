@@ -331,6 +331,7 @@ async fn handle(
         && path != "/control/v1/service-jobs"
         && path != "/control/v1/service-mqtt"
         && path != "/control/v1/service-graphql"
+        && path != "/control/v1/service-grpc"
         && path != "/control/v1/service-peers"
         && path != "/control/v1/service-io"
         && path != "/control/v1/service-traces"
@@ -408,6 +409,10 @@ async fn handle(
         #[cfg(feature = "realtime")]
         if path == "/control/v1/service-graphql" && method == "POST" {
             return super::services::graphql::manage(state, &bytes, true);
+        }
+        #[cfg(feature = "realtime")]
+        if path == "/control/v1/service-grpc" && method == "POST" {
+            return super::services::grpc::manage(state, &bytes, true).await;
         }
         #[cfg(feature = "realtime")]
         if path == "/control/v1/service-peers" && method == "POST" {

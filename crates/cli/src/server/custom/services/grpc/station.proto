@@ -1,0 +1,26 @@
+syntax = "proto3";
+package demo.v1;
+
+enum Mode {
+  IDLE = 0;
+  ACTIVE = 1;
+}
+
+message Sample {
+  optional uint32 sequence = 1;
+  string sensor = 2;
+  repeated sint32 readings = 3;
+  map<string, string> labels = 4;
+  Mode mode = 5;
+  oneof detail {
+    string note = 6;
+    bytes payload = 7;
+  }
+}
+
+service Station {
+  rpc Echo(Sample) returns (Sample);
+  rpc Collect(stream Sample) returns (Sample);
+  rpc Watch(Sample) returns (stream Sample);
+  rpc Chat(stream Sample) returns (stream Sample);
+}

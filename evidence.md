@@ -1225,6 +1225,24 @@ The independently traced Paho and raw packet suite reported 229 scoped connectio
 
 **Scope and recovery** — Loopback MQTT 3.1.1 and synthetic UTF-8 messages only. No QoS 2, MQTT 5, arbitrary binary bodies or durable broker storage. QoS 1 permits duplicate application deliveries. A full recipient queue can block a will. Inspect status after a lost reply. Restore a single in-memory checkpoint and reissue that tenant’s device credentials. Stop the broker or drain the project to clear all broker state. Load a project without MQTT on the earlier binary.
 
+<a id="run-m57c"></a>
+
+## RUN-M57C · 2027-01-01 · Expose typed GraphQL queries, purchases and scoped subscriptions
+
+**Independent checks** — [graphql-core 3.2.6 and raw HTTP](checks/service_graphql.py) compared S02 data and cursors through GraphQL and REST. Tenant A saw p1 then p2, B only p4. A partial result kept its good sibling and reported the path to the failing calculation. Invalid variables, fragment cycles, costly projections, hidden fields and mismatched cursors failed. An incomplete mutation created no event. A lost reply was recovered as o1 for 400 cents. An ordered pair then succeeded once and refused the oversell. Two events remained after restart and receipt replay. Eight live streams filled the limit. The ninth was denied. Disconnect and key revocation released the slots. The reader observed stock change from one to zero. The opt-in introspection policy was denied to B and reverted on restore.
+
+**Local checks** — Linux x86-64 with Rust 1.97.0, Node 24.24.0, pnpm 11.3.0, CPython 3.12.16 and Chromium 143. Formatting, offline locked Clippy with warnings denied, 107 full and 82 minimal Rust test executions, server-only rejection, 166-package inventory, notices and handbook checks passed. Three consecutive extended network passes and a combined run with [Studio](studio/graphql.mjs) and [management MCP](checks/mcp-client/services.mjs) passed. Checked local schema import, field diff, variable editing, generated tests including a deliberately wrong result, subscription preview, purchase, narrow layouts, stale revision and reader refusal. Repeated shop, peer and broker cases.
+
+**Test correction** — The combined management run initially reused a shop store already migrated in the database upgrade case. The expected downgrade guard rejected activation. The GraphQL project now owns a separate synthetic store. The earlier migration and downgrade tests still run.
+
+The GraphQL client trace recorded 81 scoped connections and zero outside attempts.
+
+**Hosted verification** — [Linux run 53092941283](https://github.com/antigem/antigem_api_mock/actions/runs/53092941283) tested source `5f32f080ba7a6616d981f5971bddb76095780a6b` before recording acceptance. Ubuntu 22.04, Linux 6.8.0-1077-azure x86_64, four virtual CPUs on AMD EPYC 9V45 96-Core Processor, Rust 1.97.0, Node 24.24.0, pnpm 11.3.0, Python 3.14.10 and Chromium 161.0.8219.4. Full executable SHA-256 `763dbdb446cc6b710f515f4200fa0ec8a48f4228c66f4f1788c981420bd67fcb`. Minimal executable SHA-256 `ac1f7ea2f861c6346887c7b739642da563c96ffc0ce78b7f5f119df0703e70b6`. D04 measured 155179 initial and 656749 total bytes.
+
+**Regression results** — [Verification workflow](.github/workflows/phase.yml) ran `bash checks/offline.sh --ci-linux`, the reduction, isolated workspace and pinned command workers, service loads, SDKs, observed Studio, headless and observed load, large data and conversations. V01–V12 regressions and L01–L07 passed with the checked-in workloads, seed 137, measurement and independent observation. Both L05 passes finished 10,000 turns. The separate L08 endurance gate is reserved for qualification.
+
+**Scope and recovery** — A reviewed object and scalar subset with generated shop sources only. One operation per request. Live subscriptions use a separate SSE stream, up to eight per service for at most 15 seconds. Intermediate changes may coalesce. Control clients preview the initial value only. Drain subscriptions and restore the previous design. REST operations retain the shared order history. Reuse the purchase key to recover a receipt. Restore inventory separately from a database checkpoint.
+
 ## Template for phase results
 
 - **Identity** — Stable evidence ID, date, phase and step IDs, target OS and architecture, build features, candidate digest, dependency versions, profile and client versions.

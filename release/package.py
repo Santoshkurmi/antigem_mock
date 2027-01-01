@@ -61,7 +61,7 @@ def notices():
         inventory.append(f"{name}\t{version}\t{license_id}")
         folder = Path(pkg["manifest_path"]).parent
         found = sorted(p for p in folder.iterdir() if p.is_file() and not p.is_symlink()
-                       and re.search("LICEN[CS]E|COPYRIGHT|NOTICE", p.name, re.I))
+                       and re.search("LICEN[CS]E|COPYRIGHT|COPYING|NOTICE", p.name, re.I))
         if name in {"rquickjs-core","rquickjs-sys"}:
             # These subcrates share the binding license in the matching rquickjs archive.
             binding = next(p for p in external if p["name"]=="rquickjs" and p["version"]==version)

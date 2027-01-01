@@ -142,7 +142,7 @@ impl Peer {
     }
     pub async fn close(&mut self) {
         if let Self::Ws(ws) = self {
-            let _ = timeout(Duration::from_secs(1), ws.close(None)).await;
+            let _ = timeout(Duration::from_secs(1), Socket::close(ws, None)).await;
         }
     }
 }
