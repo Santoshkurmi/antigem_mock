@@ -10,8 +10,8 @@ export type History={revision:number;route:string;status:number;media:string;byt
 export type View={revision:number;websocket?:boolean;active?:Project;restore:boolean;storage:string;decisions:History[]}
 export type Review={review:string;revision:number;diff:{added:string[];removed:string[];changed:string[]};project:Project;generated_routes?:Record<string,{path:string;method:string}[]>;lint:Dict[];decision?:History;response?:{base64:string;headers:Record<string,string>};comparison?:{changed:string[];decision:History;same_body:boolean;first_byte?:number};validation?:Dict}
 export type Job={id:string;revision:number;service:string;route:string;actor?:string;pending?:string;suggested?:string;state:string;sent:number;frames:number;finished:boolean;remaining_ms:number}
-export type Grant={name:string;scopes:string[];generation:number;remaining:number;seconds:number;review:boolean;approved?:string;pending?:{digest:string;operation:Dict}}
-export type Desk={revision:number;grants:Grant[];capabilities:string[];receipts:{id:number;actor:string;action:string;status:number;digest:string}[]}
+export type Grant={name:string;preset?:string;allowed?:string[];scopes:string[];generation:number;remaining:number;seconds:number;review:boolean;approved?:string;pending?:{digest:string;operation:Dict}}
+export type Desk={revision:number;presets:string[];grants:Grant[];capabilities:string[];receipts:{id:number;actor:string;action:string;status:number;digest:string}[]}
 export type Task=(job:()=>Promise<void>)=>Promise<void>
 export const methods=["GET","POST","PUT","PATCH","DELETE","HEAD","OPTIONS"]
 export const templates:Example[]=[

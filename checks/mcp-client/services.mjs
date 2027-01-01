@@ -676,12 +676,33 @@ try {
     const headers={Authorization:"Bearer "+keys.test,"content-type":"text/plain"}
     const path=info.data+"/services/v1/events/socket.io/?EIO=4&transport=polling"
     const sid=JSON.parse((await (await fetch(path,{headers})).text()).slice(1)).sid
-    const exchange=async body=>(await fetch(path+"&sid="+sid,{headers,method:body?"POST":"GET",body})).text()
+    const poll=async body=>{
+      const response=await fetch(path+"&sid="+sid,{headers,method:body?"POST":"GET",body})
+      assert.equal(response.status,200)
+      return response.text()
+    }
+    // Engine.IO can deliver a heartbeat before or alongside the next event.
+    const packets=[]
+    const exchange=async body=>{
+      if(body)return poll(body)
+      for(let attempt=0;attempt<6&&!packets.length;attempt++){
+        for(const packet of (await poll()).split("\x1e")){
+          if(packet==="2")await poll("3")
+          else packets.push(packet)
+        }
+      }
+      assert(packets.length,"missing Socket.IO event after heartbeat")
+      return packets.shift()
+    }
     await exchange('40{"role":"buyer"}')
     assert((await exchange()).startsWith("40"))
+    const readyFrame=await exchange()
+    assert(readyFrame.startsWith("42"))
+    assert.deepEqual(JSON.parse(readyFrame.slice(2)),["ready",{namespace:"root"},"e1"])
     const action={expected,service:"events",namespace:"root",event:"confirm",data:{sum:25}}
     const id=(await tool(author,"io_ask",{...action,sid,equals:{ok:true}})).id
-    assert((await exchange()).startsWith("42"+id))
+    const asked=await exchange()
+    assert(asked.startsWith("42"+id),JSON.stringify({id,packet:asked.slice(0,60)}))
     await exchange("43"+id+'[{"ok":true}]')
     assert((await tool(inspect,"io_status")).acknowledgments.some(v=>v.id===id&&v.state==="passed"))
     assert((await tool(author,"io_send",action)).accepted>=1)

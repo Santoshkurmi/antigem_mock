@@ -4,6 +4,8 @@
 
 ## Resume here
 
+**1 January 2027 · [M62](phases/11-collaboration.md#m62) accepted.** [Evidence](evidence.md#run-m62) · [Handoff](#handoff-m62) · [Next M63](phases/11-collaboration.md#m63).
+
 **1 January 2027 · [M61](phases/11-collaboration.md#m61) accepted.** [Evidence](evidence.md#run-m61) · [Handoff](#handoff-m61) · [Next M62](phases/11-collaboration.md#m62).
 
 **1 January 2027 · [M60](phases/11-collaboration.md#m60) accepted.** [Evidence](evidence.md#run-m60) · [Handoff](#handoff-m60) · [Next M61](phases/11-collaboration.md#m61).
@@ -82,10 +84,10 @@
 
 | Measure | Completed | Total |
 | --- | ---: | ---: |
-| Accepted phases | 87 | 93 |
-| Numbered work items | 261 | 279 |
-| Phase test gates | 87 | 93 |
-| Exit reviews | 87 | 93 |
+| Accepted phases | 88 | 93 |
+| Numbered work items | 264 | 279 |
+| Phase test gates | 88 | 93 |
+| Exit reviews | 88 | 93 |
 | SDK-verified discovery profiles | 3 | 3 in first preview |
 
 ## Phase ledger
@@ -104,11 +106,21 @@ Each milestone links to the authoritative checkboxes. Counts refer to accepted p
 | [8 · API and socket simulation](phases/08-services.md) | M50, M50A, M51, M51A, M51B, M51C, M51D, M52, M52A, M52B, M53 | 11/11 | Accepted |
 | [9 · API client and programmable workflows](phases/09-workflows.md) | M54, M54A, M54B, M54C, M54D, M55, M55A, M55B, M55C, M56, M56A, M56B | 12/12 | Accepted |
 | [10 · Protocol adapters and interoperability](phases/10-protocols.md) | M57, M57A, M57B, M57C, M57D, M57E, M57F, M58 | 8/8 | Accepted |
-| [11 · Documentation, Git and qualification](phases/11-collaboration.md) | M59, M60, M61, M62, M63, M64, M65, M66, M67 | 3/9 | In progress |
+| [11 · Documentation, Git and qualification](phases/11-collaboration.md) | M59, M60, M61, M62, M63, M64, M65, M66, M67 | 4/9 | In progress |
 
 Lettered phases have the same weight as a numbered phase. Count one phase only after its numbered work, required checks, exit review, evidence update and local commit succeed. Keep commit pending visible if a local commit fails. Use Git history to recover the final hash. Keep the test and exit columns separate from work counts.
 
 ## Handoff history
+
+<a id="handoff-m62"></a>
+
+### 2027-01-01 · M62 · Review GitHub synchronization through a scoped host broker
+
+- **Completed** — M62.1–M62.3, M62.T and M62.E. Added [brokered project transfers](docs/service-sync.md) for one host-selected account, repository and permitted refs. Studio, CLI and MCP support private creation, inert fetch, reviewed clone or pull, conditional push, three-way comparison, independent tip checks, retry receipts and credential revocation. The [host adapter](support/github_broker.py) holds upstream authentication outside the simulator. [Decision](DECISIONS.md#m62) · [Evidence](evidence.md#run-m62). 88/93 phases and 264/279 items.
+- **Limits** — Linux Git smart HTTP v0 over numeric loopback, a disposable bare repository and a simulated GitHub API. No direct project login, live upstream transport, GitHub credential or real project publication tested. The host provides an authenticated transport separately. Only linear reviewed export ranges of at most 16 commits, matching roots and allowed branches qualify. No automatic activation or merge.
+- **Recovery** — Inspect receipts, local work and both tips before retrying. Fetch after protection, expiry or branch movement, then prepare a new review. Preserve divergent commits on different approved branches, restore a fresh copy and rerun the saved cases. Disconnect locally and confirm host revocation separately. Local work remains available without the broker.
+- **Subject** — `M62: Review GitHub synchronization through a scoped host broker`.
+- **Next** — M63. Audit the management MCP surface and run an independent assistant journey.
 
 <a id="handoff-m61"></a>
 

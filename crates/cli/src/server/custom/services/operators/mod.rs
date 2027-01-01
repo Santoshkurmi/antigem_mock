@@ -5,9 +5,12 @@ use std::{
     sync::Mutex,
     time::{Duration, Instant},
 };
+pub mod catalog;
 mod queue;
+mod receipts;
 use crate::server::client;
 pub(super) use queue::hold;
+use receipts::Log;
 
 const DENY: Diagnostic = Diagnostic("operator_denied");
 const CONFLICT: Diagnostic = Diagnostic("operator_conflict");
@@ -138,6 +141,7 @@ struct Access {
     sequence: u64,
     grants: BTreeMap<String, GrantSpec>,
     history: VecDeque<Value>,
+    owner: Log,
 }
 impl Desk {
     pub(in crate::server) fn sweep_clients(&self) {
@@ -165,15 +169,34 @@ struct GrantSpec {
     review: bool,
     pending: Option<(String, Value)>,
     approved: Option<String>,
+    preset: Option<String>,
+    allowed: Option<BTreeSet<String>>,
+    log: Log,
 }
 #[derive(Deserialize)]
 #[serde(tag = "command", rename_all = "snake_case", deny_unknown_fields)]
 enum Admin {
     Status {},
+    Catalog {
+        #[serde(default)]
+        query: String,
+        #[serde(default)]
+        task: String,
+        #[serde(default)]
+        offset: usize,
+        limit: Option<usize>,
+    },
+    Session {
+        name: String,
+        generation: u64,
+        operation_id: Option<String>,
+    },
     Grant {
         expected: u64,
         name: String,
+        #[serde(default)]
         scopes: BTreeSet<String>,
+        preset: Option<String>,
         ttl_seconds: u64,
         calls: usize,
         review: bool,
@@ -194,16 +217,18 @@ enum Admin {
         name: String,
         generation: u64,
         operation: Value,
+        operation_id: Option<String>,
     },
     Owner {
         operation: Value,
+        operation_id: Option<String>,
     },
 }
 
 fn fail_op(d: Diagnostic) -> Reply {
     match d {
         DENY => error(403, d.0),
-        APPROVAL | CONFLICT => error(409, d.0),
+        Diagnostic("operation_in_progress") | APPROVAL | CONFLICT => error(409, d.0),
         _ => failure(d),
     }
 }
@@ -212,10 +237,10 @@ impl Access {
         let g = self
             .grants
             .get(name)
-            .filter(|g| g.until > Instant::now() && g.remaining > 0)
+            .filter(|g| g.until > Instant::now() && (g.remaining > 0 || !g.log.is_empty()))
             .ok_or(DENY)?;
         Ok(
-            json!({"generation":g.generation,"scopes":g.scopes,"remaining":g.remaining,"review":g.review}),
+            json!({"generation":g.generation,"scopes":g.scopes,"remaining":g.remaining,"preset":g.preset,"allowed":g.allowed,"review":g.review}),
         )
     }
     fn view(&self) -> Value {
@@ -225,25 +250,52 @@ impl Access {
             .iter()
             .map(|(name, g)| {
                 json!({"name":name,"generation":g.generation,
-            "scopes":g.scopes,"remaining":g.remaining,"review":g.review,"approved":g.approved,
+            "scopes":g.scopes,"remaining":g.remaining,"preset":g.preset,"allowed":g.allowed,"review":g.review,"approved":g.approved,
             "pending":g.pending.as_ref().map(|(digest,op)|json!({"digest":digest,"operation":op})),
             "seconds":g.until.saturating_duration_since(now).as_secs()})
             })
             .collect::<Vec<_>>();
-        json!({"schema":"antigem.operators/v1","revision":self.revision,"capabilities":CAPS,"grants":grants,"receipts":self.history})
+        json!({"schema":"antigem.operators/v1","revision":self.revision,"capabilities":CAPS,"presets":catalog::PRESETS,"grants":grants,"receipts":self.history})
     }
     fn command(&mut self, admin: Admin, queue: &queue::Queue) -> Result<Value> {
         match admin {
             Admin::Status {} => (),
+            Admin::Session {
+                name,
+                generation,
+                operation_id,
+            } => {
+                let log = self.log(&name, generation)?;
+                let receipts = log.view(operation_id.as_deref());
+                if name == "owner" {
+                    return Ok(json!({"receipts":receipts}));
+                }
+                let mut view = self.resolve(&name)?;
+                view["receipts"] = receipts;
+                return Ok(view);
+            }
             Admin::Resolve { name } => return self.resolve(&name),
             Admin::Grant {
                 expected,
                 name,
-                scopes,
+                mut scopes,
+                preset,
                 ttl_seconds,
                 calls,
                 review,
             } if expected == self.revision => {
+                let allowed = if let Some(key) = &preset {
+                    if !scopes.is_empty() {
+                        return Err(INVALID);
+                    }
+                    let actions = catalog::preset(key)?;
+                    for action in &actions {
+                        scopes.insert(permission(action).ok_or(INVALID)?.into());
+                    }
+                    Some(actions)
+                } else {
+                    None
+                };
                 if !safe(&name)
                     || name == "owner"
                     || scopes.is_empty()
@@ -271,6 +323,9 @@ impl Access {
                         review,
                         pending: None,
                         approved: None,
+                        preset,
+                        allowed,
+                        log: Log::default(),
                     },
                 );
             }
@@ -311,19 +366,12 @@ impl Access {
                     && g.remaining > 0
                     && g.until > Instant::now()
                     && g.scopes.contains(scope)
+                    && !catalog::trusted(action)
+                    && g.allowed.as_ref().is_none_or(|keys| keys.contains(action))
             })
             .ok_or(DENY)?;
         if (grant.review && matches!(scope, "activate" | "state" | "answer" | "export")
-            || matches!(
-                action,
-                "git_init"
-                    | "git_branch"
-                    | "git_commit"
-                    | "git_restore"
-                    | "sync_select"
-                    | "sync_apply"
-                    | "sync_disconnect"
-            ))
+            || catalog::approval(action))
             && action != "queue"
         {
             let encoded = op.to_string();
@@ -517,26 +565,27 @@ pub(in crate::server) async fn control(s: &std::sync::Arc<State>, bytes: &[u8]) 
         Err(e) => return fail_op(e),
     };
     let desk = &s.service_ops;
-    let (name, operation, until) = match command {
-        Admin::Owner { operation } => (
-            "owner".to_owned(),
+
+    let (name, generation, operation, operation_id) = match command {
+        Admin::Owner {
             operation,
-            Instant::now() + Duration::from_secs(3600),
-        ),
+            operation_id,
+        } => ("owner".into(), 0, operation, operation_id),
         Admin::Invoke {
             name,
             generation,
             operation,
+            operation_id,
+        } if name != "owner" && generation > 0 => (name, generation, operation, operation_id),
+        Admin::Invoke { .. } => return fail_op(DENY),
+        Admin::Catalog {
+            query,
+            task,
+            offset,
+            limit,
         } => {
-            let mut access = desk.access.lock().unwrap();
-            match access.authorize(s, &name, generation, &operation) {
-                Ok(until) => (name, operation, until),
-                Err(e) => {
-                    let status = fail_op(e);
-                    access.record(&name, &operation, status.status().as_u16());
-                    return status;
-                }
-            }
+            return catalog::page(&query, &task, offset, limit.unwrap_or(8))
+                .map_or_else(fail_op, |v| json_reply(200, v));
         }
         other => {
             return desk
@@ -547,10 +596,52 @@ pub(in crate::server) async fn control(s: &std::sync::Arc<State>, bytes: &[u8]) 
                 .map_or_else(fail_op, |v| json_reply(200, v));
         }
     };
+    // Reserve and authorize atomically. No network or disk work holds this lock.
+    let until = {
+        let mut access = desk.access.lock().unwrap();
+        if let Some(id) = &operation_id {
+            match access
+                .log(&name, generation)
+                .and_then(|log| log.check(id, &operation))
+            {
+                Ok(Some(reply)) => return reply,
+                Ok(None) => (),
+                Err(e) => return fail_op(e),
+            }
+        }
+        let until = if name == "owner" {
+            Instant::now() + Duration::from_secs(3600)
+        } else {
+            match access.authorize(s, &name, generation, &operation) {
+                Ok(until) => until,
+                Err(e) => {
+                    let status = fail_op(e);
+                    access.record(&name, &operation, status.status().as_u16());
+                    return status;
+                }
+            }
+        };
+        if let Some(key) = &operation_id {
+            match access.log(&name, generation) {
+                Ok(log) => log.reserve(key, &operation),
+                Err(e) => return fail_op(e),
+            }
+        }
+        until
+    };
     let reply = run(s, &name, until, &operation).await;
-    desk.access
-        .lock()
-        .unwrap()
-        .record(&name, &operation, reply.status().as_u16());
+    let (reply, job) = if operation_id.is_some() {
+        receipts::job_id(&operation, reply).await
+    } else {
+        (reply, None)
+    };
+    let mut access = desk.access.lock().unwrap();
+    let status = reply.status().as_u16();
+    if let Some(id) = operation_id
+        && let Ok(log) = access.log(&name, generation)
+    {
+        log.finish(&id, status, job)
+    }
+    access.record(&name, &operation, status);
     reply
 }

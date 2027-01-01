@@ -47,6 +47,7 @@ try{
           seen.push(...part.tools.map(t=>t.name))
           cursor=part.nextCursor
         }while(cursor)
+        assert(!seen.some(name=>name.startsWith("service_")))
         assert(seen.includes("read_note")&&!seen.includes("file_issue"))
         const result=await c.callTool({name:"read_note",arguments:{id:12}})
         assert.equal(result.structuredContent.text,"First note")
@@ -63,6 +64,7 @@ try{
           resources.push(...more.resources.map(v=>v.uri))
           page=more.nextCursor
         }
+        assert(!resources.some(uri=>uri.startsWith("antigem://operator/")))
         assert.equal(resources.length,5)
         assert.equal(new Set(resources).size,5)
         assert.equal(resources[0],"mock://guide/start")
