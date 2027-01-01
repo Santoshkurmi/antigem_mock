@@ -84,11 +84,11 @@ After [M63](../phases/11-collaboration.md#m63). Make a first useful backend poss
 
 After [M64](../phases/11-collaboration.md#m64). Verify every newly introduced boundary before distribution.
 
-- [ ] **M65.1** Map listeners, tenants, secrets, uploads, storage, scripts, workers, MCP, outbound clients, documentation, backups and Git operations to enforceable host policies and independent denial probes.
-- [ ] **M65.2** Exercise quota limits, parser failures, permission revocation, partial migrations, corruption, disk exhaustion, abnormal shutdown, child cleanup and restoration. Audit retained and exported bytes including generated examples.
-- [ ] **M65.3** Review licenses, dependency provenance, minimal builds, shipped assets, update behavior, unsafe defaults and unsupported hosts. Produce a per-feature withdrawal procedure.
-- [ ] **M65.T** Run V01–V12, S01–S14 and affected L workloads on pinned targets. Include negative controls for observer failure, secret leakage, unexpected destinations, duplicate effects and a missed permission check.
-- [ ] **M65.E** Record each host boundary and unresolved risk. Disable any unverified live capability, recover a clean project and keep mandatory failures open.
+- [x] **M65.1** Map listeners, tenants, secrets, uploads, storage, scripts, workers, MCP, outbound clients, documentation, backups and Git operations to enforceable host policies and independent denial probes.
+- [x] **M65.2** Exercise quota limits, parser failures, permission revocation, partial migrations, corruption, disk exhaustion, abnormal shutdown, child cleanup and restoration. Audit retained and exported bytes including generated examples.
+- [x] **M65.3** Review licenses, dependency provenance, minimal builds, shipped assets, update behavior, unsafe defaults and unsupported hosts. Produce a per-feature withdrawal procedure.
+- [x] **M65.T** Run V01–V12, S01–S14 and affected L workloads on pinned targets. Include negative controls for observer failure, secret leakage, unexpected destinations, duplicate effects and a missed permission check.
+- [x] **M65.E** Record each host boundary and unresolved risk. Disable any unverified live capability, recover a clean project and keep mandatory failures open.
 
 <a id="m66"></a>
 
