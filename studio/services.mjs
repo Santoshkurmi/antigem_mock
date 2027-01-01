@@ -9,7 +9,7 @@ const parent=await mkdtemp(join(tmpdir(),"api-studio-"))
 try{
   await launch(async({open,command,request,data,test})=>{
     const a=await open(),b=await open()
-    const key=async(name,page=a)=>{const target=button(page,name);await target.focus();await page.keyboard.press("Enter")}
+    const key=async(name,page=a)=>{const target=button(page,name).and(page.locator(":enabled"));await target.press("Enter")}
     const text=async(s,page=a)=>page.getByText(s,{exact:false}).first().waitFor()
     try{
       for(const page of [a,b]){
@@ -70,9 +70,18 @@ try{
       await text("Saved a new portable project.")
       await key("Open folder")
       await text("Loaded a saved design")
-      await key("Assistants")
-      await label(a,"Assistant name").fill("author")
+      // Hold the initial operator revision until we have tried to edit the name.
+      // A click while status is loading used to disappear without feedback.
+      const gate=Promise.withResolvers()
+      const operators="**/control/v1/service-operators"
+      await a.route(operators,async route=>{await gate.promise;await route.continue()})
+      try{
+        await key("Assistants")
+        await label(a,"Assistant name").fill("author")
+        assert(await button(a,"Grant access").isDisabled(),"grant requires a current revision")
+      }finally{gate.resolve()}
       await key("Grant access")
+      await a.unroute(operators)
       await text("Grant saved")
       await screenshot(a,"api-grants")
       await key("Revoke author")

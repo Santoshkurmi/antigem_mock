@@ -1,0 +1,174 @@
+name: Linux phase verification
+on:
+  push:
+    branches: [ci/phase-verification, ci/phase-endurance, ci/phase-trial]
+permissions: {}
+concurrency:
+  group: phase-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  linux:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 360
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Inspect the disposable runner and pin the public source
+        timeout-minutes: 3
+        run: |
+          set -eu
+          git init -q
+          git fetch --quiet --depth=1 https://github.com/antigem/antigem_api_mock.git "$GITHUB_SHA"
+          git checkout --quiet --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          uname -smr
+          df -h . /tmp
+          unshare --user --map-root-user --net true
+      - name: Prepare isolated Linux test dependencies
+        timeout-minutes: 18
+        run: |
+          for suite in jammy jammy-updates jammy-security; do
+            echo "deb https://archive.ubuntu.com/ubuntu/ $suite main universe"
+          done > "$RUNNER_TEMP/ci.list"
+          opts=(-o Dir::Etc::sourcelist="$RUNNER_TEMP/ci.list" -o Dir::Etc::sourceparts=- -o Acquire::Languages=none -o Acquire::Retries=2 -o Acquire::http::Timeout=15 -o Acquire::https::Timeout=15)
+          sudo apt-get -q "${opts[@]}" update
+          sudo env DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a apt-get "${opts[@]}" install -y --no-install-recommends libcap-dev libselinux1-dev meson ninja-build strace iproute2 libsqlite3-dev libseccomp-dev ffmpeg python3-venv libnss3 libatk-bridge2.0-0 libxcomposite1 libxdamage1 libxrandr2 libgbm1 libasound2 libxkbcommon0 libcups2
+          strace -V
+      - name: Verify the private namespace and the pinned workspace launcher
+        timeout-minutes: 4
+        run: |
+          git clone -q --depth 1 --branch v0.12.0 https://github.com/containers/bubblewrap.git "$RUNNER_TEMP/bwrap"
+          test "$(git -C "$RUNNER_TEMP/bwrap" rev-parse HEAD)" = 2a76602a8c71f36c1527cf9fc3417d9149822e0c
+          meson setup "$RUNNER_TEMP/build" "$RUNNER_TEMP/bwrap" -Dtests=false -Dman=disabled -Dbash_completion=disabled -Dzsh_completion=disabled
+          ninja -C "$RUNNER_TEMP/build" bwrap
+          sudo install -o root -g root -m 0755 "$RUNNER_TEMP/build/bwrap" /usr/bin/bwrap
+          /usr/bin/bwrap --version
+          unshare --user --map-root-user --net bash -ec 'ip link set lo up; ip -o link; strace -f -e trace=network true'
+          # Provide the checked root-owned paths on Debian multiarch images.
+          for lib in libc.so.6 libm.so.6 libgcc_s.so.1 libsqlite3.so.0; do
+            test -f "/usr/lib/$lib" || sudo ln -s "/usr/lib/x86_64-linux-gnu/$lib" "/usr/lib/$lib"
+            test "$(stat -Lc %u "/usr/lib/$lib")" = 0
+          done
+          python3 - <<'PY'
+          import os, platform, re
+          from pathlib import Path
+          assert platform.machine() == 'x86_64' and os.cpu_count() == 4
+          cpu = re.search(r'model name\s*: (.*)', Path('/proc/cpuinfo').read_text())[1]
+          assert cpu.startswith(('AMD EPYC ', 'Intel(R) Xeon(R) ', 'INTEL(R) XEON(R) '))
+          print('Hosted Linux target', cpu, os.cpu_count())
+          with open(os.environ['GITHUB_ENV'], 'a') as env:
+              print('ANTIGEM_CI_CPU='+cpu, file=env)
+          PY
+          sha256sum checks/{load,qualification,service-load}.json
+      - name: Prepare pinned dependencies before isolation
+        timeout-minutes: 16
+        run: |
+          set -eu
+          rustup toolchain install 1.97.0 --profile minimal -c clippy,rustfmt
+          rustup override set 1.97.0
+          cargo fetch --locked
+          tools="$RUNNER_TEMP/tools"
+          mkdir -p "$tools/bin"
+          npm install --prefix "$tools" --ignore-scripts --no-fund --no-audit node-linux-x64@24.24.0 pnpm@11.3.0
+          ln -s "$tools/node_modules/node-linux-x64/bin/node" "$tools/bin/node"
+          ln -s "$tools/node_modules/pnpm/bin/pnpm.mjs" "$tools/bin/pnpm"
+          python3 -m venv "$RUNNER_TEMP/bootstrap"
+          "$RUNNER_TEMP/bootstrap/bin/pip" install --only-binary=:all: uv==0.13.15
+          uv="$RUNNER_TEMP/bootstrap/bin/uv"
+          "$uv" python install 3.14.10
+          ln -s "$("$uv" python find --managed-python 3.14.10)" "$tools/bin/python3"
+          "$uv" pip install --python "$tools/bin/python3" --target "$RUNNER_TEMP/sdk" --require-hashes --only-binary :all: --no-deps -r checks/sdk-requirements.txt
+          export PATH="$tools/bin:$PATH"
+          test -x "$tools/bin/pnpm"
+          test -x "$tools/bin/node"
+          test -x "$tools/bin/python3"
+          echo "$tools/bin" >> "$GITHUB_PATH"
+          node --version
+          pnpm --version
+          python3 --version
+          pnpm --dir studio install --frozen-lockfile --ignore-scripts
+          for client in mcp-client sdk-client io-client; do
+            pnpm --dir "checks/$client" install --frozen-lockfile --ignore-scripts
+          done
+          export PLAYWRIGHT_BROWSERS_PATH="$RUNNER_TEMP/browsers"
+          node studio/node_modules/playwright-core/cli.js install --only-shell chromium
+          shell=$(find "$PLAYWRIGHT_BROWSERS_PATH" -type f -name chrome-headless-shell -print -quit)
+          test -x "$shell"
+          "$shell" --version
+          echo "CHROMIUM=$shell" >> "$GITHUB_ENV"
+          # Isolated PATH includes only pinned user-space tools and the existing system tools.
+          for file in checks/*.sh; do
+            if [[ "$file" != checks/service_commands.sh ]]; then
+              sed -i "s|/usr/bin:/bin|$tools/bin:/usr/bin:/bin|g" "$file"
+            fi
+          done
+          # Keep the checked-in schedules and service workload digest unchanged.
+          sed -i 's/env -i PATH=/env -i ANTIGEM_CI_CPU="$ANTIGEM_CI_CPU" PATH=/' checks/{load,service_load,qualification,conversations,large}.sh
+          git diff --stat
+      - name: Prepare pinned Linux command workers before isolation
+        timeout-minutes: 14
+        run: bash checks/ci/worker.sh prepare
+      - name: Offline builds, unit tests, regressions and workspace isolation
+        id: offline
+        shell: /usr/bin/python3 checks/ci/shell.py {0}
+        run: |
+          df -h . /tmp /dev/shm
+          bash checks/offline.sh --ci-linux
+          sha256sum target/release/antigem-mock{,-minimal}
+          bash checks/reduce.sh examples/history-failure.json > target/comparison.json
+          sha256sum target/comparison.json
+      - name: Verify service workloads and the independent trace
+        if: ${{ !cancelled() && steps.offline.outcome == 'success' }}
+        shell: /usr/bin/python3 checks/ci/shell.py {0}
+        run: bash checks/service_load.sh target/release/antigem-mock
+      - name: Exercise the pinned SDKs
+        if: ${{ !cancelled() && steps.offline.outcome == 'success' }}
+        shell: /usr/bin/python3 checks/ci/shell.py {0}
+        run: bash checks/sdk.sh "$RUNNER_TEMP/sdk"
+      - name: Exercise Studio in Chromium
+        if: ${{ !cancelled() && steps.offline.outcome == 'success' }}
+        shell: /usr/bin/python3 checks/ci/shell.py {0}
+        run: OBSERVE=1 bash checks/studio.sh
+      - name: Measure headless and observed performance
+        if: ${{ !cancelled() && steps.offline.outcome == 'success' }}
+        shell: /usr/bin/python3 checks/ci/shell.py {0}
+        run: |
+          bash checks/load.sh > target/load.log
+          python3 -B checks/load_report.py target/load.log
+          tail -1 target/load.log
+      - name: Rehearsals and long workloads
+        if: ${{ !cancelled() && steps.offline.outcome == 'success' }}
+        shell: /usr/bin/python3 checks/ci/shell.py {0}
+        run: |
+          umask 077
+          export TMPDIR=/dev/shm
+          df -h . "$TMPDIR"
+          mkdir target/long
+          bash checks/large.sh | tee target/long/large.log
+          bash checks/conversations.sh | tee target/long/conversations.log
+      - name: Endurance rehearsals
+        shell: /usr/bin/python3 checks/ci/shell.py {0}
+        if: github.ref == 'refs/heads/ci/phase-endurance'
+        run: |
+          umask 077
+          export TMPDIR=/dev/shm
+          bash checks/qualification.sh days rehearsal | tee target/long/short-days.log
+          bash checks/qualification.sh wall rehearsal | tee target/long/short-wall.log
+      - if: github.ref == 'refs/heads/ci/phase-endurance'
+        name: Two 100,000-turn schedules, interrupted replay and independent audit
+        shell: /usr/bin/python3 checks/ci/shell.py {0}
+        run: |
+          umask 077
+          export TMPDIR=/dev/shm
+          bash checks/qualification.sh days | tee target/long/days.log
+      - if: github.ref == 'refs/heads/ci/phase-endurance'
+        name: Two full two-hour passes on the same host and binary
+        shell: /usr/bin/python3 checks/ci/shell.py {0}
+        timeout-minutes: 270
+        run: |
+          umask 077
+          export TMPDIR=/dev/shm
+          bash checks/qualification.sh wall | tee target/long/wall.log
+          python3 -B checks/long_report.py target/long | tee target/long/report.json
+          sha256sum target/long/*.log target/long/report.json
