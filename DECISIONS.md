@@ -362,3 +362,9 @@ Store bounded run images with counters, visible records, receipts and event grou
 ## M57D Private gRPC station
 
 **1 January 2027.** Use a separate loopback HTTP/2 port, explicit service-only grant and ephemeral client ticket. Resolve a reviewed FileDescriptorSet in process and reject any other contract before decoding. Only the isolated test harness compiles the checked-in sensor definition. Return the original message bytes after typed validation to preserve optional presence and unknown fields. [Profile](docs/service-grpc.md) · [Independent checks](checks/service_grpc.py).
+
+<a id="m57e"></a>
+
+## M57E Inert documents and literal SOAP
+
+**1 January 2027.** Use a single reviewed local WSDL with two literal bindings, a bounded UTF-8 parser and position-based CSV assertions. Only declared identifiers may reference binary content. Downloads remain inert in Studio. The adapter shares grant and revision checks with the typed shop and performs no fetch, script or persistent mutation. [Mappings](docs/service-documents.md) · [Independent clients](checks/service_documents.py).

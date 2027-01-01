@@ -72,28 +72,6 @@ impl Profile {
         )
     }
 }
-fn authorize(g: &Grant, b: &Registry) -> Result<()> {
-    if g.scopes != Some([Scope::Service].into())
-        || g.provider.is_some()
-        || g.models.is_some()
-        || g.team_only.load(std::sync::atomic::Ordering::Acquire)
-        || g.hints.account.is_none()
-        || !b.journeys.can_read(g)
-    {
-        return Err(DENY);
-    }
-    if g.expected.is_some_and(|n| n != b.revision)
-        || g.hints
-            .run
-            .as_ref()
-            .and_then(|r| b.runs.get(&(g.id, r.clone())))
-            .is_some_and(|v| *v != b.revision)
-    {
-        return Err(STALE_PROJECT);
-    }
-    Ok(())
-}
-
 pub(in crate::server) fn route(
     state: &Arc<State>,
     g: &Grant,
@@ -107,7 +85,7 @@ pub(in crate::server) fn route(
     let mut b = state.services.as_ref()?.lock().unwrap();
     let p = b.active.as_ref()?.graphql_profiles.get(id)?.clone();
     let mut run = || -> Result<Reply> {
-        authorize(g, &b)?;
+        authorize_service(g, &b, DENY)?;
         if head.method != "POST" {
             return Ok(error(405, "graphql_post_required"));
         }
@@ -216,7 +194,7 @@ fn execute(s: &State, a: Action, owner: bool) -> Result<Value> {
                 return Err(STALE_PROJECT);
             }
             let g = key.ok_or(DENY)?;
-            authorize(&g, &b)?;
+            authorize_service(&g, &b, DENY)?;
             let p = current.and_then(|c| c.get(&service)).ok_or(MISS)?;
             let op = p.operation(&request, &g)?;
             let mut response = resolve::run(&mut b, &service, &g, &op, s.clock.now())?;

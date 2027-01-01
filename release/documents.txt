@@ -61,6 +61,7 @@ docs/service-actions.md
 docs/service-behavior.md
 docs/service-contracts.md
 docs/service-data.md
+docs/service-documents.md
 docs/service-files.md
 docs/service-flows.md
 docs/service-graphql.md

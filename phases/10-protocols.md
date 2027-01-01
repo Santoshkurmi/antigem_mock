@@ -60,11 +60,11 @@ After [M57B](../phases/10-protocols.md#m57b). Expose typed data through queries,
 
 After [M57C](../phases/10-protocols.md#m57c). Handle binary contracts and streaming RPC lifecycles.
 
-- [ ] **M57D.1** Import reviewed local descriptors and resolve types, field presence, enums, maps, repeated values, oneof and unknowns without executing a project compiler. Bound decoded sizes.
-- [ ] **M57D.2** Implement a pinned HTTP/2 profile for unary, client streaming, server streaming and bidirectional operations. Map metadata, trailers, status, deadlines, cancellation and flow control.
-- [ ] **M57D.3** Add a descriptor explorer, native client console, timed sequences, typed comparisons and explicit handling for unsupported reflection and compression options.
-- [ ] **M57D.T** Run independently generated clients for all four operations. Reject malformed lengths and incompatible descriptors, cancel midstream, fail in trailers and test a slow receiver with overlapping calls.
-- [ ] **M57D.E** Record the tested library and feature matrix. Drain streams and disable the adapter without changing HTTP/1.1 fixtures.
+- [x] **M57D.1** Import reviewed local descriptors and resolve types, field presence, enums, maps, repeated values, oneof and unknowns without executing a project compiler. Bound decoded sizes.
+- [x] **M57D.2** Implement a pinned HTTP/2 profile for unary, client streaming, server streaming and bidirectional operations. Map metadata, trailers, status, deadlines, cancellation and flow control.
+- [x] **M57D.3** Add a descriptor explorer, native client console, timed sequences, typed comparisons and explicit handling for unsupported reflection and compression options.
+- [x] **M57D.T** Run independently generated clients for all four operations. Reject malformed lengths and incompatible descriptors, cancel midstream, fail in trailers and test a slow receiver with overlapping calls.
+- [x] **M57D.E** Record the tested library and feature matrix. Drain streams and disable the adapter without changing HTTP/1.1 fixtures.
 
 <a id="m57e"></a>
 
