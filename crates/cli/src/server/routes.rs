@@ -332,6 +332,7 @@ async fn handle(
         && path != "/control/v1/service-mqtt"
         && path != "/control/v1/service-graphql"
         && path != "/control/v1/service-grpc"
+        && path != "/control/v1/service-documents"
         && path != "/control/v1/service-peers"
         && path != "/control/v1/service-io"
         && path != "/control/v1/service-traces"
@@ -413,6 +414,10 @@ async fn handle(
         #[cfg(feature = "realtime")]
         if path == "/control/v1/service-grpc" && method == "POST" {
             return super::services::grpc::manage(state, &bytes, true).await;
+        }
+        #[cfg(feature = "realtime")]
+        if path == "/control/v1/service-documents" && method == "POST" {
+            return super::services::documents::manage(state, &bytes, true);
         }
         #[cfg(feature = "realtime")]
         if path == "/control/v1/service-peers" && method == "POST" {
@@ -555,6 +560,10 @@ async fn handle(
         grant.tool_offer = Some(id);
     }
     if path.starts_with("/services/v1/") {
+        #[cfg(feature = "realtime")]
+        if let Some(reply) = super::services::documents::route(state, &grant, parts, &bytes) {
+            return reply;
+        }
         #[cfg(feature = "realtime")]
         if let Some(reply) = super::services::graphql::route(state, &grant, parts, &bytes) {
             return reply;

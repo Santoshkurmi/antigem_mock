@@ -163,7 +163,7 @@ fn schema(action: &str) -> Value {
     let project = json!({"type":"object","required":["schema","id","services"],
         "properties":{"schema":{"const":"antigem.services/v1"},"id":{"type":"string"},
         "services":{"type":"array","minItems":1,"maxItems":16,"items":{"type":"object",
-            "required":["kind","id"],"properties":{"kind":{"enum":["ai","http","socket","mqtt","graphql","grpc","peer","socket_io","journey"]},"id":{"type":"string"},
+            "required":["kind","id"],"properties":{"kind":{"enum":["ai","http","socket","mqtt","graphql","grpc","documents","peer","socket_io","journey"]},"id":{"type":"string"},
             "document":{"type":"object","description":"antigem.routes/v1 fixtures or antigem.routes/v2 typed HTTP"},
             "database":{"type":"object"},"workflows":{"type":"object"},"scheduler":{"type":"object"},"behaviors":{"type":"object"},"contracts":{"type":"object"},"identity":{"type":"object"},"uploads":{"type":"object"},"conditions":{"type":"object","description":"Route ID to a field and scalar equals value"}}}}},
         "additionalProperties":false});
@@ -223,9 +223,20 @@ fn schema(action: &str) -> Value {
          "request":{"type":"object","required":["query"],"properties":{"query":{"type":"string","maxLength":8192},"variables":{"type":"object"},"operationName":{"type":"string"}},"additionalProperties":false}}),
             json!(["service", "expected", "key_id", "request"]),
         ),
-        "grpc_status" | "graphql_status" | "mqtt_status" | "peer_status" | "io_status" => {
-            (json!({}), json!([]))
-        }
+        "documents_check" => (
+            json!({"expected":revision,"service":{"type":"string"},"key_id":revision,"kind":{"enum":["text","custom","html","csv","xml","soap11","soap12"]},
+                "body":{"type":"string"},"assertions":{"type":"object","maxProperties":16,"additionalProperties":{"type":"string"}},"action_name":{"type":"string"}}),
+            json!([
+                "expected",
+                "service",
+                "key_id",
+                "kind",
+                "body",
+                "assertions"
+            ]),
+        ),
+        "documents_status" | "grpc_status" | "graphql_status" | "mqtt_status" | "peer_status"
+        | "io_status" => (json!({}), json!([])),
         "io_control" => (
             json!({"expected":revision,"service":{"type":"string"},"op":{"enum":["disconnect","release","drain","resume"]},"sid":{"type":"string"}}),
             json!(["expected", "service", "op"]),
@@ -352,7 +363,7 @@ fn schema(action: &str) -> Value {
             json!(["scope", "expected", "version", "task"]),
         ),
         "templates" => (
-            json!({"name":{"enum":["inventory","buyers","workflow","journey","jobs","sockets","mqtt","graphql","grpc","peers","socketio","forms","pricing","drift","booking","shop","login","uploads","manual"]}}),
+            json!({"name":{"enum":["inventory","buyers","workflow","journey","jobs","sockets","mqtt","graphql","grpc","documents","peers","socketio","forms","pricing","drift","booking","shop","login","uploads","manual"]}}),
             json!(["name"]),
         ),
         "flow_status" => (json!({}), json!([])),
@@ -525,6 +536,13 @@ impl Peer<'_> {
             })
         }
         if self.projects && cfg!(feature = "realtime") {
+            entries.push((
+                "documents_status",
+                "Inspect reviewed document templates, media types and WSDL.",
+            ));
+            if self.write && self.delegate.is_none() {
+                entries.push(("documents_check","Check typed document fields, SOAP faults and round trips with a service grant."));
+            }
             entries.push((
                 "grpc_status",
                 "Read reviewed descriptors, method shapes and loopback stream counts.",
@@ -756,6 +774,7 @@ impl Peer<'_> {
                     || action.starts_with("mqtt_")
                     || action.starts_with("graphql_")
                     || action.starts_with("grpc_")
+                    || action.starts_with("documents_")
                     || action.starts_with("peer_")
                     || action.starts_with("trace_")
                     || action.starts_with("action_")

@@ -1,0 +1,31 @@
+{
+  "schema": "antigem.services/v1",
+  "id": "papers",
+  "services": [
+    {
+      "kind": "documents",
+      "id": "paper",
+      "config": {
+        "schema": "antigem.documents/v1",
+        "custom_mime": "application/vnd.antigem.card",
+        "binary_refs": [
+          "cid:blue_mug"
+        ],
+        "templates": {
+          "text": "  Blue mug\n  कफी  ",
+          "html": "<article><h1>Blue mug</h1><p>Tea &amp; coffee</p></article>",
+          "custom": "product=p1\ncolor=blue",
+          "csv": "id,label,label\r\np1,\"Tea, coffee\",\"Cold \"\"brew\"\"\"\r\np2,\"Milk\nand tea\",कफी\r\n"
+        },
+        "mirror": {
+          "trace": "north",
+          "lines": [
+            "  Mug & tea  ",
+            "कफी"
+          ],
+          "reference": "cid:blue_mug"
+        }
+      }
+    }
+  ]
+}

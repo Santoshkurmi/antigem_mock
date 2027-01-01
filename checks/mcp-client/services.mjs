@@ -791,6 +791,26 @@ try {
     assert.equal((await tool(inspect,"grpc_status")).profiles[0].listener,null)
     console.log("M57D: management MCP descriptors, owner checks, stale start, timed comparisons and stop passed")
   }
+  if(last.websocket){
+    const before=await tool(inspect,"status")
+    const empty=before.active?await tool(writer,"drain",{expected:before.revision}):before
+    const project=JSON.parse(await readFile("examples/service-documents.json"))
+    const args={expected:empty.revision,project}
+    const review=await tool(inspect,"preview",args)
+    const live=await tool(writer,"activate",{...args,reviewed:review.review})
+    const docs=await tool(inspect,"documents_status")
+    assert(docs.wsdl.includes("Mirror12"))
+    const sample=docs.profiles[0].examples.soap11
+    const req={service:"paper",expected:live.revision,key_id:1,kind:"soap11",body:sample,action_name:docs.action_name,assertions:{"/lines/1":"कफी"}}
+    await assert.rejects(inspect.callTool({name:"service_documents_check",arguments:req}))
+    assert.equal((await tool(author,"documents_check",{...req,expected:0},true)).error.code,"service_revision")
+    const checked=await tool(author,"documents_check",req)
+    assert(checked.passed&&checked.status===200&&checked.response.includes("MirrorResponse"))
+    assert.deepEqual(await tool(author,"documents_check",req),checked)
+    const wrong=await tool(author,"documents_check",{...req,assertions:{"/lines/1":"other"}})
+    assert.deepEqual(wrong.failed,["/lines/1"])
+    console.log("M57E: management MCP WSDL discovery, access, stale revision, SOAP comparison and retry passed")
+  }
   console.log("M50: independent MCP client verified read and write tools, wire parity and instance pin")
 } finally {
   await Promise.allSettled(clients.map(c=>c.close()))

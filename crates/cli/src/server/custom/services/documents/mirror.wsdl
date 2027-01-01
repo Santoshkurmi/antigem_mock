@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="http://schemas.xmlsoap.org/wsdl/"
+  xmlns:x="http://www.w3.org/2001/XMLSchema"
+  xmlns:s="http://schemas.xmlsoap.org/wsdl/soap/"
+  xmlns:t="http://schemas.xmlsoap.org/wsdl/soap12/"
+  xmlns:d="urn:antigem:documents"
+  targetNamespace="urn:antigem:documents">
+  <types>
+    <x:schema targetNamespace="urn:antigem:documents" elementFormDefault="qualified">
+      <x:element name="Trace" type="x:string"/>
+      <x:complexType name="Lines">
+        <x:sequence>
+          <x:element name="Line" type="x:string" minOccurs="1" maxOccurs="16"/>
+          <x:element name="Reference" type="x:string" minOccurs="0"/>
+        </x:sequence>
+      </x:complexType>
+      <x:element name="Mirror" type="d:Lines"/>
+      <x:element name="MirrorResponse" type="d:Lines"/>
+    </x:schema>
+  </types>
+  <message name="Tracking"><part name="trace" element="d:Trace"/></message>
+  <message name="Input"><part name="parameters" element="d:Mirror"/></message>
+  <message name="Output"><part name="parameters" element="d:MirrorResponse"/></message>
+  <portType name="MirrorPort">
+    <operation name="Mirror"><input message="d:Input"/><output message="d:Output"/></operation>
+  </portType>
+  <binding name="Mirror11" type="d:MirrorPort">
+    <s:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+    <operation name="Mirror">
+      <s:operation soapAction="urn:antigem:Mirror"/>
+      <input>
+        <s:header message="d:Tracking" part="trace" use="literal"/>
+        <s:body use="literal"/>
+      </input>
+      <output><s:body use="literal"/></output>
+    </operation>
+  </binding>
+  <binding name="Mirror12" type="d:MirrorPort">
+    <t:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+    <operation name="Mirror">
+      <t:operation soapAction="urn:antigem:Mirror"/>
+      <input>
+        <t:header message="d:Tracking" part="trace" use="literal"/>
+        <t:body use="literal"/>
+      </input>
+      <output><t:body use="literal"/></output>
+    </operation>
+  </binding>
+</definitions>

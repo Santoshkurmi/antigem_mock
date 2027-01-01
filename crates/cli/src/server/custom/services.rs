@@ -5,6 +5,8 @@ mod contracts;
 mod data;
 pub(in crate::server) use data::scheduler;
 pub mod actions;
+#[cfg(feature = "realtime")]
+pub(in crate::server) mod documents;
 pub mod files;
 #[cfg(feature = "realtime")]
 pub(in crate::server) mod graphql;
@@ -88,6 +90,10 @@ enum Service {
         id: String,
         config: Value,
     },
+    Documents {
+        id: String,
+        config: Value,
+    },
     Peer {
         id: String,
         config: Value,
@@ -119,6 +125,7 @@ impl Service {
             | Self::Mqtt { id, .. }
             | Self::Graphql { id, .. }
             | Self::Grpc { id, .. }
+            | Self::Documents { id, .. }
             | Self::Peer { id, .. }
             | Self::SocketIo { id, .. }
             | Self::Socket { id, .. } => id,
@@ -147,11 +154,36 @@ struct Plan {
     #[cfg(feature = "realtime")]
     grpc_profiles: BTreeMap<String, Arc<grpc::Profile>>,
     #[cfg(feature = "realtime")]
+    documents_profiles: BTreeMap<String, Arc<documents::Profile>>,
+    #[cfg(feature = "realtime")]
     peer_profiles: BTreeMap<String, Arc<peers::Profile>>,
     #[cfg(feature = "realtime")]
     io_profiles: BTreeMap<String, Arc<socketio::Profile>>,
     #[cfg(feature = "realtime")]
     link: Option<Arc<journey::Link>>,
+}
+
+#[cfg(feature = "realtime")]
+fn authorize_service(g: &Grant, b: &Registry, denied: Diagnostic) -> Result<()> {
+    if g.scopes != Some([Scope::Service].into())
+        || g.provider.is_some()
+        || g.models.is_some()
+        || g.team_only.load(std::sync::atomic::Ordering::Acquire)
+        || g.hints.account.is_none()
+        || !b.journeys.can_read(g)
+    {
+        return Err(denied);
+    }
+    if g.expected.is_some_and(|n| n != b.revision)
+        || g.hints
+            .run
+            .as_ref()
+            .and_then(|r| b.runs.get(&(g.id, r.clone())))
+            .is_some_and(|v| *v != b.revision)
+    {
+        return Err(STALE_PROJECT);
+    }
+    Ok(())
 }
 
 impl Plan {
@@ -178,6 +210,8 @@ impl Plan {
         let mut graphql_profiles = BTreeMap::new();
         #[cfg(feature = "realtime")]
         let mut grpc_profiles = BTreeMap::new();
+        #[cfg(feature = "realtime")]
+        let mut documents_profiles = BTreeMap::new();
         #[cfg(feature = "realtime")]
         let mut peer_profiles = BTreeMap::new();
         #[cfg(feature = "realtime")]
@@ -216,6 +250,15 @@ impl Plan {
                 }
                 #[cfg(not(feature = "realtime"))]
                 Service::Grpc { .. } => return Err(UNSUPPORTED),
+                #[cfg(feature = "realtime")]
+                Service::Documents { config, .. } => {
+                    documents_profiles.insert(
+                        id.to_owned(),
+                        Arc::new(documents::Profile::compile(config)?),
+                    );
+                }
+                #[cfg(not(feature = "realtime"))]
+                Service::Documents { .. } => return Err(UNSUPPORTED),
                 #[cfg(feature = "realtime")]
                 Service::Peer { config, .. } => {
                     peer_profiles.insert(id.to_owned(), Arc::new(peers::Profile::compile(config)?));
@@ -345,6 +388,8 @@ impl Plan {
             graphql_profiles,
             #[cfg(feature = "realtime")]
             grpc_profiles,
+            #[cfg(feature = "realtime")]
+            documents_profiles,
             #[cfg(feature = "realtime")]
             peer_profiles,
             #[cfg(feature = "realtime")]

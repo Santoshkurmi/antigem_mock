@@ -4,6 +4,8 @@
 
 ## Resume here
 
+**1 January 2027 · [M57E](phases/10-protocols.md#m57e) accepted.** [Evidence](evidence.md#run-m57e) · [Handoff](#handoff-m57e) · [Next M57F](phases/10-protocols.md#m57f).
+
 **1 January 2027 · [M57D](phases/10-protocols.md#m57d) accepted.** [Evidence](evidence.md#run-m57d) · [Handoff](#handoff-m57d) · [Next M57E](phases/10-protocols.md#m57e).
 
 **1 January 2027 · [M57C](phases/10-protocols.md#m57c) accepted.** [Evidence](evidence.md#run-m57c) · [Handoff](#handoff-m57c) · [Next M57D](phases/10-protocols.md#m57d).
@@ -70,10 +72,10 @@
 
 | Measure | Completed | Total |
 | --- | ---: | ---: |
-| Accepted phases | 81 | 93 |
-| Numbered work items | 243 | 279 |
-| Phase test gates | 81 | 93 |
-| Exit reviews | 81 | 93 |
+| Accepted phases | 82 | 93 |
+| Numbered work items | 246 | 279 |
+| Phase test gates | 82 | 93 |
+| Exit reviews | 82 | 93 |
 | SDK-verified discovery profiles | 3 | 3 in first preview |
 
 ## Phase ledger
@@ -91,12 +93,22 @@ Each milestone links to the authoritative checkboxes. Counts refer to accepted p
 | [7 · Verification and delivery](phases/07-delivery.md) | M44, M45, M45A, M46, M47, M48, M49 | 7/7 | Accepted |
 | [8 · API and socket simulation](phases/08-services.md) | M50, M50A, M51, M51A, M51B, M51C, M51D, M52, M52A, M52B, M53 | 11/11 | Accepted |
 | [9 · API client and programmable workflows](phases/09-workflows.md) | M54, M54A, M54B, M54C, M54D, M55, M55A, M55B, M55C, M56, M56A, M56B | 12/12 | Accepted |
-| [10 · Protocol adapters and interoperability](phases/10-protocols.md) | M57, M57A, M57B, M57C, M57D, M57E, M57F, M58 | 5/8 | In progress |
+| [10 · Protocol adapters and interoperability](phases/10-protocols.md) | M57, M57A, M57B, M57C, M57D, M57E, M57F, M58 | 6/8 | In progress |
 | [11 · Documentation, Git and qualification](phases/11-collaboration.md) | M59, M60, M61, M62, M63, M64, M65, M66, M67 | 0/9 | Planned |
 
 Lettered phases have the same weight as a numbered phase. Count one phase only after its numbered work, required checks, exit review, evidence update and local commit succeed. Keep commit pending visible if a local commit fails. Use Git history to recover the final hash. Keep the test and exit columns separate from work counts.
 
 ## Handoff history
+
+<a id="handoff-m57e"></a>
+
+### 2027-01-01 · M57E · Serve bounded document fixtures and literal SOAP bindings
+
+- **Completed** — M57E.1–M57E.3, M57E.T and M57E.E. Added UTF-8 text, inert HTML, quoted CSV, custom media, XML and two SOAP bindings with templates and field assertions. [Guide](docs/service-documents.md) · [Project](examples/service-documents.json). [Decision](DECISIONS.md#m57e) · [Evidence](evidence.md#run-m57e). 82/93 phases and 246/279 items.
+- **Limits** — The local Mirror WSDL and inline schema only. No arbitrary schema resolution, external entities, active content, encoded SOAP bindings or binary transfer. References name declared IDs. HTTP allows 128 KiB and the control client allows 16 KiB.
+- **Recovery** — Restore the previous mapping to withdraw a changed media type. Partial uploads have no committed state. Use an HTTP-only design without realtime on earlier builds.
+- **Subject** — `M57E: Serve bounded document fixtures and literal SOAP bindings`.
+- **Next** — M57F. Add local HTTP compatibility and negotiation profiles.
 
 <a id="handoff-m57d"></a>
 

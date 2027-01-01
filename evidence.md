@@ -1261,6 +1261,26 @@ The gRPC trace contained 70 scoped connections and zero outside attempts. Hosted
 
 **Scope and recovery** — One exact FileDescriptorSet with demo.v1.Station and Sample. Cleartext loopback and identity encoding only. No arbitrary proto compilation, gRPC-Web, TLS or reflection. Six-second stream deadline and capped resources. Read status after a lost start reply. Stop the station, drain the project or revoke its service grant to discard the ticket. Restore the HTTP-only project for an earlier build.
 
+<a id="run-m57e"></a>
+
+## RUN-M57E · 2027-01-01 · Serve bounded document fixtures and literal SOAP bindings
+
+**Independent checks** — [Zeep 4.3.1, Python CSV and ElementTree](checks/service_documents.py) compared SOAP 1.1 and 1.2 responses, trace requirements, body and action faults, literal spacing, Unicode and declared references. CSV retained repeated labels, commas, line breaks and doubled quotes. XML retained alternate prefixes and whitespace. Refused remote WSDL imports, DTDs, entity declarations, malformed encodings, truncated input, invalid selectors, unknown references and unsupported media. The client disconnected after 65,536 of 131,072 bytes and completed a clean full-size transfer. Profile state stayed unchanged. A mapping change and restore accepted only the current media type.
+
+**Local checks** — Linux x86-64, Rust 1.97.0, CPython 3.12.16, Node 24.24.0, pnpm 11.3.0 and Chromium 143. Offline locked Clippy, formatting, 108 full and 82 minimal Rust test executions, server-only refusal, handbook checks and notices passed. [Studio](studio/documents.mjs) imported the reviewed WSDL, edited a template, captured checks, located a wrong CSV cell and checked SOAP faults, non-executing HTML preview and narrow layouts. [Management MCP](checks/mcp-client/services.mjs) exercised reader discovery, owner execution, stale revision, denial, mismatch and replay. Repeated the independent document, form, GraphQL and gRPC checks. A local Python observer counted 80 loopback connects. Generated 1,825,530 bytes of Rust notices for 186 packages.
+
+**Correction** — Zeep also sends a SOAPAction header on SOAP 1.2. The first exchange returned unsupported media. The parser now permits the redundant value only when it agrees with the required action parameter. A conflicting header still fails. The IPv4-only client setup avoids urllib3’s automatic IPv6 bind probe. The independent network observer is unchanged.
+
+**Earlier hosted failure** — [Run 53098419923](https://github.com/antigem/antigem_api_mock/actions/runs/53098419923) passed the document client and trace, then M22 received HTTP 404 after the catalog editor reported r2. Eighteen local runs with diagnostics did not reproduce the 404. A separate deterministic control did reproduce deferred autofocus taking the cursor back from model search. Preserved the later focus, added that control, checked the exact draft, reviewed ID and deployed model, and kept the original HTTP assertions. Four full local catalog runs passed after the change. The initial 404's cause remains unconfirmed.
+
+The repeated hosted M22 check passed, including activation, two-editor conflict and rollback. The document client trace recorded 82 scoped connections and zero outside attempts.
+
+**Hosted verification** — [Linux run 53100594113](https://github.com/antigem/antigem_api_mock/actions/runs/53100594113) tested source `e450fe771f89c300e1ee6b480caf058dc3a7f152` before recording acceptance. Ubuntu 22.04, Linux 6.8.0-1077-azure x86_64, four virtual CPUs on INTEL(R) XEON(R) PLATINUM 8573C, Rust 1.97.0, Node 24.24.0, pnpm 11.3.0, Python 3.14.10 and Chromium 161.0.8219.4. Full executable SHA-256 `cab0ebf1b08cecf14598d6a5db82922331dfa41e63b3320aab3d0e9fc4db3d4e`. Minimal executable SHA-256 `a2dd324a59f0ab54a188a834a519853eb402b22175ba182ff39e897a30ec343d`. D04 measured 155257 initial and 672376 total bytes.
+
+**Regression results** — [Verification workflow](.github/workflows/phase.yml) ran `bash checks/offline.sh --ci-linux`, the reduction, isolated workspace and pinned command workers, service loads, SDKs, observed Studio, headless and observed load, large data and conversations. V01–V12 regressions and L01–L07 passed with the checked-in workloads, seed 137, measurement and independent observation. Both L05 passes finished 10,000 turns. The separate L08 endurance gate is reserved for qualification.
+
+**Scope and recovery** — The local Mirror WSDL and inline schema only. No arbitrary schema resolution, external entities, active content, encoded SOAP bindings or binary transfer. References name declared IDs. HTTP allows 128 KiB and the control client allows 16 KiB. Restore the previous mapping to withdraw a changed media type. Partial uploads have no committed state. Use an HTTP-only design without realtime on earlier builds.
+
 ## Template for phase results
 
 - **Identity** — Stable evidence ID, date, phase and step IDs, target OS and architecture, build features, candidate digest, dependency versions, profile and client versions.
