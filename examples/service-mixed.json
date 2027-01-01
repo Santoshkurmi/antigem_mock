@@ -1,0 +1,1647 @@
+{
+  "schema": "antigem.services/v1",
+  "id": "connected-shop",
+  "services": [
+    {
+      "kind": "http",
+      "id": "shop",
+      "document": {
+        "schema": "antigem.routes/v2",
+        "routes": []
+      },
+      "database": {
+        "mount": "api",
+        "collections": {
+          "products": {
+            "prefix": "p",
+            "unique": [
+              "sku"
+            ],
+            "hidden": [
+              "cost"
+            ],
+            "schema": {
+              "type": "object",
+              "required": [
+                "name",
+                "price",
+                "stock",
+                "sku"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 120
+                },
+                "price": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 10000000
+                },
+                "stock": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 10000
+                },
+                "cost": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "sku": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "description": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "orders": {
+            "prefix": "o",
+            "checkout": {
+              "products": "products",
+              "price": "price",
+              "stock": "stock",
+              "coupons": {
+                "SAVE20": 20
+              }
+            },
+            "disabled": [
+              "replace",
+              "patch",
+              "delete"
+            ],
+            "schema": {
+              "type": "object",
+              "required": [
+                "items",
+                "total_cents"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "items": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "id",
+                      "quantity"
+                    ]
+                  }
+                },
+                "coupon": {
+                  "type": "string"
+                },
+                "total_cents": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            }
+          },
+          "favorites": {
+            "prefix": "f",
+            "foreign": {
+              "item": "products"
+            },
+            "visibility": "actor",
+            "conditional": true,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "item": {
+                  "type": "string"
+                },
+                "note": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "item"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "seeds": {
+          "default": {
+            "products": [
+              {
+                "id": "p1",
+                "sku": "A-1",
+                "name": "Blue mug",
+                "price": 500,
+                "stock": 1,
+                "cost": 300
+              },
+              {
+                "id": "p2",
+                "sku": "A-2",
+                "name": "Green mug",
+                "price": 500,
+                "stock": 1,
+                "cost": 250
+              },
+              {
+                "id": "p3",
+                "sku": "A-3",
+                "name": "Small lamp",
+                "price": 900,
+                "stock": 1,
+                "cost": 400
+              }
+            ]
+          },
+          "B": {
+            "products": [
+              {
+                "id": "p4",
+                "sku": "B-1",
+                "name": "Notebook",
+                "price": 100,
+                "stock": 1,
+                "cost": 50
+              }
+            ]
+          }
+        }
+      },
+      "workflows": {
+        "schema": "antigem.service-flow/v1",
+        "revision": 1,
+        "routes": [
+          {
+            "collection": "orders",
+            "operation": "create",
+            "flow": "checkout",
+            "middleware": [
+              "channel",
+              "validate"
+            ],
+            "status": 201
+          },
+          {
+            "collection": "products",
+            "operation": "list",
+            "flow": "catalog",
+            "status": 200
+          }
+        ],
+        "functions": {
+          "channel": {
+            "revision": 1,
+            "input": "object",
+            "output": "object",
+            "entry": "channel",
+            "nodes": {
+              "channel": {
+                "kind": "parameter",
+                "source": "headers",
+                "field": "x-fixture-channel",
+                "value_type": "text",
+                "default": "web",
+                "next": "gate"
+              },
+              "gate": {
+                "kind": "branch",
+                "op": "ne",
+                "left": {
+                  "ref": "channel"
+                },
+                "right": "blocked",
+                "yes": "ok",
+                "no": "refuse"
+              },
+              "ok": {
+                "kind": "return",
+                "value": {
+                  "ref": "input"
+                }
+              },
+              "refuse": {
+                "kind": "error",
+                "status": 403,
+                "code": "channel_blocked"
+              }
+            }
+          },
+          "validate": {
+            "revision": 1,
+            "input": "object",
+            "output": "object",
+            "entry": "check",
+            "nodes": {
+              "check": {
+                "kind": "validate",
+                "value": {
+                  "ref": "input"
+                },
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "items"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "minItems": 1,
+                      "maxItems": 16,
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "id",
+                          "quantity"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "quantity": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 10000
+                          }
+                        }
+                      }
+                    },
+                    "coupon": {
+                      "type": "string",
+                      "enum": [
+                        "SAVE20"
+                      ]
+                    },
+                    "decline": {
+                      "type": "boolean"
+                    }
+                  }
+                },
+                "next": "ok"
+              },
+              "ok": {
+                "kind": "return",
+                "value": {
+                  "ref": "check"
+                }
+              }
+            }
+          },
+          "checkout": {
+            "revision": 1,
+            "input": "object",
+            "output": "object",
+            "entry": "prepare",
+            "nodes": {
+              "prepare": {
+                "kind": "parallel",
+                "lanes": {
+                  "lines": {
+                    "flow": "reserve",
+                    "value": {
+                      "ref": "input"
+                    }
+                  },
+                  "rate": {
+                    "flow": "pricing",
+                    "value": {
+                      "ref": "input"
+                    }
+                  }
+                },
+                "join": "all"
+              },
+              "all": {
+                "kind": "join",
+                "of": "prepare",
+                "next": "payment"
+              },
+              "payment": {
+                "kind": "branch",
+                "op": "eq",
+                "left": {
+                  "ref": "input",
+                  "field": "decline",
+                  "as": "boolean",
+                  "default": false
+                },
+                "right": true,
+                "yes": "refuse",
+                "no": "subtotal"
+              },
+              "refuse": {
+                "kind": "error",
+                "status": 402,
+                "code": "payment_declined"
+              },
+              "subtotal": {
+                "kind": "calculate",
+                "op": "sum",
+                "left": {
+                  "ref": "all",
+                  "field": "lines",
+                  "as": "array"
+                },
+                "next": "total"
+              },
+              "total": {
+                "kind": "call",
+                "flow": "charge",
+                "value": {
+                  "ref": "all"
+                },
+                "next": "payload"
+              },
+              "payload": {
+                "kind": "map",
+                "fields": {
+                  "items": {
+                    "ref": "input",
+                    "field": "items",
+                    "as": "array"
+                  },
+                  "coupon": {
+                    "ref": "input",
+                    "field": "coupon",
+                    "as": "text",
+                    "default": ""
+                  },
+                  "total_cents": {
+                    "ref": "total"
+                  }
+                },
+                "next": "save"
+              },
+              "save": {
+                "kind": "transaction",
+                "op": "create",
+                "table": "orders",
+                "value": {
+                  "ref": "payload"
+                },
+                "next": "summary"
+              },
+              "summary": {
+                "kind": "map",
+                "fields": {
+                  "order": {
+                    "ref": "save",
+                    "field": "id",
+                    "as": "text"
+                  },
+                  "total_cents": {
+                    "ref": "total"
+                  },
+                  "subtotal": {
+                    "ref": "subtotal"
+                  }
+                },
+                "next": "announce"
+              },
+              "announce": {
+                "kind": "event",
+                "name": "order_created",
+                "value": {
+                  "ref": "summary"
+                },
+                "next": "reply"
+              },
+              "reply": {
+                "kind": "return",
+                "value": {
+                  "ref": "save"
+                }
+              }
+            }
+          },
+          "reserve": {
+            "revision": 1,
+            "input": "object",
+            "output": "array",
+            "entry": "lines",
+            "nodes": {
+              "lines": {
+                "kind": "loop",
+                "items": {
+                  "ref": "input",
+                  "field": "items",
+                  "as": "array"
+                },
+                "flow": "line",
+                "limit": 16,
+                "next": "ok"
+              },
+              "ok": {
+                "kind": "return",
+                "value": {
+                  "ref": "lines"
+                }
+              }
+            }
+          },
+          "line": {
+            "revision": 1,
+            "input": "object",
+            "output": "integer",
+            "entry": "product",
+            "nodes": {
+              "product": {
+                "kind": "lookup",
+                "table": "products",
+                "id": {
+                  "ref": "input",
+                  "field": "id",
+                  "as": "text"
+                },
+                "next": "available"
+              },
+              "available": {
+                "kind": "calculate",
+                "op": "subtract",
+                "left": {
+                  "ref": "product",
+                  "field": "stock",
+                  "as": "integer"
+                },
+                "next": "enough",
+                "right": {
+                  "ref": "input",
+                  "field": "quantity",
+                  "as": "integer"
+                }
+              },
+              "enough": {
+                "kind": "branch",
+                "op": "gte",
+                "left": {
+                  "ref": "available"
+                },
+                "right": 0,
+                "yes": "fields",
+                "no": "conflict"
+              },
+              "conflict": {
+                "kind": "error",
+                "status": 409,
+                "code": "stock_conflict"
+              },
+              "fields": {
+                "kind": "map",
+                "fields": {
+                  "stock": {
+                    "ref": "available"
+                  }
+                },
+                "next": "reserve"
+              },
+              "reserve": {
+                "kind": "transaction",
+                "op": "patch",
+                "id": {
+                  "ref": "input",
+                  "field": "id",
+                  "as": "text"
+                },
+                "table": "products",
+                "value": {
+                  "ref": "fields"
+                },
+                "next": "cost"
+              },
+              "cost": {
+                "kind": "calculate",
+                "op": "multiply",
+                "left": {
+                  "ref": "product",
+                  "field": "price",
+                  "as": "integer"
+                },
+                "next": "ok",
+                "right": {
+                  "ref": "input",
+                  "field": "quantity",
+                  "as": "integer"
+                }
+              },
+              "ok": {
+                "kind": "return",
+                "value": {
+                  "ref": "cost"
+                }
+              }
+            }
+          },
+          "pricing": {
+            "revision": 1,
+            "input": "object",
+            "output": "integer",
+            "entry": "delay",
+            "nodes": {
+              "delay": {
+                "kind": "wait",
+                "ms": 25,
+                "next": "match"
+              },
+              "match": {
+                "kind": "branch",
+                "op": "eq",
+                "left": {
+                  "ref": "input",
+                  "field": "coupon",
+                  "as": "text",
+                  "default": ""
+                },
+                "right": "SAVE20",
+                "yes": "offer",
+                "no": "regular"
+              },
+              "offer": {
+                "kind": "return",
+                "value": 20
+              },
+              "regular": {
+                "kind": "return",
+                "value": 0
+              }
+            }
+          },
+          "charge": {
+            "revision": 1,
+            "input": "object",
+            "output": "integer",
+            "entry": "subtotal",
+            "nodes": {
+              "subtotal": {
+                "kind": "calculate",
+                "op": "sum",
+                "left": {
+                  "ref": "input",
+                  "field": "lines",
+                  "as": "array"
+                },
+                "next": "discount"
+              },
+              "discount": {
+                "kind": "calculate",
+                "op": "discount",
+                "left": {
+                  "ref": "subtotal"
+                },
+                "next": "ok",
+                "right": {
+                  "ref": "input",
+                  "field": "rate",
+                  "as": "integer"
+                }
+              },
+              "ok": {
+                "kind": "return",
+                "value": {
+                  "ref": "discount"
+                }
+              }
+            }
+          },
+          "catalog": {
+            "revision": 1,
+            "input": "object",
+            "output": "object",
+            "entry": "products",
+            "nodes": {
+              "products": {
+                "kind": "list",
+                "table": "products",
+                "next": "ok"
+              },
+              "ok": {
+                "kind": "return",
+                "value": {
+                  "ref": "products"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "kind": "socket",
+      "id": "updates",
+      "config": {
+        "path": "/events",
+        "protocol": "shop-v1",
+        "auth": "default",
+        "rooms": [
+          "orders"
+        ],
+        "ttl_ms": 90000,
+        "heartbeat_ms": 10000,
+        "window": 8,
+        "capacity": 8,
+        "replay": 8
+      }
+    },
+    {
+      "kind": "ai",
+      "id": "assistant"
+    },
+    {
+      "kind": "journey",
+      "id": "order-events",
+      "config": {
+        "schema": "antigem.journey/v1",
+        "project": "connected-shop",
+        "source": "shop",
+        "collection": "orders",
+        "event": "order_created",
+        "contract": {
+          "type": "object",
+          "required": [
+            "order",
+            "total_cents",
+            "subtotal"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "order": {
+              "type": "string"
+            },
+            "total_cents": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "subtotal": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "socket": "updates",
+        "room": "orders",
+        "chat": "assistant",
+        "model": "order-local",
+        "fields": [
+          "id",
+          "total_cents"
+        ],
+        "links": [
+          [
+            "shop",
+            "updates"
+          ],
+          [
+            "shop",
+            "assistant"
+          ]
+        ],
+        "fanout": 4
+      }
+    },
+    {
+      "kind": "graphql",
+      "id": "receipt",
+      "config": {
+        "schema": "antigem.graphql/v1",
+        "source": "shop",
+        "journey_read": true,
+        "sdl": "type Query { order(id: ID!): Order }\ntype Order { id: ID! totalCents: Int! }"
+      }
+    },
+    {
+      "kind": "http",
+      "id": "listings",
+      "document": {
+        "schema": "antigem.routes/v2",
+        "routes": [
+          {
+            "id": "listing",
+            "method": "POST",
+            "auth": "default",
+            "path": "/listing",
+            "extract": {
+              "title": "part.metadata.title",
+              "tags": "part.tag[]",
+              "image": "file.photo.id",
+              "width": "file.photo.width",
+              "height": "file.photo.height",
+              "docs": "file.document.id[]",
+              "names": "file.document.name[]"
+            },
+            "response": {
+              "status": 201,
+              "framing": "json",
+              "records": [
+                {
+                  "title": {
+                    "$get": "title"
+                  },
+                  "tags": {
+                    "$get": "tags"
+                  },
+                  "photo": {
+                    "$get": "image"
+                  },
+                  "width": {
+                    "$get": "width"
+                  },
+                  "height": {
+                    "$get": "height"
+                  },
+                  "attachments": {
+                    "$get": "docs"
+                  },
+                  "names": {
+                    "$get": "names"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "id": "photo",
+            "method": "POST",
+            "auth": "default",
+            "path": "/photo",
+            "extract": {
+              "pixels": "file.image.pixels",
+              "format": "file.image.format",
+              "label": "file.image.label?"
+            },
+            "response": {
+              "status": 200,
+              "framing": "json",
+              "records": [
+                {
+                  "pixels": {
+                    "$get": "pixels"
+                  },
+                  "format": {
+                    "$get": "format"
+                  },
+                  "label": {
+                    "$get": "label"
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "uploads": {
+        "listing": {
+          "mode": "multipart",
+          "ttl_ms": 30000
+        },
+        "photo": {
+          "mode": "raw",
+          "field": "image",
+          "ttl_ms": 30000,
+          "fixtures": [
+            {
+              "source": "synthetic-chart-16x12",
+              "sha256": "cd99a37d0b53578395ed2545daaba6fb0e62e322a9f7de7a3352f992bc25e1bc",
+              "label": "synthetic-chart"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "kind": "socket_io",
+      "id": "events",
+      "config": {
+        "schema": "antigem.socket-io/v1",
+        "auth": "default",
+        "heartbeat_ms": 500,
+        "timeout_ms": 2500,
+        "recovery_ms": 5000,
+        "replay": 12,
+        "capacity": 32,
+        "namespaces": [
+          {
+            "id": "root",
+            "role": "buyer",
+            "rooms": [
+              "north",
+              "south"
+            ],
+            "events": [
+              {
+                "name": "subscribe",
+                "action": "join"
+              },
+              {
+                "name": "unsubscribe",
+                "action": "leave"
+              },
+              {
+                "name": "echo",
+                "action": "echo"
+              },
+              {
+                "name": "picture",
+                "action": "echo",
+                "binary": true
+              },
+              {
+                "name": "announce",
+                "action": "room",
+                "output": "news",
+                "exclude_sender": true,
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "room",
+                    "message"
+                  ],
+                  "properties": {
+                    "room": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string",
+                      "maxLength": 80
+                    }
+                  }
+                }
+              },
+              {
+                "name": "submit",
+                "action": "room",
+                "output": "purchase",
+                "deduplicate": true,
+                "hold_ack": true,
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "room",
+                    "request"
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "id": "staff",
+            "role": "agent",
+            "rooms": [
+              "stock"
+            ],
+            "events": [
+              {
+                "name": "subscribe",
+                "action": "join"
+              },
+              {
+                "name": "inventory",
+                "action": "reply",
+                "body": {
+                  "available": true
+                }
+              },
+              {
+                "name": "broadcast",
+                "action": "broadcast",
+                "output": "update"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "kind": "peer",
+      "id": "meter",
+      "config": {
+        "schema": "antigem.peer/v1",
+        "transport": "tcp",
+        "framing": "prefix",
+        "endian": "big",
+        "capacity": 4,
+        "idle_ms": 3000,
+        "fields": [
+          {
+            "name": "reading",
+            "kind": "u16",
+            "offset": 0,
+            "size": 2
+          },
+          {
+            "name": "unit",
+            "kind": "utf8",
+            "offset": 2,
+            "size": 1
+          }
+        ],
+        "response": "echo"
+      }
+    },
+    {
+      "kind": "peer",
+      "id": "beacon",
+      "config": {
+        "schema": "antigem.peer/v1",
+        "transport": "udp",
+        "framing": "datagram",
+        "endian": "little",
+        "capacity": 4,
+        "idle_ms": 2000,
+        "response": "echo"
+      }
+    },
+    {
+      "kind": "mqtt",
+      "id": "weather",
+      "config": {
+        "schema": "antigem.mqtt/v1",
+        "version": "3.1.1",
+        "session_seconds": 90,
+        "devices": [
+          {
+            "tenant": "default",
+            "id": "sensor",
+            "publish": [
+              "weather"
+            ],
+            "subscribe": []
+          },
+          {
+            "tenant": "default",
+            "id": "viewer",
+            "publish": [],
+            "subscribe": [
+              "weather"
+            ]
+          },
+          {
+            "tenant": "default",
+            "id": "panel",
+            "simulated": true,
+            "publish": [
+              "weather"
+            ],
+            "subscribe": [
+              "weather"
+            ]
+          },
+          {
+            "tenant": "north",
+            "id": "sensor",
+            "publish": [
+              "weather"
+            ],
+            "subscribe": []
+          },
+          {
+            "tenant": "north",
+            "id": "viewer",
+            "publish": [],
+            "subscribe": [
+              "weather"
+            ]
+          },
+          {
+            "tenant": "north",
+            "id": "panel",
+            "simulated": true,
+            "publish": [
+              "weather"
+            ],
+            "subscribe": [
+              "weather"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "station",
+      "kind": "grpc",
+      "config": {
+        "schema": "antigem.grpc/v1",
+        "compression": "identity",
+        "reflection": false,
+        "interval_ms": 20,
+        "descriptor": [
+          10,
+          186,
+          4,
+          10,
+          13,
+          115,
+          116,
+          97,
+          116,
+          105,
+          111,
+          110,
+          46,
+          112,
+          114,
+          111,
+          116,
+          111,
+          18,
+          7,
+          100,
+          101,
+          109,
+          111,
+          46,
+          118,
+          49,
+          34,
+          185,
+          2,
+          10,
+          6,
+          83,
+          97,
+          109,
+          112,
+          108,
+          101,
+          18,
+          31,
+          10,
+          8,
+          115,
+          101,
+          113,
+          117,
+          101,
+          110,
+          99,
+          101,
+          24,
+          1,
+          32,
+          1,
+          40,
+          13,
+          72,
+          1,
+          82,
+          8,
+          115,
+          101,
+          113,
+          117,
+          101,
+          110,
+          99,
+          101,
+          136,
+          1,
+          1,
+          18,
+          22,
+          10,
+          6,
+          115,
+          101,
+          110,
+          115,
+          111,
+          114,
+          24,
+          2,
+          32,
+          1,
+          40,
+          9,
+          82,
+          6,
+          115,
+          101,
+          110,
+          115,
+          111,
+          114,
+          18,
+          26,
+          10,
+          8,
+          114,
+          101,
+          97,
+          100,
+          105,
+          110,
+          103,
+          115,
+          24,
+          3,
+          32,
+          3,
+          40,
+          17,
+          82,
+          8,
+          114,
+          101,
+          97,
+          100,
+          105,
+          110,
+          103,
+          115,
+          18,
+          51,
+          10,
+          6,
+          108,
+          97,
+          98,
+          101,
+          108,
+          115,
+          24,
+          4,
+          32,
+          3,
+          40,
+          11,
+          50,
+          27,
+          46,
+          100,
+          101,
+          109,
+          111,
+          46,
+          118,
+          49,
+          46,
+          83,
+          97,
+          109,
+          112,
+          108,
+          101,
+          46,
+          76,
+          97,
+          98,
+          101,
+          108,
+          115,
+          69,
+          110,
+          116,
+          114,
+          121,
+          82,
+          6,
+          108,
+          97,
+          98,
+          101,
+          108,
+          115,
+          18,
+          33,
+          10,
+          4,
+          109,
+          111,
+          100,
+          101,
+          24,
+          5,
+          32,
+          1,
+          40,
+          14,
+          50,
+          13,
+          46,
+          100,
+          101,
+          109,
+          111,
+          46,
+          118,
+          49,
+          46,
+          77,
+          111,
+          100,
+          101,
+          82,
+          4,
+          109,
+          111,
+          100,
+          101,
+          18,
+          20,
+          10,
+          4,
+          110,
+          111,
+          116,
+          101,
+          24,
+          6,
+          32,
+          1,
+          40,
+          9,
+          72,
+          0,
+          82,
+          4,
+          110,
+          111,
+          116,
+          101,
+          18,
+          26,
+          10,
+          7,
+          112,
+          97,
+          121,
+          108,
+          111,
+          97,
+          100,
+          24,
+          7,
+          32,
+          1,
+          40,
+          12,
+          72,
+          0,
+          82,
+          7,
+          112,
+          97,
+          121,
+          108,
+          111,
+          97,
+          100,
+          26,
+          57,
+          10,
+          11,
+          76,
+          97,
+          98,
+          101,
+          108,
+          115,
+          69,
+          110,
+          116,
+          114,
+          121,
+          18,
+          16,
+          10,
+          3,
+          107,
+          101,
+          121,
+          24,
+          1,
+          32,
+          1,
+          40,
+          9,
+          82,
+          3,
+          107,
+          101,
+          121,
+          18,
+          20,
+          10,
+          5,
+          118,
+          97,
+          108,
+          117,
+          101,
+          24,
+          2,
+          32,
+          1,
+          40,
+          9,
+          82,
+          5,
+          118,
+          97,
+          108,
+          117,
+          101,
+          58,
+          2,
+          56,
+          1,
+          66,
+          8,
+          10,
+          6,
+          100,
+          101,
+          116,
+          97,
+          105,
+          108,
+          66,
+          11,
+          10,
+          9,
+          95,
+          115,
+          101,
+          113,
+          117,
+          101,
+          110,
+          99,
+          101,
+          42,
+          28,
+          10,
+          4,
+          77,
+          111,
+          100,
+          101,
+          18,
+          8,
+          10,
+          4,
+          73,
+          68,
+          76,
+          69,
+          16,
+          0,
+          18,
+          10,
+          10,
+          6,
+          65,
+          67,
+          84,
+          73,
+          86,
+          69,
+          16,
+          1,
+          50,
+          189,
+          1,
+          10,
+          7,
+          83,
+          116,
+          97,
+          116,
+          105,
+          111,
+          110,
+          18,
+          40,
+          10,
+          4,
+          69,
+          99,
+          104,
+          111,
+          18,
+          15,
+          46,
+          100,
+          101,
+          109,
+          111,
+          46,
+          118,
+          49,
+          46,
+          83,
+          97,
+          109,
+          112,
+          108,
+          101,
+          26,
+          15,
+          46,
+          100,
+          101,
+          109,
+          111,
+          46,
+          118,
+          49,
+          46,
+          83,
+          97,
+          109,
+          112,
+          108,
+          101,
+          18,
+          45,
+          10,
+          7,
+          67,
+          111,
+          108,
+          108,
+          101,
+          99,
+          116,
+          18,
+          15,
+          46,
+          100,
+          101,
+          109,
+          111,
+          46,
+          118,
+          49,
+          46,
+          83,
+          97,
+          109,
+          112,
+          108,
+          101,
+          26,
+          15,
+          46,
+          100,
+          101,
+          109,
+          111,
+          46,
+          118,
+          49,
+          46,
+          83,
+          97,
+          109,
+          112,
+          108,
+          101,
+          40,
+          1,
+          18,
+          43,
+          10,
+          5,
+          87,
+          97,
+          116,
+          99,
+          104,
+          18,
+          15,
+          46,
+          100,
+          101,
+          109,
+          111,
+          46,
+          118,
+          49,
+          46,
+          83,
+          97,
+          109,
+          112,
+          108,
+          101,
+          26,
+          15,
+          46,
+          100,
+          101,
+          109,
+          111,
+          46,
+          118,
+          49,
+          46,
+          83,
+          97,
+          109,
+          112,
+          108,
+          101,
+          48,
+          1,
+          18,
+          44,
+          10,
+          4,
+          67,
+          104,
+          97,
+          116,
+          18,
+          15,
+          46,
+          100,
+          101,
+          109,
+          111,
+          46,
+          118,
+          49,
+          46,
+          83,
+          97,
+          109,
+          112,
+          108,
+          101,
+          26,
+          15,
+          46,
+          100,
+          101,
+          109,
+          111,
+          46,
+          118,
+          49,
+          46,
+          83,
+          97,
+          109,
+          112,
+          108,
+          101,
+          40,
+          1,
+          48,
+          1,
+          98,
+          6,
+          112,
+          114,
+          111,
+          116,
+          111,
+          51
+        ]
+      }
+    },
+    {
+      "kind": "documents",
+      "id": "paper",
+      "config": {
+        "schema": "antigem.documents/v1",
+        "custom_mime": "application/vnd.antigem.card",
+        "binary_refs": [
+          "cid:blue_mug"
+        ],
+        "templates": {
+          "text": "  Blue mug\n  कफी  ",
+          "html": "<article><h1>Blue mug</h1><p>Tea &amp; coffee</p></article>",
+          "custom": "product=p1\ncolor=blue",
+          "csv": "id,label,label\r\np1,\"Tea, coffee\",\"Cold \"\"brew\"\"\"\r\np2,\"Milk\nand tea\",कफी\r\n"
+        },
+        "mirror": {
+          "trace": "north",
+          "lines": [
+            "  Mug & tea  ",
+            "कफी"
+          ],
+          "reference": "cid:blue_mug"
+        }
+      }
+    },
+    {
+      "kind": "compat",
+      "id": "web",
+      "config": {
+        "schema": "antigem.compat/v1",
+        "protocol": "both",
+        "extensions": [
+          "REPORT",
+          "PROPFIND"
+        ],
+        "representation": "blue mug • कफी\n",
+        "max_age": 30
+      }
+    }
+  ]
+}

@@ -420,14 +420,14 @@ impl Plan {
         #[cfg(feature = "realtime")]
         let plan = {
             let mut plan = plan;
-            for profile in plan.graphql_profiles.values() {
-                profile.validate_links(&plan)?;
-            }
             for profile in plan.io_profiles.values() {
                 profile.validate_links(&plan)?;
             }
             if let Some(spec) = link_spec {
                 plan.link = Some(Arc::new(journey::Link::compile(&spec, &plan)?))
+            }
+            for profile in plan.graphql_profiles.values() {
+                profile.validate_links(&plan)?;
             }
             plan
         };
@@ -1022,6 +1022,22 @@ impl Registry {
                 );
             }
             Operation::DataManage { expected, request } if expected == self.revision => {
+                #[cfg(feature = "realtime")]
+                if self
+                    .active
+                    .as_ref()
+                    .and_then(|p| p.link.as_ref())
+                    .is_some_and(|l| l.receipt_source(&request.service))
+                {
+                    let target = match request.command.as_str() {
+                        "reset" => Some(request.run.as_str()),
+                        "fork" => request.target.as_deref(),
+                        _ => None,
+                    };
+                    if target.is_some_and(|run| self.journeys.holds(&request.tenant, run)) {
+                        return Err(Diagnostic("write_conflict"));
+                    }
+                }
                 return self.database.admin(
                     &self.active.as_ref().ok_or(MISS)?.models,
                     request,

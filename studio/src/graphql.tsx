@@ -5,7 +5,7 @@ import {pretty} from "./doc"
 import type {ClientProps,EditorProps} from "./protocols"
 import type {Dict} from "./service-types"
 
-type Schema={fields:string[];example:string;added:string[];removed:string[]}
+type Schema={journey_read?:boolean;fields:string[];example:string;added:string[];removed:string[]}
 const catalogue="query Mugs($first: Int!) { products(first: $first, maxPrice: 500) { nodes { id name price } total endCursor } }"
 const purchase='mutation Purchase($key: String!) { purchase(id: "p1", quantity: 1, key: $key) { id totalCents items { quantity product { name } } } }'
 const watch='subscription Stock { productChanged(id: "p1") { id stock } }'
@@ -70,6 +70,7 @@ export default function GraphClient(p:ClientProps){
   const services=()=>p.project.active?.services.filter(v=>v.kind==="graphql")??[]
   const [service,choose]=createSignal(services()[0]!.id)
   const [key,selectKey]=createSignal(1)
+  const [run,setRun]=createSignal("buyer1"),[actor,setActor]=createSignal("ada")
   const [query,setQuery]=createSignal(catalogue)
   const [vars,setVars]=createSignal(pretty({first:1}))
   const [name,setName]=createSignal("")
@@ -96,7 +97,8 @@ export default function GraphClient(p:ClientProps){
     try{
       const test=expected().trim()?JSON.parse(expected()):undefined
       const request={query:query(),variables:JSON.parse(vars()||"{}"),operationName:name()||undefined}
-      const data=await p.api.post<Dict>("service-graphql",{action:"graphql_run",service:service(),expected:p.project.revision,key_id:key(),request})
+      const scope=schema()?.journey_read?{run:run(),actor:actor()}:{}
+      const data=await p.api.post<Dict>("service-graphql",{action:"graphql_run",service:service(),expected:p.project.revision,key_id:key(),request,...scope})
       setResult(data)
       if(test!==undefined)setCheck(same(test,data)?"Response matched":"Response check failed")
     }catch(e){setIssue(e instanceof SyntaxError?"Check the variables and expected JSON.":errorText(e))}
@@ -113,15 +115,24 @@ export default function GraphClient(p:ClientProps){
         </div>
         <code class="svc-command">POST /services/v1/{service()}/graphql</code>
         <fieldset class="svc-unset" disabled={busy()}>
+          <Show when={!schema()?.journey_read} fallback={<>
+            <p>Read the committed receipt for this journey. Use the matching service key, run and actor.</p>
+            <div class="two">
+              <label>Receipt run<input value={run()} onInput={e=>{setRun(e.currentTarget.value);clear()}}/></label>
+              <label>Receipt actor<input value={actor()} onInput={e=>{setActor(e.currentTarget.value);clear()}}/></label>
+            </div>
+            <button onClick={()=>example(schema()!.example)}>Purchase receipt</button>
+          </>}>
           <div class="cluster">
             <button onClick={()=>example(catalogue,{first:1})}>Product page</button>
             <button onClick={()=>example(purchase,{key:"demo_one"})}>Purchase example</button>
             <button onClick={()=>example(watch)}>Stock subscription</button>
           </div>
+          </Show>
           <label>Operation name<input placeholder="Optional for one operation" value={name()} onInput={e=>{setName(e.currentTarget.value);clear()}}/></label>
           <label>GraphQL operation<textarea rows="6" value={query()} onInput={e=>{setQuery(e.currentTarget.value);clear()}}/></label>
           <label>Variables<textarea rows="4" value={vars()} onInput={e=>{setVars(e.currentTarget.value);clear()}}/></label>
-          <p>Running a mutation changes the local shop. The subscription example previews one event. Use the data endpoint with text/event-stream for updates.</p>
+          <Show when={!schema()?.journey_read}><p>Running a mutation changes the local shop. The subscription example previews one event. Use the data endpoint with text/event-stream for updates.</p></Show>
           <button class="primary" onClick={()=>void execute()}>Run operation</button>
         </fieldset>
         <Show when={issue()}><p role="alert">{issue()}</p></Show>

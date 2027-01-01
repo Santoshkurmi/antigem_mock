@@ -18,10 +18,13 @@ struct Spec {
     source: String,
     sdl: String,
     #[serde(default)]
+    journey_read: bool,
+    #[serde(default)]
     introspection_tenants: BTreeSet<String>,
 }
 pub(super) struct Profile {
     types: schema::Types,
+    journey_read: bool,
     source: String,
     introspection: BTreeSet<String>,
     capacity: Arc<Semaphore>,
@@ -37,8 +40,21 @@ impl Profile {
         {
             return Err(BAD);
         }
+        let types = schema::load(&spec.sdl)?;
+        // A workflow may expose one committed receipt. There is no alternate
+        // write, list or subscription path, even if a draft supplies richer SDL.
+        if spec.journey_read
+            && (!spec.introspection_tenants.is_empty()
+                || types
+                    != schema::load(
+                        "type Query { order(id: ID!): Order } type Order { id: ID! totalCents: Int! }",
+                    )?)
+        {
+            return Err(BAD);
+        }
         Ok(Self {
-            types: schema::load(&spec.sdl)?,
+            types,
+            journey_read: spec.journey_read,
             source: spec.source,
             introspection: spec.introspection_tenants,
             capacity: Arc::new(Semaphore::new(8)),
@@ -46,8 +62,31 @@ impl Profile {
     }
     pub(super) fn validate_links(&self, plan: &Plan) -> Result<()> {
         let model = plan.models.get(&self.source).ok_or(BAD)?;
-        // This profile only binds plain generated routes. Identity and workflow
-        // services require their own authentication and workflow dispatch.
+        if self.journey_read {
+            let Some(Service::Http {
+                identity: None,
+                workflows: Some(flow),
+                ..
+            }) = plan.lookup(&self.source)
+            else {
+                return Err(BAD);
+            };
+            if !model.graphql_shop()
+                || !plan
+                    .link
+                    .as_ref()
+                    .is_some_and(|link| link.receipt_source(&self.source))
+                || flow["routes"].as_array().is_none_or(|routes| {
+                    routes
+                        .iter()
+                        .any(|r| r["collection"] == "orders" && r["operation"] == "get")
+                })
+            {
+                return Err(BAD);
+            }
+            return Ok(());
+        }
+        // Full checkout is only available on plain generated routes.
         if !matches!(
             plan.lookup(&self.source),
             Some(Service::Http {
@@ -145,6 +184,8 @@ enum Action {
         service: String,
         expected: u64,
         key_id: u64,
+        run: Option<String>,
+        actor: Option<String>,
         request: query::Request,
     },
 }
@@ -162,7 +203,7 @@ fn execute(s: &State, a: Action, owner: bool) -> Result<Value> {
     match a {
         Action::Status {} => {
             let schemas=current.into_iter().flatten().map(|(id,p)|json!({"service":id,"fields":schema::lines(&p.types),
-                "example":schema::example(&p.types),"subscriptions":8-p.capacity.available_permits()})).collect::<Vec<_>>();
+                "example":schema::example(&p.types),"journey_read":p.journey_read,"subscriptions":8-p.capacity.available_permits()})).collect::<Vec<_>>();
             Ok(json!({"revision":b.revision,"schemas":schemas}))
         }
         Action::Inspect {
@@ -187,15 +228,26 @@ fn execute(s: &State, a: Action, owner: bool) -> Result<Value> {
         Action::Run {
             service,
             expected,
+            run,
+            actor,
             request,
             ..
         } => {
             if b.revision != expected {
                 return Err(STALE_PROJECT);
             }
-            let g = key.ok_or(DENY)?;
-            authorize_service(&g, &b, DENY)?;
+            let mut g = key.ok_or(DENY)?;
             let p = current.and_then(|c| c.get(&service)).ok_or(MISS)?;
+            if p.journey_read {
+                if !run.as_deref().is_some_and(safe) || !actor.as_deref().is_some_and(safe) {
+                    return Err(DENY);
+                }
+                g.hints.run = run;
+                g.hints.actor = actor;
+            } else if run.is_some() || actor.is_some() {
+                return Err(BAD);
+            }
+            authorize_service(&g, &b, DENY)?;
             let op = p.operation(&request, &g)?;
             let mut response = resolve::run(&mut b, &service, &g, &op, s.clock.now())?;
             if op.root == "Subscription" {

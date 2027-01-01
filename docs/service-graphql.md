@@ -68,7 +68,7 @@ The management MCP project tools expose `service_graphql_status` and `service_gr
 | Area | Tested profile |
 | --- | --- |
 | Schema | The [shop SDL](../crates/cli/src/server/custom/services/graphql/shop.graphql) defines the allowed object fields. A local subset may omit fields. Keep the remaining types and arguments intact. No remote schema resolution, custom code or arbitrary resolvers. |
-| Data | Plain generated shop collections with checkout. Identity-protected sources and custom workflow programs cannot be linked. Service-key tenant and actor filters still apply. |
+| Data | Generated shop collections support checkout. A [journey receipt](service-mixed.md) can expose a workflow order through the fixed read-only schema with `journey_read`. Other custom workflows and identity-protected sources are excluded. Service-key tenant and actor filters still apply. |
 | Operations | String IDs, strings, 32-bit integers, booleans, aliases, scalar variables and defaults, same-object fragments, inline fragments, include and skip. Use unique response names. Only the selected operation is bound to variables and resolvers. |
 | Discovery | `__typename` is available. The limited `__schema` field exposes query type and object type names only to accounts listed in `introspection_tenants`. The default list is empty. |
 | Limits | 16 KiB SDL, 8 KiB operation, eight selection or fragment levels, 160 weighted selections, pages of 1–20, 48 store calls, 384 resolved fields and 128 KiB result. No batching, uploads or subscriptions over WebSocket. |

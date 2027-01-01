@@ -354,6 +354,7 @@ fn template(name: &str) -> Result<Value> {
         "drift" => include_bytes!("../../../../../../../examples/service-drift.json"),
         "pricing" => include_bytes!("../../../../../../../examples/service-behavior.json"),
         "jobs" => include_bytes!("../../../../../../../examples/service-jobs.json"),
+        "mixed" => include_bytes!("../../../../../../../examples/service-mixed.json"),
         "journey" => include_bytes!("../../../../../../../examples/service-journey.json"),
         "workflow" => include_bytes!("../../../../../../../examples/service-flow.json"),
         "buyers" => include_bytes!("../../../../../../../examples/service-collection-shop.json"),

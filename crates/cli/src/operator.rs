@@ -231,7 +231,7 @@ fn schema(action: &str) -> Value {
         ),
         "graphql_run" => (
             json!({"service":{"type":"string"},"expected":revision,"key_id":revision,
-         "request":{"type":"object","required":["query"],"properties":{"query":{"type":"string","maxLength":8192},"variables":{"type":"object"},"operationName":{"type":"string"}},"additionalProperties":false}}),
+         "run":{"type":"string"},"actor":{"type":"string"},"request":{"type":"object","required":["query"],"properties":{"query":{"type":"string","maxLength":8192},"variables":{"type":"object"},"operationName":{"type":"string"}},"additionalProperties":false}}),
             json!(["service", "expected", "key_id", "request"]),
         ),
         "documents_check" => (
@@ -374,7 +374,7 @@ fn schema(action: &str) -> Value {
             json!(["scope", "expected", "version", "task"]),
         ),
         "templates" => (
-            json!({"name":{"enum":["inventory","buyers","workflow","journey","jobs","sockets","mqtt","graphql","grpc","documents","compat","peers","socketio","forms","pricing","drift","booking","shop","login","uploads","manual"]}}),
+            json!({"name":{"enum":["inventory","buyers","workflow","journey","mixed","jobs","sockets","mqtt","graphql","grpc","documents","compat","peers","socketio","forms","pricing","drift","booking","shop","login","uploads","manual"]}}),
             json!(["name"]),
         ),
         "flow_status" => (json!({}), json!([])),

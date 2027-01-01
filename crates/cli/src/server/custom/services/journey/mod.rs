@@ -48,6 +48,9 @@ fn cycle(start: &str, at: &str, edges: &[(String, String)], seen: &mut BTreeSet<
         .any(|(_, b)| b == start || cycle(start, b, edges, seen))
 }
 impl Link {
+    pub(super) fn receipt_source(&self, id: &str) -> bool {
+        self.config.source == id && self.config.collection == "orders"
+    }
     pub(super) fn matches(&self, id: &str, path: &str, parts: &Parts) -> bool {
         self.config.source == id && path == self.endpoint && parts.method == "POST"
     }
@@ -300,6 +303,18 @@ pub(super) struct Desk {
     disabled: BTreeSet<String>,
 }
 impl Desk {
+    pub(super) fn holds(&self, tenant: &str, run: &str) -> bool {
+        self.runs
+            .get(run)
+            .is_some_and(|r| !r.revoked && r.start.tenant == tenant)
+    }
+    pub(super) fn receipt(&self, g: &Grant) -> Option<&str> {
+        let row = self.runs.get(g.hints.run.as_ref()?)?;
+        if !row.scope(g, false) || row.paused {
+            return None;
+        }
+        row.order.as_deref()
+    }
     pub(super) fn can_read(&self, g: &Grant) -> bool {
         g.hints
             .run
