@@ -163,7 +163,7 @@ fn schema(action: &str) -> Value {
     let project = json!({"type":"object","required":["schema","id","services"],
         "properties":{"schema":{"const":"antigem.services/v1"},"id":{"type":"string"},
         "services":{"type":"array","minItems":1,"maxItems":16,"items":{"type":"object",
-            "required":["kind","id"],"properties":{"kind":{"enum":["ai","http","socket","mqtt","peer","socket_io","journey"]},"id":{"type":"string"},
+            "required":["kind","id"],"properties":{"kind":{"enum":["ai","http","socket","mqtt","graphql","peer","socket_io","journey"]},"id":{"type":"string"},
             "document":{"type":"object","description":"antigem.routes/v1 fixtures or antigem.routes/v2 typed HTTP"},
             "database":{"type":"object"},"workflows":{"type":"object"},"scheduler":{"type":"object"},"behaviors":{"type":"object"},"contracts":{"type":"object"},"identity":{"type":"object"},"uploads":{"type":"object"},"conditions":{"type":"object","description":"Route ID to a field and scalar equals value"}}}}},
         "additionalProperties":false});
@@ -203,7 +203,16 @@ fn schema(action: &str) -> Value {
           "items":{"type":"object","additionalProperties":false,"required":["op","topic","text","qos"],"properties":{"op":{"enum":["publish","expect"]},"at_ms":{"type":"integer","minimum":0,"maximum":3000},"topic":{"type":"string"},"text":{"type":"string"},"qos":{"enum":[0,1]},"retain":{"type":"boolean"}}}}}),
             json!(["expected", "service", "tenant", "device", "steps"]),
         ),
-        "mqtt_status" | "peer_status" | "io_status" => (json!({}), json!([])),
+        "graphql_inspect" => (
+            json!({"service":{"type":"string"},"expected":revision,"config":{"type":"object"}}),
+            json!(["service", "expected", "config"]),
+        ),
+        "graphql_run" => (
+            json!({"service":{"type":"string"},"expected":revision,"key_id":revision,
+         "request":{"type":"object","required":["query"],"properties":{"query":{"type":"string","maxLength":8192},"variables":{"type":"object"},"operationName":{"type":"string"}},"additionalProperties":false}}),
+            json!(["service", "expected", "key_id", "request"]),
+        ),
+        "graphql_status" | "mqtt_status" | "peer_status" | "io_status" => (json!({}), json!([])),
         "io_control" => (
             json!({"expected":revision,"service":{"type":"string"},"op":{"enum":["disconnect","release","drain","resume"]},"sid":{"type":"string"}}),
             json!(["expected", "service", "op"]),
@@ -330,7 +339,7 @@ fn schema(action: &str) -> Value {
             json!(["scope", "expected", "version", "task"]),
         ),
         "templates" => (
-            json!({"name":{"enum":["inventory","buyers","workflow","journey","jobs","sockets","mqtt","peers","socketio","forms","pricing","drift","booking","shop","login","uploads","manual"]}}),
+            json!({"name":{"enum":["inventory","buyers","workflow","journey","jobs","sockets","mqtt","graphql","peers","socketio","forms","pricing","drift","booking","shop","login","uploads","manual"]}}),
             json!(["name"]),
         ),
         "flow_status" => (json!({}), json!([])),
@@ -503,6 +512,11 @@ impl Peer<'_> {
             })
         }
         if self.projects && cfg!(feature = "realtime") {
+            entries.extend([("graphql_status","Show published shop schema fields, examples and live subscription counts."),
+            ("graphql_inspect","Validate a local GraphQL schema and compare field signatures against the active service.")]);
+            if self.write && self.delegate.is_none() {
+                entries.push(("graphql_run","Execute a shop operation with a service key or preview the first subscription result. Purchases write data."))
+            }
             entries.push((
                 "mqtt_status",
                 "Inspect loopback brokers, topics, connections and pending deliveries.",
@@ -706,6 +720,7 @@ impl Peer<'_> {
                     cmd = json!({"command":"invoke","name":delegate.name,"generation":delegate.generation,"operation":cmd});
                 } else if action.starts_with("io_")
                     || action.starts_with("mqtt_")
+                    || action.starts_with("graphql_")
                     || action.starts_with("peer_")
                     || action.starts_with("trace_")
                     || action.starts_with("action_")

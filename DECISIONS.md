@@ -350,3 +350,9 @@ Store bounded run images with counters, visible records, receipts and event grou
 ## M57B Private MQTT sessions
 
 **1 January 2027.** Exercise [MQTT 3.1.1](docs/service-mqtt.md) with a real loopback socket, independent Paho clients and a constrained device profile. The host starts the listener separately and generates per-device logins. Sessions, retained topics and checkpoints are tenant-local and volatile. A repeated QoS 1 publication can be delivered twice. Never use a packet ID as proof of an application effect. [Wire and recovery tests](checks/service_mqtt.py).
+
+<a id="m57c"></a>
+
+## M57C Typed shop resolvers
+
+**1 January 2027.** A [GraphQL service](docs/service-graphql.md) binds reviewed SDL signatures to one generated shop. It inherits the shop’s tenant, actor, filtering, cursor and checkout behavior. No user resolver code is loaded. Query and mutation validation precedes execution. Only the host may run operations through a numbered service key. Live subscriptions use one bounded SSE connection each. The editor previews the first result. [Independent comparison and recovery](checks/service_graphql.py).

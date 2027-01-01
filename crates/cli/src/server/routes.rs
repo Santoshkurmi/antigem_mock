@@ -330,6 +330,7 @@ async fn handle(
         && path != "/control/v1/service-journeys"
         && path != "/control/v1/service-jobs"
         && path != "/control/v1/service-mqtt"
+        && path != "/control/v1/service-graphql"
         && path != "/control/v1/service-peers"
         && path != "/control/v1/service-io"
         && path != "/control/v1/service-traces"
@@ -403,6 +404,10 @@ async fn handle(
         #[cfg(feature = "realtime")]
         if path == "/control/v1/service-mqtt" && method == "POST" {
             return super::services::mqtt::manage(state, &bytes, true).await;
+        }
+        #[cfg(feature = "realtime")]
+        if path == "/control/v1/service-graphql" && method == "POST" {
+            return super::services::graphql::manage(state, &bytes, true);
         }
         #[cfg(feature = "realtime")]
         if path == "/control/v1/service-peers" && method == "POST" {
@@ -545,6 +550,10 @@ async fn handle(
         grant.tool_offer = Some(id);
     }
     if path.starts_with("/services/v1/") {
+        #[cfg(feature = "realtime")]
+        if let Some(reply) = super::services::graphql::route(state, &grant, parts, &bytes) {
+            return reply;
+        }
         #[cfg(feature = "realtime")]
         if super::services::socketio::matches(state, path) {
             return super::services::socketio::poll(state, &grant, parts, &bytes).await;

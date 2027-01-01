@@ -45,6 +45,7 @@ examples/service-contracts.json
 examples/service-data.json
 examples/service-drift.json
 examples/service-flow.json
+examples/service-graphql.json
 examples/service-identities.json
 examples/service-jobs.json
 examples/service-journey.json

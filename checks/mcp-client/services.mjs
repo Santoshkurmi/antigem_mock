@@ -736,6 +736,33 @@ try {
     assert.equal((await tool(inspect,"mqtt_status")).brokers.length,0)
     console.log("M57B: MQTT management MCP started a broker, played assertions, restored one tenant and stopped")
   }
+  if(last.websocket){
+    const before=await tool(inspect,"status")
+    const empty=before.active?await tool(writer,"drain",{expected:before.revision}):before
+    const project=JSON.parse(await readFile("examples/service-graphql.json"))
+    // The earlier migration exercise retains a newer shop schema in this store.
+    // Give this independent fixture its own data service instead of downgrading it.
+    const config=project.services[0].config
+    config.source=project.services[1].id="graph_shop"
+    const report=await tool(inspect,"graphql_inspect",{expected:empty.revision,service:"catalog",config})
+    assert(report.added.length>3)
+    const args={expected:empty.revision,project}
+    const review=await tool(inspect,"preview",args)
+    const live=await tool(writer,"activate",{...args,reviewed:review.review})
+    const endpoint={expected:live.revision,service:"catalog",key_id:1}
+    const graph={...endpoint,request:{query:report.example}}
+    assert((await tool(inspect,"graphql_status")).schemas[0].fields.includes("Product.price: Int!"))
+    await assert.rejects(inspect.callTool({name:"service_graphql_run",arguments:graph}))
+    assert.equal((await tool(author,"graphql_run",{...graph,expected:0},true)).error.code,"service_revision")
+    const page=await tool(author,"graphql_run",graph)
+    assert.equal(page.data.products.total,2)
+    const order={...endpoint,request:{query:'mutation { purchase(id:"p3",quantity:1,key:"mcp_sale"){id totalCents} }'}}
+    const receipt=await tool(author,"graphql_run",order)
+    assert.equal(receipt.data.purchase.totalCents,900)
+    assert.deepEqual(await tool(author,"graphql_run",order),receipt)
+    assert.equal((await tool(author,"graphql_run",{...endpoint,request:{query:'{product(id:"p3"){stock}}'}})).data.product.stock,0)
+    console.log("M57C: management MCP schema, sample, read-only denial, conflict, checkout and replay passed")
+  }
   console.log("M50: independent MCP client verified read and write tools, wire parity and instance pin")
 } finally {
   await Promise.allSettled(clients.map(c=>c.close()))
