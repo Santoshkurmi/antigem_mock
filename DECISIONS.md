@@ -386,3 +386,9 @@ Store bounded run images with counters, visible records, receipts and event grou
 ## M59 Versioned service reference
 
 **1 January 2027.** Generate a deterministic reference from the active compiled design. Keep candidate, current and previous selections in memory. Publish stable IDs, local references, explicit losses and workflow links. Allow a supported collection example only in a fresh memory store with rollback. The exported HTML contains no service credentials or live try controls. [Reference guide](docs/service-reference.md) · [Independent readers](checks/service_reference.py).
+
+<a id="m60"></a>
+
+## M60 Testable developer handoff
+
+**1 January 2027.** Derive public operation contracts from a live reference. Keep local mounts separate and pass an explicit application transport into a fixed sample client. Link test IDs and related operations to source changes. Preserve screened notes by operation ID and use a base digest for each new generation. A restored bundle has no activation authority. [Build instructions](docs/service-handoff.md) · [Independent consumer](checks/service_handoff.py).

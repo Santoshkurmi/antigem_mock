@@ -898,7 +898,25 @@ try {
     const check=await tool(author,"reference_try",{expected,id,request})
     assert.equal(check.response.body.total_cents,500)
     assert(!check.committed)
+    const spec={expected,reference:id,notes:{[request.operation]:"Review stock before commit."}}
+    await assert.rejects(inspect.callTool({name:"service_handoff_prepare",arguments:spec}))
+    assert.equal((await tool(publisher,"handoff_prepare",{...spec,expected:0},true)).error.code,"service_revision")
+    const pkg=(await tool(publisher,"handoff_prepare",spec)).staged
+    await tool(publisher,"handoff_cancel",{expected,id:pkg.id})
+    assert.equal((await tool(publisher,"handoff_prepare",spec)).staged.id,pkg.id)
+    const select={expected,id:pkg.id}
+    const final=await tool(publisher,"handoff_commit",select)
+    assert.deepEqual(await tool(publisher,"handoff_commit",select),final)
+    assert.equal(final.current.annotations,1)
+    const read={id:pkg.id,format:"types"}
+    const schema=await tool(publisher,"handoff_read",read)
+    assert(schema.text.includes(request.operation))
+    const copy=JSON.parse(execFileSync(exe,["api",ready,"POST","/control/v1/services","-"],{
+      input:JSON.stringify({action:"handoff_read",...read})}))
+    assert.deepEqual(copy,schema)
     operator("revoke",{expected:operator("status").revision,name})
+    assert.equal((await tool(publisher,"handoff_read",read,true)).error.code,"operator_denied")
+    console.log("M60: MCP scoped handoff, revision conflict, resume, receipt replay, CLI type parity and revocation passed")
     assert.equal((await tool(publisher,"reference_read",{id,format:"html"},true)).error.code,"operator_denied")
     console.log("M59: MCP staged generation, cancellation, CLI export parity, test-scope denial and revocation passed")
   }

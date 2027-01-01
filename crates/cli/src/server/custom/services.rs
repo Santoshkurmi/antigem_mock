@@ -14,6 +14,7 @@ pub mod files;
 pub(in crate::server) mod graphql;
 #[cfg(feature = "realtime")]
 pub(in crate::server) mod grpc;
+mod handoff;
 mod http;
 pub(in crate::server) mod identity;
 #[cfg(feature = "realtime")]
@@ -702,6 +703,31 @@ impl Sample {
 #[serde(tag = "action", rename_all = "snake_case", deny_unknown_fields)]
 enum Operation {
     Status {},
+    HandoffStatus {},
+    HandoffPrepare {
+        expected: u64,
+        reference: String,
+        base: Option<String>,
+        #[serde(default)]
+        notes: BTreeMap<String, String>,
+    },
+    HandoffCommit {
+        expected: u64,
+        id: String,
+    },
+    HandoffCancel {
+        expected: u64,
+        id: String,
+    },
+    HandoffRestore {
+        expected: u64,
+        id: String,
+    },
+    HandoffRead {
+        id: String,
+        format: String,
+        offset: Option<usize>,
+    },
     ReferenceStatus {},
     ReferencePrepare {
         expected: u64,
@@ -849,6 +875,7 @@ enum Operation {
 #[derive(Default)]
 pub struct Registry {
     references: reference::Desk,
+    handoffs: handoff::Desk,
     revision: u64,
     active: Option<Plan>,
     previous: Option<Option<Plan>>,
@@ -923,6 +950,19 @@ impl Registry {
         let operation: Operation = parse(bytes, Format::Json)?;
         match operation {
             Operation::Status {} => (),
+            Operation::HandoffStatus {}
+            | Operation::HandoffPrepare { .. }
+            | Operation::HandoffCommit { .. }
+            | Operation::HandoffCancel { .. }
+            | Operation::HandoffRestore { .. }
+            | Operation::HandoffRead { .. } => {
+                return self.handoffs.act(
+                    self.active.as_ref().ok_or(MISS)?,
+                    self.revision,
+                    &self.references,
+                    operation,
+                );
+            }
             Operation::ReferenceStatus {}
             | Operation::ReferencePrepare { .. }
             | Operation::ReferenceCommit { .. }
