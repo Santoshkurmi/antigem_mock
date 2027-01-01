@@ -15,7 +15,7 @@ from time import monotonic, process_time
 from types import SimpleNamespace
 
 from load_client import ANSWER, authority, fetch, observe
-from measure import digest, distribution, elapsed, environment, peak, snapshot
+from measure import digest, distribution, elapsed, environment, peak, sample_child, snapshot
 from server import Server, call
 
 MANIFEST = Path("checks/load.json")
@@ -158,13 +158,10 @@ async def sample(proc, path, samples):
         await asyncio.sleep(PLAN["sample_ms"] / 1000)
         if proc.returncode is not None:
             return
-        try:
-            samples.append(snapshot(proc, path))
-        except (FileNotFoundError, ProcessLookupError):
-            if isinstance(proc, asyncio.subprocess.Process):
-                await asyncio.wait_for(proc.wait(), .5)
-                return
-            raise
+        row = await sample_child(proc, path)
+        if row is None:
+            return
+        samples.append(row)
 
 
 async def stop(task):
