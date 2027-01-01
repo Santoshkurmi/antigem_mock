@@ -26,9 +26,12 @@ jobs:
           df -h . /tmp
           unshare --user --map-root-user --net true
       - name: Prepare isolated Linux test dependencies
-        timeout-minutes: 6
+        timeout-minutes: 18
         run: |
-          opts=(-o Acquire::Retries=2 -o Acquire::http::Timeout=15 -o Acquire::https::Timeout=15)
+          for suite in jammy jammy-updates jammy-security; do
+            echo "deb https://archive.ubuntu.com/ubuntu/ $suite main universe"
+          done > "$RUNNER_TEMP/ci.list"
+          opts=(-o Dir::Etc::sourcelist="$RUNNER_TEMP/ci.list" -o Dir::Etc::sourceparts=- -o Acquire::Languages=none -o Acquire::Retries=2 -o Acquire::http::Timeout=15 -o Acquire::https::Timeout=15)
           sudo apt-get -q "${opts[@]}" update
           sudo env DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a apt-get "${opts[@]}" install -y --no-install-recommends libcap-dev libselinux1-dev meson ninja-build strace iproute2 libsqlite3-dev libseccomp-dev ffmpeg python3-venv libnss3 libatk-bridge2.0-0 libxcomposite1 libxdamage1 libxrandr2 libgbm1 libasound2 libxkbcommon0 libcups2
           strace -V
@@ -62,7 +65,7 @@ jobs:
           PY
           sha256sum checks/{load,qualification,service-load}.json
       - name: Prepare pinned dependencies before isolation
-        timeout-minutes: 10
+        timeout-minutes: 16
         run: |
           set -eu
           rustup toolchain install 1.97.0 --profile minimal -c clippy,rustfmt
