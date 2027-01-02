@@ -72,11 +72,11 @@ After [M62](../phases/11-collaboration.md#m62). Prove every supported workflow i
 
 After [M63](../phases/11-collaboration.md#m63). Make a first useful backend possible without reading the entire manual.
 
-- [ ] **M64.1** Ship reviewed synthetic starters for a form-based inventory app, authenticated shop, chat, media processing, SaaS permissions, simulated ledger and device telemetry. Include data, collections, tests and expected outputs.
-- [ ] **M64.2** Create guided first-run flows for humans and assistants, keyboard and small-screen support, offline troubleshooting, storage location and recovery guidance. Keep the initial AI chat workflow available.
-- [ ] **M64.3** Provide cloneable examples of a no-code flow, optional script and fixture-only external action. Label required features, resource budgets and any unavailable target clearly.
-- [ ] **M64.T** Start from a fresh profile without external credentials. Complete a POST, restart, fetch, run a collection and generate docs. Reject unsupported features, abandon a wizard and resume without losing an existing project.
-- [ ] **M64.E** Observe independent walkthroughs, verify provenance, links and D04. Restore the prior onboarding path without modifying saved work.
+- [x] **M64.1** Ship reviewed synthetic starters for a form-based inventory app, authenticated shop, chat, media processing, SaaS permissions, simulated ledger and device telemetry. Include data, collections, tests and expected outputs.
+- [x] **M64.2** Create guided first-run flows for humans and assistants, keyboard and small-screen support, offline troubleshooting, storage location and recovery guidance. Keep the initial AI chat workflow available.
+- [x] **M64.3** Provide cloneable examples of a no-code flow, optional script and fixture-only external action. Label required features, resource budgets and any unavailable target clearly.
+- [x] **M64.T** Start from a fresh profile without external credentials. Complete a POST, restart, fetch, run a collection and generate docs. Reject unsupported features, abandon a wizard and resume without losing an existing project.
+- [x] **M64.E** Observe independent walkthroughs, verify provenance, links and D04. Restore the prior onboarding path without modifying saved work.
 
 <a id="m65"></a>
 
@@ -84,11 +84,11 @@ After [M63](../phases/11-collaboration.md#m63). Make a first useful backend poss
 
 After [M64](../phases/11-collaboration.md#m64). Verify every newly introduced boundary before distribution.
 
-- [ ] **M65.1** Map listeners, tenants, secrets, uploads, storage, scripts, workers, MCP, outbound clients, documentation, backups and Git operations to enforceable host policies and independent denial probes.
-- [ ] **M65.2** Exercise quota limits, parser failures, permission revocation, partial migrations, corruption, disk exhaustion, abnormal shutdown, child cleanup and restoration. Audit retained and exported bytes including generated examples.
-- [ ] **M65.3** Review licenses, dependency provenance, minimal builds, shipped assets, update behavior, unsafe defaults and unsupported hosts. Produce a per-feature withdrawal procedure.
-- [ ] **M65.T** Run V01–V12, S01–S14 and affected L workloads on pinned targets. Include negative controls for observer failure, secret leakage, unexpected destinations, duplicate effects and a missed permission check.
-- [ ] **M65.E** Record each host boundary and unresolved risk. Disable any unverified live capability, recover a clean project and keep mandatory failures open.
+- [x] **M65.1** Map listeners, tenants, secrets, uploads, storage, scripts, workers, MCP, outbound clients, documentation, backups and Git operations to enforceable host policies and independent denial probes.
+- [x] **M65.2** Exercise quota limits, parser failures, permission revocation, partial migrations, corruption, disk exhaustion, abnormal shutdown, child cleanup and restoration. Audit retained and exported bytes including generated examples.
+- [x] **M65.3** Review licenses, dependency provenance, minimal builds, shipped assets, update behavior, unsafe defaults and unsupported hosts. Produce a per-feature withdrawal procedure.
+- [x] **M65.T** Run V01–V12, S01–S14 and affected L workloads on pinned targets. Include negative controls for observer failure, secret leakage, unexpected destinations, duplicate effects and a missed permission check.
+- [x] **M65.E** Record each host boundary and unresolved risk. Disable any unverified live capability, recover a clean project and keep mandatory failures open.
 
 <a id="m66"></a>
 
@@ -96,11 +96,11 @@ After [M64](../phases/11-collaboration.md#m64). Verify every newly introduced bo
 
 After [M65](../phases/11-collaboration.md#m65). Measure supported combinations under realistic pressure.
 
-- [ ] **M66.1** Freeze protocol profiles, client versions, operating systems, storage modes, datasets, resource budgets, latency targets and test durations before running. Separate raw, SDK, browser, MCP and live evidence.
-- [ ] **M66.2** Run independent readers and senders, concurrent projects, socket fan-out, sustained CRUD, large data, background jobs and agent operations. Measure service, storage, UI and client costs separately.
-- [ ] **M66.3** Repeat after restart, migration, downgrade rehearsal, disabled optional features and clean clone. Compare reports by digest and preserve the first divergence and failed inputs.
-- [ ] **M66.T** Run all required V, S and L cases for the candidate with measurement and observer passes. Verify the declared workload counts, fairness, bounded memory, cancellation and stable post-run resources. Detect a deliberately incomplete run.
-- [ ] **M66.E** Publish exact limits and unsupported combinations. Restore previous profiles and invalidate claims affected by regressions.
+- [x] **M66.1** Freeze protocol profiles, client versions, operating systems, storage modes, datasets, resource budgets, latency targets and test durations before running. Separate raw, SDK, browser, MCP and live evidence.
+- [x] **M66.2** Run independent readers and senders, concurrent projects, socket fan-out, sustained CRUD, large data, background jobs and agent operations. Measure service, storage, UI and client costs separately.
+- [x] **M66.3** Repeat after restart, migration, downgrade rehearsal, disabled optional features and clean clone. Compare reports by digest and preserve the first divergence and failed inputs.
+- [x] **M66.T** Run all required V, S and L cases for the candidate with measurement and observer passes. Verify the declared workload counts, fairness, bounded memory, cancellation and stable post-run resources. Detect a deliberately incomplete run.
+- [x] **M66.E** Publish exact limits and unsupported combinations. Restore previous profiles and invalidate claims affected by regressions.
 
 <a id="m67"></a>
 

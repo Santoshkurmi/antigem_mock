@@ -12,6 +12,7 @@ docs/assertions.md
 docs/authoring.md
 docs/boundary-review.md
 docs/catalog.md
+docs/client-qualification.md
 docs/client-targets.md
 docs/clients.md
 docs/cloud.md
@@ -39,6 +40,7 @@ docs/output.md
 docs/packaging.md
 docs/packs.md
 docs/performance.md
+docs/portable-review.md
 docs/presets.md
 docs/preview.md
 docs/probability.md
@@ -59,6 +61,7 @@ docs/scenarios.md
 docs/server.md
 docs/service-actions.md
 docs/service-behavior.md
+docs/service-boundaries.md
 docs/service-compat.md
 docs/service-contracts.md
 docs/service-data.md

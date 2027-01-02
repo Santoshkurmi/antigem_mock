@@ -1,6 +1,6 @@
 # Measure service performance and recovery
 
-[API suites](service-suites.md) · [Example profile](../examples/service-performance.json) · [Frozen host manifest](../checks/service-load.json) · [Independent generator](../checks/service_load.py) · [Browser exercise](../studio/bench.mjs)
+[Profile qualification](client-qualification.md) · [API suites](service-suites.md) · [Example profile](../examples/service-performance.json) · [Frozen host manifest](../checks/service-load.json) · [Independent generator](../checks/service_load.py) · [Browser exercise](../studio/bench.mjs)
 
 ## Repeat a suite
 

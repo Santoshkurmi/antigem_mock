@@ -19,12 +19,16 @@ from server import Server, call
 from sessions import all_runs, chat, fixture, manage
 
 ROOT = Path.cwd()
-FILES = {"bin/antigem-mock","README.md","LICENSE","HELP.txt","RUST.tsv","NOTICES.txt",
+FILES = {"release/documents.txt", "release/examples.txt", "docs/portable-review.md",
+         "docs/database-studio.md", "docs/service-git.md", "docs/service-boundaries.md",
+         "bin/antigem-mock","README.md","LICENSE","HELP.txt","RUST.tsv","NOTICES.txt",
          "PACKAGE.json","SHA256SUMS","Cargo.lock","schemas/v1.json","fixtures/turn.json",
          "fixtures/expected.jsonl","fixtures/hello-request.json","fixtures/catalog.json",
          "examples/hello.json","examples/project.json","examples/project-steps.json",
          "examples/conversation.pack.json","examples/conversation.recording.json","examples/suite.json"}
-STUDIO = {"UI.lock","UI-NOTICES.txt","examples/preview.yaml"}
+STUDIO = {"UI.lock","UI-NOTICES.txt","examples/preview.yaml","examples/service-data.json"}
+STUDIO.update("examples/starters/"+name+".json" for name in
+              ["inventory", "shop", "chat", "media", "saas", "ledger", "telemetry"])
 
 
 def require(ok):
@@ -62,7 +66,17 @@ def unpack(archive, expected, profile, target):
     require(manifest["schema"]=="antigem.package/v1" and manifest["version"]==json.loads((ROOT/"version.json").read_bytes())["version"])
     require(manifest["profile"]==profile and not manifest["worker"] and not manifest["release"])
     require(manifest["target"]==os.uname().machine+"-unknown-linux-gnu")
-    require(manifest["features"]==([] if profile=="minimal" else ["yaml","server","studio","realtime","extensions"]))
+    features = [] if profile=="minimal" else [
+        "distribution", "yaml", "server", "studio", "realtime", "extensions",
+        "development", "scripting", "commands", "updates"]
+    require(manifest["features"] == features)
+    require(manifest.get("sqlite") == ("bundled" if profile=="studio" else None))
+    for kind in ("documents", "examples"):
+        name = "release/"+kind+".txt"
+        require(manifest["embedded"][kind] == checksums[name] == hashfile(ROOT/name))
+    for name in allowed:
+        if name.startswith(("docs/", "schemas/", "examples/", "fixtures/")):
+            require(contents[name] == (ROOT/name).read_bytes())
     require(manifest["inputs"]==hashfile(ROOT/"release/inputs.sha256"))
     require(manifest["sha256"]==checksums["bin/antigem-mock"]==hashfile(ROOT/"target/review"/profile))
     require(contents["RUST.tsv"] == (ROOT/"release/dependencies.tsv").read_bytes() and b"Apache License" in contents["NOTICES.txt"])
@@ -90,7 +104,22 @@ def run(exe,*args,status=0):
 
 def offline(exe):
     root=exe.parents[1]
-    assert run(exe,"--help")== (root/"HELP.txt").read_bytes()
+    help_text = run(exe,"--help")
+    assert help_text == (root/"HELP.txt").read_bytes()
+    profile = json.loads((root/"PACKAGE.json").read_text())["profile"]
+    assert (b"ui [--services]" in help_text) == (profile == "studio")
+    assert (b"SCRIPT.yaml" in help_text) == (profile == "studio")
+    assert b"workspace probe|preview" not in help_text
+    if profile == "studio":
+        assert b"--services" in run(exe, "ui", "--help")
+    pages = (root/"release/documents.txt").read_text().splitlines()
+    examples = (root/"release/examples.txt").read_text().splitlines()
+    assert [page["path"] for page in json.loads(run(exe,"docs","list","--json"))["pages"]] == pages
+    assert run(exe, "example").decode().splitlines() == examples
+    for name in pages:
+        assert run(exe,"docs","get",name) == (ROOT/name).read_bytes(), name
+    for name in examples:
+        assert run(exe,"example",name) == (ROOT/name).read_bytes(), name
     assert run(exe,"validate","fixtures/turn.json")==b"valid\n"
     assert run(exe,"replay","fixtures/turn.json")== (root/"fixtures/expected.jsonl").read_bytes()
     report=json.loads(run(exe,"pack","run","examples/conversation.pack.json"))
@@ -199,7 +228,16 @@ with open(sys.argv[1],"rb") as src, open(sys.argv[2],"xb") as out:
         proc.kill()
         assert proc.wait(timeout=5)==-signal.SIGKILL
     assert dest.stat().st_size==4096
-    for path,signature in ((dest,hashfile(archive)),(archive,"0"*64)):
+    # Also corrupt a member in an otherwise readable archive. Even when its
+    # outer checksum is recomputed the inner file inventory must reject it.
+    bad = work / "damaged.tar"
+    shutil.copyfile(archive, bad)
+    with tarfile.open(bad, mode="r:") as tar:
+        offset = tar.getmember("fixtures/turn.json").offset_data
+    with bad.open("r+b") as f:
+        f.seek(offset)
+        f.write(b"!")
+    for path,signature in ((dest,hashfile(archive)),(archive,"0"*64),(bad,hashfile(bad))):
         try:
             unpack(path,signature,"studio",work/"invalid")
         except ValueError:

@@ -6,6 +6,8 @@ import subprocess
 import sys
 
 exe, mode = sys.argv[1:]
+assert mode in {"--no-default-features", "--all-features", "distribution"}
+server = mode != "--no-default-features"
 root = Path.cwd()
 work = Path(os.environ["TMPDIR"]) / "work"
 fixtures = root / "fixtures"
@@ -34,13 +36,13 @@ why = subprocess.run([exe,"explain",rules,"--request", fixtures / "hello-request
 assert json.loads(why.stdout)["winner"]=="greet" and b"Hello" not in why.stdout
 help_result = subprocess.run([exe, "--help"], capture_output=True, check=True)
 assert b"replay" in help_result.stdout
-assert (b"serve" in help_result.stdout) == (mode=="--all-features")
+assert (b"serve" in help_result.stdout) == server
 assert run("validate", source, 0).stdout == b"valid\n"
 expected = (fixtures / "expected.jsonl").read_bytes()
 for _ in range(2):
     assert run("replay", source, 0).stdout == expected
 yaml = fixtures / "turn.yaml"
-if mode == "--all-features":
+if server:
     assert run("replay", yaml, 0).stdout == expected
 else:
     assert run("replay", yaml, 2).stderr == b"yaml_disabled\n"

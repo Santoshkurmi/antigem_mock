@@ -2,13 +2,13 @@
 
 [Home](../README.md) · [Make a model](user_guide.md#make-your-first-model) · [Use a phone](user_guide.md#use-a-phone-on-the-same-wi-fi) · [All downloads](#get-the-binary)
 
-AntiGem API Mock runs local APIs, AI models and network simulations. For API and device examples, [build from source](#build-from-source), start `antigem-mock ui --services` and [choose a starter](starters.md). For chat, use `antigem-mock ui` and follow this walkthrough. You can connect [AntiGem](https://github.com/antigem/antigem) or your own app later.
+AntiGem API Mock runs local APIs, AI models and network simulations. For API and device examples, [install the executable](#install), start `antigem-mock ui --services` and [choose a starter](starters.md). For chat, use `antigem-mock ui` and follow this walkthrough. You can connect [AntiGem](https://github.com/antigem/antigem) or your own app later.
 
 ## Install
 
-The installer and direct downloads below require [published releases](https://github.com/antigem/antigem_api_mock/releases) with matching assets. For the latest source or when no release is available, [build this checkout](#build-from-source).
+One download includes API Studio, AI chat, the network simulator, SQLite and the offline handbook. The installer selects the [latest release](https://github.com/antigem/antigem_api_mock/releases/latest) for your platform. You can also [download it manually](#get-the-binary).
 
-For a published build on Linux, macOS, Git Bash on Windows or 64-bit ARM Termux, run this once.
+On Linux with glibc, macOS, Git Bash on Windows or ARM64 Termux, run this once.
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/antigem/antigem_api_mock/main/installer.sh | sh

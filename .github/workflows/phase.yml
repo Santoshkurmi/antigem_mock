@@ -60,7 +60,7 @@ jobs:
           with open(os.environ['GITHUB_ENV'], 'a') as env:
               print('ANTIGEM_CI_CPU='+cpu, file=env)
           PY
-          sha256sum checks/{load,qualification,service-load}.json
+          sha256sum checks/{load,qualification,service-load,project-load}.json
       - name: Prepare pinned dependencies before isolation
         timeout-minutes: 16
         run: |
@@ -107,6 +107,12 @@ jobs:
           # Keep the checked-in schedules and service workload digest unchanged.
           sed -i 's/env -i PATH=/env -i ANTIGEM_CI_CPU="$ANTIGEM_CI_CPU" PATH=/' checks/{load,service_load,qualification,conversations,large}.sh
           git diff --stat
+      - name: Obtain the published executable before isolation
+        run: |
+          curl -fsSL --retry 3 --proto '=https' --proto-redir '=https' \
+            https://github.com/antigem/antigem_api_mock/releases/download/v0.2.0/antigem-mock-x86_64-unknown-linux-gnu \
+            -o target/published
+          echo '5b690570f7bdd85783c2c747bd5146dc448665658a899473fc046a1069b57e27  target/published' | sha256sum --check
       - name: Reuse only the pinned worker package archives
         uses: actions/cache@cdf6c1fa76f9f475f3d7449005a359c84ca0f306 # v5.0.3
         with:
@@ -121,13 +127,22 @@ jobs:
         run: |
           df -h . /tmp /dev/shm
           bash checks/offline.sh --ci-linux
-          sha256sum target/release/antigem-mock{,-minimal}
+          cmp target/published target/release/antigem-mock
+          sha256sum target/published target/locally-built
+          if cmp -s target/published target/locally-built; then
+            echo "same=true" >> "$GITHUB_OUTPUT"
+            echo "Use the existing full endurance run for the identical bytes."
+          fi
+          bash checks/packages.sh --from-offline
+          sha256sum target/release/antigem-mock{,-minimal,-server}
           bash checks/reduce.sh examples/history-failure.json > target/comparison.json
           sha256sum target/comparison.json
       - name: Verify service workloads and the independent trace
         if: ${{ !cancelled() && steps.offline.outcome == 'success' }}
         shell: /usr/bin/python3 checks/ci/shell.py {0}
-        run: bash checks/service_load.sh target/release/antigem-mock
+        run: |
+          bash checks/service_load.sh target/release/antigem-mock
+          bash checks/project_load.sh
       - name: Exercise the pinned SDKs
         if: ${{ !cancelled() && steps.offline.outcome == 'success' }}
         shell: /usr/bin/python3 checks/ci/shell.py {0}
@@ -155,20 +170,20 @@ jobs:
           bash checks/conversations.sh | tee target/long/conversations.log
       - name: Endurance rehearsals
         shell: /usr/bin/python3 checks/ci/shell.py {0}
-        if: github.ref == 'refs/heads/ci/phase-endurance'
+        if: github.ref == 'refs/heads/ci/phase-trial' && steps.offline.outputs.same != 'true'
         run: |
           umask 077
           export TMPDIR=/dev/shm
           bash checks/qualification.sh days rehearsal | tee target/long/short-days.log
           bash checks/qualification.sh wall rehearsal | tee target/long/short-wall.log
-      - if: github.ref == 'refs/heads/ci/phase-endurance'
+      - if: github.ref == 'refs/heads/ci/phase-trial' && steps.offline.outputs.same != 'true'
         name: Two 100,000-turn schedules, interrupted replay and independent audit
         shell: /usr/bin/python3 checks/ci/shell.py {0}
         run: |
           umask 077
           export TMPDIR=/dev/shm
           bash checks/qualification.sh days | tee target/long/days.log
-      - if: github.ref == 'refs/heads/ci/phase-endurance'
+      - if: github.ref == 'refs/heads/ci/phase-trial' && steps.offline.outputs.same != 'true'
         name: Two full two-hour passes on the same host and binary
         shell: /usr/bin/python3 checks/ci/shell.py {0}
         timeout-minutes: 270
@@ -178,3 +193,22 @@ jobs:
           bash checks/qualification.sh wall | tee target/long/wall.log
           python3 -B checks/long_report.py target/long | tee target/long/report.json
           sha256sum target/long/*.log target/long/report.json
+
+      - name: Retain only the verified Linux release bytes and review records
+        if: github.ref == 'refs/heads/ci/phase-trial' && steps.offline.outputs.same != 'true'
+        run: |
+          cmp target/review/studio target/release/antigem-mock
+          cmp target/review/minimal target/release/antigem-mock-minimal
+          (cd target/packages && sha256sum --check SHA256SUMS)
+          mkdir target/qualified
+          cp target/review/studio target/qualified/antigem-mock-x86_64-unknown-linux-gnu
+          cp target/packages/* target/qualified/
+          cp target/long/report.json target/qualified/
+          sha256sum target/qualified/*
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: github.ref == 'refs/heads/ci/phase-trial' && steps.offline.outputs.same != 'true'
+        with:
+          name: qualified-linux
+          path: target/qualified/
+          if-no-files-found: error
+          retention-days: 14

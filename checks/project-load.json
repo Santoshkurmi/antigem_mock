@@ -1,0 +1,55 @@
+{
+  "schema": "antigem.project-qualification/v1",
+  "seed": 137,
+  "profiles": [
+    "full",
+    "server"
+  ],
+  "passes": [
+    "baseline",
+    "observed"
+  ],
+  "slots": [
+    "east",
+    "west"
+  ],
+  "stages": [
+    "fresh",
+    "restart",
+    "migrate",
+    "reopen",
+    "rollback",
+    "clone",
+    "seeded"
+  ],
+  "cycles": 12,
+  "operations": 5,
+  "settle_ms": 200,
+  "limits": {
+    "pass_s": 120,
+    "server_peak_kib": 147456,
+    "settled_handles_growth": 2,
+    "stored_bytes": 16777216,
+    "client_p99_ms": 1500,
+    "min_lane_rps": 8,
+    "observer_ratio": 15,
+    "fairness_ratio": 12
+  },
+  "pins": {
+    "checks/load.json": "22df5844762d8327de6bbc327e3641f9b228135786f877c157a7c6895ae24e1f",
+    "checks/qualification.json": "12c36703c57f91b71f41397d69fd35263511fd57077440dc2ad9c6846fccc638",
+    "checks/service-load.json": "3dd1432d0769ee86406b6689cdbed3058df1808fde0b7308aced7cd583346cac",
+    "examples/service-data.json": "fd3e49490be1b6a69588f70aa8abf9d44ad2bb6df4bde9e2858a096e41501d7c",
+    "examples/days.json": "4a19812d9d7d63b1210e0705de9f4e2aaf09993f17ed14240f691eead8424980",
+    "examples/soak.json": "d2755c75a8c1cc914d7bc75187ec3c6b91ee46efbbdbdb3f75f5486e875ff54d",
+    "checks/sdk-requirements.txt": "0f5488252302f59903e7c5d68cb60534892a6c0da1b13619abb0b8c8a328b70a",
+    "checks/protocol-requirements.txt": "de9619819cd2e5947fda8ddadfdc6b0eeabd330f0eb6cbc0078abc550605bb06",
+    "checks/sdk-client/contract.json": "830f42fdee072505de7410492ddc792226a8e2f7c172e48e21e05298f71ad54b",
+    "Cargo.lock": "34cdf15990d4ccb6e1b9c3b544f5f01f537c8d3fb9f87f08fde15f4a08297486",
+    "studio/pnpm-lock.yaml": "10ef13105501e392201f1af62ff16f70da08996a15430f71a99d2548fb58f9af",
+    "checks/io-client/pnpm-lock.yaml": "7aefa855e96c3d2505e96769f6fce1f3297f8c74917fb6359549bee4f80b6a53",
+    "checks/mcp-client/pnpm-lock.yaml": "65edc4b881f8275f18f1e4850787e4d8f40a27fc2e608ab509c9c6d098dc192d",
+    "checks/sdk-client/pnpm-lock.yaml": "6a1b06ad3bee6e945ea8ff9ee1626636af2af338adf30ac23d2ee20bd523ce7f",
+    "checks/reference-client/pnpm-lock.yaml": "753df1144f3275daff171ef5601229ce08f1f91a7c128f438d6595acda29cd92"
+  }
+}

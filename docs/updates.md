@@ -12,12 +12,12 @@ curl -fsSL https://raw.githubusercontent.com/antigem/antigem_api_mock/main/insta
 
 The script chooses the system and CPU, downloads the matching executable and `SHA256SUMS` over HTTPS, checks the digest and moves the verified file into place. It uses `~/.local/bin` on desktops and `$PREFIX/bin` in Termux. It leaves your shell profile alone. Add the install location to PATH if necessary. It needs no administrator privileges.
 
-To read the script first or pin a version, download it into a new folder. Use an absolute directory you control. This example installs v0.1.1 into `~/bin`.
+To read the script first or pin a version, download it into a new folder. Use an absolute directory you control. This example installs v0.2.0 into `~/bin`.
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/antigem/antigem_api_mock/main/installer.sh -o installer.sh
 less installer.sh
-ANTIGEM_VERSION=v0.1.1 ANTIGEM_INSTALL_DIR="$HOME/bin" sh installer.sh
+ANTIGEM_VERSION=v0.2.0 ANTIGEM_INSTALL_DIR="$HOME/bin" sh installer.sh
 "$HOME/bin/antigem-mock" --version
 ```
 
@@ -124,7 +124,7 @@ The [workflow](../.github/workflows/release.yml) is triggered by a push changing
 
 ```json
 {
-  "version": "0.1.2",
+  "version": "0.2.1",
   "changes": [
     "Show the active rule beside each completed request.",
     "Fix the mobile layout for long response headers."
@@ -135,6 +135,7 @@ The [workflow](../.github/workflows/release.yml) is triggered by a push changing
 1. Use an increasing three-part version. The binary, CLI, Studio, MCP and Git tag derive their version from that file. The Cargo workspace version tracks the private crates separately.
 2. Review all Markdown that will ship. If you added, moved or removed a page, review `git ls-files '*.md' | LC_ALL=C sort` and update [the document list](../release/documents.txt) to match. Review the [example allowlist](../release/examples.txt) separately. Never add private recordings.
 3. Run the workflow manually for build-only testing. Each job builds the SolidJS assets and embeds them in Rust. Five native jobs start the binary in a fresh directory and exercise the CLI, docs, MCP, Studio and update preferences. Android is cross-compiled and inspected. A missing asset blocks the bundle.
-4. On a qualifying push the publish job checks the version still on `main`, rejects an existing tag, creates a draft against the triggering commit and publishes the complete set with `SHA256SUMS`, `NOTICES.txt` and the supplied notes. Only that job receives write permission. A read-only follow-up checks the public installer against the source commit and runs the installed Linux binary in a fresh home. If publishing fails, review any draft before retrying. Do not silently replace an existing release.
+4. A matching `release/reviews/portable-VERSION.json` selects the exact reviewed artifacts for a version increase. Record the release decision, version file digest, Linux qualification and matrix run IDs, source commits and individual file digests. The Linux x86-64 executable comes from the endurance run. The other five binaries and notices come from the portable run. A missing or mismatched artifact stops publication. Without a matching record the workflow builds the matrix as usual.
+5. On a qualifying push the publish job checks the version still on `main`, rejects an existing tag, creates a draft against the triggering commit and publishes the complete set with `SHA256SUMS`, `NOTICES.txt` and the supplied notes. Only that job receives write permission. A read-only follow-up checks the public installer against the source commit and runs the installed Linux binary in a fresh home. If publishing fails, review any draft before retrying. Do not silently replace an existing release.
 
 The [0.1.0 Linux review](release.md) covers specific historical developer archives. The portable workflow does not change that decision or transfer the old qualification to new executables.

@@ -9,7 +9,7 @@ audit=$(mktemp -d "$PWD/target/qualification.XXXXXXXX")
 trap 'rm -rf -- "$tmp" "$audit"' EXIT
 for pass in measurement network; do
     mkdir "$tmp/$pass"
-    env -i PATH=/usr/bin:/bin HOME="$tmp/$pass" TMPDIR="$tmp/$pass" TRACE="$(command -v strace)" \
+    env -i PATH=/usr/bin:/bin ANTIGEM_NO_UPDATE=1 HOME="$tmp/$pass" TMPDIR="$tmp/$pass" TRACE="$(command -v strace)" \
         AUDIT="$audit" unshare --user --map-root-user --net bash -ec '
           ip link set lo up
           [[ $(ip -o link | wc -l) == 1 ]]

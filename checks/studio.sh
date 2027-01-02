@@ -3,15 +3,15 @@
 set -eu
 tmp=$(mktemp -d)
 trap 'rm -rf -- "$tmp"' EXIT
-env -i PATH=/usr/bin:/bin HOME="$tmp" TMPDIR="$tmp" CHROMIUM="${CHROMIUM:?path to headless browser}" \
-    PACKAGE_REVIEW="${PACKAGE_REVIEW:-0}" \
+env -i PATH=/usr/bin:/bin ANTIGEM_NO_UPDATE=1 HOME="$tmp" TMPDIR="$tmp" CHROMIUM="${CHROMIUM:?path to headless browser}" \
+    PACKAGE_REVIEW="${PACKAGE_REVIEW:-1}" \
     OBSERVE="${OBSERVE:-0}" SHOTS="${SHOTS:-}" unshare --user --map-root-user --net bash -ec '
       ip link set lo up
       [[ $(ip -o link | wc -l) == 1 ]]
       source checks/browser.sh
       timeout 90s node studio/test.mjs
       TEST_LAN=1 timeout 90s node studio/first-run.mjs
-      if [[ "$PACKAGE_REVIEW" == 0 ]]; then timeout 60s node studio/updates.mjs; fi
+      timeout 60s node studio/updates.mjs
       timeout 60s node studio/layout.mjs
       timeout 90s node studio/profiles.mjs
       timeout 90s node studio/manual.mjs

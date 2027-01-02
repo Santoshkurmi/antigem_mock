@@ -4,6 +4,12 @@
 
 ## Resume here
 
+**2 January 2027 · [M66](phases/11-collaboration.md#m66) accepted.** [Evidence](evidence.md#run-m66) · [Handoff](#handoff-m66) · [Next M67](phases/11-collaboration.md#m67).
+
+**2 January 2027 · [M65](phases/11-collaboration.md#m65) accepted.** [Evidence](evidence.md#run-m65) · [Handoff](#handoff-m65) · [Next M66](phases/11-collaboration.md#m66).
+
+**1 January 2027 · [M64](phases/11-collaboration.md#m64) accepted.** [Evidence](evidence.md#run-m64) · [Handoff](#handoff-m64) · [Next M65](phases/11-collaboration.md#m65).
+
 **1 January 2027 · [M63](phases/11-collaboration.md#m63) accepted.** [Evidence](evidence.md#run-m63) · [Handoff](#handoff-m63) · [Next M64](phases/11-collaboration.md#m64).
 
 **1 January 2027 · [M62](phases/11-collaboration.md#m62) accepted.** [Evidence](evidence.md#run-m62) · [Handoff](#handoff-m62) · [Next M63](phases/11-collaboration.md#m63).
@@ -86,10 +92,10 @@
 
 | Measure | Completed | Total |
 | --- | ---: | ---: |
-| Accepted phases | 89 | 93 |
-| Numbered work items | 267 | 279 |
-| Phase test gates | 89 | 93 |
-| Exit reviews | 89 | 93 |
+| Accepted phases | 92 | 93 |
+| Numbered work items | 276 | 279 |
+| Phase test gates | 92 | 93 |
+| Exit reviews | 92 | 93 |
 | SDK-verified discovery profiles | 3 | 3 in first preview |
 
 ## Phase ledger
@@ -108,11 +114,41 @@ Each milestone links to the authoritative checkboxes. Counts refer to accepted p
 | [8 · API and socket simulation](phases/08-services.md) | M50, M50A, M51, M51A, M51B, M51C, M51D, M52, M52A, M52B, M53 | 11/11 | Accepted |
 | [9 · API client and programmable workflows](phases/09-workflows.md) | M54, M54A, M54B, M54C, M54D, M55, M55A, M55B, M55C, M56, M56A, M56B | 12/12 | Accepted |
 | [10 · Protocol adapters and interoperability](phases/10-protocols.md) | M57, M57A, M57B, M57C, M57D, M57E, M57F, M58 | 8/8 | Accepted |
-| [11 · Documentation, Git and qualification](phases/11-collaboration.md) | M59, M60, M61, M62, M63, M64, M65, M66, M67 | 5/9 | In progress |
+| [11 · Documentation, Git and qualification](phases/11-collaboration.md) | M59, M60, M61, M62, M63, M64, M65, M66, M67 | 8/9 | In progress |
 
 Lettered phases have the same weight as a numbered phase. Count one phase only after its numbered work, required checks, exit review, evidence update and local commit succeed. Keep commit pending visible if a local commit fails. Use Git history to recover the final hash. Keep the test and exit columns separate from work counts.
 
 ## Handoff history
+
+<a id="handoff-m66"></a>
+
+### 2027-01-02 · M66 · Qualify independent clients and persistent projects across server builds
+
+- **Completed** — M66.1–M66.3, M66.T and M66.E. Froze the [client and workload profiles](docs/client-qualification.md). Compared concurrent projects on full and server-only builds through seven stages, including restart, migration, rejected downgrade and restoration into a copy. Checked for missing responses and the first differing result. [Decision](DECISIONS.md#m66) · [Evidence](evidence.md#run-m66). 92/93 phases and 276/279 items.
+- **Limits** — Linux x86-64 on the recorded runner, synthetic loopback clients, persistent SQLite and seeded storage. Rollback used v1 data in a new copy with the compatible reader. No historical binary, physical device, live provider or live GitHub account was used. Minimal was tested for replay. Server-only is a test control.
+- **Recovery** — Invalidate affected profiles after a failed comparison. Keep the stores intact. Use the pinned inputs, the first differing index, a compatible design and a matching private backup in a new folder. Repeat both passes.
+- **Subject** — `M66: Qualify independent clients and persistent projects across server builds`.
+- **Next** — M67. Verify the minimal and full archives, rehearse interrupted installation and recovery, and record a target-specific release decision.
+
+<a id="handoff-m65"></a>
+
+### 2027-01-02 · M65 · Audit host permissions, retained bytes and recovery after interruption
+
+- **Completed** — M65.1–M65.3, M65.T and M65.E. Mapped policies, independent denials, remaining risks and feature withdrawal in the [service review](docs/service-boundaries.md). Added a forced restart, retry with the same idempotency key, private database and backup inspection, clean project clone, generated output checks and ten negative controls to the offline gate. [Decision](DECISIONS.md#m65) · [Evidence](evidence.md#run-m65). 91/93 phases and 273/279 items.
+- **Limits** — Qualified Linux x86-64 with synthetic data, fresh private homes, explicit credentials, updates disabled and isolated peers. A trusted local account owns the files. Same-user processes, arbitrary encodings, power loss, real provider and GitHub credentials, public maintenance, other systems and live connectivity are outside the evidence. The command worker needs its pinned Linux host. No release decision here.
+- **Recovery** — Withhold an affected feature and isolate the failed copy. Stop writers, revoke permissions and reconcile receipts against independent state. Use the previous reader and a matching private backup in a fresh run. Keep design-only clones separate from private row recovery.
+- **Subject** — `M65: Audit host permissions, retained bytes and recovery after interruption`.
+- **Next** — M66. Freeze the target, measure independent clients and check workload completeness, migration and rollback under both passes.
+
+<a id="handoff-m64"></a>
+
+### 2027-01-01 · M64 · Guide seven starter projects and illustrate API, model and network simulation
+
+- **Completed** — M64.1–M64.3, M64.T and M64.E. Shipped [seven synthetic starters](docs/starters.md) with a sample, independent expected output, saved test, isolated request collection and project cloning. Added keyboard onboarding, draft recovery, a collection runner role, embedded examples, API Mock branding and a [README](README.md) with real API Studio, AI chat and TCP screenshots. Included a host-selectable fixture-only thumbnail action and linked the graph and optional script. [Decision](DECISIONS.md#m64) · [Evidence](evidence.md#run-m64). 90/93 phases and 270/279 items.
+- **Limits** — Local Linux build and Chromium. The six server starters work without realtime. Device telemetry needs realtime and its broker must be started separately. Media uses synthetic files and fixed processing outcomes. The ledger compares integer values without transferring money. Selection memory lasts one Studio session. Reopening permanent data needs the original private home, root and startup slot. Independent clients ran the walkthroughs. Human usability and physical phones remain untested. No live model, GitHub account or release publication.
+- **Recovery** — Leave the guide and undo a draft or reopen the saved folder. Validate it before activating. Never recreate the slot to recover existing data. Restore into a fresh copy and use plain ui for the original chat workflow.
+- **Subject** — `M64: Guide seven starter projects and illustrate API, model and network simulation`.
+- **Next** — M65. Audit the service boundaries, retained data, failure and recovery paths, then run V01–V12, S01–S14 and L01–L08.
 
 <a id="handoff-m63"></a>
 
