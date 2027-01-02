@@ -86,6 +86,8 @@ for mode in --no-default-features --all-features; do
     else
         # Keep the extra workspace worker for its own checks. Exercise the
         # portable binary with the real release feature set in every suite below.
+        trace_network timeout 90s python3 -B checks/service_audit.py "$exe"
+        python3 -B checks/network.py "$TMPDIR/trace" --loopback
         cp "$exe" "$CARGO_TARGET_DIR/preview-worker"
         ANTIGEM_OFFICIAL_BUILD=1 cargo build --locked --offline --release -p antigem-mock --features distribution
         trace_network python3 -B checks/cli.py "$exe" distribution
@@ -125,7 +127,7 @@ for mode in --no-default-features --all-features; do
         python3 -B checks/network.py "$TMPDIR/trace" --loopback
         trace_network timeout 60s python3 -B checks/service_data.py "$exe"
         python3 -B checks/network.py "$TMPDIR/trace" --loopback
-        trace_network timeout 90s python3 -B checks/service_audit.py "$exe"
+        trace_network timeout 90s python3 -B checks/service_audit.py "$exe" --distribution
         python3 -B checks/network.py "$TMPDIR/trace" --loopback
         trace_network timeout 75s python3 -B checks/service_starters.py "$exe"
         python3 -B checks/network.py "$TMPDIR/trace" --loopback

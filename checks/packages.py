@@ -228,7 +228,16 @@ with open(sys.argv[1],"rb") as src, open(sys.argv[2],"xb") as out:
         proc.kill()
         assert proc.wait(timeout=5)==-signal.SIGKILL
     assert dest.stat().st_size==4096
-    for path,signature in ((dest,hashfile(archive)),(archive,"0"*64)):
+    # Also corrupt a member in an otherwise readable archive. Even when its
+    # outer checksum is recomputed the inner file inventory must reject it.
+    bad = work / "damaged.tar"
+    shutil.copyfile(archive, bad)
+    with tarfile.open(bad, mode="r:") as tar:
+        offset = tar.getmember("fixtures/turn.json").offset_data
+    with bad.open("r+b") as f:
+        f.seek(offset)
+        f.write(b"!")
+    for path,signature in ((dest,hashfile(archive)),(archive,"0"*64),(bad,hashfile(bad))):
         try:
             unpack(path,signature,"studio",work/"invalid")
         except ValueError:
