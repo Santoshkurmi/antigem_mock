@@ -1,10 +1,10 @@
 {
-  "version": "0.1.1",
+  "version": "0.2.0",
   "changes": [
-    "Install the standalone binary with curl and verify its SHA-256 checksum.",
-    "Open Studio locally without choosing a file. Use --require-key for a shared machine.",
-    "Test a phone app over trusted Wi-Fi with --host 0.0.0.0 while Studio stays on your computer.",
-    "Send a real local Chat request from Studio with a model, test key and message.",
-    "Follow the illustrated first-project guide to create a model, issue a key and test a reply."
+    "Build local APIs, simulate AI chat and test network protocols in AntiGem API Mock. Start API Studio with antigem-mock ui --services or the chat demo with antigem-mock ui.",
+    "Try seven starter projects, save data across restarts and run collections, assertions and checkout workflows.",
+    "Test REST, GraphQL, gRPC, SOAP, WebSocket, Socket.IO, MQTT and TCP or UDP clients against local fixtures.",
+    "Generate offline documentation, export a project to Git and delegate scoped tasks over MCP.",
+    "Back up private data before upgrading. Keep the previous executable with its matching backup. Script and command workers require a supported Linux x86-64 host."
   ]
 }

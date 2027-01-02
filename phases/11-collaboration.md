@@ -96,11 +96,11 @@ After [M64](../phases/11-collaboration.md#m64). Verify every newly introduced bo
 
 After [M65](../phases/11-collaboration.md#m65). Measure supported combinations under realistic pressure.
 
-- [ ] **M66.1** Freeze protocol profiles, client versions, operating systems, storage modes, datasets, resource budgets, latency targets and test durations before running. Separate raw, SDK, browser, MCP and live evidence.
-- [ ] **M66.2** Run independent readers and senders, concurrent projects, socket fan-out, sustained CRUD, large data, background jobs and agent operations. Measure service, storage, UI and client costs separately.
-- [ ] **M66.3** Repeat after restart, migration, downgrade rehearsal, disabled optional features and clean clone. Compare reports by digest and preserve the first divergence and failed inputs.
-- [ ] **M66.T** Run all required V, S and L cases for the candidate with measurement and observer passes. Verify the declared workload counts, fairness, bounded memory, cancellation and stable post-run resources. Detect a deliberately incomplete run.
-- [ ] **M66.E** Publish exact limits and unsupported combinations. Restore previous profiles and invalidate claims affected by regressions.
+- [x] **M66.1** Freeze protocol profiles, client versions, operating systems, storage modes, datasets, resource budgets, latency targets and test durations before running. Separate raw, SDK, browser, MCP and live evidence.
+- [x] **M66.2** Run independent readers and senders, concurrent projects, socket fan-out, sustained CRUD, large data, background jobs and agent operations. Measure service, storage, UI and client costs separately.
+- [x] **M66.3** Repeat after restart, migration, downgrade rehearsal, disabled optional features and clean clone. Compare reports by digest and preserve the first divergence and failed inputs.
+- [x] **M66.T** Run all required V, S and L cases for the candidate with measurement and observer passes. Verify the declared workload counts, fairness, bounded memory, cancellation and stable post-run resources. Detect a deliberately incomplete run.
+- [x] **M66.E** Publish exact limits and unsupported combinations. Restore previous profiles and invalidate claims affected by regressions.
 
 <a id="m67"></a>
 

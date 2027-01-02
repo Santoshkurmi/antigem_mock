@@ -1,6 +1,12 @@
-# AntiGem API Mock 0.1.0 · offline review copy
+# AntiGem API Mock · Linux review archives
 
-Use an ordinary account on the Linux architecture named in PACKAGE.json with a compatible glibc and libgcc runtime. Studio also needs the system SQLite 3 library. This unsigned developer build is for local testing with synthetic data. No update service, cloud account, optional inference worker or real-file worker is included.
+Use an ordinary account on the Linux architecture named in PACKAGE.json with a compatible glibc and libgcc runtime. Check the version and profile in PACKAGE.json. These unsigned archives contain synthetic examples. Studio includes SQLite and can check for updates. Set the following variable before using a review copy to keep maintenance offline.
+
+```sh
+export ANTIGEM_NO_UPDATE=1
+```
+
+Keep archives in separate folders. The full profile includes the HTTP server, Studio, protocol adapters, MCP, development and extension tools. Scripts and command fixtures need a supported Linux x86-64 host and separate approval. The optional real workspace worker is absent. Read the bundled docs/portable-review.md for target limits and recovery.
 
 ## Verify and unpack
 
@@ -16,9 +22,13 @@ cmp actual.jsonl fixtures/expected.jsonl
 bin/antigem-mock pack run examples/conversation.pack.json
 ```
 
-The replay output must match byte for byte. The reviewed pack runs three synthetic turns. Help lists some optional commands. Use PACKAGE.json to check the enabled features. Minimal supports JSON replay without a listener or YAML parser. Only Studio includes the local service, YAML, the embedded SolidJS UI, realtime and integer extensions. Optional protocol capabilities still require their own configuration.
+The replay output must match byte for byte. The reviewed pack runs three synthetic turns. Help lists some optional commands. Use PACKAGE.json to check the enabled features. Minimal supports JSON replay without a listener or YAML parser. Both programs include the handbook and examples. Use `bin/antigem-mock docs quick_start` or `bin/antigem-mock example` to read them. Optional protocol capabilities still require their own configuration.
 
 ## Start Studio
+
+Run `bin/antigem-mock ui --services` to open API Studio and the network examples. Run `bin/antigem-mock ui` for the chat demo. On a shared machine add `--require-key`. For persistent projects, read the included docs/database-studio.md and docs/service-git.md before importing data.
+
+For an isolated preview with an explicit private credentials file and session storage, use the command below.
 
 ```sh
 work=$(mktemp -d)

@@ -440,3 +440,11 @@ Keep live providers, upstream GitHub credentials, automatic maintenance and dist
 **2 January 2027.** Freeze the [client and project matrix](docs/client-qualification.md) before qualification. Compare ordered response hashes across full and server-only builds with two concurrent projects. Preserve field names until independently checking each version's response. Only the known v2 rename can be normalized. Rehearse rollback in a separate copy, retain the original and reject in-place downgrades.
 
 Keep the minimal replay profile separate from HTTP tests. Measure observed and baseline results independently and retain the first differing index. A budget violation, incomplete schedule or unexpected effect invalidates that profile. Live accounts, external publication, unsupported platforms and unmeasured feature combinations remain outside these results.
+
+<a id="m67"></a>
+
+## M67 · Qualify the portable download separately from optional workspace effects
+
+**2 January 2027.** The full Linux archive uses the distribution feature set with bundled SQLite and the same executable as the service, client and endurance checks. Retain a separate effects-enabled control for workspace isolation. Keep the offline replay profile available for review. Validate both archives, their help, embedded documentation and examples before accepting the [target review](docs/portable-review.md). Hold any target that misses its stated checks.
+
+The owner requested one version after acceptance. Keep qualification, approval, release and verification of the public installer separate. Preserve the reviewed bytes and their digests. Publish unsigned downloads only for the listed targets with matching checksums. Do not replace a tag or assume a prior public release is available. A prior installation must remain recoverable with its matching data.

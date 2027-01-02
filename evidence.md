@@ -1443,6 +1443,29 @@ In the successful run, independent tracing counted 270 scoped connections in S12
 
 **Scope and recovery** — Qualified Linux x86-64 with synthetic data, fresh private homes, explicit credentials, updates disabled and isolated peers. A trusted local account owns the files. Same-user processes, arbitrary encodings, power loss, real provider and GitHub credentials, public maintenance, other systems and live connectivity are outside the evidence. The command worker needs its pinned Linux host. No release decision here. Withhold an affected feature and isolate the failed copy. Stop writers, revoke permissions and reconcile receipts against independent state. Use the previous reader and a matching private backup in a fresh run. Keep design-only clones separate from private row recovery.
 
+<a id="run-m66"></a>
+
+## RUN-M66 · 2027-01-02 · Qualify independent clients and persistent projects across server builds
+
+**Projects** — The [driver](checks/project_load.py) used [pinned inputs](checks/project-load.json) and seed 137. The two concurrent projects retained distinct marker prices across restart and the reviewed field rename. It reopened v2, rejected in-place downgrade, restored v1 into a separate run, checked clean clones and switched to disposable storage. It read six databases independently for integrity and schema versions and compared sources before and after. Missing work and an altered final digest failed at the expected location.
+
+All 3,360 measured responses agreed after normalization. The reference sequence SHA-256 was `04d6f7ab8a81c963c1fb5dd3e7030837e4ba3405becd61be4d5fbe2000cad55a`. Each row covers 840 responses in seven stages. Latency and memory columns show the worst lane or process.
+
+| Build and pass | Elapsed ms | Client p99 ms | Dispatch p99 ms | Peak KiB | Stored bytes | Server CPU s | Client CPU s |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Full baseline | 2298.755 | 13.657 | 13.29 | 20076 | 213146 | 0.39 | 0.2972 |
+| Full observed | 2794.687 | 17.126 | 16.023 | 20124 | 213146 | 0.58 | 0.4137 |
+| Server baseline | 2254.689 | 13.3 | 12.983 | 15856 | 213146 | 0.38 | 0.3113 |
+| Server observed | 2771.093 | 18.187 | 17.162 | 15900 | 213146 | 0.55 | 0.4146 |
+
+**Local verification** — Reviewed the matching staged tree, prior debug diagnostics, Clippy logs and test results for 109 full and 82 minimal tests. Repeated the comparator controls with copied diagnostic inputs. The independent measurement and observation figures above come from the fresh hosted runs.
+
+**Hosted verification** — [Linux run 53181269485](https://github.com/antigem/antigem_api_mock/actions/runs/53181269485) tested source `8aae73051656a607c5d21b58c3a1e4e3757ce3ce` before recording acceptance. Ubuntu 22.04, Linux 6.8.0-1077-azure x86_64, four virtual CPUs on AMD EPYC 7763 64-Core Processor, Rust 1.97.0, Node 24.24.0, pnpm 11.3.0, Python 3.14.10 and Chromium 161.0.8219.4. Full executable SHA-256 `6b1b89b3354fe7f95295145d51741a3ffb4ed0e1181db6d0d79323706f6256b4`. Minimal executable SHA-256 `e117dc0569159ab8e347195e3c203db68e53f575c7dc730875aa59cca4c739eb`. Server-only control `db1ca588575d25e591d2aa0e714113a11467a8b649d9780a6f6856b35f24c017`. The Studio build measured 155958 initial and 726258 total bytes.
+
+**Regression coverage** — The [Linux workflow](.github/workflows/phase.yml) passed V01–V12, S01–S14 and L01–L08 on the scoped synthetic profiles. The offline suite, independent worker and network checks, protocol clients, SDKs, MCP, Studio, paired service and project workloads, large data and both 10,000-turn conversations passed. Both L08 schedules completed 100,000 turns with clean and interrupted replay. The four-day and eight-day digests were `36f1c613ff2910961cac472a35b5c7ca29e2c043364af1337563797496a697cc` and `bf7269f0699105964fef4507f3dd4bdc100dba8ef54d5739fca68e64d1897aef`. Two 7,200-second passes each ran a headless server and an observed server. Each server finished 38,400 measured turns, 120 planned cancellations and 24 large transfers, with 2,400 samples, zero drops and nothing pending. Peak process RSS reached 20608 KiB. Worst actor p99 was 18.242 ms. The [long-run report](checks/long_report.py) SHA-256 was `71a085b3fa624e877a091aedc8035a956562fa59cc86a5a6193324ea86421bb1`. No unapproved traffic was detected during the observed workloads. No live spend.
+
+**Scope and recovery** — Linux x86-64 on the recorded runner, synthetic loopback clients, persistent SQLite and seeded storage. Rollback used v1 data in a new copy with the compatible reader. No historical binary, physical device, live provider or live GitHub account was used. Minimal was tested for replay. Server-only is a test control. Invalidate affected profiles after a failed comparison. Keep the stores intact. Use the pinned inputs, the first differing index, a compatible design and a matching private backup in a new folder. Repeat both passes.
+
 ## Template for phase results
 
 - **Identity** — Stable evidence ID, date, phase and step IDs, target OS and architecture, build features, candidate digest, dependency versions, profile and client versions.

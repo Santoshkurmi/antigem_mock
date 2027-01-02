@@ -1,7 +1,7 @@
 name: Portable releases
 on:
   push:
-    branches: [main]
+    branches: [main, ci/phase-endurance, ci/phase-trial]
     paths: [version.json]
   workflow_dispatch:
 
@@ -22,7 +22,7 @@ jobs:
           persist-credentials: false
       - id: version
         env:
-          BEFORE: ${{ github.event.before }}
+          BEFORE: ${{ github.ref == 'refs/heads/main' && github.event.before || '' }}
         run: |
           python3 -B checks/channel.py
           python3 -B checks/installer.py
@@ -116,7 +116,8 @@ jobs:
           merge-multiple: true
       - run: |
           python3 -B release/channel.py assemble
-          (cd downloads && sha256sum -c SHA256SUMS)
+          (cd downloads && sha256sum -c SHA256SUMS && cat SHA256SUMS)
+          sha256sum notes.md
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: release-bundle
