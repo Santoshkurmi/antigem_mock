@@ -1,6 +1,7 @@
 {
   "version": "0.2.0",
   "changes": [
+    "Install one prebuilt executable with the Studio interface, SQLite, 127 handbook pages and 87 examples included.",
     "Build local APIs, simulate AI chat and test network protocols in AntiGem API Mock. Start API Studio with antigem-mock ui --services or the chat demo with antigem-mock ui.",
     "Try seven starter projects, save data across restarts and run collections, assertions and checkout workflows.",
     "Test REST, GraphQL, gRPC, SOAP, WebSocket, Socket.IO, MQTT and TCP or UDP clients against local fixtures.",

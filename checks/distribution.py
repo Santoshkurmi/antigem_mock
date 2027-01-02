@@ -107,6 +107,31 @@ def personal():
             proc.wait()
 
 
+def services():
+    # Exercise the second documented entry point using only installed content.
+    ready = work/"api-ready.json"
+    with subprocess.Popen([exe,"ui","--services","--require-key","--ready",ready],
+                          env=env,cwd=work,stdout=subprocess.PIPE) as proc:
+        try:
+            info = json.loads(proc.stdout.readline())
+            assert info == json.loads(ready.read_bytes())
+            route = "/control/v1/services"
+            state = json.loads(invoke("api",ready,"GET",route))
+            assert state["websocket"] and state["revision"] == 0
+            sample = dict(method="GET", target="/services/v1/inventory/items/p2?region=north",
+                          account="default")
+            request = dict(action="preview",expected=0,project=json.loads(invoke("example","services.json")),
+                           sample=sample)
+            preview = json.loads(invoke("api",ready,"POST",route,"-",data=json.dumps(request).encode()))
+            assert preview["decision"]["route"] == "lookup"
+            assert json.loads(invoke("api",ready,"GET",route))["revision"] == 0
+            invoke("api",ready,"POST","/control/v1/shutdown")
+            assert proc.wait(timeout=8) == 0 and not ready.exists()
+        finally:
+            if proc.poll() is None:
+                proc.kill()
+
+
 def studio():
     ready = work/"ready.json"
     ready.write_bytes(b"existing")
@@ -158,4 +183,5 @@ with tempfile.TemporaryDirectory() as directory:
     invoke("update",reject=True)
     personal()
     studio()
-    print(f"{identity[2]} v{version} • {len(pages)} pages, MCP, standalone Studio, API, retry and offline controls passed")
+    services()
+    print(f"{identity[2]} v{version} • {len(pages)} pages, MCP, standalone Studio, API preview, chat retry and offline controls passed")
