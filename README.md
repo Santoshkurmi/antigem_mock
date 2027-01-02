@@ -4,47 +4,33 @@
 
 Originally built to test chat in [AntiGem for Android](https://github.com/antigem/antigem). Point your own app, SDK or test suite at the local server. The examples use synthetic data and run without model weights, cloud credentials or paid tokens.
 
+## Install
+
+Run this once on Linux with glibc, macOS, Windows Git Bash or ARM64 Termux.
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/antigem/antigem_api_mock/main/installer.sh | sh
+```
+
+The [installer](installer.sh) downloads the **prebuilt executable** for your platform from [GitHub Releases](https://github.com/antigem/antigem_api_mock/releases/latest) and checks its SHA-256 before installing it. One file includes Studio, SQLite, all three simulators and the offline handbook. You don’t need a compiler or administrator access.
+
+On desktop, the program goes in `~/.local/bin`. If your shell can’t find it, run `export PATH="$HOME/.local/bin:$PATH"`. Termux uses `$PREFIX/bin`.
+
+[Windows x64 download](https://github.com/antigem/antigem_api_mock/releases/latest/download/antigem-mock-x86_64-pc-windows-msvc.exe) · [All downloads and checksums](docs/quick_start.md#get-the-binary) · [Pin a version](docs/updates.md#install-from-a-shell) · [Build from source](docs/quick_start.md#build-from-source)
+
+## Start Studio
+
+Choose a command, open the **Studio** URL printed in your terminal and leave the process running while you test.
+
 | What are you testing? | Start Studio | Try it |
 | --- | --- | --- |
 | [APIs and backends](#mock-an-api) | `antigem-mock ui --services` | Save a form, validate a payload, simulate a 429 or run a checkout |
 | [AI models and chat](#simulate-an-ai-model) | `antigem-mock ui` | Control replies, stream chunks, request tools and test retries |
 | [Network protocols and devices](#simulate-network-traffic) | `antigem-mock ui --services` | Exchange TCP or UDP packets, test MQTT delivery or reconnect a socket |
 
-[Build and run](#build-and-run) · [Seven starter projects](docs/starters.md) · [Connect a phone](#test-from-a-phone) · [CLI and MCP](#cli-and-mcp) · [Verified scope](progress.md)
+[Seven starter projects](docs/starters.md) · [Connect a phone](#test-from-a-phone) · [CLI and MCP](#cli-and-mcp) · [Verified scope](progress.md)
 
 ![AntiGem API Mock in API Studio with a POST quote endpoint and separate retry, special and standard response rules](docs/images/api-design.png)
-
-## Build and run
-
-The [standalone download](docs/quick_start.md#install) includes all three simulators. To build your own copy on Linux, use Git, Rust 1.97.0, Node 24.24.0, pnpm 11.3.0 and a C toolchain. The first build downloads dependencies.
-
-```sh
-git clone https://github.com/antigem/antigem_api_mock.git
-cd antigem_api_mock
-cargo fetch --locked
-pnpm --dir studio install --frozen-lockfile --ignore-scripts
-pnpm --dir studio run build
-cargo build --release --offline --locked -p antigem-mock --features distribution
-export PATH="$PWD/target/release:$PATH"
-antigem-mock ui --services
-```
-
-Open the **Studio** URL printed by the terminal. Leave the process running while you test. Switch to the plain `antigem-mock ui` command for the built-in AI chat demo.
-
-For a [published release](https://github.com/antigem/antigem_api_mock/releases), check its version and included features first. The [installer](installer.sh) and [manual downloads](docs/quick_start.md#get-the-binary) require matching release assets.
-
-<details>
-<summary>Install a published build from the shell</summary>
-
-```sh
-curl -fsSL https://raw.githubusercontent.com/antigem/antigem_api_mock/main/installer.sh | sh
-export PATH="$HOME/.local/bin:$PATH"
-antigem-mock ui
-```
-
-The installer checks the download against the release SHA-256 list. See [installation options](docs/updates.md#install-from-a-shell) for a specific version or directory.
-
-</details>
 
 ## Mock an API
 

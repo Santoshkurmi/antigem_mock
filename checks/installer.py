@@ -5,6 +5,12 @@ from pathlib import Path
 import subprocess
 import tempfile
 
+# A reader should be able to copy the binary installer before any collapsed
+# sections or source-build instructions. Test the same command we advertise.
+command = "curl -fsSL https://raw.githubusercontent.com/antigem/antigem_api_mock/main/installer.sh | sh"
+readme = Path("README.md").read_text(encoding="utf-8")
+assert "```sh\n" + command + "\n```" in readme.split("<details", 1)[0].split("git clone", 1)[0]
+assert command in Path("docs/quick_start.md").read_text(encoding="utf-8")
 script = Path("installer.sh").read_bytes()
 base = "https://github.com/antigem/antigem_api_mock/releases/"
 fake = b"test executable\n"
