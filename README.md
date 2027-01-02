@@ -16,7 +16,7 @@ Originally built to test chat in [AntiGem for Android](https://github.com/antige
 
 ## Build and run
 
-For the features shown here, build this checkout. On Linux you need Git, Rust 1.97.0, Node 24.24.0, pnpm 11.3.0 and a C toolchain. The first build downloads dependencies.
+The [standalone download](docs/quick_start.md#install) includes all three simulators. To build your own copy on Linux, use Git, Rust 1.97.0, Node 24.24.0, pnpm 11.3.0 and a C toolchain. The first build downloads dependencies.
 
 ```sh
 git clone https://github.com/antigem/antigem_api_mock.git

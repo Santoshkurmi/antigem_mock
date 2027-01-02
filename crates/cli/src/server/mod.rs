@@ -324,7 +324,7 @@ pub fn run(args: &[String]) -> Result<()> {
 pub fn ui(args: &[String]) -> Result<()> {
     if args == ["--help"] {
         println!(
-            "antigem-mock ui [--host 127.0.0.1|0.0.0.0] [--require-key] [--ready NEW_FILE] [serve options]\nStarts Studio with built-in demo rules unless --scenario is supplied.\nFor a phone on trusted Wi-Fi, use --host 0.0.0.0 --port 8080. Studio stays on this computer."
+            "antigem-mock ui [--services] [--host 127.0.0.1|0.0.0.0] [--require-key] [--ready NEW_FILE] [serve options]\nStart the chat demo with ui or open API Studio and network examples with ui --services.\nFor a phone on trusted Wi-Fi, use --host 0.0.0.0 --port 8080. Studio stays on this computer."
         );
         return Ok(());
     }

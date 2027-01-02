@@ -1,0 +1,26 @@
+{
+  "schema": "antigem.portable-review/v1",
+  "version": "0.2.0",
+  "decision": "release",
+  "metadata_sha256": "0b569677ca2ad744be0327461803683d0a048505cb9aef96a6de822c2415be34",
+  "matrix": {
+    "run": 53248456559,
+    "commit": "533da8fda478c3e560ca3bab0bcf6cd51da9bdf4"
+  },
+  "downloads": {
+    "NOTICES.txt": "dd0ab60be1248f9439e510d113c54fe7ad0d698ba25bf60210c822ce70cdbb4a",
+    "antigem-mock-aarch64-apple-darwin": "335e86d4095f15ba905527490d85d2b704942023ae32a974f2d1a3768b19550c",
+    "antigem-mock-aarch64-linux-android": "7400b1dc911a5b044cf0a54e70a129190cb5ed84d277899402ed40351a86b810",
+    "antigem-mock-aarch64-unknown-linux-gnu": "92615b5fdee93a50a659e947aaf3f779b7df9e816ff69c95bd79ebb90fd910db",
+    "antigem-mock-x86_64-apple-darwin": "b9e84d79ed036c8a53584db47852a8d2b40bdff7aa0de89e408af9f381be6b7b",
+    "antigem-mock-x86_64-pc-windows-msvc.exe": "c6ca2eb75e2098486b16dfa35bee4495afd79b0a8144a8058b759a589a7fdca5",
+    "antigem-mock-x86_64-unknown-linux-gnu": "5b690570f7bdd85783c2c747bd5146dc448665658a899473fc046a1069b57e27"
+  },
+  "coverage": {
+    "desktop": "Clean installation, handbook, examples, MCP, Studio, API preview, retry and offline controls on Linux x64 and ARM64, macOS Intel and Apple silicon and Windows x64.",
+    "android": "Experimental ARM64. ELF architecture and loader only.",
+    "endurance_at_publication": "Pending in the separate Linux review. The owner requested the six checked binaries before that review finished."
+  },
+  "recovery": "The project maintainer owns withdrawal. Preserve the previous program with its matching data and restore a private copy. Never replace an existing release.",
+  "support": "Until superseded or withdrawn. See docs/portable-review.md."
+}

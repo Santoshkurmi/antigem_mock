@@ -79,10 +79,16 @@ def audit(home):
     root = home / "projects"
     root.mkdir(mode=0o700)
     trace_controls(home / "control")
-    # This gate qualifies a local all-features source build in a fresh profile.
-    # Read the preference without permitting a network operation.
-    status = json.loads(subprocess.check_output([exe, "update", "status"], timeout=5))
-    assert status["disabled"] and status["mode"] == "off"
+    # The stored preference and the offline override have different lifetimes.
+    # Check the exact default for the requested build, then persist an opt-out.
+    def update(*args):
+        value = json.loads(subprocess.check_output([exe, "update", *args], timeout=5))
+        assert value["disabled"]
+        return value["mode"]
+
+    assert sys.argv[2:] in ([], ["--distribution"])
+    assert update("status") == ("notify" if sys.argv[2:] else "off")
+    assert update("auto", "off") == update("status") == "off"
     secrets = [CANARY.encode()]
     refusals = {}
 

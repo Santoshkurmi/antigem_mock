@@ -1,5 +1,6 @@
 """Release channel gates. Never use a real repository, release or installation."""
 import hashlib
+import json
 import os
 from pathlib import Path
 import sys
@@ -7,7 +8,7 @@ import tempfile
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from release.channel import TARGETS, assemble, plan
+from release.channel import LINUX, TARGETS, assemble, decision, plan, promote
 
 
 class Channel(unittest.TestCase):
@@ -26,6 +27,42 @@ class Channel(unittest.TestCase):
         for notes in [[],["  "],["abc\n"],"hello",[1]]:
             with self.assertRaises(ValueError):
                 plan(dict(self.current,changes=notes), self.previous)
+
+    def test_qualified_promotion(self):
+        cwd = Path.cwd()
+        with tempfile.TemporaryDirectory() as temp:
+            try:
+                os.chdir(temp)
+                Path("version.json").write_text(json.dumps(self.current))
+                matrix = Path("matrix")
+                matrix.mkdir()
+                names = ["antigem-mock-" + t for t in TARGETS] + ["NOTICES.txt"]
+                for name in names:
+                    (matrix/name).write_bytes(name.encode())
+                (matrix/"private.log").write_bytes(b"ignored")
+                meta = dict(run=21, commit="a"*40)
+                files = {name: hashlib.sha256((matrix/name)
+                                               .read_bytes()).hexdigest() for name in names}
+                record = dict(schema="antigem.portable-review/v1", version="0.1.10", decision="release",
+                              downloads=files, matrix=meta)
+                review = Path("release/reviews/portable-0.1.10.json")
+                review.parent.mkdir(parents=True)
+                self.assertIsNone(decision("0.1.10"))
+                for bad in (dict(decision="hold"), dict(downloads={}), dict(matrix=dict(meta, run="21"))):
+                    review.write_text(json.dumps(record | bad))
+                    with self.assertRaises(ValueError):
+                        decision("0.1.10")
+                review.write_text(json.dumps(record))
+                out = Path("release-set")
+                promote(matrix, out)
+                self.assertEqual((out/LINUX).read_bytes(), LINUX.encode())
+                self.assertEqual(set(p.name for p in out.iterdir()), set(names) | {"SHA256SUMS"})
+                (matrix/LINUX).write_bytes(b"replaced")
+                with self.assertRaisesRegex(ValueError, "Unreviewed"):
+                    promote(matrix, Path("rejected"))
+                self.assertFalse(Path("rejected/SHA256SUMS").exists())
+            finally:
+                os.chdir(cwd)
 
     def test_downloads(self):
         cwd = Path.cwd()

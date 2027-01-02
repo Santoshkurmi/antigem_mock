@@ -26,13 +26,13 @@ if [[ ${1:-} != --inside ]]; then
     env -i PATH="$compiler:/usr/bin:/bin" HOME="$tmp/home" LC_ALL=C.UTF-8 \
         CARGO_HOME="$cache" CARGO_TARGET_DIR="$target" CARGO_NET_OFFLINE=true \
         TMPDIR="$tmp" XDG_CACHE_HOME="$tmp/cache" XDG_CONFIG_HOME="$tmp/home/config" \
-        TRACE="$tracer" unshare --user --map-root-user --net bash checks/offline.sh --inside
+        ANTIGEM_NO_UPDATE=1 TRACE="$tracer" unshare --user --map-root-user --net bash checks/offline.sh --inside
     env -i PATH=/usr/bin:/bin HOME="$tmp/home" TMPDIR="$tmp" ANTIGEM_NO_UPDATE=1 \
         unshare --user --map-root-user --net bash -ec 'ip link set lo up; timeout 30s python3 -B checks/lan.py "$1" "$2"' \
         bash "$target/release/antigem-mock" "$(readlink /proc/self/ns/net)"
     # This gate needs the real host's view of root-owned runtime files. The
     # launcher creates separate, independently observed namespaces itself.
-    bash checks/workspace.sh "$target/release/antigem-mock"
+    bash checks/workspace.sh "$target/preview-worker"
     if [[ ${1:-} == --ci-linux ]]; then
         bash checks/ci/worker.sh verify "$target/release/antigem-mock"
     else
@@ -84,6 +84,14 @@ for mode in --no-default-features --all-features; do
     if [[ $mode == --no-default-features ]]; then
         cp "$exe" "$CARGO_TARGET_DIR/release/antigem-mock-minimal"
     else
+        # Keep the extra workspace worker for its own checks. Exercise the
+        # portable binary with the real release feature set in every suite below.
+        trace_network timeout 90s python3 -B checks/service_audit.py "$exe"
+        python3 -B checks/network.py "$TMPDIR/trace" --loopback
+        cp "$exe" "$CARGO_TARGET_DIR/preview-worker"
+        ANTIGEM_OFFICIAL_BUILD=1 cargo build --locked --offline --release -p antigem-mock --features distribution
+        trace_network python3 -B checks/cli.py "$exe" distribution
+        check_network
         "$TRACE" --seccomp-bpf -qq -f -e trace=network -s 0 -o "$TMPDIR/trace" timeout 90s python3 -Bu checks/load.py "$exe" --smoke
         python3 -B checks/network.py "$TMPDIR/trace" --loopback
         "$TRACE" --seccomp-bpf -qq -f -e trace=network -s 0 -o "$TMPDIR/trace" timeout 90s python3 -B checks/reduce.py "$exe" examples/history-failure.json > "$TMPDIR/reduced"
@@ -119,7 +127,7 @@ for mode in --no-default-features --all-features; do
         python3 -B checks/network.py "$TMPDIR/trace" --loopback
         trace_network timeout 60s python3 -B checks/service_data.py "$exe"
         python3 -B checks/network.py "$TMPDIR/trace" --loopback
-        trace_network timeout 90s python3 -B checks/service_audit.py "$exe"
+        trace_network timeout 90s python3 -B checks/service_audit.py "$exe" --distribution
         python3 -B checks/network.py "$TMPDIR/trace" --loopback
         trace_network timeout 75s python3 -B checks/service_starters.py "$exe"
         python3 -B checks/network.py "$TMPDIR/trace" --loopback

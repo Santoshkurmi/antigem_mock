@@ -1,6 +1,6 @@
 # Run your first backend
 
-[Build from source](quick_start.md#build-from-source) · [API Studio](api-studio.md) · [Project files](service-files.md) · [Assistant walkthrough](#use-an-assistant) · [AI chat demo](quick_start.md#send-your-first-message)
+[Install AntiGem API Mock](quick_start.md#install) · [API Studio](api-studio.md) · [Project files](service-files.md) · [Assistant walkthrough](#use-an-assistant) · [AI chat demo](quick_start.md#send-your-first-message)
 
 ## Choose a project
 

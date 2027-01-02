@@ -184,13 +184,19 @@ fn run() -> Result<ExitCode> {
         args.pop();
     }
     if args.is_empty() || matches!(args.first().map(String::as_str), Some("-h" | "--help")) {
+        #[cfg(feature = "server")]
         println!(
-            "AntiGem Mock {} · simulate AI models for chat apps\n",
+            "AntiGem API Mock {} · simulate APIs, AI models and network protocols\n",
+            antigem_mock::VERSION
+        );
+        #[cfg(not(feature = "server"))]
+        println!(
+            "AntiGem API Mock {} · offline replay\n",
             antigem_mock::VERSION
         );
         #[cfg(all(feature = "studio", feature = "yaml"))]
         println!(
-            "antigem-mock ui [--host 127.0.0.1|0.0.0.0] [--require-key] [--ready NEW_FILE] [--scenario FILE]    Open Studio with demo rules"
+            "antigem-mock ui [--services] [--host 127.0.0.1|0.0.0.0] [--require-key] [--ready NEW_FILE] [--scenario FILE]\n  Start the AI chat demo, or use --services for API Studio and network examples."
         );
         println!(
             "antigem-mock docs [list|get PAGE|search TEXT] [--json]\nantigem-mock example [NAME]\nTry antigem-mock docs quick_start\n"
@@ -218,11 +224,15 @@ fn run() -> Result<ExitCode> {
         println!(
             "antigem-mock acp agent|client --allow|--deny\nantigem-mock mcp --stdio --revision 2026-07-28|2025-11-25 --sample|--config FILE"
         );
+        #[cfg(all(feature = "effects", target_os = "linux", target_arch = "x86_64"))]
         println!(
             "antigem-mock workspace probe|preview JOB|run JOB --grant REVIEW_DIGEST (opt-in Linux effects feature)"
         );
         println!("antigem-mock graph FILE [--step|--all]");
+        #[cfg(feature = "yaml")]
         println!("antigem-mock <validate|replay> <SCRIPT.json|SCRIPT.yaml> [--metrics]");
+        #[cfg(not(feature = "yaml"))]
+        println!("antigem-mock <validate|replay> SCRIPT.json [--metrics]");
         println!(
             "antigem-mock validate RULES\nantigem-mock preview RULES --request REQUEST\nantigem-mock explain RULES --request REQUEST [--versus SECOND]"
         );

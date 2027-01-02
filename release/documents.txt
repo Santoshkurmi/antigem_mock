@@ -40,6 +40,7 @@ docs/output.md
 docs/packaging.md
 docs/packs.md
 docs/performance.md
+docs/portable-review.md
 docs/presets.md
 docs/preview.md
 docs/probability.md

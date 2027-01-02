@@ -4,7 +4,7 @@ set -euo pipefail
 [[ $# == 1 && -f "$1" && ! -L "$1" ]]
 tmp=$(mktemp -d)
 trap 'rm -rf -- "$tmp"' EXIT
-env -i PATH=/usr/bin:/bin HOME="$tmp" TMPDIR="$tmp" TRACE="$(command -v strace)" \
+env -i PATH=/usr/bin:/bin ANTIGEM_NO_UPDATE=1 HOME="$tmp" TMPDIR="$tmp" TRACE="$(command -v strace)" \
     unshare --user --map-root-user --net bash -ec '
         ip link set lo up
         [[ $(ip -o link | wc -l) == 1 ]]

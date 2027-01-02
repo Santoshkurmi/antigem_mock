@@ -4,6 +4,8 @@
 
 ## Resume here
 
+**2 January 2027 · [M67](phases/11-collaboration.md#m67) in progress.** The owner approved [v0.2.0](release/reviews/portable-0.2.0.json) after [six platform checks](https://github.com/antigem/antigem_api_mock/actions/runs/53248456559). The separate [Linux endurance run](https://github.com/antigem/antigem_api_mock/actions/runs/53248456596) is pending. Verify both passes and the executable digests before recording M67 acceptance. M66 is the last accepted phase.
+
 **2 January 2027 · [M66](phases/11-collaboration.md#m66) accepted.** [Evidence](evidence.md#run-m66) · [Handoff](#handoff-m66) · [Next M67](phases/11-collaboration.md#m67).
 
 **2 January 2027 · [M65](phases/11-collaboration.md#m65) accepted.** [Evidence](evidence.md#run-m65) · [Handoff](#handoff-m65) · [Next M66](phases/11-collaboration.md#m66).

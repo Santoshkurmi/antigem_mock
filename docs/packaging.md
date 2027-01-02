@@ -4,14 +4,14 @@
 
 For current single-file downloads, Android, checksums and automatic maintenance, see [Portable releases and updates](updates.md). This page describes the separate Linux review archive format.
 
-These are unsigned review builds of AntiGem API Mock 0.1.0. The [target decision](../DECISIONS.md#m00-design-freeze) starts with Linux x86-64. Build and test in disposable environments with synthetic data. Keep signing, uploads, updates and distribution credentials out of these jobs. The review archive includes a guide to verification, first run, ephemeral ports, test credentials, health, data recovery and uninstall.
+Use [the current review](portable-review.md) for the portable builds. The historical measurements below describe 0.1.0. The [target decision](../DECISIONS.md#m00-design-freeze) starts with Linux x86-64. Build and test in disposable environments with synthetic data. Keep signing, uploads, updates and distribution credentials out of these jobs. The review archive includes a guide to verification, first run, ephemeral ports, test credentials, health, data recovery and uninstall.
 
 | Profile | What to run | Scope |
 | --- | --- | --- |
 | Minimal | `bin/antigem-mock replay fixtures/turn.json` | JSON CLI, no YAML parser, listener or UI |
-| Studio | `bin/antigem-mock serve --scenario examples/preview.yaml` | YAML and server defaults plus Studio, realtime and extensions. Inspect the feature list in PACKAGE.json before using optional routes. |
+| Studio | `bin/antigem-mock serve --scenario examples/preview.yaml` | Distribution features including Studio, local network adapters, management tools, updates and bundled SQLite. Inspect the feature list in PACKAGE.json before using optional routes. |
 
-Both contain the replay schema, known output, example conversation and project, help text, inventory, licenses and per-file checksums. Studio embeds the SolidJS interface in the executable. Its manifest lists the hashes of all 14 files, including the lazy modules. Neither profile includes the real workspace worker or inference companion. Never use a local mock credential with an external service.
+Both contain the replay schema, known output, example conversation and project, help text, inventory, licenses and per-file checksums. Studio embeds the SolidJS interface in the executable. Its manifest lists the hashes of all frontend files, including the lazy modules. Neither profile includes the real workspace worker or inference companion. Never use a local mock credential with an external service.
 
 ## Build from reviewed inputs
 
@@ -22,8 +22,7 @@ After dependency preparation, run these checks at the repository root. The cumul
 ```sh
 export CHROMIUM=/absolute/path/to/chrome-headless-shell
 bash checks/offline.sh
-cp target/release/antigem-mock target/preview-worker
-bash checks/packages.sh
+bash checks/packages.sh --from-offline
 (cd target/packages && sha256sum --check SHA256SUMS)
 sha256sum target/review/minimal target/review/studio release/inputs.sha256
 PACKAGE_REVIEW=1 OBSERVE=1 bash checks/studio.sh
@@ -41,9 +40,9 @@ The [clean extraction check](../checks/packages.py) verifies an independent path
 
 Keep the previous installation and data together until recovery succeeds. A failed upgrade invalidates the incoming package. Preserve the original, compare the backup checksums, restore a separate copy and run the known replay before switching any client. For a stopped database follow [session recovery](sessions.md#optional-recovery-file). A v2 database cannot be used to test a v1 reader. The downgrade exercise uses the preserved v1 schema and rechecks the data after remigration. No older published binary is assumed.
 
-## Disposable container
+## Historical 0.1.0 container
 
-Only on a disposable x86-64 Linux host with Docker and local administrator access, run `bash checks/container.sh` after the package checks. Never grant a network service control of Docker. The [test](../checks/container.sh) builds the [scratch image](../release/Dockerfile) from the verified Studio tar, the five required runtime files and the host's system notices. It uses no registry or external base. Host libraries and image metadata can vary. The tar hashes do not identify the image.
+For the original 0.1.0 checkout only, on a disposable x86-64 Linux host with Docker and local administrator access, run `bash checks/container.sh` after the package checks. Never grant a network service control of Docker. The [test](../checks/container.sh) builds the [scratch image](../release/Dockerfile) from the verified Studio tar, the five required runtime files and the host's system notices. It uses no registry or external base. Host libraries and image metadata can vary. The tar hashes do not identify the image.
 
 The container runs as UID and GID 65532 with a read-only root, no capabilities, no new privileges, no published ports and Docker networking set to none. Only its loopback is used. A private 16 MiB tmpfs holds the handoff and database. The supervisor verifies the mode, owner and link count on the live tmpfs through the running container’s process root. It copies only the synthetic handoff to a private temporary directory, joins just that network namespace and drops privileges before using the SDK and browser. It checks replay and both health identities, stops the container with SIGTERM and removes the container and test image. State disappears at shutdown. Do not use this ephemeral test as persistent storage.
 

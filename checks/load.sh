@@ -4,7 +4,7 @@ set -euo pipefail
 [[ $# == 0 && -x target/release/antigem-mock-minimal && -x target/release/antigem-mock ]]
 tmp=$(mktemp -d)
 trap 'rm -rf -- "$tmp"' EXIT
-env -i PATH=/usr/bin:/bin HOME="$tmp" TMPDIR="$tmp" TRACE="$(command -v strace)" \
+env -i PATH=/usr/bin:/bin ANTIGEM_NO_UPDATE=1 HOME="$tmp" TMPDIR="$tmp" TRACE="$(command -v strace)" \
     CHROMIUM="${CHROMIUM:?path to headless browser}" \
     unshare --user --map-root-user --net bash -ec '
       ip link set lo up

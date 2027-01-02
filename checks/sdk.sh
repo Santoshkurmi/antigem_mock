@@ -6,7 +6,7 @@ tmp=$(mktemp -d)
 trap 'rm -rf -- "$tmp"' EXIT
 tracer=$(command -v strace)
 mkdir -p "$tmp/home"
-env -i HOME="$tmp/home" TMPDIR="$tmp" PATH=/usr/bin:/bin PYTHONPATH="$deps" \
+env -i ANTIGEM_NO_UPDATE=1 HOME="$tmp/home" TMPDIR="$tmp" PATH=/usr/bin:/bin PYTHONPATH="$deps" \
     unshare --user --map-root-user --net bash -ec '
         ip link set lo up
         [[ $(ip -o link | wc -l) == 1 ]]

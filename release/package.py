@@ -12,7 +12,8 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
 ARCH = {"x86_64":("x86_64-unknown-linux-gnu",62),"aarch64":("aarch64-unknown-linux-gnu",183)}
-PROFILES = {"minimal":[], "studio":["yaml","server","studio","realtime","extensions"]}
+PROFILES = {"minimal": [], "studio": ["distribution", "yaml", "server", "studio", "realtime",
+                                     "extensions", "development", "scripting", "commands", "updates"]}
 EXPECTED_JS = {"solid-js":"1.9.21","csstype":"3.2.4","seroval":"1.6.12","seroval-plugins":"1.6.12"}
 
 
@@ -109,9 +110,12 @@ def payload(profile, binary, shared, files):
             "unexpected real worker")
     version=json.loads(Path("version.json").read_bytes())["version"]
     require(re.fullmatch(r"\d+\.\d+\.\d+",version),"unreviewed version")
+    identity = subprocess.check_output([binary, "--version"], timeout=10).decode().split()
+    require(identity == ["antigem-mock", version, target], "wrong version or architecture")
     out={"bin/antigem-mock":body,"HELP.txt":help_text,"NOTICES.txt":shared}
     for name,data in files.items():
-        if name.startswith("studio/") or (profile=="minimal" and name.endswith(".yaml")):
+        if name.startswith("studio/") or (profile=="minimal" and (
+                name.endswith(".yaml") or name.startswith("examples/starters/") or name=="examples/service-data.json")):
             continue
         path={"release/PACKAGE.md":"README.md","release/dependencies.tsv":"RUST.tsv"}.get(name,name)
         out[path]=data
@@ -120,11 +124,12 @@ def payload(profile, binary, shared, files):
                   release=False,features=features,worker=False,system=["glibc","libgcc_s"],
                   inputs=digest(Path("release/inputs.sha256").read_bytes()),
                   sha256=digest(body),rustc=Path("checks/rustc.version").read_text().strip())
+    manifest["embedded"] = {kind: digest(files["release/"+kind+".txt"]) for kind in ("documents", "examples")}
     if profile=="studio":
         out["UI-NOTICES.txt"]=frontend()
         out["UI.lock"]=files["studio/pnpm-lock.yaml"]
         manifest["frontend"]=EXPECTED_JS
-        manifest["system"].append("SQLite 3")
+        manifest["sqlite"]="bundled"
         manifest["assets"]={Path(k).name:digest(v) for k,v in files.items() if k.startswith("studio/dist/")}
     out["PACKAGE.json"]=encoded(manifest)
     out["SHA256SUMS"]=index(out)
