@@ -4,6 +4,8 @@
 
 ## Resume here
 
+**2 January 2027 · [M66](phases/11-collaboration.md#m66) accepted.** [Evidence](evidence.md#run-m66) · [Handoff](#handoff-m66) · [Next M67](phases/11-collaboration.md#m67).
+
 **2 January 2027 · [M65](phases/11-collaboration.md#m65) accepted.** [Evidence](evidence.md#run-m65) · [Handoff](#handoff-m65) · [Next M66](phases/11-collaboration.md#m66).
 
 **1 January 2027 · [M64](phases/11-collaboration.md#m64) accepted.** [Evidence](evidence.md#run-m64) · [Handoff](#handoff-m64) · [Next M65](phases/11-collaboration.md#m65).
@@ -90,10 +92,10 @@
 
 | Measure | Completed | Total |
 | --- | ---: | ---: |
-| Accepted phases | 91 | 93 |
-| Numbered work items | 273 | 279 |
-| Phase test gates | 91 | 93 |
-| Exit reviews | 91 | 93 |
+| Accepted phases | 92 | 93 |
+| Numbered work items | 276 | 279 |
+| Phase test gates | 92 | 93 |
+| Exit reviews | 92 | 93 |
 | SDK-verified discovery profiles | 3 | 3 in first preview |
 
 ## Phase ledger
@@ -112,11 +114,21 @@ Each milestone links to the authoritative checkboxes. Counts refer to accepted p
 | [8 · API and socket simulation](phases/08-services.md) | M50, M50A, M51, M51A, M51B, M51C, M51D, M52, M52A, M52B, M53 | 11/11 | Accepted |
 | [9 · API client and programmable workflows](phases/09-workflows.md) | M54, M54A, M54B, M54C, M54D, M55, M55A, M55B, M55C, M56, M56A, M56B | 12/12 | Accepted |
 | [10 · Protocol adapters and interoperability](phases/10-protocols.md) | M57, M57A, M57B, M57C, M57D, M57E, M57F, M58 | 8/8 | Accepted |
-| [11 · Documentation, Git and qualification](phases/11-collaboration.md) | M59, M60, M61, M62, M63, M64, M65, M66, M67 | 7/9 | In progress |
+| [11 · Documentation, Git and qualification](phases/11-collaboration.md) | M59, M60, M61, M62, M63, M64, M65, M66, M67 | 8/9 | In progress |
 
 Lettered phases have the same weight as a numbered phase. Count one phase only after its numbered work, required checks, exit review, evidence update and local commit succeed. Keep commit pending visible if a local commit fails. Use Git history to recover the final hash. Keep the test and exit columns separate from work counts.
 
 ## Handoff history
+
+<a id="handoff-m66"></a>
+
+### 2027-01-02 · M66 · Qualify independent clients and persistent projects across server builds
+
+- **Completed** — M66.1–M66.3, M66.T and M66.E. Froze the [client and workload profiles](docs/client-qualification.md). Compared concurrent projects on full and server-only builds through seven stages, including restart, migration, rejected downgrade and restoration into a copy. Checked for missing responses and the first differing result. [Decision](DECISIONS.md#m66) · [Evidence](evidence.md#run-m66). 92/93 phases and 276/279 items.
+- **Limits** — Linux x86-64 on the recorded runner, synthetic loopback clients, persistent SQLite and seeded storage. Rollback used v1 data in a new copy with the compatible reader. No historical binary, physical device, live provider or live GitHub account was used. Minimal was tested for replay. Server-only is a test control.
+- **Recovery** — Invalidate affected profiles after a failed comparison. Keep the stores intact. Use the pinned inputs, the first differing index, a compatible design and a matching private backup in a new folder. Repeat both passes.
+- **Subject** — `M66: Qualify independent clients and persistent projects across server builds`.
+- **Next** — M67. Verify the minimal and full archives, rehearse interrupted installation and recovery, and record a target-specific release decision.
 
 <a id="handoff-m65"></a>
 

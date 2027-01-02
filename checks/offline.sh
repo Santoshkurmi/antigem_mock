@@ -68,6 +68,9 @@ check_network() {
     python3 -B checks/network.py "$TMPDIR/trace"
 }
 if check_network >/dev/null 2>&1; then echo "Observer missed control" >&2; exit 1; fi
+# Retain a server without optional runtimes for the cross-profile workload.
+cargo build --offline --locked --release --no-default-features --features server --bin antigem-mock
+cp "$CARGO_TARGET_DIR/release/antigem-mock" "$CARGO_TARGET_DIR/release/antigem-mock-server"
 for mode in --no-default-features --all-features; do
     args=(--workspace --offline --locked "$mode")
     cargo clippy "${args[@]}" --all-targets -- -D warnings

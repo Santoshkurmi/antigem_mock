@@ -60,7 +60,7 @@ jobs:
           with open(os.environ['GITHUB_ENV'], 'a') as env:
               print('ANTIGEM_CI_CPU='+cpu, file=env)
           PY
-          sha256sum checks/{load,qualification,service-load}.json
+          sha256sum checks/{load,qualification,service-load,project-load}.json
       - name: Prepare pinned dependencies before isolation
         timeout-minutes: 16
         run: |
@@ -121,13 +121,15 @@ jobs:
         run: |
           df -h . /tmp /dev/shm
           bash checks/offline.sh --ci-linux
-          sha256sum target/release/antigem-mock{,-minimal}
+          sha256sum target/release/antigem-mock{,-minimal,-server}
           bash checks/reduce.sh examples/history-failure.json > target/comparison.json
           sha256sum target/comparison.json
       - name: Verify service workloads and the independent trace
         if: ${{ !cancelled() && steps.offline.outcome == 'success' }}
         shell: /usr/bin/python3 checks/ci/shell.py {0}
-        run: bash checks/service_load.sh target/release/antigem-mock
+        run: |
+          bash checks/service_load.sh target/release/antigem-mock
+          bash checks/project_load.sh
       - name: Exercise the pinned SDKs
         if: ${{ !cancelled() && steps.offline.outcome == 'success' }}
         shell: /usr/bin/python3 checks/ci/shell.py {0}
